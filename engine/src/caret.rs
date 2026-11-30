@@ -10,7 +10,9 @@ use typst::syntax::{LinkedNode, Side, Source, Span, SyntaxKind};
 use typst::text::TextItem;
 use typst_layout::PagedDocument;
 
+use crate::aside::Asides;
 use crate::equation::equation_at;
+use crate::footnote_caret::footnote_carets;
 use crate::glyphs::Indexes;
 use crate::line_caret;
 use crate::math_caret::math_carets;
@@ -81,6 +83,11 @@ pub(crate) fn carets_here(
         if !found.is_empty() {
             return found;
         }
+    }
+    // By a footnote's marks, which have no place in the source of their own.
+    let found = footnote_carets(document, source, cursor);
+    if !found.is_empty() {
+        return found;
     }
     let root = LinkedNode::new(source.root());
     let leaves: Vec<LinkedNode> = [Side::After, Side::Before]
@@ -241,6 +248,8 @@ struct Hit {
     target: usize,
     rank: u8,
     caret: Caret,
+    /// In a page header or footer or an outline's entry: a copy of the main text's.
+    aside: bool,
 }
 
 enum Order {
@@ -248,7 +257,8 @@ enum Order {
     NearestFirst,
 }
 
-/// The carets of the best hits: every place the best target and rank show.
+/// The carets of the best hits: every place the best target and rank show in the main text, or
+/// else in its copies (a running header, an outline).
 fn best(mut hits: Vec<Hit>, order: Order) -> Vec<Caret> {
     let key = |hit: &Hit| match order {
         Order::RankFirst => (usize::from(u8::MAX - hit.rank), hit.target),
@@ -258,6 +268,9 @@ fn best(mut hits: Vec<Hit>, order: Order) -> Vec<Caret> {
         return Vec::new();
     };
     hits.retain(|hit| key(hit) == top);
+    if hits.iter().any(|hit| !hit.aside) {
+        hits.retain(|hit| !hit.aside);
+    }
     hits.truncate(MAX_CARETS);
     hits.into_iter().map(|hit| hit.caret).collect()
 }
@@ -275,6 +288,7 @@ fn find(document: &PagedDocument, targets: &[Target], cache: Option<&Indexes>) -
         by_span,
         hits: Vec::new(),
         page: 0,
+        asides: Asides::default(),
     };
     let pages: Vec<usize> = match cache {
         Some(cache) => cache.pages(document).of(search.by_span.keys().copied()),
@@ -282,6 +296,7 @@ fn find(document: &PagedDocument, targets: &[Target], cache: Option<&Indexes>) -
     };
     for page in pages {
         search.page = page;
+        search.asides.clear();
         let frame = &document.pages()[page].frame;
         search.frame(frame, Transform::identity());
     }
@@ -293,6 +308,7 @@ struct Search<'a> {
     by_span: HashMap<Span, Vec<usize>>,
     hits: Vec<Hit>,
     page: usize,
+    asides: Asides,
 }
 
 impl Search<'_> {
@@ -306,6 +322,7 @@ impl Search<'_> {
                     self.frame(&group.frame, inner);
                 }
                 FrameItem::Text(text) => self.text(text, *pos, transform),
+                FrameItem::Tag(tag) => self.asides.tag(tag),
                 _ => {}
             }
         }
@@ -332,6 +349,7 @@ impl Search<'_> {
                             target: target_index,
                             rank,
                             caret,
+                            aside: self.asides.active(),
                         });
                     }
                 }

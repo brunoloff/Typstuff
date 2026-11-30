@@ -93,8 +93,7 @@ AppCase {
         const log = AppTest.git(folder + "/../remote.git", ["log", "--format=%an|%cn|%B", "main"])
         verify(log.indexOf("Pushed-with: PeerType") >= 0, "CM-05: marked as pushed with PeerType: " + log)
         verify(log.indexOf("Tester|") >= 0, "authored by me: " + log)
-        const pushed = AppTest.git(folder + "/../remote.git", ["show", "main:main.typ"])
-        verify(pushed.indexOf("= Project pushed") >= 0, "the remote has the edit: " + pushed)
+        verify(remoteMain().indexOf("= Project pushed") >= 0, "the remote has the edit")
         Workspace.history.refresh()
         tryVerify(() => Workspace.history.groups.length > 0, 5000)
         const first = Workspace.history.groups[0].commits[0]
@@ -103,14 +102,18 @@ AppCase {
         tryVerify(() => Workspace.history.selected.files !== undefined, 5000, JSON.stringify(Workspace.history.selected))
         verify(Workspace.history.selected.files.some(f => f.path === "main.typ"), "the commit shows main.typ")
     }
-    // A second commit, pushed, for the history to show (once per run).
+    // An edit, pushed, for the history to show (once per run; closing the project may have
+    // pushed other commits already, so it looks for the edit itself on the remote).
+    function remoteMain() {
+        return AppTest.git(folder + "/../remote.git", ["show", "main:main.typ"])
+    }
     function pushOnce() {
-        if (AppTest.git(folder, ["rev-list", "--count", "HEAD"]).trim() !== "1")
+        if (remoteMain().indexOf("= Project pushed") >= 0)
             return
         place(after("= Project"))
         type(" pushed")
         Workspace.saveAndPush()
-        tryVerify(() => AppTest.git(folder, ["rev-list", "--count", "HEAD"]).trim() !== "1", 20000,
+        tryVerify(() => remoteMain().indexOf("= Project pushed") >= 0, 20000,
                   "pushed: " + Workspace.scribe.statusText)
     }
     // HI-02, HI-03
@@ -224,6 +227,35 @@ AppCase {
         verify(Workspace.removeFile("loose.typ"))
         Workspace.dismissMessage()
     }
+    // PR-25: a project opens where it was left: the file and the cursor in it.
+    function test_reopening_goes_back_where_it_was_left() {
+        openFile("chapter/one.typ")
+        toSource()
+        editor.setCursor(8)
+        win.rememberPlace()
+        verify(Workspace.openFolder(folder), Workspace.message)
+        tryCompare(editor, "path", "chapter/one.typ")
+        tryCompare(editor, "cursorPosition", 8)
+        openFile("main.typ") // as the other tests expect it
+        toSource()
+        win.rememberPlace()
+    }
+    // PR-26: closing the project goes back to the welcome screen, its place kept.
+    function test_closing_goes_back_to_the_welcome_screen() {
+        openFile("chapter/one.typ")
+        toSource()
+        editor.setCursor(5)
+        win.menuAction("close")
+        verify(!Workspace.isOpen)
+        compare(Workspace.files.length, 0)
+        tryCompare(Workspace.carets.carets, "length", 0) // cleared on the next turn of the event loop
+        verify(Workspace.openFolder(folder), Workspace.message)
+        tryCompare(editor, "path", "chapter/one.typ")
+        tryCompare(editor, "cursorPosition", 5)
+        openFile("main.typ") // as the other tests expect it
+        toSource()
+        win.rememberPlace()
+    }
     // PR-07: cloning a repository (here the project's own remote) opens the clone.
     function test_clone_opens_the_clone() {
         const into = AppTest.makeProject({}) + "/clone"
@@ -233,5 +265,24 @@ AppCase {
         verify(Workspace.files.indexOf("main.typ") >= 0)
         verify(Workspace.openFolder(folder), "back")
         tryCompare(editor, "path", "main.typ")
+    }
+    // CM-06, CM-07: hovering the save icon opens the popover with its steps; leaving closes it,
+    // unless it was clicked.
+    function test_save_popover_opens_on_hover() {
+        const icon = findChild(win, "saveIcon")
+        const popover = findChild(win, "pushPopover")
+        verify(icon !== null && popover !== null)
+        mouseMove(icon, icon.width / 2, icon.height / 2)
+        tryVerify(() => popover.opened, 3000, "hovering opens it")
+        verify(!popover.pinned)
+        compare(popover.look.title, icon.look.title, "it says what the icon says")
+        mouseMove(win.contentItem, 10, win.height - 10)
+        tryVerify(() => !popover.opened, 3000, "leaving closes it")
+        mouseClick(icon)
+        tryVerify(() => popover.opened && popover.pinned, 3000, "clicking keeps it open")
+        mouseMove(win.contentItem, 10, win.height - 10)
+        wait(700)
+        verify(popover.opened, "still open after the pointer left")
+        popover.close()
     }
 }

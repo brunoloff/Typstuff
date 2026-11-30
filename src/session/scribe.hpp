@@ -48,6 +48,10 @@ class Scribe : public QObject {
     Q_PROPERTY(QString autosavedAt READ autosavedAt NOTIFY statusChanged)
     Q_PROPERTY(int conflictCount READ conflictCount NOTIFY statusChanged)
     Q_PROPERTY(QString remoteNote READ remoteNote NOTIFY remoteNoteChanged)
+    // Whether the repository has a remote to push to: without one, committed is as far as it goes.
+    Q_PROPERTY(bool hasRemote READ hasRemote NOTIFY statusChanged)
+    // What the last commit could not do, though it succeeded (a submodule committed here only).
+    Q_PROPERTY(QString notice READ notice NOTIFY statusChanged)
 
   public:
     Scribe(project::Project &project, LiveSession &session, QObject *parent = nullptr);
@@ -56,6 +60,9 @@ class Scribe : public QObject {
     void setIntervals(std::chrono::milliseconds autosave, std::chrono::milliseconds quiet);
     // Starts over for a newly opened project.
     void reset();
+    // Files that go into each commit besides the document's (the AI history, when shared):
+    // path -> text, as they are at the time.
+    void setExtraFiles(std::function<doc::Texts()> extra) { extraFiles_ = std::move(extra); }
 
     [[nodiscard]] bool isScribe() const;
     [[nodiscard]] std::optional<QByteArray> scribeDevice() const;
@@ -71,6 +78,8 @@ class Scribe : public QObject {
     [[nodiscard]] QString autosavedAt() const { return autosavedAt_; }
     [[nodiscard]] int conflictCount() const { return conflictCount_; }
     [[nodiscard]] QString remoteNote() const { return remoteNote_; }
+    [[nodiscard]] bool hasRemote() const { return hasRemote_; }
+    [[nodiscard]] QString notice() const { return notice_; }
 
     // Save & push (Ctrl+S): squashes now if this device is the scribe, else asks the scribe.
     // Messages are by author ("Name <email>"); authors without one get a default message.
@@ -97,7 +106,13 @@ class Scribe : public QObject {
         doc::Texts ours;        // the session's text as committed, before merging
         doc::Texts mergedTexts; // the merge's text
         QString error;
+        QStringList notes; // committed but not pushed, and why
     };
+    // On a worker thread: the submodules' commits, then the project's (one per stage), pushed,
+    // merged with the remote when it moved on.
+    static Squashed pushStages(project::Target target, const QString &folder,
+                               const std::vector<doc::Stage> &stages,
+                               const std::map<QString, QString> &messages, const QString &label);
     void edited();
     void autosave();
     void squash();
@@ -131,6 +146,13 @@ class Scribe : public QObject {
     bool failed_{false};
     int conflictCount_{0};
     QString remoteNote_;
+    bool hasRemote_{false};
+    QString notice_;
+    std::function<doc::Texts()> extraFiles_;
+    // The texts at since_, for the status: metadata written since (the base commit, on opening
+    // and after each commit) is not an edit. Rendered again when since_ changes.
+    doc::Snapshot sinceRendered_;
+    doc::Texts sinceTexts_;
 };
 
 // Runs work on a pool thread and done with its result back on this object's thread, unless

@@ -5,7 +5,7 @@ use std::ffi::CStr;
 use peertype_typst::calls::{calls_at, set_rules, spacers};
 use peertype_typst::ffi::{pt_inspect, pt_inspect_set_rules, pt_string_free};
 use peertype_typst::inspect::inspect;
-use peertype_typst::params::params;
+use peertype_typst::params::{params, summary};
 use typst::syntax::Source;
 
 fn part<'a>(text: &'a str, range: &std::ops::Range<usize>) -> &'a str {
@@ -83,6 +83,45 @@ fn parameters_come_from_typst() {
     assert!(cell.iter().any(|p| p.name == "colspan"));
     assert!(params("nonsense").is_none());
     assert!(params("text").unwrap().iter().any(|p| p.name == "fill"));
+}
+
+#[test]
+fn documentation_comes_as_plain_text() {
+    assert_eq!(
+        summary("image").as_deref(),
+        Some("A raster or vector graphic.")
+    );
+    assert!(summary("nonsense").is_none());
+    let image = params("image").unwrap();
+    let source = image.iter().find(|p| p.name == "source").unwrap();
+    // "@image.format[formats]" in Typst's docs reads as "formats".
+    assert!(
+        source.about.contains("supported formats"),
+        "{}",
+        source.about
+    );
+    assert!(
+        !source.about.contains('@') && !source.about.contains('['),
+        "{}",
+        source.about
+    );
+    let fit = image.iter().find(|p| p.name == "fit").unwrap();
+    assert!(
+        fit.about.starts_with("How the image should adjust itself"),
+        "{}",
+        fit.about
+    );
+    assert!(
+        !fit.about.contains('`') && !fit.about.contains('\n'),
+        "{}",
+        fit.about
+    );
+    let format = image.iter().find(|p| p.name == "format").unwrap();
+    assert!(
+        !format.about.contains('{') && !format.about.contains("@image"),
+        "{}",
+        format.about
+    );
 }
 
 #[test]

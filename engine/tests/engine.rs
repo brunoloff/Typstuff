@@ -100,8 +100,9 @@ fn images_come_from_binary_files() {
     let mut project = project("#image(\"pic.png\", width: 2cm)");
     let compiled_without = compiled(&mut project);
     assert!(
-        compiled_without.document.is_none(),
-        "the image is missing at first"
+        compiled_without.diagnostics.iter().any(|d| d.is_error)
+            && !compiled_without.marked.is_empty(),
+        "the image is missing at first (shown as code)"
     );
 
     project
@@ -153,8 +154,9 @@ fn packages_come_from_the_cache_folder() {
 
     let compiled_without = compiled(&mut project(main));
     assert!(
-        compiled_without.document.is_none(),
-        "no cache folder, no packages"
+        compiled_without.diagnostics.iter().any(|d| d.is_error)
+            && !compiled_without.marked.is_empty(),
+        "no cache folder, no packages (shown as code)"
     );
     std::fs::remove_dir_all(dir).unwrap();
 }

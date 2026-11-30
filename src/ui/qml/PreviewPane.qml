@@ -14,6 +14,31 @@ Rectangle {
     // Ctrl+plus, Ctrl+minus and Ctrl+wheel with the pages active, and the buttons under them.
     function zoomBy(steps) { zoom = Math.max(0.25, Math.min(4, zoom * Math.pow(1.1, steps))) }
     readonly property real fitWidth: Math.max(100, pages.width - 48)
+    // One page at a time (View → Single page, for slides): each fitted to the view, centred,
+    // the wheel and PgUp/PgDn stepping a page, the cursor moving to another page showing it.
+    readonly property bool single: Workspace.settings.singlePage
+    readonly property real fitHeight: Math.max(100, pages.height - 32)
+    property int shownPage: 0
+    function showPage(index) {
+        if (pages.count === 0)
+            return
+        shownPage = Math.max(0, Math.min(index, pages.count - 1))
+        pages.positionViewAtIndex(shownPage, ListView.Center)
+    }
+    // A page on, or back, with the cursor on its first text.
+    function stepPage(direction) {
+        const before = shownPage
+        showPage(shownPage + direction)
+        if (shownPage === before)
+            return
+        const found = Workspace.carets.positionAt(shownPage, 0, 0)
+        if (found.path === editor.path)
+            editor.moveCursor(found.position, false)
+    }
+    // Into one page at a time: the cursor's page (else the one in the middle of the view).
+    onSingleChanged: Qt.callLater(() => showPage(myCarets.length > 0 ? nearestCaret(myCarets).page
+                                                 : Math.max(0, pages.indexAt(pages.width / 2, pages.contentY + pages.height / 2))))
+    onZoomChanged: if (single) Qt.callLater(() => showPage(shownPage))
     readonly property var myCarets: Workspace.carets.carets.filter(c => c.mine)
 
     required property var editor // EditorPane, for the source lens
@@ -55,6 +80,8 @@ Rectangle {
     }
     // Whether a caret is in view, at least margin pixels from the edges.
     function inView(caret, margin) {
+        if (single)
+            return caret.page === shownPage
         const item = pages.itemAtIndex(caret.page)
         if (!item)
             return false
@@ -65,6 +92,11 @@ Rectangle {
     // Scrolls a caret into view: a third of the way down ("third"), or just inside the edge it
     // went past ("edge", as the cursor moves along the pages).
     function scrollTo(caret, how) {
+        if (single) {
+            if (caret.page !== shownPage || how === "third")
+                showPage(caret.page)
+            return
+        }
         let item = pages.itemAtIndex(caret.page)
         if (!item) {
             pages.positionViewAtIndex(caret.page, ListView.Beginning)
@@ -91,6 +123,10 @@ Rectangle {
     // PgUp and PgDown on the pages: the view a screen up or down, and the cursor with it to the
     // text at the same place in the view.
     function screenStep(direction, select) {
+        if (single) {
+            stepPage(direction)
+            return
+        }
         if (myCarets.length === 0)
             return
         const c = nearestCaret(myCarets)
@@ -121,7 +157,7 @@ Rectangle {
             return
         const target = nearestCaret(mine)
         const at = target.page + ":" + target.top + ":" + target.x
-        if (at === followedAt)
+        if (at === followedAt && !(single && target.page !== shownPage)) // one page: on its page
             return
         followedAt = at
         scrollTo(target, "edge")
@@ -201,12 +237,16 @@ Rectangle {
         anchors.topMargin: pastBanner.height
         anchors.bottomMargin: 40
         clip: true
-        spacing: 16
-        topMargin: 16
-        bottomMargin: 16
+        // One page at a time: the others a screen away, out of sight.
+        spacing: preview.single ? height : 16
+        interactive: !preview.single
+        // One page at a time: room to centre the first and the last as the others (the list
+        // cannot go past its ends), so that every page shows in the same place.
+        topMargin: preview.single ? height / 2 : 16
+        bottomMargin: preview.single ? height / 2 : 16
         model: Workspace.pages
         cacheBuffer: 2000
-        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.vertical: ScrollBar { policy: preview.single ? ScrollBar.AlwaysOff : ScrollBar.AsNeeded }
 
         // Which pages are on screen, so that they are drawn before those kept around them.
         function pageAt(y, step) {
@@ -225,7 +265,11 @@ Rectangle {
             Workspace.showingPages(first < 0 ? 0 : first, last < 0 ? count - 1 : last)
         }
         onContentYChanged: reportShown()
-        onHeightChanged: reportShown()
+        onHeightChanged: {
+            reportShown()
+            if (preview.single)
+                Qt.callLater(() => preview.showPage(preview.shownPage))
+        }
         onCountChanged: reportShown()
 
         delegate: Item {
@@ -234,7 +278,8 @@ Rectangle {
             required property real widthPt
             required property real heightPt
             required property string pageKey
-            readonly property real pageScale: preview.fitWidth * preview.zoom / widthPt
+            readonly property real pageScale: (preview.single ? Math.min(preview.fitWidth / widthPt, preview.fitHeight / heightPt)
+                                                              : preview.fitWidth / widthPt) * preview.zoom
             property alias sheetItem: sheet
             // The space opened under display math for the source lens.
             readonly property real cutPx: lens.cutPt * pageScale + 4
@@ -319,6 +364,19 @@ Rectangle {
                         current: cards.isOpen && cards.call !== null && cards.call.range.start === modelData.start
                     }
                 }
+                PageErrors {
+                    anchors.fill: parent
+                    pageIndex: page.index
+                    pageScale: page.pageScale
+                    cursorPath: preview.editor.path
+                    cursor: preview.editor.cursorPosition
+                    pageActive: preview.side === "page"
+                    quiet: preview.editor.cardsQuiet
+                    completionsOpen: preview.editor.completionsOpen
+                    cutPx: page.cutPx
+                    gap: page.gap
+                    visible: Workspace.previewing === ""
+                }
                 PageCursors {
                     id: carets
                     anchors.fill: parent
@@ -367,6 +425,8 @@ Rectangle {
             preview.sideRequested(control ? "source" : "page")
         }
         onZoomed: steps => preview.zoomBy(steps)
+        single: preview.single
+        onPageStep: direction => preview.stepPage(direction)
         onUnitClicked: (path, position, unit) => {
             preview.selectUnitInSource(path, position, unit)
             preview.sideRequested("page")

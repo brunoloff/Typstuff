@@ -22,7 +22,9 @@ inline constexpr int minSupportedProtocol = 1;
 struct Hello {
     int protocol{protocolVersion};
     int minProtocol{minSupportedProtocol};
-    QByteArray base; // the commit the sender's text is based on (hex), empty if none
+    // The commit the sender's text is based on (hex), empty if none, then its submodules' state
+    // when it opened the project ("|common@<commit>"), if it has any: Project::sessionKey.
+    QByteArray base;
     QString name;
     QString email;
     int color{0};

@@ -43,6 +43,7 @@ class IdSet {
 struct Snapshot {
     StateVector state;
     IdSet deleted;
+    bool operator==(const Snapshot &) const = default;
 };
 
 // Yrs's v1 encodings (variable-length unsigned integers throughout). Decoding returns nullopt

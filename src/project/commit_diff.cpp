@@ -43,6 +43,22 @@ std::vector<QByteArray> changedTexts(const git::TreeFiles &old, const git::TreeF
     return ids;
 }
 
+bool isGitlink(git::TreeFiles::const_iterator at, const git::TreeFiles &files) {
+    return at != files.end() && at->second.mode == QStringLiteral("160000");
+}
+
+// A submodule's pointer added, removed or moved; nullopt if it stayed.
+std::optional<FileDiff> gitlinkDiff(const QString &path, git::TreeFiles::const_iterator a,
+                                    const git::TreeFiles &old, git::TreeFiles::const_iterator b,
+                                    const git::TreeFiles &now) {
+    if (a != old.end() && b != now.end() && a->second.blob == b->second.blob)
+        return std::nullopt;
+    const auto change = a == old.end()   ? FileDiff::Change::Added
+                        : b == now.end() ? FileDiff::Change::Removed
+                                         : FileDiff::Change::Modified;
+    return FileDiff{path, {}, 0, 0, change, -1, true};
+}
+
 } // namespace
 
 std::vector<FileDiff> commitDiff(const git::Repository &repository, const QString &prefix,
@@ -62,7 +78,10 @@ std::vector<FileDiff> commitDiff(const git::Repository &repository, const QStrin
     std::vector<FileDiff> diffs;
     for (const QString &path : paths) {
         const auto a = old.find(path), b = now.find(path);
-        if (a == old.end())
+        if (isGitlink(a, old) || isGitlink(b, now)) {
+            if (auto diff = gitlinkDiff(path, a, old, b, now))
+                diffs.push_back(*diff);
+        } else if (a == old.end())
             diffs.push_back(bySize(path, FileDiff::Change::Added, b->second));
         else if (b == now.end())
             diffs.push_back(bySize(path, FileDiff::Change::Removed, a->second));

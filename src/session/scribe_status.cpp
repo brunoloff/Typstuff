@@ -20,11 +20,17 @@ QString Scribe::sessionLabel() const {
 
 void Scribe::refreshStatus() {
     int conflicts = 0;
-    for (const auto &[path, text] : project_.doc().texts())
+    const doc::Texts texts = project_.doc().texts();
+    for (const auto &[path, text] : texts)
         conflicts += static_cast<int>(text::findConflicts(text).size());
+    if (!(sinceRendered_ == since_)) {
+        sinceTexts_ = doc::textsAtSnapshot(project_.doc(), since_);
+        sinceRendered_ = since_;
+    }
     unpushedAuthors_.clear();
-    for (const doc::Author &author : doc::changedAuthors(project_.doc(), since_))
-        unpushedAuthors_ << author.name;
+    if (texts != sinceTexts_) // else only metadata changed
+        for (const doc::Author &author : doc::changedAuthors(project_.doc(), since_))
+            unpushedAuthors_ << author.name;
     conflictCount_ = conflicts;
     if (!target()) {
         status_ = QStringLiteral("local");
@@ -45,8 +51,8 @@ void Scribe::refreshStatus() {
                                              : QStringLiteral("Autosaved ") + autosavedAt_;
     } else {
         status_ = QStringLiteral("pushed");
-        statusText_ = lastPushedAt_.isEmpty() ? QStringLiteral("Up to date")
-                                              : QStringLiteral("Pushed ") + lastPushedAt_;
+        const QString done = hasRemote_ ? QStringLiteral("Pushed ") : QStringLiteral("Committed ");
+        statusText_ = lastPushedAt_.isEmpty() ? QStringLiteral("Up to date") : done + lastPushedAt_;
     }
     emit statusChanged();
 }

@@ -33,6 +33,19 @@ Rectangle {
     signal screenMove(int direction, bool select)
     // The text changed (by anyone).
     signal contentChanged()
+    // Go to definition (Ctrl+click, F12) and to a label's references (F8): Main jumps.
+    signal definitionChosen(var definition)
+    signal referenceChosen(string path, int position)
+    function flashAt(position) { nav.flash(position) }
+    function showToast(text) { toast.text = text; toast.shown = true; toastTimer.restart() }
+    readonly property alias navigation: nav
+    readonly property alias errorMarks: errorMarks
+    // One thing at a time by the cursor: while completions are open, nothing else; and the
+    // errors the cursor is on wait for a pause in typing (a name half typed is an error).
+    readonly property bool typing: typingPause.running
+    readonly property bool completionsOpen: completions.visible
+    readonly property bool cardsQuiet: !typing && !completions.visible
+    Timer { id: typingPause; interval: 1000 }
 
     function textRange(from, to) { return area.getText(Math.max(0, from), Math.min(to, area.length)) }
     function replaceRange(from, to, text) { binding.replaceRange(from, to, text) }
@@ -42,6 +55,12 @@ Rectangle {
     readonly property int length: area.length
     // Selects from anchor to the cursor at position (which may come first).
     function select(anchor, position) { area.select(anchor, position) }
+    // The text cursor's rectangle in another item's coordinates: {x, y, height}.
+    function cursorRectIn(item) {
+        const r = area.cursorRectangle
+        const point = area.mapToItem(item, r.x, r.y)
+        return { x: point.x, y: point.y, height: r.height }
+    }
     function setCursor(position) { area.cursorPosition = Math.max(0, Math.min(position, area.length)) }
     function moveCursor(position, select) {
         if (select)
@@ -203,6 +222,23 @@ Rectangle {
         onStylesFound: found => pane.styles = found
     }
 
+    // Open completions after an edit or a move (once both the text and the cursor have changed):
+    // a name typed on from where they apply narrows them; anything else closes them.
+    function followCompletions() {
+        if (!completions.visible || area.cursorPosition === completions.askedAt)
+            return
+        const typed = area.cursorPosition >= completions.from
+                      ? area.getText(completions.from, area.cursorPosition) : null
+        // A name goes on while it is a name; in a string (a font, a path), up to its end.
+        const inString = area.getText(completions.from, completions.from + 1) === "\""
+                         || completions.from > 0 && area.getText(completions.from - 1, completions.from) === "\""
+        const goesOn = typed !== null && (inString ? /^"?[^"\n]*$/.test(typed) : /^[A-Za-z0-9_.\-\u00C0-\uFFFF]*$/.test(typed))
+        if (goesOn && completions.narrow(typed))
+            completions.askedAt = area.cursorPosition
+        else
+            completions.close()
+    }
+
     // The cursor and the selection's other end, for the preview and the session.
     function reportCursor() {
         Workspace.carets.setCursor(binding.path, area.cursorPosition,
@@ -212,14 +248,21 @@ Rectangle {
     Connections {
         target: Workspace
         function onCompletionsReady(path, position, from, items) {
-            if (path !== binding.path || position !== area.cursorPosition)
+            // Typing may have gone on while Typst looked (#out typed fast after #): still a name
+            // (or a string's text), the completions are for it, narrowed.
+            const cursor = area.cursorPosition
+            if (path !== binding.path || cursor < position)
                 return
-            const shown = completions.matching(items, area.getText(from, position))
+            const since = area.getText(position, cursor)
+            if (cursor > position && !/^[A-Za-z0-9_.\-\u00C0-\uFFFF ]*$/.test(since))
+                return
+            const shown = completions.matching(items, area.getText(from, cursor))
             if (shown.length === 0)
                 return
             completions.from = from
+            completions.allItems = items
             completions.items = shown
-            completions.askedAt = position
+            completions.askedAt = cursor
             completions.open()
         }
     }
@@ -253,7 +296,14 @@ Rectangle {
                 font: area.font
                 currentLine: binding.lineColumn(area.cursorPosition).line
                 lineColors: Workspace.settings.authorMargin ? binding.lineColors.map(i => i >= 0 ? Theme.personColor(i) : "") : []
+                errorLines: errorMarks.errorLines
+                warningLines: errorMarks.warningLines
                 FontMetrics { id: fontMetrics; font: area.font }
+                // Over a line's mark (or number): its errors' card.
+                HoverHandler {
+                    onPointChanged: errorMarks.gutterLine = errorMarks.lineAt(point.position.y + flick.contentY)
+                    onHoveredChanged: if (!hovered) errorMarks.gutterLine = -1
+                }
             }
 
             ScrollView {
@@ -285,12 +335,27 @@ Rectangle {
                     placeholderText: binding.path === "" ? "Choose a file on the left." : ""
                     placeholderTextColor: Theme.faint
 
+                    Keys.onReleased: event => { if (event.key === Qt.Key_Control) nav.hover(null, false) }
                     Keys.onPressed: event => {
+                        if (event.key === Qt.Key_Control)
+                            nav.hover(null, true)
+                        if (event.key === Qt.Key_F12) {
+                            nav.goFromCursor()
+                            event.accepted = true
+                            return
+                        }
+                        if (event.key === Qt.Key_F8 && nav.references.step((event.modifiers & Qt.ShiftModifier) ? -1 : 1)) {
+                            event.accepted = true
+                            return
+                        }
                         if (completions.visible) {
                             if (event.key === Qt.Key_Down) { completions.move(1); event.accepted = true }
                             else if (event.key === Qt.Key_Up) { completions.move(-1); event.accepted = true }
                             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Tab) { completions.apply(); event.accepted = true }
                             else if (event.key === Qt.Key_Escape) { completions.close(); event.accepted = true }
+                        } else if (event.key === Qt.Key_Escape && params.opened) {
+                            params.dismiss()
+                            event.accepted = true
                         } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                                    && (event.modifiers & Qt.ControlModifier)) {
                             pane.toggleSideRequested()
@@ -304,7 +369,12 @@ Rectangle {
                             event.accepted = true
                         }
                     }
-                    onPressed: event => pane.sideRequested((event.modifiers & Qt.ControlModifier) ? "page" : "source")
+                    // Ctrl+click: to a definition when on one (underlined), else to the pages.
+                    onPressed: event => {
+                        const ctrl = (event.modifiers & Qt.ControlModifier) !== 0
+                        if (!(ctrl && nav.clicked(event.x, event.y)))
+                            pane.sideRequested(ctrl ? "page" : "source")
+                    }
                     // The cursor blinks only while this is the active side.
                     cursorDelegate: Item {
                         width: 2
@@ -348,20 +418,26 @@ Rectangle {
                             }
                         }
                     }
-                    onCursorPositionChanged: { pane.reportCursor(); stylesTimer.restart() }
+                    onCursorPositionChanged: {
+                        pane.reportCursor()
+                        stylesTimer.restart()
+                        Qt.callLater(pane.followCompletions)
+                    }
                     onSelectionStartChanged: pane.reportCursor()
                     onSelectionEndChanged: pane.reportCursor()
                     onTextChanged: {
                         pane.contentChanged()
                         stylesTimer.restart()
+                        if (activeFocus)
+                            typingPause.restart()
                     }
-                    // Typing (not the colouring's formatting passes, which also count as text
-                    // changes) closes completions, and a "#" asks for them. The length can change
-                    // a little after an edit made here (a toolbar insert asking for completions):
-                    // that does not close them while the cursor is where they were asked for.
+                    // Typing a name (not the colouring's formatting passes, which also count as
+                    // text changes) narrows completions; anything else closes them, and a "#"
+                    // asks for them. The length can change a little after an edit made here (a
+                    // toolbar insert asking for completions): that keeps them while the cursor is
+                    // where they were asked for.
                     onLengthChanged: {
-                        if (completions.visible && cursorPosition !== completions.askedAt)
-                            completions.close()
+                        Qt.callLater(pane.followCompletions)
                         // Asked once the edit has reached the compiler (it hears of it after
                         // this), else the completions are for the text without the "#".
                         if (activeFocus && cursorPosition > 0 && getText(cursorPosition - 1, cursorPosition) === "#") {
@@ -371,6 +447,27 @@ Rectangle {
                     }
 
                     RemoteCursors { anchors.fill: parent; editor: area; path: binding.path }
+                    SourceErrors {
+                        id: errorMarks
+                        anchors.fill: parent
+                        area: area
+                        path: binding.path
+                        active: pane.side === "source" && area.activeFocus
+                        mouse: nav.mouse
+                        quiet: pane.cardsQuiet
+                        completionsOpen: completions.visible
+                    }
+                    SourceNavigation {
+                        id: nav
+                        anchors.fill: parent
+                        area: area
+                        source: binding
+                        active: pane.side === "source" && area.activeFocus
+                        completionsOpen: completions.visible
+                        onDefinitionChosen: definition => pane.definitionChosen(definition)
+                        onReferenceChosen: (path, position) => pane.referenceChosen(path, position)
+                        onNotFound: what => pane.showToast(what)
+                    }
                     // The right button: the edit menu (Cut, Copy, Paste, Select all).
                     TapHandler {
                         acceptedButtons: Qt.RightButton
@@ -419,6 +516,30 @@ Rectangle {
         }
     }
     readonly property Flickable flick: scroll.contentItem as Flickable
+    // Each file's cursor and scroll, for going back to it.
+    readonly property FilePlaces places: FilePlaces { area: area; flick: pane.flick; path: binding.path; source: binding }
+
+    // A word along the bottom after a jump: where it came from, how to go back.
+    Rectangle {
+        id: toast
+        property alias text: toastText.text
+        property bool shown: false
+        objectName: "toast"
+        visible: opacity > 0
+        opacity: shown ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 150 } }
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 40
+        width: toastText.implicitWidth + 24
+        height: 28
+        radius: Theme.radius
+        color: Theme.surface
+        border.width: 1
+        border.color: Theme.borderStrong
+        UiText { id: toastText; anchors.centerIn: parent; color: Theme.muted; font.pixelSize: Theme.small }
+        Timer { id: toastTimer; interval: 4000; onTriggered: toast.shown = false }
+    }
 
     Problems {
         id: problems
@@ -431,6 +552,7 @@ Rectangle {
     EditContextMenu { id: editMenu; editor: pane }
     readonly property alias contextMenu: editMenu // for the app's tests
     readonly property alias completionPopup: completions
+    readonly property alias paramCard: params
     readonly property alias problemsPopup: problems
 
     CompletionPopup {
@@ -438,6 +560,28 @@ Rectangle {
         x: area.cursorRectangle.x + area.leftPadding + gutter.width
         y: area.cursorRectangle.y + area.cursorRectangle.height + area.topPadding - flick.contentY
            + (binding.conflicts.length > 0 ? 36 : 0)
-        onApplied: (from, apply) => area.cursorPosition = binding.applyCompletion(from, area.cursorPosition, apply)
+        onApplied: (from, apply) => {
+            // A string's completion comes with its quotes: those already there are replaced.
+            let start = from
+            let end = area.cursorPosition
+            if (apply.startsWith("\"") && start > 0 && area.getText(start - 1, start) === "\"")
+                --start
+            if (apply.endsWith("\"") && apply.length > 1 && area.getText(end, end + 1) === "\"")
+                ++end
+            area.cursorPosition = binding.applyCompletion(start, end, apply)
+        }
+    }
+    // In a call's parentheses: its parameters, under the cursor (above it with no room below).
+    ParamCard {
+        id: params
+        area: area
+        source: binding
+        active: pane.side === "source" && area.activeFocus && !completions.visible && !nav.references.opened
+                && errorMarks.shown.length === 0
+        readonly property real lineTop: area.cursorRectangle.y + area.topPadding - flick.contentY
+                                        + (binding.conflicts.length > 0 ? 36 : 0)
+        readonly property real below: lineTop + area.cursorRectangle.height + 4
+        x: Math.max(4, Math.min(area.cursorRectangle.x + area.leftPadding + gutter.width - 12, pane.width - width - 8))
+        y: below + height <= pane.height - 8 ? below : Math.max(4, lineTop - height - 4)
     }
 }

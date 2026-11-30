@@ -1,0 +1,76 @@
+// Workspace: going to where things are defined, and finding the references to a label.
+#include "text/labels.hpp"
+#include "ui/workspace.hpp"
+
+#include <algorithm>
+
+namespace peertype::ui {
+
+void Workspace::findDefinition(const QString &path, int position) {
+    project_->compiler().withWorld(
+        [path, position](typst::World &world, const typst::Result *latest) {
+            return world.definition(latest, path, position);
+        },
+        [this, path, position](const std::optional<typst::Definition> &found) {
+            QVariantMap definition;
+            if (found)
+                definition = {{QStringLiteral("kind"), found->kind},
+                              {QStringLiteral("path"), found->path},
+                              {QStringLiteral("start"), static_cast<int>(found->start)},
+                              {QStringLiteral("end"), static_cast<int>(found->end)},
+                              {QStringLiteral("name"), found->name},
+                              {QStringLiteral("line"), lineOf(found->path, static_cast<int>(found->start))}};
+            emit definitionFound(path, position, definition);
+        });
+}
+
+namespace {
+
+// The line (from 1) a position is on, and that line's text, trimmed.
+std::pair<int, QString> lineAround(const QString &text, qsizetype position) {
+    const qsizetype start = text.lastIndexOf(QLatin1Char('\n'), position - 1) + 1;
+    qsizetype end = text.indexOf(QLatin1Char('\n'), position);
+    if (end < 0)
+        end = text.size();
+    const int line = static_cast<int>(text.left(position).count(QLatin1Char('\n'))) + 1;
+    return {line, text.mid(start, end - start).trimmed()};
+}
+
+} // namespace
+
+int Workspace::lineOf(const QString &path, int position) const {
+    const std::optional<QString> text = project_->doc().text(path);
+    if (!text || position < 0)
+        return 0;
+    return static_cast<int>(text->left(position).count(QLatin1Char('\n'))) + 1;
+}
+
+QVariantList Workspace::labelReferences(const QString &name) const {
+    QVariantList definitions;
+    QVariantList references;
+    for (const auto &[path, text] : project_->doc().texts()) {
+        if (!path.endsWith(QStringLiteral(".typ")))
+            continue;
+        for (const text::TextEdit &found : text::labelRenames(text, name, name)) {
+            const bool definition = found.start > 0 && text[found.start - 1] == QLatin1Char('<');
+            const auto [line, context] = lineAround(text, found.start);
+            (definition ? definitions : references)
+                .append(QVariantMap{{QStringLiteral("path"), path},
+                                    {QStringLiteral("position"), static_cast<int>(found.start - 1)},
+                                    {QStringLiteral("line"), line},
+                                    {QStringLiteral("context"), context},
+                                    {QStringLiteral("definition"), definition}});
+        }
+    }
+    // The label's own file first, in order, then the others by name.
+    const QString home = definitions.isEmpty() ? QString()
+                                               : definitions.front().toMap().value(QStringLiteral("path")).toString();
+    std::stable_sort(references.begin(), references.end(), [&home](const QVariant &a, const QVariant &b) {
+        const QString pa = a.toMap().value(QStringLiteral("path")).toString();
+        const QString pb = b.toMap().value(QStringLiteral("path")).toString();
+        return (pa != home) < (pb != home);
+    });
+    return definitions + references;
+}
+
+} // namespace peertype::ui

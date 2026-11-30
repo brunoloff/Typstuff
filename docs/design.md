@@ -210,6 +210,12 @@ Where the build differs from the plan, or stops short of it:
   each autosave, and on reopening the working tree's difference from the commit counts as its
   own edits. After a crash, edits others made that this device had not pushed would be
   attributed to it.
+- **Submodules** (a shared template in each book, say) are part of the session's text as of the
+  commit the project points them at, so peers edit them live; the session's key includes their
+  commits, so peers whose submodules differ (or are missing) are not synced. On save and push the
+  scribe commits their changes in the submodule's repository first (per author), pushes it, and
+  only then moves the project's gitlink; the project's trees never hold the submodule's files.
+  The live branch keeps only the project's own files.
 - **Only text files** go into commits. New binary files (images added while open) must be
   committed by hand.
 - **Undo** in the editor is Qt's own and also undoes changes peers made.

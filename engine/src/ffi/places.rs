@@ -6,6 +6,7 @@ use super::result::PtResult;
 use super::{catch, path_arg, query, status, str_arg, write_out};
 use crate::error::{Error, Result};
 use crate::glyphs::Sources;
+use crate::hit::Hit;
 use crate::{equation, hit, label_place, link, paths, selection};
 
 /// PtArea.
@@ -71,24 +72,26 @@ pub unsafe extern "C" fn pt_result_position_at(
     path: *mut *const c_char,
     position: *mut usize,
     exact: *mut c_int,
+    aside: *mut c_int,
 ) -> c_int {
     // SAFETY: passed on from the caller.
     let Some(result) = (unsafe { result.as_ref() }) else {
         return status(Err(Error::argument("result is null")));
     };
     status(catch(|| {
-        let (found, at, on_text) = position_at(result, page, x, y)?;
+        let (found, at, hit) = position_at(result, page, x, y)?;
         // SAFETY: the caller promises valid out pointers.
         unsafe {
             write_out(path, result.keep_path(found), "path")?;
             write_out(position, at, "position")?;
-            write_out(exact, c_int::from(on_text), "exact")
+            write_out(exact, c_int::from(hit.exact), "exact")?;
+            write_out(aside, c_int::from(hit.aside), "aside")
         }
     }))
 }
 
-/// The path, UTF-16 position and exactness of the text nearest a point.
-fn position_at(result: &PtResult, page: usize, x: f64, y: f64) -> Result<(String, usize, bool)> {
+/// The path and UTF-16 position of the text nearest a point, and the hit itself.
+fn position_at(result: &PtResult, page: usize, x: f64, y: f64) -> Result<(String, usize, Hit)> {
     let not_found = || Error::not_found("no source text on this page");
     let document = result.document()?;
     if !x.is_finite() || !y.is_finite() {
@@ -101,7 +104,7 @@ fn position_at(result: &PtResult, page: usize, x: f64, y: f64) -> Result<(String
         .lines()
         .byte_to_utf16(found.byte)
         .ok_or_else(not_found)?;
-    Ok((paths::display(found.file), at, found.exact))
+    Ok((paths::display(found.file), at, found))
 }
 
 /// # Safety

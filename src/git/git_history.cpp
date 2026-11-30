@@ -109,7 +109,9 @@ std::optional<QString> Repository::remoteUrl(const QString &remote) const {
 Repository Repository::clone(const QString &url, const QString &folder) {
     const QString parent = QFileInfo(folder).absolutePath();
     QDir().mkpath(parent);
-    Repository(parent).run({QStringLiteral("clone"), QStringLiteral("--quiet"), url, folder});
+    // With its submodules (a book's shared template, say), relative URLs resolved against url.
+    Repository(parent).run({QStringLiteral("clone"), QStringLiteral("--quiet"),
+                            QStringLiteral("--recurse-submodules"), url, folder});
     return Repository(QDir(folder).absolutePath());
 }
 

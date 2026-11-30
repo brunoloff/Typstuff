@@ -148,6 +148,23 @@ TEST(Settings, RecentsKeepTheNewestTen) {
     EXPECT_EQ(recents[1].path, QStringLiteral("/p11"));
 }
 
+TEST(Settings, EditingPlacesAreRememberedPerProject) {
+    QTemporaryDir folder;
+    EXPECT_FALSE(loadPlace(folder.path(), QStringLiteral("/p/a")));
+    saveMainFile(folder.path(), QStringLiteral("/p/a"), QStringLiteral("book.typ"));
+    savePlace(folder.path(), QStringLiteral("/p/a"),
+              {QStringLiteral("chapters/two.typ"), 120, QStringLiteral("page")});
+    savePlace(folder.path(), QStringLiteral("/p/b"), {QStringLiteral("main.typ"), 3, {}});
+    EXPECT_EQ(loadPlace(folder.path(), QStringLiteral("/p/a")),
+              (EditingPlace{QStringLiteral("chapters/two.typ"), 120, QStringLiteral("page")}));
+    EXPECT_EQ(loadPlace(folder.path(), QStringLiteral("/p/b"))->side, QStringLiteral("source"))
+        << "an unknown side is the source";
+    EXPECT_EQ(loadMainFile(folder.path(), QStringLiteral("/p/a")), QStringLiteral("book.typ"))
+        << "the main file is kept beside it";
+    savePlace(folder.path(), QStringLiteral("/p/c"), {QStringLiteral("x.typ"), -5, {}});
+    EXPECT_EQ(loadPlace(folder.path(), QStringLiteral("/p/c"))->position, 0);
+}
+
 TEST(Settings, MainFilesAreRememberedPerProject) {
     QTemporaryDir folder;
     EXPECT_EQ(loadMainFile(folder.path(), QStringLiteral("/p/a")), QString());

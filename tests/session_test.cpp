@@ -5,6 +5,7 @@
 #include "wait.hpp"
 
 #include <QCoreApplication>
+#include <QProcess>
 
 #include <opendht.h>
 #include <sodium.h>
@@ -209,6 +210,33 @@ TEST_F(SessionTest, TheScribeCommitsPerAuthorAndMergesWithTheRemote) {
         << ana.doc().text(QStringLiteral("main.typ"))->toStdString() << " / "
         << anaScribe.state().toStdString() << " / " << benScribe.state().toStdString();
     EXPECT_TRUE(remoteLog(remote, "%s").startsWith("Merge changes from origin/main"));
+}
+
+// Without a remote, Save & push commits on the branch, and the status says so.
+TEST_F(SessionTest, WithoutARemoteSavingCommitsAndSaysSo) {
+    commitFiles(clone, {{"main.typ", "Hello\n"}});
+    QProcess git;
+    git.start(QStringLiteral("git"), {QStringLiteral("-C"), clone, QStringLiteral("remote"),
+                                      QStringLiteral("remove"), QStringLiteral("origin")});
+    ASSERT_TRUE(git.waitForFinished() && git.exitCode() == 0);
+    project::Project ana(offline);
+    ana.open(clone, {keysFor('a').signingPublic, QStringLiteral("Ana"), QStringLiteral("a@x"), 1});
+    LiveSession session(ana, keysFor('a'));
+    Scribe scribe(ana, session);
+    EXPECT_FALSE(scribe.hasRemote());
+    // Opening writes the base into the document's metadata: not an edit to commit.
+    EXPECT_EQ(scribe.status(), QStringLiteral("pushed")) << scribe.statusText().toStdString();
+    const QByteArray before = *Repository(clone).resolve(QStringLiteral("main"));
+    ASSERT_TRUE(ana.edit(QStringLiteral("main.typ"), 0, 0, QStringLiteral("Ana. ")));
+    scribe.saveAndPush(std::map<QString, QString>{});
+    ASSERT_TRUE(waitUntil(
+        [&] { return Repository(clone).resolve(QStringLiteral("main")) != before; }, 10000))
+        << scribe.state().toStdString();
+    ASSERT_TRUE(waitUntil([&] { return scribe.status() == QStringLiteral("pushed"); }, 5000))
+        << scribe.status().toStdString() << " / " << scribe.state().toStdString() << " / "
+        << scribe.unpushedAuthors().join(QStringLiteral(",")).toStdString();
+    EXPECT_TRUE(scribe.statusText().startsWith(QStringLiteral("Committed ")))
+        << scribe.statusText().toStdString();
 }
 
 int main(int argc, char **argv) {

@@ -8,7 +8,7 @@ use typst::syntax::Source;
 use typst_layout::PagedDocument;
 use typst_pdf::PdfOptions;
 
-use super::{PtWorld, c_string, free, into_raw, path_arg, query, status, write_out};
+use super::{PtWorld, c_string, catch, free, into_raw, path_arg, query, status, write_out};
 use crate::compile::{self, Compiled, Diagnostic};
 use crate::error::{Error, Result};
 use crate::glyphs::Indexes;
@@ -45,6 +45,9 @@ pub struct PtResult {
     pub(crate) indexes: Indexes,
     /// The project's files the compile read, by path.
     used: Vec<String>,
+    /// For a document of the project with its errors shown as code: the UTF-16 insertions
+    /// (position in the real text, length) that made each file's copy.
+    marked: HashMap<String, Vec<(usize, usize)>>,
 }
 
 impl PtResult {
@@ -70,6 +73,7 @@ impl PtResult {
             sources: compiled.sources,
             indexes: Indexes::default(),
             used: compiled.used,
+            marked: compiled.marked,
         }
     }
 
@@ -126,6 +130,55 @@ pub unsafe extern "C" fn pt_result_uses(result: *const PtResult, path: *const c_
             Some(c_int::from(result.used.contains(&path)))
         })
     }
+}
+
+/// # Safety
+/// Pointers are null or valid, as in peertype_typst.h.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_result_source_text(
+    result: *const PtResult,
+    path: *const c_char,
+    text: *mut *const c_char,
+    len: *mut usize,
+) -> c_int {
+    // SAFETY: passed on from the caller.
+    let Some(result) = (unsafe { result.as_ref() }) else {
+        return status(Err(Error::argument("result is null")));
+    };
+    // SAFETY: passed on from the caller.
+    let path = unsafe { path_arg(path) };
+    status(catch(|| {
+        let path = paths::display(path?);
+        let source = result
+            .sources
+            .get(&path)
+            .ok_or_else(|| Error::not_found(path.clone()))?;
+        let bytes = source.text().as_bytes();
+        // SAFETY: the caller promises valid out pointers; the text lives as long as the result.
+        unsafe {
+            write_out(text, bytes.as_ptr().cast::<c_char>(), "text")?;
+            write_out(len, bytes.len(), "len")
+        }
+    }))
+}
+
+/// # Safety
+/// `result` is null or a live result.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_result_marked(result: *const PtResult) -> *mut c_char {
+    // SAFETY: passed on from the caller.
+    let Some(result) = (unsafe { result.as_ref() }) else {
+        return std::ptr::null_mut();
+    };
+    if result.marked.is_empty() {
+        return std::ptr::null_mut();
+    }
+    let json: serde_json::Map<String, serde_json::Value> = result
+        .marked
+        .iter()
+        .map(|(path, list)| (path.clone(), serde_json::json!(list)))
+        .collect();
+    c_string(&serde_json::Value::Object(json).to_string()).into_raw()
 }
 
 /// # Safety
@@ -363,6 +416,9 @@ pub unsafe extern "C" fn pt_result_pdf(
 
 /// Writes the PDF, or says why it could not be written.
 fn pdf(result: &PtResult) -> std::result::Result<Vec<u8>, String> {
+    if !result.marked.is_empty() {
+        return Err("The document has errors: fix them to export it".to_string());
+    }
     let document = result.document().map_err(|err| err.to_string())?;
     typst_pdf::pdf(document, &PdfOptions::default()).map_err(|errors| {
         let messages: Vec<&str> = errors.iter().map(|error| error.message.as_str()).collect();

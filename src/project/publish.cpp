@@ -1,6 +1,7 @@
 #include "project/publish.hpp"
 
 #include "project/folder_files.hpp"
+#include "project/submodules.hpp"
 
 #include <QDateTime>
 #include <QStringList>
@@ -67,11 +68,15 @@ git::TreeFiles textFiles(const Target &target, const doc::Texts &texts) {
     git::TreeFiles files = target.base.isEmpty()
                                ? git::TreeFiles()
                                : target.repository.files(target.base, target.prefix);
+    const std::vector<Submodule> submodules = submodulesIn(files);
     std::erase_if(files, [&](const auto &entry) {
         return target.baseTexts.contains(entry.first) || texts.contains(entry.first);
     });
     for (const auto &[path, text] : texts)
-        files[path] = {QStringLiteral("100644"), target.repository.writeBlob(text.toUtf8())};
+        if (!insideSubmodule(path, submodules))
+            files[path] = {QStringLiteral("100644"), target.repository.writeBlob(text.toUtf8())};
+    for (const auto &[path, commit] : target.gitlinks)
+        files[path] = {QStringLiteral("160000"), commit};
     return files;
 }
 
@@ -156,11 +161,16 @@ PublishOutcome publish(const Target &target, const QByteArray &tip) {
             if (remote != target.base && !repository.isAncestor(remote, tip))
                 return {PublishStatus::Diverged, remote};
         }
-        if (repository.push(target.remote, QString::fromLatin1(tip), target.branch) ==
-            git::PushResult::Pushed) {
+        const git::PushResult pushed =
+            repository.push(target.remote, QString::fromLatin1(tip), target.branch);
+        if (pushed == git::PushResult::Pushed) {
             repository.updateRef(trackingRef(target), tip);
             moveLocalBranch(target, tip);
             return {};
+        }
+        if (pushed == git::PushResult::CheckedOut) {
+            moveLocalBranch(target, tip);
+            return {PublishStatus::Pushed, {}, true};
         }
     }
     throw git::GitError(QStringLiteral("git push"), 1, QStringLiteral("the remote kept moving"));

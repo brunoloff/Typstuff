@@ -32,7 +32,8 @@ struct FileDiff {
     int added{0};
     int removed{0};
     Change change{Change::Modified};
-    qint64 bytes{-1}; // the file's size, for files shown by size; else -1
+    qint64 bytes{-1};      // the file's size, for files shown by size; else -1
+    bool submodule{false}; // a submodule's pointer (gitlink), added, moved or removed
 };
 // The files that differ between two sets of texts, in path order.
 [[nodiscard]] std::vector<FileDiff> diffTexts(const doc::Texts &before, const doc::Texts &after,

@@ -30,6 +30,8 @@ class Setup : public QObject {
             qFatal("No temporary folder for the app's data");
         qputenv("PEERTYPE_DATA_DIR", data_.path().toLocal8Bit());
         qputenv("PEERTYPE_NETWORK", "off");
+        // The AI assistant's relay is the app (this program is the tests, not it).
+        qputenv("PEERTYPE_MCP_RELAY", PEERTYPE_RELAY);
         qputenv("PEERTYPE_NAME", "Tester");
         qputenv("PEERTYPE_EMAIL", "tester@example.org");
         QQuickStyle::setStyle(QStringLiteral("Basic"));

@@ -39,7 +39,7 @@ Hello LiveSession::hello() const {
     const doc::ClientInfo &me = project_.me();
     return {protocolVersion,
             minSupportedProtocol,
-            project_.doc().base(),
+            project_.sessionKey(),
             me.name,
             me.email,
             project::personColor(me.name, me.email),
@@ -131,7 +131,7 @@ void LiveSession::received(const QByteArray &device, const QByteArray &bytes) {
 void LiveSession::handle(const QByteArray &device, PeerState &peer, const Message &message) {
     if (const auto *hello = std::get_if<Hello>(&message)) {
         peer.hello = *hello;
-        peer.compatible = protocolsOverlap(*hello) && hello->base == project_.doc().base();
+        peer.compatible = protocolsOverlap(*hello) && hello->base == project_.sessionKey();
         emit peopleChanged();
         emit statusChanged();
     } else if (const auto *status = std::get_if<RepoStatus>(&message)) {

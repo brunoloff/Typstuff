@@ -18,6 +18,31 @@ Row {
         ToolTip.delay: 500
         ToolTip.text: "Show the cursor on the pages (Ctrl+Enter)"
     }
+    // One page at a time: which, and back and on.
+    Rectangle { visible: bar.preview.single; width: 1; height: 16; color: Theme.border; anchors.verticalCenter: parent.verticalCenter }
+    PButton {
+        visible: bar.preview.single
+        variant: "ghost"; iconName: "chevronUp"; implicitWidth: 28
+        enabled: bar.preview.shownPage > 0
+        onClicked: bar.preview.stepPage(-1)
+        Accessible.name: "Previous page"
+    }
+    UiText {
+        objectName: "pageCounter"
+        visible: bar.preview.single
+        width: 56
+        horizontalAlignment: Text.AlignHCenter
+        anchors.verticalCenter: parent.verticalCenter
+        text: (bar.preview.shownPage + 1) + " / " + bar.preview.pageList.count
+        color: Theme.muted
+    }
+    PButton {
+        visible: bar.preview.single
+        variant: "ghost"; iconName: "chevronDown"; implicitWidth: 28
+        enabled: bar.preview.shownPage < bar.preview.pageList.count - 1
+        onClicked: bar.preview.stepPage(1)
+        Accessible.name: "Next page"
+    }
     Rectangle { width: 1; height: 16; color: Theme.border; anchors.verticalCenter: parent.verticalCenter }
     PButton { variant: "ghost"; iconName: "minus"; implicitWidth: 28; onClicked: bar.preview.zoomBy(-1); Accessible.name: "Zoom out" }
     UiText {

@@ -57,6 +57,11 @@ QtObject {
     function personFillOf(index) { return personFill[(index % 8 + 8) % 8] }
     function personInkOf(index) { return personInk[(index % 8 + 8) % 8] }
     function personPaleOf(index) { return personPale[(index % 8 + 8) % 8] }
+    // The text colour of a tone: "accent", "success", "warning", "danger", or "" (muted).
+    function toneText(tone) {
+        return tone === "success" ? successText : tone === "accent" ? accentText
+             : tone === "warning" ? warningText : tone === "danger" ? dangerText : muted
+    }
 
     // Type.
     readonly property string sansFont: "Inter Variable"

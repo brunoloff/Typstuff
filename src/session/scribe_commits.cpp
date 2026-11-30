@@ -2,6 +2,8 @@
 // following another scribe's pushes.
 #include "session/scribe.hpp"
 
+#include "project/submodules.hpp"
+
 #include <QDateTime>
 
 #include <utility>
@@ -76,41 +78,66 @@ void Scribe::squash() {
         return;
     }
     const std::optional<project::Target> where = target();
-    const std::vector<doc::Stage> stages = doc::attributedStages(project_.doc(), since_);
+    std::vector<doc::Stage> stages = doc::attributedStages(project_.doc(), since_);
     const doc::Snapshot snapshot = project_.doc().snapshot();
     if (!where || stages.empty()) {
         autosave();
         return;
     }
+    if (extraFiles_)
+        for (const auto &[path, text] : extraFiles_())
+            stages.back().texts[path] = text;
     setState(QStringLiteral("Pushing…"));
     const std::map<QString, QString> messages = std::exchange(pushMessages_, {});
     runGit(
-        [where = *where, stages, messages, label = sessionLabel()]() -> Squashed {
+        [where = *where, folder = project_.folder(), stages, messages,
+         label = sessionLabel()]() -> Squashed {
             try {
-                project::Target t = where;
-                const git::Signature me = t.repository.user();
-                if (!t.base.isEmpty())
-                    t.baseTexts = project::textsAt(t, t.base);
-                const QByteArray tip = project::commitStages(t, stages, me, messages);
-                const project::PublishOutcome outcome = project::publish(t, tip);
-                if (outcome.status == project::PublishStatus::Pushed) {
-                    project::publishLive(t, tip);
-                    return {tip, false, false, {}, {}, {}};
-                }
-                const project::MergeResult merge =
-                    project::mergeWithRemote(t, tip, outcome.remoteTip, me, label);
-                project::Target onRemote = t;
-                onRemote.base = outcome.remoteTip;
-                if (project::publish(onRemote, merge.commit).status !=
-                    project::PublishStatus::Pushed)
-                    return {{}, false, false, {}, {}, QStringLiteral("the remote kept moving")};
-                project::publishLive(t, merge.commit);
-                return {merge.commit, true, merge.conflicts, stages.back().texts, merge.texts, {}};
+                return pushStages(where, folder, stages, messages, label);
             } catch (const std::exception &error) {
-                return {{}, false, false, {}, {}, QString::fromUtf8(error.what())};
+                return {{}, false, false, {}, {}, QString::fromUtf8(error.what()), {}};
             }
         },
         [this, snapshot](const Squashed &result) { finishSquash(result, snapshot); });
+}
+
+Scribe::Squashed Scribe::pushStages(project::Target t, const QString &folder,
+                                    const std::vector<doc::Stage> &stages,
+                                    const std::map<QString, QString> &messages,
+                                    const QString &label) {
+    const git::Signature me = t.repository.user();
+    if (!t.base.isEmpty())
+        t.baseTexts = project::textsAt(t, t.base);
+    // Submodules first: the project then points at their new commits, already pushed.
+    const auto submodules = t.base.isEmpty()
+                                ? std::vector<project::Submodule>()
+                                : project::submodulesIn(t.repository.files(t.base, t.prefix));
+    const project::SubmodulePush inside = project::pushSubmodules(folder, submodules, stages, me);
+    if (!inside.error.isEmpty())
+        return {{}, false, false, {}, {}, inside.error, {}};
+    t.gitlinks = inside.gitlinks;
+    const QByteArray tip = project::commitStages(t, stages, me, messages);
+    const project::PublishOutcome outcome = project::publish(t, tip);
+    if (outcome.status == project::PublishStatus::Pushed) {
+        project::publishLive(t, tip);
+        QStringList notes = inside.notes;
+        if (outcome.keptHere)
+            notes << QStringLiteral("Committed here only, since %1 has %2 checked out. Pull it there "
+                                    "to bring it over.")
+                         .arg(t.remote, t.branch);
+        return {tip, false, false, {}, {}, {}, notes};
+    }
+    project::MergeResult merge = project::mergeWithRemote(t, tip, outcome.remoteTip, me, label);
+    // The merge is of the project's own files; the submodules' texts stay as committed.
+    for (const auto &[path, text] : stages.back().texts)
+        if (project::insideSubmodule(path, submodules))
+            merge.texts[path] = text;
+    project::Target onRemote = t;
+    onRemote.base = outcome.remoteTip;
+    if (project::publish(onRemote, merge.commit).status != project::PublishStatus::Pushed)
+        return {{}, false, false, {}, {}, QStringLiteral("the remote kept moving"), {}};
+    project::publishLive(t, merge.commit);
+    return {merge.commit, true, merge.conflicts, stages.back().texts, merge.texts, {}, inside.notes};
 }
 
 void Scribe::finishSquash(const Squashed &result, const doc::Snapshot &snapshot) {
@@ -119,6 +146,7 @@ void Scribe::finishSquash(const Squashed &result, const doc::Snapshot &snapshot)
         setState(QStringLiteral("Push failed: ") + result.error);
     } else {
         lastPushedAt_ = clock();
+        notice_ = result.notes.join(QLatin1Char('\n'));
         remoteNote_.clear();
         emit remoteNoteChanged();
         if (result.mergedWithRemote)
@@ -126,8 +154,13 @@ void Scribe::finishSquash(const Squashed &result, const doc::Snapshot &snapshot)
         else
             since_ = snapshot;
         liveTip_ = result.commit;
-        autosavedState_ = project_.doc().stateVector();
+        // The new base is the document's metadata, not an edit: when nothing was typed during
+        // the push, everything up to it is pushed (else the status would stay "unpushed").
+        const bool caughtUp = project_.doc().snapshot() == since_;
         project_.doc().setBase(result.commit);
+        if (caughtUp)
+            since_ = project_.doc().snapshot();
+        autosavedState_ = project_.doc().stateVector();
         session_.sendSoon();
         const std::optional<project::Target> where = target();
         session_.broadcast(RepoPushed{

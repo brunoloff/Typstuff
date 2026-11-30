@@ -21,6 +21,10 @@ MouseArea {
     signal unitClicked(string path, int position, string unit)
     // Ctrl+wheel: zoom by this many steps (in or out).
     signal zoomed(real steps)
+    // One page at a time: the wheel steps a page (a notch, or a touchpad's swipe of 100 px).
+    property bool single: false
+    signal pageStep(int direction)
+    property real wheelRest: 0
     // Any press on the pages, and the right button's (with the source position under it).
     signal pressedOnPage()
     signal contextRequested(var found, real x, real y)
@@ -47,6 +51,14 @@ MouseArea {
         // it is, sideways too when the pages are wider than the view.
         const dy = wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y / 120 * 120
         const dx = wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x / 120 * 120
+        if (single) {
+            wheelRest += dy
+            if (Math.abs(wheelRest) >= 100) {
+                pageStep(wheelRest > 0 ? -1 : 1)
+                wheelRest = 0
+            }
+            return
+        }
         const highestY = list.originY + list.contentHeight + list.bottomMargin - list.height
         const lowestY = list.originY - list.topMargin
         list.contentY = Math.max(lowestY, Math.min(list.contentY - dy, Math.max(lowestY, highestY)))

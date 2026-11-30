@@ -136,8 +136,10 @@ void TypstHighlighter::apply(std::vector<typst::Highlight> fresh) {
         }
     }
     highlights_ = std::move(fresh);
-    if (to >= 0)
+    if (to >= 0) {
         recolour(from, to);
+        emit recoloured();
+    }
 }
 
 void TypstHighlighter::recolour(qsizetype from, qsizetype to) {
@@ -173,13 +175,24 @@ void TypstHighlighter::recolour(qsizetype from, qsizetype to) {
     recolouring_ = false;
 }
 
+void redrawText(QQuickTextDocument *document) {
+    QObject *item = document ? document->parent() : nullptr;
+    // QQuickTextEdit marks its whole text out of date in this slot, as an edit does; telling
+    // the document that some lines changed (markContentsDirty) is not always enough for it.
+    if (item && !QMetaObject::invokeMethod(item, "updateWholeDocument"))
+        qWarning("PeerType: the text item could not be asked to draw its colours");
+}
+
 void TypstColours::setDocument(QQuickTextDocument *document) {
     if (document_ == document)
         return;
     delete highlighter_;
     document_ = document;
-    if (document_ && document_->textDocument())
+    if (document_ && document_->textDocument()) {
         highlighter_ = new TypstHighlighter(document_->textDocument());
+        connect(highlighter_, &TypstHighlighter::recoloured, this,
+                [this] { redrawText(document_); });
+    }
     emit documentChanged();
 }
 

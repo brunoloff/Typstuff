@@ -37,7 +37,11 @@ Rectangle {
         UiText {
             font.pixelSize: Theme.small
             color: Theme.muted
-            text: Workspace.compileMs > 0 ? "Compiled in " + Workspace.compileMs + " ms" : Workspace.compileStatus
+            objectName: "compileTime"
+            // After a failed compile the pages are the last good ones: no "Compiled in" then.
+            text: Workspace.errorsShownAsCode ? "Errors shown as code on the pages"
+                : Workspace.errorCount > 0 ? "Pages from the last compile without errors"
+                : Workspace.compileMs > 0 ? "Compiled in " + Workspace.compileMs + " ms" : Workspace.compileStatus
         }
         Item { Layout.fillWidth: true }
         UiText { font.pixelSize: Theme.small; color: Theme.muted; text: "Ln " + strip.position.line + ", Col " + strip.position.column }

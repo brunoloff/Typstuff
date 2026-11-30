@@ -35,6 +35,20 @@ PMenu {
         onTriggered: menu.action("layout-windows")
     }
     PMenuSeparator {}
+    // How the pages are laid out: one after another, or one at a time (slides).
+    PMenuItem {
+        text: "Continuous pages"
+        radio: true
+        checked: !Workspace.settings.singlePage
+        onTriggered: Workspace.settings.singlePage = false
+    }
+    PMenuItem {
+        text: "Single page"
+        radio: true
+        checked: Workspace.settings.singlePage
+        onTriggered: Workspace.settings.singlePage = true
+    }
+    PMenuSeparator {}
     PMenuItem { text: "Show cursor on pages"; iconName: "currentLocation"; shortcutText: "Ctrl+Enter"; onTriggered: menu.action("reveal") }
     PMenuItem {
         text: Workspace.settings.authorMargin ? "Hide authors in margin" : "Show authors in margin"

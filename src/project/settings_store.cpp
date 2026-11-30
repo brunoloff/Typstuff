@@ -52,6 +52,7 @@ Settings loadSettings(const QString &folder) {
             flag("cursorNames", d.cursorNames),
             flag("cursorsInPages", d.cursorsInPages),
             flag("oneSide", d.oneSide),
+            flag("singlePage", d.singlePage),
             flag("pagesWindow", d.pagesWindow),
             clampedInt(o, "autosaveSeconds", d.autosaveSeconds, 5, 3600),
             clampedInt(o, "quietSeconds", d.quietSeconds, 10, 3600),
@@ -61,7 +62,9 @@ Settings loadSettings(const QString &folder) {
             text("stun"),
             text("turn"),
             flag("systemFonts", d.systemFonts),
-            flag("allowDownloads", d.allowDownloads)};
+            flag("allowDownloads", d.allowDownloads),
+            o.value(QStringLiteral("aiTool")).toString(d.aiTool),
+            text("aiCommand")};
 }
 
 void saveSettings(const QString &folder, const Settings &s) {
@@ -73,6 +76,7 @@ void saveSettings(const QString &folder, const Settings &s) {
                         {QStringLiteral("cursorNames"), s.cursorNames},
                         {QStringLiteral("cursorsInPages"), s.cursorsInPages},
                         {QStringLiteral("oneSide"), s.oneSide},
+                        {QStringLiteral("singlePage"), s.singlePage},
                         {QStringLiteral("pagesWindow"), s.pagesWindow},
                         {QStringLiteral("autosaveSeconds"), s.autosaveSeconds},
                         {QStringLiteral("quietSeconds"), s.quietSeconds},
@@ -82,7 +86,9 @@ void saveSettings(const QString &folder, const Settings &s) {
                         {QStringLiteral("stun"), s.stun},
                         {QStringLiteral("turn"), s.turn},
                         {QStringLiteral("systemFonts"), s.systemFonts},
-                        {QStringLiteral("allowDownloads"), s.allowDownloads}};
+                        {QStringLiteral("allowDownloads"), s.allowDownloads},
+                        {QStringLiteral("aiTool"), s.aiTool},
+                        {QStringLiteral("aiCommand"), s.aiCommand}};
     writeJson(QDir(folder).filePath(QStringLiteral("settings.json")), QJsonDocument(o));
 }
 
@@ -144,6 +150,28 @@ void saveMainFile(const QString &folder, const QString &project, const QString &
     QJsonObject o = readObject(path);
     QJsonObject entry = o.value(project).toObject();
     entry.insert(QStringLiteral("mainFile"), mainFile);
+    o.insert(project, entry);
+    writeJson(path, QJsonDocument(o));
+}
+
+std::optional<EditingPlace> loadPlace(const QString &folder, const QString &project) {
+    const QJsonObject o = readObject(QDir(folder).filePath(QStringLiteral("projects.json")));
+    const QJsonObject place = o.value(project).toObject().value(QStringLiteral("place")).toObject();
+    const QString file = place.value(QStringLiteral("file")).toString();
+    if (file.isEmpty())
+        return std::nullopt;
+    const QString side = place.value(QStringLiteral("side")).toString();
+    return EditingPlace{file, std::max(0, place.value(QStringLiteral("position")).toInt()),
+                        side == QStringLiteral("page") ? side : QStringLiteral("source")};
+}
+
+void savePlace(const QString &folder, const QString &project, const EditingPlace &place) {
+    const QString path = QDir(folder).filePath(QStringLiteral("projects.json"));
+    QJsonObject o = readObject(path);
+    QJsonObject entry = o.value(project).toObject();
+    entry.insert(QStringLiteral("place"), QJsonObject{{QStringLiteral("file"), place.file},
+                                                      {QStringLiteral("position"), place.position},
+                                                      {QStringLiteral("side"), place.side}});
     o.insert(project, entry);
     writeJson(path, QJsonDocument(o));
 }

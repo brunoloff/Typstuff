@@ -15,6 +15,8 @@ pub struct Param {
     pub name: String,
     /// Its documentation's first sentence.
     pub docs: String,
+    /// Its documentation's first paragraph, as plain text: what a parameter card shows.
+    pub about: String,
     pub positional: bool,
     pub named: bool,
     pub required: bool,
@@ -62,6 +64,7 @@ fn param(info: &ParamInfo) -> Option<Param> {
     Some(Param {
         name: native.name.to_string(),
         docs: first_sentence(native.docs),
+        about: plain(first_paragraph(native.docs)),
         positional: native.positional,
         named: native.named,
         required: native.required,
@@ -80,6 +83,47 @@ fn accepted(info: &CastInfo, types: &mut Vec<String>, options: &mut Vec<String>)
         CastInfo::Type(ty) => types.push(ty.short_name().to_string()),
         CastInfo::Union(all) => all.iter().for_each(|i| accepted(i, types, options)),
     }
+}
+
+/// What a standard library function is, in a sentence of plain text ("A raster or vector
+/// graphic."); none for a name it does not have.
+pub fn summary(name: &str) -> Option<String> {
+    let docs = function(name)?.docs()?;
+    Some(plain(&first_sentence(docs)))
+}
+
+/// Markdown's first paragraph, on one line.
+fn first_paragraph(docs: &str) -> &str {
+    docs.split("\n\n").next().unwrap_or_default()
+}
+
+/// Typst's documentation markup as plain text: `@figure` and `@image.format[formats]`
+/// references become their words, `{"png"}` and backticked code their code, emphasis plain.
+fn plain(markup: &str) -> String {
+    let mut out = String::new();
+    let mut rest = markup;
+    while let Some(at) = rest.find('@') {
+        out.push_str(&rest[..at]);
+        let after = &rest[at + 1..];
+        let name_len = after
+            .find(|c: char| !(c.is_alphanumeric() || c == '.' || c == '-' || c == '_'))
+            .unwrap_or(after.len());
+        let name = after[..name_len].trim_end_matches('.');
+        let tail = &after[name.len()..];
+        if let Some(inside) = tail.strip_prefix('[')
+            && let Some(close) = inside.find(']')
+        {
+            out.push_str(&inside[..close]);
+            rest = &inside[close + 1..];
+        } else {
+            out.push_str(name.rsplit('.').next().unwrap_or(name));
+            rest = tail;
+        }
+    }
+    out.push_str(rest);
+    let out = out.replace("`{", "").replace("}`", "").replace('`', "");
+    let out = out.split_whitespace().collect::<Vec<_>>().join(" ");
+    out.replace("_Note:_", "Note:")
 }
 
 /// Markdown's first sentence, as plain text on one line.

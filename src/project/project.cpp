@@ -38,6 +38,17 @@ void Project::open(const QString &folder, const doc::ClientInfo &me, const QStri
     load(readFolder(folder_));
 }
 
+void Project::close() {
+    settle_.stop();
+    changedOnDisk_.clear();
+    folder_.clear();
+    repository_.reset();
+    prefix_.clear();
+    origin_ = {};
+    mainFile_.clear();
+    load({});
+}
+
 Origin Project::readOrigin() const {
     if (!repository_)
         return {};
@@ -55,8 +66,23 @@ Origin Project::readOrigin() const {
         if (const auto found = contents.find(file.blob);
             !isHiddenPath(path) && found != contents.end())
             blobs[path] = found->second;
-    return {*head, classify(blobs).texts};
+    Origin origin{*head, classify(blobs).texts, submodulesIn(files), {}};
+    // A submodule's files are part of the project's text (to compile, edit and share), as of
+    // the commit the project points it at: unchanged, they are nobody's edits.
+    origin.texts.merge(submoduleTexts(folder_, origin.submodules));
+    origin.submoduleKey = submoduleKey(folder_, origin.submodules);
+    return origin;
 }
+
+QStringList Project::missingSubmodules() const {
+    QStringList missing;
+    for (const Submodule &submodule : origin_.submodules)
+        if (!openSubmodule(folder_, submodule.path))
+            missing.append(submodule.path);
+    return missing;
+}
+
+QByteArray Project::sessionKey() const { return doc_->base() + origin_.submoduleKey; }
 
 void Project::load(const Binaries &disk) {
     const FolderFiles files = classify(disk);
@@ -64,8 +90,8 @@ void Project::load(const Binaries &disk) {
     onDisk_ = files.texts;
     doc_ = std::make_unique<doc::ProjectDoc>();
     // The commit's text is the shared start; outside a repository, the folder is.
-    const QByteArray start =
-        origin_.commit.isEmpty() ? QByteArray("folder:") + folder_.toUtf8() : origin_.commit;
+    const QByteArray start = origin_.commit.isEmpty() ? QByteArray("folder:") + folder_.toUtf8()
+                                                      : origin_.commit + origin_.submoduleKey;
     const doc::Texts &seed = origin_.commit.isEmpty() ? files.texts : origin_.texts;
     if (!doc_->apply(doc::ProjectDoc::seedUpdate(start, seed)))
         throw ProjectError("The starting state could not be built");

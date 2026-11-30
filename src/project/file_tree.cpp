@@ -36,6 +36,7 @@ struct Builder {
     const QStringList &files;
     const std::set<QString> &folders;
     const QSet<QString> &collapsed;
+    const QStringList &submodules;
     std::vector<TreeRow> rows;
 
     void add(const QString &parent, int depth) {
@@ -51,21 +52,22 @@ struct Builder {
         std::sort(here.begin(), here.end(), byName);
         for (const QString &folder : subfolders) {
             const bool open = !collapsed.contains(folder);
-            rows.push_back({folder, nameOf(folder), depth, true, open});
+            rows.push_back(
+                {folder, nameOf(folder), depth, true, open, submodules.contains(folder)});
             if (open)
                 add(folder, depth + 1);
         }
         for (const QString &file : here)
-            rows.push_back({file, nameOf(file), depth, false, true});
+            rows.push_back({file, nameOf(file), depth, false, true, false});
     }
 };
 
 } // namespace
 
 std::vector<TreeRow> fileTree(const QStringList &files, const QStringList &folders,
-                              const QSet<QString> &collapsed) {
-    const std::set<QString> all = allFolders(files, folders);
-    Builder builder{files, all, collapsed, {}};
+                              const QSet<QString> &collapsed, const QStringList &submodules) {
+    const std::set<QString> all = allFolders(files, folders + submodules);
+    Builder builder{files, all, collapsed, submodules, {}};
     builder.add(QString(), 0);
     return builder.rows;
 }

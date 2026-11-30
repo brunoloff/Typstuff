@@ -164,11 +164,13 @@ AppCase {
         tryVerify(() => editor.completionPopup.visible, 5000, "completions open after #")
         verify(editor.completionPopup.items.some(i => i.label === "heading"),
                JSON.stringify(editor.completionPopup.items.map(i => i.label).slice(0, 20)))
+        const all = editor.completionPopup.items.map(i => i.label)
+        compare(all, all.slice().sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }) || a.localeCompare(b)),
+                "alphabetical")
         type("headin")
-        verify(!editor.completionPopup.visible, "typing on closes them")
-        keyClick(Qt.Key_Space, Qt.ControlModifier)
-        tryVerify(() => editor.completionPopup.visible, 5000, "Ctrl+Space asks again")
+        verify(editor.completionPopup.visible, "typing a name narrows them")
         compare(editor.completionPopup.items[0].label, "heading")
+        verify(editor.completionPopup.items.every(i => i.label.toLowerCase().indexOf("headin") >= 0))
         press(Qt.Key_Return)
         settle()
         verify(/#heading\(/.test(text()), "applied: " + JSON.stringify(text().slice(30, 70)))
@@ -180,6 +182,60 @@ AppCase {
         compare(popup.matching(items, "").length, 4, "nothing typed: all")
         compare(popup.matching(items, "head").map(i => i.label), ["heading", "Heading2", "subheading"])
         compare(popup.matching(items, "zz").length, 0)
+        // Alphabetical, case aside; those starting with what is typed before those containing it.
+        const typst = [{ label: "int" }, { label: "Zeta" }, { label: "footnote" }, { label: "emph" }, { label: "bool" }]
+        compare(popup.matching(typst, "").map(i => i.label), ["bool", "emph", "footnote", "int", "Zeta"])
+        compare(popup.matching([{ label: "tent" }, { label: "text" }, { label: "context" }], "te").map(i => i.label),
+                ["tent", "text", "context"])
+        // In a string, without its quote; letters in order last ("ntsm": Noto Sans Mono).
+        const fonts = [{ label: "\"Noto Sans Mono\"" }, { label: "\"Adwaita Mono\"" }, { label: "\"Noto Serif\"" }]
+        compare(popup.matching(fonts, "\"mono").map(i => i.label), ["\"Adwaita Mono\"", "\"Noto Sans Mono\""])
+        compare(popup.matching(fonts, "\"noto").map(i => i.label), ["\"Noto Sans Mono\"", "\"Noto Serif\""])
+        compare(popup.matching(fonts, "\"ntsm").map(i => i.label), ["\"Noto Sans Mono\""])
+    }
+    // A font's completions stay while its name is typed (spaces and all), narrowing.
+    function test_font_completion_narrows_in_the_string() {
+        place(after("Second line."))
+        type(" #text(font: \"")
+        keyClick(Qt.Key_Space, Qt.ControlModifier)
+        tryVerify(() => editor.completionPopup.visible && editor.completionPopup.items.length > 0, 5000, "fonts")
+        const all = editor.completionPopup.allItems.map(i => i.label)
+        const word = all[0].replace(/"/g, "").split(" ")[0].slice(0, 3).toLowerCase()
+        typeRaw(word)
+        verify(editor.completionPopup.visible, "still open after typing " + word)
+        verify(editor.completionPopup.items.every(i => editor.completionPopup.inOrder(editor.completionPopup.key(i.label), word)),
+               JSON.stringify(editor.completionPopup.items.map(i => i.label).slice(0, 5)))
+        const first = editor.completionPopup.items[0].label
+        press(Qt.Key_Return)
+        settle()
+        verify(text().indexOf("#text(font: " + first + "\n") >= 0, "applied once, quotes and all: " + JSON.stringify(text().slice(30, 100)))
+        editor.replaceRange(at(" #text(font: "), after(" #text(font: " + first), "")
+        settle()
+    }
+    // The list narrows while a name is typed, and closes on anything else or when the cursor leaves.
+    function test_completion_narrows_and_closes() {
+        place(after("Second line."))
+        type(" #")
+        tryVerify(() => editor.completionPopup.visible, 5000)
+        type("foot")
+        verify(editor.completionPopup.visible, "still open")
+        compare(editor.completionPopup.items[0].label, "footnote")
+        type("[")
+        verify(!editor.completionPopup.visible, "a bracket closes them")
+        editor.replaceRange(at(" #foot["), after(" #foot["), "")
+        settle()
+        type(" #")
+        tryVerify(() => editor.completionPopup.visible, 5000)
+        type("zzqq")
+        verify(!editor.completionPopup.visible, "nothing matches: closed")
+        editor.replaceRange(at(" #zzqq"), after(" #zzqq"), "")
+        settle()
+        type(" #")
+        tryVerify(() => editor.completionPopup.visible, 5000)
+        press(Qt.Key_Left)
+        tryVerify(() => !editor.completionPopup.visible, 2000, "moving away closes them")
+        editor.replaceRange(at(" #"), after(" #"), "")
+        settle()
     }
     // FM-14
     function test_table() {

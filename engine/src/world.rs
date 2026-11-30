@@ -10,7 +10,7 @@ use typst::syntax::package::PackageSpec;
 use typst::syntax::{FileId, Lines, Source, VirtualRoot};
 use typst::text::{Font, FontBook};
 use typst::utils::LazyHash;
-use typst::{Library, LibraryExt, World};
+use typst::{Library, World};
 use typst_ide::IdeWorld;
 use typst_kit::datetime::Time;
 use typst_kit::fonts::FontStore;
@@ -46,7 +46,13 @@ pub struct Project {
 }
 
 impl Project {
+    /// A project with Typst's library and PeerType's additions (the AI requests).
     pub fn new(options: &Options) -> Self {
+        Self::with_library(options, crate::ai_library::library())
+    }
+
+    /// A project with a library of its own choosing.
+    pub(crate) fn with_library(options: &Options, library: Library) -> Self {
         let mut fonts = FontStore::new();
         fonts.extend(typst_kit::fonts::embedded());
         if options.system_fonts {
@@ -57,7 +63,7 @@ impl Project {
             .clone()
             .map(|dir| Packages::new(dir, options.allow_downloads));
         Self {
-            library: LazyHash::new(Library::default()),
+            library: LazyHash::new(library),
             fonts,
             packages,
             time: Time::system(),

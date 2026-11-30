@@ -10,12 +10,19 @@ Rectangle {
     property string currentFile
     signal menuAction(string action)
     signal shareRequested()
+    signal aiRequested(Item button)
     // One side at a time: which side shows, and a button beside Share to switch.
     property bool oneSide: false
     property bool sidebarOpen: true
     property string side: "source"
     signal sideSwitchRequested()
     signal badgeClicked(Item badge)
+    signal badgeHovered(Item badge, bool on)
+    // Back and forward through the places the editor has been (Alt+Left, Alt+Right).
+    property bool canBack: false
+    property bool canForward: false
+    signal backRequested()
+    signal forwardRequested()
 
     implicitHeight: 44
     function openMenu(name) { if (name === "file") fileButton.clicked() }
@@ -36,6 +43,26 @@ Rectangle {
 
         Item { Layout.fillWidth: true }
 
+        PButton {
+            objectName: "backButton"
+            iconName: "arrowLeft"
+            implicitWidth: implicitHeight
+            enabled: bar.canBack
+            onClicked: bar.backRequested()
+            ToolTip.visible: hovered
+            ToolTip.delay: 500
+            ToolTip.text: "Back (Alt+Left)"
+        }
+        PButton {
+            iconName: "arrowRight"
+            implicitWidth: implicitHeight
+            Layout.rightMargin: 8
+            enabled: bar.canForward
+            onClicked: bar.forwardRequested()
+            ToolTip.visible: hovered
+            ToolTip.delay: 500
+            ToolTip.text: "Forward (Alt+Right)"
+        }
         Row {
             spacing: 8
             Layout.maximumWidth: bar.width * 0.4
@@ -101,23 +128,21 @@ Rectangle {
             text: "Share"
             iconName: Workspace.session.active ? "users" : ""
             onClicked: bar.shareRequested()
+            Layout.rightMargin: 4
+        }
+        PButton {
+            id: aiButton
+            objectName: "aiButton"
+            text: "AI"
+            iconName: "sparkles"
+            onClicked: bar.aiRequested(aiButton)
             Layout.rightMargin: 8
         }
-        Badge {
+        SaveIcon {
             id: badge
-            clickable: true
+            objectName: "saveIcon"
             onClicked: bar.badgeClicked(badge)
-            text: Workspace.scribe.statusText
-            readonly property string status: Workspace.scribe.status
-            tone: status === "pushed" ? "success"
-                : status === "autosaved" || status === "unpushed" ? "warning"
-                : status === "failed" || status === "conflicts" ? "danger"
-                : status === "pushing" ? "accent" : "neutral"
-            iconName: status === "pushed" ? "cloudCheck"
-                    : status === "autosaved" || status === "unpushed" ? "clock"
-                    : status === "failed" ? "cloudOff"
-                    : status === "conflicts" ? "alertTriangle"
-                    : status === "pushing" ? "cloudUpload" : "deviceFloppy"
+            onHoveredChanged: bar.badgeHovered(badge, hovered)
         }
     }
     Hairline { anchors.bottom: parent.bottom; width: parent.width }

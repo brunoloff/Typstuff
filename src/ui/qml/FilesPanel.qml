@@ -85,8 +85,9 @@ Item {
                 readonly property bool editable: !row.modelData.folder && Workspace.files.indexOf(row.modelData.path) >= 0
                 width: ListView.view.width
                 indent: 14 + row.modelData.depth * 14 // room for a folder's chevron
-                text: row.modelData.name
-                iconName: row.modelData.folder ? (row.modelData.open ? "folderOpen" : "folder") : panel.iconFor(row.modelData.path)
+                iconName: row.modelData.submodule ? "packageIcon"
+                        : row.modelData.folder ? (row.modelData.open ? "folderOpen" : "folder") : panel.iconFor(row.modelData.path)
+                text: row.modelData.name + (row.modelData.submodule ? "  · submodule" : "")
                 selected: !row.modelData.folder && row.modelData.path === panel.currentFile
                 dimmed: !row.modelData.folder && !row.editable
                 onClicked: {

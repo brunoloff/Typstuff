@@ -18,6 +18,8 @@ Rectangle {
              : (bytes / 1024 / 1024).toFixed(1) + " MB"
     }
     function summary(file) {
+        if (file.submodule)
+            return file.change === "added" ? "Submodule added" : file.change === "removed" ? "Submodule removed" : "Submodule updated"
         if (file.bytes === undefined || file.bytes < 0)
             return "+" + file.added + " −" + file.removed
         const what = file.change === "added" ? "Added" : file.change === "removed" ? "Removed" : "Changed"

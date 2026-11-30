@@ -1,6 +1,8 @@
 //! PeerType's Typst engine: a project's files held in memory, compiled incrementally with
 //! Typst, behind the C interface of include/peertype_typst.h (see the `ffi` module).
 
+pub mod ai_library;
+pub mod aside;
 pub mod calls;
 pub mod caret;
 pub mod compile;
@@ -8,6 +10,7 @@ pub mod equation;
 pub mod error;
 pub mod ffi;
 pub mod files;
+pub mod footnote_caret;
 pub mod format;
 pub mod format_blocks;
 pub mod format_inline;
@@ -27,5 +30,6 @@ pub mod pending_caret;
 pub mod relayout;
 pub mod render;
 pub mod selection;
+pub mod shown_errors;
 pub mod span_pages;
 pub mod world;

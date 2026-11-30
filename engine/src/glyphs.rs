@@ -10,6 +10,7 @@ use typst::syntax::{FileId, LinkedNode, Source, Span, SyntaxKind};
 use typst::text::{BottomEdge, BottomEdgeMetric, TextEdgeBounds, TextItem, TopEdge, TopEdgeMetric};
 use typst_layout::PagedDocument;
 
+use crate::aside::Asides;
 use crate::span_pages::SpanPages;
 
 /// A glyph's box on its page, in points from the page's top left, and its place in a source.
@@ -25,6 +26,8 @@ pub struct GlyphBox {
     pub bytes: Range<usize>,
     /// Text can be split between characters; a symbol only before or after.
     pub text: bool,
+    /// In a page header or footer, or an outline's entry: not the main text (see `aside`).
+    pub aside: bool,
 }
 
 /// The node a glyph span names: its file and bytes, and for text, the bytes its characters
@@ -145,22 +148,38 @@ fn index(node: &LinkedNode, file: FileId, nodes: &mut HashMap<Span, Node>) {
 
 /// Every glyph on a page that comes from one of the sources, in the order laid out.
 pub fn glyphs(frame: &Frame, sources: &mut Sources) -> Vec<GlyphBox> {
-    let mut out = Vec::new();
-    walk(frame, Transform::identity(), sources, &mut out);
-    out
+    let mut walk = Walk {
+        sources,
+        asides: Asides::default(),
+        out: Vec::new(),
+    };
+    walk.frame(frame, Transform::identity());
+    walk.out
 }
 
-fn walk(frame: &Frame, transform: Transform, sources: &mut Sources, out: &mut Vec<GlyphBox>) {
-    for (pos, item) in frame.items() {
-        match item {
-            FrameItem::Group(group) => {
-                let inner = transform
-                    .pre_concat(Transform::translate(pos.x, pos.y))
-                    .pre_concat(group.transform);
-                walk(&group.frame, inner, sources, out);
+struct Walk<'s, 'a> {
+    sources: &'s mut Sources<'a>,
+    asides: Asides,
+    out: Vec<GlyphBox>,
+}
+
+impl Walk<'_, '_> {
+    fn frame(&mut self, frame: &Frame, transform: Transform) {
+        for (pos, item) in frame.items() {
+            match item {
+                FrameItem::Group(group) => {
+                    let inner = transform
+                        .pre_concat(Transform::translate(pos.x, pos.y))
+                        .pre_concat(group.transform);
+                    self.frame(&group.frame, inner);
+                }
+                FrameItem::Text(text) => {
+                    let aside = self.asides.active();
+                    text_glyphs(text, *pos, transform, aside, self.sources, &mut self.out);
+                }
+                FrameItem::Tag(tag) => self.asides.tag(tag),
+                _ => {}
             }
-            FrameItem::Text(text) => text_glyphs(text, *pos, transform, sources, out),
-            _ => {}
         }
     }
 }
@@ -169,6 +188,7 @@ fn text_glyphs(
     text: &TextItem,
     origin: Point,
     transform: Transform,
+    aside: bool,
     sources: &mut Sources,
     out: &mut Vec<GlyphBox>,
 ) {
@@ -212,6 +232,7 @@ fn text_glyphs(
                 file: node.file,
                 bytes,
                 text: node.text.is_some(),
+                aside,
             });
         }
         x += advance;

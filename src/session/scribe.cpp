@@ -51,6 +51,8 @@ void Scribe::reset() {
     failed_ = false;
     pushMessages_.clear();
     remoteNote_.clear();
+    const std::optional<project::Target> where = target();
+    hasRemote_ = where && where->repository.hasRemote(where->remote);
     setState({});
     refreshStatus();
 }

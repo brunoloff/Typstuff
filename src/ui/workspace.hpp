@@ -4,6 +4,7 @@
 #include "session/live_session.hpp"
 #include "session/scribe.hpp"
 #include "text/outline.hpp"
+#include "ui/ai_assistant.hpp"
 #include "ui/app_settings.hpp"
 #include "ui/history_model.hpp"
 #include "ui/page_carets.hpp"
@@ -53,6 +54,7 @@ class Workspace : public QObject {
     // This version, and newer ones from the project's releases (installed in place for an
     // AppImage).
     Q_PROPERTY(peertype::update::Updater *updater READ updater CONSTANT)
+    Q_PROPERTY(peertype::ui::AiAssistant *ai READ ai CONSTANT)
     Q_PROPERTY(peertype::ui::AppSettings *settings READ settings CONSTANT)
     Q_PROPERTY(QString branch READ branch NOTIFY opened)
     Q_PROPERTY(QString repositoryName READ repositoryName NOTIFY opened)
@@ -61,6 +63,8 @@ class Workspace : public QObject {
     Q_PROPERTY(QString busyMessage READ busyMessage NOTIFY busyChanged)
     Q_PROPERTY(QString previewing READ previewing NOTIFY previewingChanged)
     Q_PROPERTY(int errorCount READ errorCount NOTIFY compiled)
+    // The pages show the text now, its errors set as marked code (it did not compile as it is).
+    Q_PROPERTY(bool errorsShownAsCode READ errorsShownAsCode NOTIFY compiled)
     Q_PROPERTY(int compileMs READ compileMs NOTIFY compiled)
 
   public:
@@ -85,6 +89,7 @@ class Workspace : public QObject {
     void setMainFile(const QString &path);
     [[nodiscard]] QVariantList diagnostics() const { return diagnostics_; }
     [[nodiscard]] QString compileStatus() const { return compileStatus_; }
+    [[nodiscard]] bool errorsShownAsCode() const { return latest_ && !latest_->marked().empty(); }
     [[nodiscard]] PageModel *pages() { return &pages_; }
     [[nodiscard]] bool unsaved() const { return project_->unsaved(); }
     [[nodiscard]] QString message() const { return message_; }
@@ -93,6 +98,7 @@ class Workspace : public QObject {
     [[nodiscard]] HistoryModel *history() { return history_.get(); }
     [[nodiscard]] PageCarets *carets() { return carets_.get(); }
     [[nodiscard]] update::Updater *updater() { return updater_.get(); }
+    [[nodiscard]] AiAssistant *ai() { return ai_.get(); }
     [[nodiscard]] AppSettings *settings() { return settings_.get(); }
     [[nodiscard]] QString branch() const;
     [[nodiscard]] QString repositoryName() const;
@@ -110,12 +116,21 @@ class Workspace : public QObject {
     // A new folder in the project (made on disk; shown while empty, as git keeps no empty
     // folders). False, with a message, if the path is not a new folder inside the project.
     Q_INVOKABLE bool newFolder(const QString &path);
+    // Closes the open project, as quitting would (saved, and pushed first if settings say so),
+    // leaving its session: back to the welcome screen.
+    Q_INVOKABLE void closeProject();
     // The Files panel's tree, without the contents of the folders in collapsed:
     // [{path, name, depth, folder, open}], folders first.
     Q_INVOKABLE QVariantList fileTree(const QStringList &collapsed) const;
     // Whether the latest compile read the file at path (true when there is no compile to ask:
     // nothing is known against it).
     Q_INVOKABLE bool compileUses(const QString &path) const;
+    // Where the person was editing the open project, kept for the next time it opens: the
+    // file, the cursor's position in it and the active side ("source" or "page").
+    Q_INVOKABLE void rememberPlace(const QString &file, int position, const QString &side);
+    // That place, as {file, position, side}, or an empty map when none was kept (or its file
+    // is gone).
+    Q_INVOKABLE QVariantMap lastPlace() const;
     // A message for the person, shown as the workspace's own are.
     Q_INVOKABLE void notify(const QString &text) { showMessage(text); }
     // An image for a figure: its path in the project, copied into images/ when it is outside
@@ -134,6 +149,15 @@ class Workspace : public QObject {
     Q_INVOKABLE void jumpFromClick(int page, double x, double y);
     // Asks for completions; they arrive through completionsReady.
     Q_INVOKABLE void complete(const QString &path, int position, bool explicitRequest);
+    // Asks where the item at a position is defined; the answer arrives through
+    // definitionFound: {kind: "place", path, start, end}, {kind: "file", path},
+    // {kind: "std", name}, or empty when there is none.
+    Q_INVOKABLE void findDefinition(const QString &path, int position);
+    // Every `<name>` and `@name` in the project's text files: [{path, position, line, context,
+    // definition}], the label itself first, then its file's references in order, then other files'.
+    Q_INVOKABLE QVariantList labelReferences(const QString &name) const;
+    // The line (from 1) a position of a file is on; 0 for a file the project does not have.
+    Q_INVOKABLE int lineOf(const QString &path, int position) const;
     Q_INVOKABLE void dismissMessage();
     Q_INVOKABLE void copyToClipboard(const QString &text);
     // Project-wide search: [{path, position, line, preview, matchStart, matchLength}], the
@@ -168,6 +192,8 @@ class Workspace : public QObject {
     Q_INVOKABLE QString startupJoinCode() const;
 
   signals:
+    // Another project is about to replace the open one, or it is about to close.
+    void aboutToOpen();
     void opened();
     void filesChanged();
     void compiled();
@@ -177,6 +203,7 @@ class Workspace : public QObject {
     // Where a click on the pages put the cursor (the views keep still, unlike a jump).
     void clickedTo(const QString &path, int position);
     void completionsReady(const QString &path, int position, int from, const QVariantList &items);
+    void definitionFound(const QString &path, int position, const QVariantMap &definition);
     void outlineChanged();
     void recentsChanged();
     void busyChanged();
@@ -198,6 +225,7 @@ class Workspace : public QObject {
     std::unique_ptr<HistoryModel> history_;
     std::unique_ptr<PageCarets> carets_;
     std::unique_ptr<update::Updater> updater_;
+    std::unique_ptr<AiAssistant> ai_;
     std::unique_ptr<typst::Compiler> pastCompiler_; // the preview of a past commit
     QTimer outlineTimer_;
     int outlineRequest_{0};

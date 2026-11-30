@@ -41,7 +41,21 @@ Workspace::Workspace(const QString &dataFolder, const session::DeviceKeys &keys,
     scribe_ = std::make_unique<session::Scribe>(*project_, *session_);
     history_ = std::make_unique<HistoryModel>(*project_);
     carets_ = std::make_unique<PageCarets>(*session_);
+    carets_->setTextSource([this](const QString &path) { return project_->doc().text(path); });
     updater_ = std::make_unique<update::Updater>(QStringLiteral(PEERTYPE_VERSION));
+    ai_ = std::make_unique<AiAssistant>(*project_, *settings_);
+    ai_->setDiagnostics([this] {
+        QJsonArray errors;
+        for (const QVariant &d : diagnostics_)
+            errors.append(QJsonObject::fromVariantMap(d.toMap()));
+        return errors;
+    });
+    scribe_->setExtraFiles([this] {
+        doc::Texts extra;
+        if (const auto shared = ai_->sharedHistory())
+            extra[shared->first] = shared->second;
+        return extra;
+    });
     if (qEnvironmentVariable("PEERTYPE_NETWORK") != QStringLiteral("off"))
         QTimer::singleShot(0, updater_.get(), &update::Updater::check); // once the window is up
     localMe_ = session::localPerson(keys);
@@ -99,6 +113,8 @@ void Workspace::setMainFile(const QString &path) {
 }
 
 bool Workspace::openFolder(const QString &folderOrUrl) {
+    if (isOpen())
+        emit aboutToOpen(); // the open project's last state is kept first
     session_->leave();
     exitPreview();
     try {
@@ -117,6 +133,11 @@ bool Workspace::openFolder(const QString &folderOrUrl) {
     compileStatus_ = QStringLiteral("Compiling…");
     project::rememberRecent(dataFolder_, project_->folder(), QDateTime::currentSecsSinceEpoch());
     refreshOutline();
+    if (const QStringList missing = project_->missingSubmodules(); !missing.isEmpty())
+        showMessage(QStringLiteral("%1 is a git submodule that is not checked out here, so its "
+                                   "files are missing: run “git submodule update --init” in "
+                                   "the project, then open it again.")
+                        .arg(missing.join(QStringLiteral(", "))));
     emit recentsChanged();
     emit opened();
     emit compiled();
@@ -179,6 +200,24 @@ void Workspace::finish(std::chrono::milliseconds timeout) {
     wait.exec();
 }
 
+void Workspace::closeProject() {
+    if (!isOpen())
+        return;
+    emit aboutToOpen(); // the place is kept for next time
+    finish(std::chrono::seconds(15));
+    session_->leave();
+    exitPreview();
+    project_->close();
+    latest_.reset();
+    pages_.setPages({});
+    carets_->setResult(nullptr);
+    diagnostics_.clear();
+    newFolders_.clear();
+    compileStatus_.clear();
+    emit opened();
+    emit compiled();
+}
+
 bool Workspace::removeFile(const QString &path) { return project_->removeFile(path); }
 
 bool Workspace::save() {
@@ -213,19 +252,24 @@ void Workspace::jumpFromClick(int page, double x, double y) {
     if (!result || page < 0)
         return;
     const auto nearest = result->positionAt(static_cast<std::size_t>(page), x, y);
+    // Places on the pages are in the text they were compiled from (with the errors shown as
+    // code, maybe): the carets know where those are now.
+    const auto now = [this](const QString &path, qsizetype position) {
+        return carets_->currentPosition(path, static_cast<int>(position));
+    };
     if (nearest && nearest->exact) {
-        emit clickedTo(nearest->path, static_cast<int>(nearest->position));
+        emit clickedTo(nearest->path, now(nearest->path, nearest->position));
         return;
     }
     project_->compiler().withWorld(
         [result, page, x, y](typst::World &world, const typst::Result *) {
             return world.jumpFromClick(*result, static_cast<std::size_t>(page), x, y);
         },
-        [this, nearest](std::optional<typst::SourcePosition> target) {
+        [this, nearest, now](std::optional<typst::SourcePosition> target) {
             if (target)
-                emit clickedTo(target->path, static_cast<int>(target->position));
+                emit clickedTo(target->path, now(target->path, target->position));
             else if (nearest)
-                emit clickedTo(nearest->path, static_cast<int>(nearest->position));
+                emit clickedTo(nearest->path, now(nearest->path, nearest->position));
         });
 }
 

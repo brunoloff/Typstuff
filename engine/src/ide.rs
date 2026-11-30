@@ -3,10 +3,11 @@
 use std::num::NonZeroUsize;
 
 use typst::World;
+use typst::foundations::Value;
 use typst::introspection::PagedPosition;
 use typst::layout::{Abs, Point};
-use typst::syntax::{FileId, VirtualRoot};
-use typst_ide::{CompletionKind, Jump};
+use typst::syntax::{FileId, Side, VirtualRoot};
+use typst_ide::{CompletionKind, Definition, Jump};
 use typst_layout::PagedDocument;
 
 use crate::error::{Error, Result};
@@ -132,4 +133,66 @@ pub fn jump_from_click(
     }
     let position = project.utf16_position(id, byte).ok_or_else(not_found)?;
     Ok((paths::display(id), position))
+}
+
+/// Where the item at a place in the source is defined (go to definition).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Defined {
+    /// In a project file: its path and the UTF-16 range of the definition.
+    Place {
+        path: String,
+        start: usize,
+        end: usize,
+    },
+    /// A whole project file (an include's or an import's path).
+    File(String),
+    /// In Typst's standard library, by name ("image", "table.cell").
+    Std(String),
+}
+
+/// What the item at a UTF-16 position is defined as, or none (not a name, a reference or a
+/// path; or defined outside the project, as in a package). A document (the last compile) is
+/// needed for references to labels.
+pub fn definition(
+    project: &Project,
+    document: Option<&PagedDocument>,
+    id: FileId,
+    position: usize,
+) -> Result<Option<Defined>> {
+    let source = project
+        .files
+        .source(id)
+        .map_err(|_| Error::not_found(paths::display(id)))?;
+    let cursor = source
+        .lines()
+        .utf16_to_byte(position)
+        .ok_or_else(|| Error::argument(format!("position {position} outside the text")))?;
+    let found = [Side::After, Side::Before]
+        .into_iter()
+        .find_map(|side| typst_ide::definition(project, document, &source, cursor, side));
+    Ok(found.and_then(|found| defined(project, found)))
+}
+
+fn defined(project: &Project, found: Definition) -> Option<Defined> {
+    let in_project = |id: FileId| id.root() == &VirtualRoot::Project && project.source(id).is_ok();
+    match found {
+        Definition::Span(span) => {
+            let id = span.id().filter(|id| in_project(*id))?;
+            let source = project.source(id).ok()?;
+            let range = typst::syntax::LinkedNode::new(source.root())
+                .find(span)?
+                .range();
+            Some(Defined::Place {
+                path: paths::display(id),
+                start: project.utf16_position(id, range.start)?,
+                end: project.utf16_position(id, range.end)?,
+            })
+        }
+        Definition::File(id) => in_project(id).then(|| Defined::File(paths::display(id))),
+        Definition::Std(value) => match value {
+            Value::Func(func) => func.name().map(str::to_string).map(Defined::Std),
+            Value::Type(ty) => Some(Defined::Std(ty.short_name().to_string())),
+            _ => None,
+        },
+    }
 }

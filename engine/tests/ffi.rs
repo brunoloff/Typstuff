@@ -202,6 +202,80 @@ fn clicks_jump_to_the_source() {
     }
 }
 
+/// The JSON of a definition, or None when there is none.
+fn definition_at(
+    world: *mut PtWorld,
+    result: *const PtResult,
+    file: &CStr,
+    at: usize,
+) -> Option<serde_json::Value> {
+    unsafe {
+        let json = pt_world_definition(world, result, file.as_ptr(), at);
+        if json.is_null() {
+            return None;
+        }
+        let value = serde_json::from_str(&string(json)).unwrap();
+        pt_string_free(json);
+        Some(value)
+    }
+}
+
+#[test]
+fn definitions_of_names_files_labels_and_typst_s_own_functions() {
+    let world = world();
+    let main = "#set heading(numbering: \"1.\")\n#let greet(x) = [Hi #x]\n#import \"lib.typ\": shout\n= Intro <intro>\n#greet[you] #shout[a]\n#emph[e]\nSee @intro.\n#include \"lib.typ\"\n";
+    assert_eq!(
+        set_text(world, c"lib.typ", "#let shout(x) = upper(x)\n"),
+        PT_OK
+    );
+    assert_eq!(set_text(world, c"main.typ", main), PT_OK);
+    let result = unsafe { pt_world_compile(world) };
+    assert!(!result.is_null(), "{}", last_error(world));
+    let at = |needle: &str| main.find(needle).unwrap() + 1;
+    let greet = definition_at(world, result, c"main.typ", at("greet[")).unwrap();
+    assert_eq!(
+        (greet["kind"].as_str(), greet["path"].as_str()),
+        (Some("place"), Some("main.typ"))
+    );
+    assert_eq!(
+        greet["start"].as_u64().unwrap() as usize,
+        main.find("greet(x)").unwrap(),
+        "{greet}"
+    );
+    let shout = definition_at(world, result, c"main.typ", at("shout[")).unwrap();
+    assert_eq!(shout["path"].as_str(), Some("lib.typ"), "{shout}");
+    let emph = definition_at(world, result, c"main.typ", at("emph[")).unwrap();
+    assert_eq!(
+        (emph["kind"].as_str(), emph["name"].as_str()),
+        (Some("std"), Some("emph"))
+    );
+    let intro = definition_at(world, result, c"main.typ", at("@intro")).unwrap();
+    assert_eq!(intro["kind"].as_str(), Some("place"), "{intro}");
+    assert!(
+        intro["start"].as_u64().unwrap() as usize >= main.find("= Intro").unwrap(),
+        "{intro}"
+    );
+    let file = definition_at(
+        world,
+        result,
+        c"main.typ",
+        main.rfind("lib.typ").unwrap() + 1,
+    )
+    .unwrap();
+    assert_eq!(
+        (file["kind"].as_str(), file["path"].as_str()),
+        (Some("file"), Some("lib.typ"))
+    );
+    assert!(
+        definition_at(world, result, c"main.typ", at("Intro")).is_none(),
+        "plain text"
+    );
+    unsafe {
+        pt_result_free(result);
+        pt_world_free(world);
+    }
+}
+
 #[test]
 fn completes_after_a_hash() {
     let world = world();
@@ -323,15 +397,38 @@ fn selections_and_points_use_utf16_positions() {
         1
     );
     assert_eq!(area.page, 0);
-    let (mut path, mut position, mut exact) = (ptr::null(), 0usize, 0);
+    let (mut path, mut position, mut exact, mut aside) = (ptr::null(), 0usize, 0, 0);
     let x = area.x + 1.0; // on "a", nearer its left side
     let y = area.y + area.height / 2.0;
-    let status =
-        unsafe { pt_result_position_at(result, 0, x, y, &mut path, &mut position, &mut exact) };
+    let status = unsafe {
+        pt_result_position_at(
+            result,
+            0,
+            x,
+            y,
+            &mut path,
+            &mut position,
+            &mut exact,
+            &mut aside,
+        )
+    };
     assert_eq!(status, PT_OK);
-    assert_eq!((string(path).as_str(), position, exact), ("main.typ", 3, 1));
-    let status =
-        unsafe { pt_result_position_at(result, 7, x, y, &mut path, &mut position, &mut exact) };
+    assert_eq!(
+        (string(path).as_str(), position, exact, aside),
+        ("main.typ", 3, 1, 0)
+    );
+    let status = unsafe {
+        pt_result_position_at(
+            result,
+            7,
+            x,
+            y,
+            &mut path,
+            &mut position,
+            &mut exact,
+            &mut aside,
+        )
+    };
     assert_eq!(status, PT_ERR_NOT_FOUND);
     unsafe { pt_result_free(result) };
     unsafe { pt_world_free(world) };

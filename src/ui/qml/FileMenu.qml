@@ -26,6 +26,7 @@ PMenu {
     PMenuItem { text: "Save and push"; iconName: "cloudUpload"; shortcutText: "Ctrl+S"; onTriggered: menu.action("push") }
     PMenuItem { text: "Export PDF…"; iconName: "fileTypePdf"; shortcutText: "Ctrl+E"; onTriggered: menu.action("pdf") }
     PMenuSeparator {}
+    PMenuItem { text: "Close project"; iconName: "x"; enabled: Workspace.isOpen; onTriggered: menu.action("close") }
     PMenuItem { text: "Settings"; iconName: "settings"; shortcutText: "Ctrl+,"; onTriggered: menu.action("settings") }
     PMenuItem { text: "Quit"; iconName: "logout"; shortcutText: "Ctrl+Q"; onTriggered: menu.action("quit") }
 }

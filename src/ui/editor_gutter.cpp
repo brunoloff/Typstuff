@@ -11,6 +11,8 @@ namespace {
 constexpr qreal stripeWidth = 3;
 constexpr qreal stripeGap = 6;
 constexpr qreal numberRight = 10;
+const QColor errorColor{0xC9, 0x3B, 0x3B};
+const QColor warningColor{0xBA, 0x75, 0x17};
 
 } // namespace
 
@@ -48,6 +50,18 @@ void EditorGutter::setLineColors(const QVariantList &colors) {
     update();
 }
 
+void EditorGutter::setErrorLines(const QVariantList &lines) {
+    errorLines_ = lines;
+    emit marksChanged();
+    update();
+}
+
+void EditorGutter::setWarningLines(const QVariantList &lines) {
+    warningLines_ = lines;
+    emit marksChanged();
+    update();
+}
+
 void EditorGutter::paint(QPainter *painter) {
     QTextDocument *text = document_ ? document_->textDocument() : nullptr;
     if (text == nullptr)
@@ -67,10 +81,23 @@ void EditorGutter::paint(QPainter *painter) {
             number - 1 < lineColors_.size() ? lineColors_[number - 1] : QVariant();
         if (color.isValid() && color.toString() != QString())
             painter->fillRect(QRectF(0, top, stripeWidth, box.height()), QColor(color.toString()));
-        painter->setPen(number == currentLine_ ? currentColor_ : numberColor_);
-        painter->drawText(QRectF(stripeWidth + stripeGap, top,
-                                 width() - stripeWidth - stripeGap - numberRight, lineHeight),
-                          Qt::AlignRight | Qt::AlignVCenter, QString::number(number));
+        const QRectF numberBox(stripeWidth + stripeGap, top,
+                               width() - stripeWidth - stripeGap - numberRight, lineHeight);
+        const bool error = errorLines_.contains(number);
+        if (error || warningLines_.contains(number)) {
+            // A mark behind the number, the number in white on it.
+            const QString digits = QString::number(number);
+            const qreal wide = QFontMetricsF(font_).horizontalAdvance(digits) + 8;
+            const QRectF mark(numberBox.right() - wide + 4, top + 1, wide, lineHeight - 2);
+            painter->setRenderHint(QPainter::Antialiasing);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(error ? errorColor : warningColor);
+            painter->drawRoundedRect(mark, mark.height() / 2, mark.height() / 2);
+            painter->setPen(Qt::white);
+        } else {
+            painter->setPen(number == currentLine_ ? currentColor_ : numberColor_);
+        }
+        painter->drawText(numberBox, Qt::AlignRight | Qt::AlignVCenter, QString::number(number));
     }
 }
 

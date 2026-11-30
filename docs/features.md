@@ -30,6 +30,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 18. [Settings, environment and launch](#18-settings-environment-and-launch)
 19. [Page-side editing widgets](#19-page-side-editing-widgets)
 20. [Performance guarantees](#20-performance-guarantees)
+21. [AI assistant](#21-ai-assistant)
 
 ---
 
@@ -51,6 +52,9 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PR-10 | Delete a file | Files panel → file menu → Delete | Removes the file from the project (and the session) |
 | PR-11 | Main file | Files panel → file menu → Compile this file | That file is compiled; the choice is remembered per project folder and restored on reopening |
 | PR-23 | Compile the file at hand | Ctrl+Enter from a Typst file the compiled document does not use (not main, not included, imported or read) | That file becomes the compiled one, with a notice; the pages show it and the cursor on them |
+| PR-24 | Git submodules | A project folder with a submodule (a shared template at `common/`) | Its files compile, show in the tree (marked "submodule") and are edited and shared live like the others; unchanged, they are nobody's edits. Save and push commits their changes in the submodule's own repository (one commit per author) and pushes it, then moves the project's pointer (gitlink); the project's own commits never hold the submodule's files. A submodule that moved on its remote stops the push with a message. When the submodule's origin is a working folder with the branch checked out (as the meditation books' `common`), git will not move it: the commit stays in the project's copy, and the save popover says so (pull it there to bring it over). Cloning (and joining) fetches submodules, relative URLs too; one not checked out is reported, and such a peer is kept out of sessions with those that have it |
+| PR-25 | Back where you left off | Close a project (or open another), reopen it | The same file opens with the cursor where it was, the pages scroll there once compiled, and the side that was active (source or pages) is active again; kept per project in the data folder |
+| PR-26 | Close project | File → Close project | Saved (and pushed first, as on quitting, if settings say so), its place kept, the session left; back to the welcome screen |
 | PR-12 | Default main file | Open a project for the first time | `main.typ` if present, else a sensible first file |
 | PR-13 | Edits reach the disk | Type, wait for autosave | The files in the folder are rewritten with the session's text |
 | PR-14 | Changes by other programs | Edit a project file in another editor while open | The change is merged into the session as your edit |
@@ -82,6 +86,11 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ED-15 | Long documents | A 300 KB file | Typing stays immediate (only the visible text is redrawn) |
 | ED-16 | Blinking cursor | — | Blinks only while the source is the active side |
 | ED-17 | My name by the cursor | Switching sides | Shown for 2 seconds by the cursor |
+| ED-18 | Switch between recent files | Ctrl+Tab, Ctrl+Shift+Tab | A list of the files last open in the editor, current first, the previous one chosen; Ctrl+Tab goes down, Ctrl+Shift+Tab up, letting go of Ctrl opens the chosen file, Esc keeps the current one |
+| ED-19 | Each file keeps its place | Go back to a file | Its cursor and scroll are as they were left (while the project is open) |
+| ED-20 | Go to definition | F12, or Ctrl+click on what Ctrl-hover underlines | Your functions and variables (in any project file), imported names, labels from `@references`, the files of `#include` and `#import`; the line flashes and a note says where you came from; Typst's own functions say so (their parameters show in their parentheses); Ctrl+click elsewhere still switches to the pages |
+| ED-21 | Back and forward | Alt+Left / Alt+Right, the arrows by the file's name | Through the places jumps went (files, search results, definitions, references), as in a browser; holding Alt shows them, the arrows step, letting go of Alt goes there |
+| ED-22 | A label's references | Cursor on a `<label>` or an `@reference` | A strip lists the label and every reference to it in the project (its own file first); F8 / Shift+F8 or a click go through them |
 
 ## 3. Syntax colouring and completion
 
@@ -90,9 +99,10 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | SY-01 | Typst colouring | Open a `.typ` file | Headings, strong, emphasis, links, labels, references, raw, keywords, functions, strings, numbers, math, comments, escapes, errors coloured (Typst's own parser) |
 | SY-02 | Colours follow edits | Type | Edited lines recoloured at once; the whole file re-read in the background shortly after |
 | SY-03 | Colours after opening | Open a project or switch files | Text always coloured (regression: sometimes stayed plain) |
-| SY-04 | Completion | Ctrl+Space, or typing `#` | A list of completions (functions, variables, labels…); arrows, Enter or Tab to apply, Esc to close |
+| SY-04 | Completion | Ctrl+Space, or typing `#` | A list of completions (functions, variables, labels, fonts…) from Typst, alphabetical, each described in a line; typing narrows it (those starting with it first, then those containing it, then those with its letters in order: "ntsm" finds Noto Sans Mono), a name while it is a name and a string (a font, a path) up to its quote; anything else or moving away closes it; a font shows a line set in it; arrows, Enter or Tab to apply, Esc to close |
 | SY-05 | Completion placeholders | Apply a snippet completion | Cursor goes to the first placeholder |
 | SY-06 | Label completion | `@` (toolbar reference button) | Lists the project's labels |
+| SY-07 | Parameter card | Cursor in a call's parentheses (Typst's own functions), source side | Under the cursor: the parameter it is on (positional or named, required or its default, the types and values it takes, what it does from Typst's docs), or the function's summary between arguments; every parameter's name below, those in the call green; hovering a name shows it; hidden while completions are open; Esc puts it away until the cursor leaves the call |
 
 ## 4. Compiling and the preview
 
@@ -101,7 +111,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | CP-01 | Live compile | Type | The main file recompiles on every change, in the background |
 | CP-02 | Status | Status strip | "Compiled in N ms", or the error count |
 | CP-03 | Errors keep the pages | Introduce an error | The last good pages stay (no flash to empty) |
-| CP-04 | No pages yet | Broken first compile | The preview explains, with the error |
+| CP-04 | No pages yet | Broken first compile | The page shows with the error as code (CP-15); the preview explains only when even that does not compile |
 | CP-05 | Only changed pages redrawn | Edit page 40 of 91 | Only that page re-rendered; no flicker |
 | CP-06 | Visible pages first | Open a long document | Pages in view render before others |
 | CP-07 | Preview zoom | Ctrl+wheel over the pages, the zoom bar (− 100% +), Ctrl+plus/minus/0 with the pages active | 25%–400%; sharp after re-render |
@@ -111,6 +121,8 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | CP-11 | Packages | `#import "@preview/…"` | Downloaded once into the cache if allowed |
 | CP-12 | Bibliographies | `#bibliography("refs.bib")` | Compiles with the project's .bib |
 | CP-13 | Include other files | `#include "notes.typ"` | Compiled, and their positions map to that file |
+| CP-14 | Errors in the source | A compile error or warning | A red (amber) mark behind the line number, a wavy line under it (to its line's end for one that runs on); a card with Typst's message and hints, and PeerType's for common slips (a `<` or `@` meant as text), while the cursor is on it or the mouse over its line or mark |
+| CP-15 | Errors on the pages | Type so that the document does not compile | The pages still show the text as it is now: each error's text set as marked code (a tinted box, in a monospace font, nothing in it read as markup or code; a call or equation with an error in it whole), the rest laid out as usual; the cursor, clicks and typing work in the marked code too; the project's text is never changed. A wavy line under each error, and its card while the cursor is in it or the mouse over it. The status says "Errors shown as code on the pages"; PDF export refuses until they are fixed. When even that does not compile, the last good pages stay, with what was typed since drawn where it goes |
 
 ## 5. The shared cursor and the active side
 
@@ -128,14 +140,15 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | CU-10 | Selections on the pages | Select in the source | Drawn on the pages like an editor's selection |
 | CU-11 | Math carets | Cursor in a complex equation | Carets at sensible glyph edges, tall for big operators |
 | CU-12 | Stale pages | Latest compile failed | My page caret hides where the pages are out of date |
+| CU-13 | Typing ahead of the compile | Type, at the end of a paragraph or anywhere | Until the pages show the new text, each caret stays where it was in the text they show (the end of what was there), never jumping to another line for a moment |
 
 ## 6. Editing on the pages
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
 | PG-01 | Typing on the pages | Page side, type | Edits the source at the cursor |
-| PG-02 | Left / Right | Page side | Step to where the cursor visibly moves, passing over code (a link's `#link(…)[`) to the next text; stop on entering an equation |
-| PG-03 | Up / Down | Page side | A line of the pages up/down as they show it, keeping the column; an equation counts as one line; through tables across pages (repeated headers too); into and out of included files (opening that file), but a Shift selection stops at a file's edge |
+| PG-02 | Left / Right | Page side | Step to where the cursor visibly moves, passing over code (a link's `#link(…)[`) to the next text; stop on entering an equation; into an empty footnote (at the foot of the page, its card open) and out of a note back to its marker in the line |
+| PG-03 | Up / Down | Page side | A line of the pages up/down as they show it, keeping the column; an equation counts as one line; through tables across pages (repeated headers too); into and out of included files (opening that file), but a Shift selection stops at a file's edge; down the main text only, passing over running headers and footers, page numbers, the outline and a template's own text (a "Chapter 2" label); a heading's caret is on its own page, not in the outline |
 | PG-04 | Home / End | Page side | Ends of the page line |
 | PG-05 | Ctrl+Up / Ctrl+Down | Page side | By paragraphs |
 | PG-06 | PgUp / PgDown | Page side | A screen of the pages; cursor to the text at the same place in view |
@@ -213,6 +226,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | LY-11 | Keyboard shortcuts help | Help → Keyboard shortcuts | Lists them |
 | LY-12 | About | Help → About PeerType | Version and licenses |
 | LY-13 | Typst documentation | Help menu | Opens the docs in the browser |
+| LY-15 | Single page | View → Continuous pages / Single page | The pages one at a time (for slides), each fitted to the view and centred; PgDn / PgUp on the page side, the wheel, or the arrows by the page counter under the pages step a page, the cursor with it; the cursor going to another page (typing, arrows, search, the outline) shows that page; remembered |
 
 ## 11. Navigation: outline, search, palette, problems
 
@@ -261,10 +275,10 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | CM-01 | Scribe | Session with several devices | One device that can push commits for everyone (lowest device key) |
 | CM-02 | Autosave | Edit | About every 30 s (Settings) to `peertype/live/<branch>`, pushed |
 | CM-03 | Push after quiet | Stop typing for a minute (Settings) | One commit per author on the real branch |
-| CM-04 | Save and push | Ctrl+S, File/Session menu, the badge | Pushes now; others' Ctrl+S asks the scribe |
+| CM-04 | Save and push | Ctrl+S, File/Session menu, the save icon | Pushes now; others' Ctrl+S asks the scribe |
 | CM-05 | Per-author commits | Several people edited | One commit each, authored by that person, committed by the scribe, with `Pushed-with: PeerType` |
-| CM-06 | Push badge | Top bar | "Not pushed" / pushed state; click to preview |
-| CM-07 | Push preview | Click the badge | The commits a push would make, with editable messages; Push or Save to folder only |
+| CM-06 | Save icon | Top bar | One icon for how safe the edits are, green only at the best state (saved in a folder, committed without a remote, pushed with one); blue for news, amber for conflicts, red for a failure. Hovering it opens the save popover; clicking keeps it open |
+| CM-07 | Save popover | Hover or click the save icon | The steps (edited, saved, safety copy, committed, pushed; edited and saved in a folder) with the one reached, each explained on hover; then the commits it would make, with editable messages; Commit (and push) or Save to folder only |
 | CM-08 | Remote moved | Someone pushed meanwhile | Fetch, merge, push; never forced |
 | CM-09 | No push access | Can't push | Editing still works; someone who can commits for you |
 | CM-10 | Push on quit | Settings → When quitting | Up to 15 s to push first |
@@ -346,3 +360,16 @@ Measured on a 330 KB, 91-page document; regressions here are bugs.
 | PF-04 | Selection on the pages | ~30 ms for a selection across pages |
 | PF-05 | Background work | Colours, toolbar styles, history and past-commit files are read off the interface thread |
 | PF-06 | Fast typing | Edits during a compile join the next one; no queue builds up |
+
+## 21. AI assistant
+
+The design and what comes later: [ai.md](ai.md).
+
+| ID | Feature | Where / how | Expected behaviour |
+|---|---|---|---|
+| AI-01 | Requests in the text | `#ai[what to write]`, `#ai-question[a question]` | Compile without an import (PeerType's library has them); on the pages, a request is a dashed purple box, a proposal its text in green, a question a thread |
+| AI-02 | Sending | The card on the pages (Send), the AI button's popover (Send all) | The tool runs once, in the project folder, with PeerType's MCP server (through `peertype --mcp`); it answers with `propose` (the request becomes `#ai([request], [proposal])`) or `reply` (the question's thread grows); errors and a run that answered nothing are said in the popover and the card |
+| AI-03 | Proposals | The card: Accept, Reject, Remove, a field to refine | Accept puts the proposal in place of the request (an edit like any other: undone with Ctrl+Z); Reject keeps the request; refining sends the request, the old proposal and the change; a question's field asks a follow-up |
+| AI-04 | Tool | AI button → Tool | Claude Code (one-shot, only PeerType's tools, its session resumed per project) or a custom command with `{prompt}` and `{mcp_config}` |
+| AI-05 | History | AI button → History | Each project's requests, proposals, answers and outcomes in `.peertype/ai/history.jsonl`; local only (ignored by git, the default) or shared (committed with the project) |
+

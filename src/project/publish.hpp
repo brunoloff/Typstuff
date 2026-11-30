@@ -19,10 +19,14 @@ struct Target {
     QString remote{QStringLiteral("origin")};
     QByteArray base;
     doc::Texts baseTexts;
+    // Submodules moved to new commits (by path): their gitlinks in the trees made.
+    std::map<QString, QByteArray> gitlinks{};
 };
 
 // The tree of base with the folder's text files replaced by texts: files that were text in
 // base and are gone from texts are removed; everything else (binaries, other folders) stays.
+// Texts inside a submodule are never written: the submodule stays a gitlink (moved to its
+// commit in target.gitlinks, if there).
 [[nodiscard]] QByteArray treeWithTexts(const Target &target, const doc::Texts &texts);
 
 // An autosave commit on top of parent (or base): the texts, with the authors as co-authors.
@@ -53,6 +57,9 @@ enum class PublishStatus { Pushed, Diverged };
 struct PublishOutcome {
     PublishStatus status{PublishStatus::Pushed};
     QByteArray remoteTip; // for Diverged: what the remote has now
+    // Committed here only: the remote is a working folder with the branch checked out, which
+    // git will not move (it is brought over there with a pull).
+    bool keptHere{false};
 };
 
 // Brings the branch to tip: pushes to the remote (never forcing) when it still has base or

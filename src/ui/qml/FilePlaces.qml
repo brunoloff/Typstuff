@@ -1,0 +1,60 @@
+import QtQuick
+import PeerType
+
+// Where each file was left in the source editor (its cursor and how far it was scrolled), so
+// that going back to a file goes back there. Kept while the project is open.
+QtObject {
+    id: places
+    required property var area      // the editor's text area
+    required property Flickable flick
+    required property string path   // the file the editor shows
+    required property var source    // the editor's TypstEditor: its path changes before `path`
+    property var saved: ({})        // path -> {cursor, contentY}
+    property string current: ""     // the file the editor's cursor and scroll belong to
+    property bool restoring: false
+
+    // A file's place, or null when it has none yet.
+    function placeOf(file) { return saved[file] || null }
+    function forget() { saved = ({}); current = path }
+    // Loading another file moves the cursor and the scroll before `path` follows (the editor's
+    // own path has changed already): those moves belong to no file. Nor does the scroll until it
+    // is put back.
+    function record(scrolled) {
+        if (source.path !== current || path !== current || path === "" || scrolled && restoring)
+            return
+        const place = saved[path] || { cursor: 0, contentY: 0 }
+        if (scrolled)
+            place.contentY = flick.contentY
+        else
+            place.cursor = area.cursorPosition
+        saved[path] = place
+    }
+    // The scroll, once the file's text is laid out (its cursor is put back at once).
+    function restoreScroll() {
+        const place = saved[path]
+        if (place)
+            flick.contentY = Math.max(0, Math.min(place.contentY, flick.contentHeight - flick.height))
+        restoring = false
+    }
+
+    onPathChanged: {
+        current = path
+        const place = saved[path]
+        if (place) // the file's text is in already
+            area.cursorPosition = Math.max(0, Math.min(place.cursor, area.length))
+        restoring = true
+        Qt.callLater(restoreScroll)
+    }
+    readonly property Connections cursorMoves: Connections {
+        target: places.area
+        function onCursorPositionChanged() { places.record(false) }
+    }
+    readonly property Connections scrolls: Connections {
+        target: places.flick
+        function onContentYChanged() { places.record(true) }
+    }
+    readonly property Connections projects: Connections {
+        target: Workspace
+        function onOpened() { places.forget() }
+    }
+}

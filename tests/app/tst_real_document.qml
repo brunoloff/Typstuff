@@ -34,6 +34,8 @@ AppCase {
     function rank(c) { return c.page * 10000 + c.top }
     // Places spread over the file: every so many lines, and the first of some constructs.
     function starts() {
+        if (editor.path !== mainPath) // a walk before may have ended in an included file
+            openFile(mainPath)
         const t = text()
         const out = []
         for (const needle of ["#table(", "table.header", "#figure(", "$ ", "#link(", "@", "#footnote", "- ", "= "])

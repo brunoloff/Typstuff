@@ -82,12 +82,13 @@ fn call_json(call: &Call, u: &Utf16, described: bool) -> Result<Value> {
         "items": items,
         "set": call.set,
         "params": params,
+        "summary": described.then(|| params::summary(&call.name)).flatten(),
     }))
 }
 
 fn param_json(p: &Param) -> Value {
     json!({
-        "name": p.name, "docs": p.docs, "positional": p.positional, "named": p.named,
+        "name": p.name, "docs": p.docs, "about": p.about, "positional": p.positional, "named": p.named,
         "required": p.required, "variadic": p.variadic, "settable": p.settable,
         "default": p.default, "types": p.types, "options": p.options,
     })

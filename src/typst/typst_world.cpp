@@ -2,6 +2,10 @@
 
 #include <peertype_typst.h>
 
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QJsonObject>
+
 #include <algorithm>
 
 namespace peertype::typst {
@@ -33,8 +37,27 @@ std::vector<PageInfo> readPages(const PtResult *result) {
 
 } // namespace
 
+namespace {
+
+std::map<QString, Result::Insertions> readMarked(PtResult *result) {
+    std::map<QString, Result::Insertions> marked;
+    char *json = pt_result_marked(result);
+    if (json == nullptr)
+        return marked;
+    const QJsonObject files = QJsonDocument::fromJson(QByteArray(json)).object();
+    pt_string_free(json);
+    for (auto file = files.begin(); file != files.end(); ++file)
+        for (const QJsonValue &pair : file.value().toArray())
+            marked[file.key()].emplace_back(pair.toArray().at(0).toInteger(),
+                                            pair.toArray().at(1).toInteger());
+    return marked;
+}
+
+} // namespace
+
 Result::Result(PtResult *result)
-    : result_(result), pages_(readPages(result)), diagnostics_(readDiagnostics(result)) {}
+    : result_(result), pages_(readPages(result)), diagnostics_(readDiagnostics(result)),
+      marked_(readMarked(result)) {}
 
 Result::~Result() { pt_result_free(result_); }
 
@@ -45,6 +68,14 @@ bool Result::failed() const {
 
 bool Result::uses(const QString &path) const {
     return pt_result_uses(result_, path.toUtf8().constData()) == 1;
+}
+
+std::optional<QString> Result::sourceText(const QString &path) const {
+    const char *text = nullptr;
+    std::size_t length = 0;
+    if (pt_result_source_text(result_, path.toUtf8().constData(), &text, &length) != PT_OK)
+        return std::nullopt;
+    return QString::fromUtf8(text, static_cast<qsizetype>(length));
 }
 
 QImage Result::render(std::size_t page, float pixelsPerPoint) const {
@@ -128,9 +159,11 @@ std::optional<PagePosition> Result::positionAt(std::size_t page, double x, doubl
     const char *path = nullptr;
     std::size_t position = 0;
     int exact = 0;
-    if (pt_result_position_at(result_, page, x, y, &path, &position, &exact) != PT_OK)
+    int aside = 0;
+    if (pt_result_position_at(result_, page, x, y, &path, &position, &exact, &aside) != PT_OK)
         return std::nullopt;
-    return PagePosition{fromC(path), static_cast<qsizetype>(position), exact != 0};
+    return PagePosition{fromC(path), static_cast<qsizetype>(position), exact != 0,
+                        aside != 0};
 }
 
 World::World(const WorldOptions &options) {
@@ -221,6 +254,24 @@ Completions World::complete(const Result *result, const QString &path, qsizetype
              fromC(pt_completions_detail(found, i)), pt_completions_kind(found, i)});
     pt_completions_free(found);
     return completions;
+}
+
+std::optional<Definition> World::definition(const Result *result, const QString &path,
+                                            qsizetype position) {
+    std::unique_lock<std::mutex> lock;
+    if (result != nullptr)
+        lock = result->lock();
+    char *json = pt_world_definition(world_, result == nullptr ? nullptr : result->native(),
+                                     path.toUtf8().constData(), static_cast<std::size_t>(position));
+    if (json == nullptr)
+        return std::nullopt;
+    const QJsonObject found = QJsonDocument::fromJson(QByteArray(json)).object();
+    pt_string_free(json);
+    return Definition{found.value(QStringLiteral("kind")).toString(),
+                      found.value(QStringLiteral("path")).toString(),
+                      found.value(QStringLiteral("start")).toInteger(),
+                      found.value(QStringLiteral("end")).toInteger(),
+                      found.value(QStringLiteral("name")).toString()};
 }
 
 std::vector<Highlight> World::highlight(const QString &text) {

@@ -162,6 +162,9 @@ PushResult Repository::push(const QString &remote, const QString &localRef,
     // "[remote rejected]") will not get better by retrying.
     if (result.out.contains("[rejected]"))
         return PushResult::Rejected;
+    if (result.out.contains("branch is currently checked out") ||
+        result.err.contains("refusing to update checked out branch"))
+        return PushResult::CheckedOut;
     throw GitError(QStringLiteral("git push ") + remote, result.exitCode,
                    QString::fromUtf8(result.err + result.out));
 }

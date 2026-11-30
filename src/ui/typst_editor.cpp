@@ -72,6 +72,8 @@ void TypstEditor::setDocument(QQuickTextDocument *document) {
     document_ = document;
     if (QTextDocument *text = textDocument()) {
         highlighter_ = new TypstHighlighter(text);
+        connect(highlighter_, &TypstHighlighter::recoloured, this,
+                [this] { redrawText(document_); });
         contents_ = connect(text, &QTextDocument::contentsChanged, this, &TypstEditor::typed);
     }
     load();

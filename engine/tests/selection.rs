@@ -82,3 +82,29 @@ fn a_point_finds_the_nearest_source_position() {
     assert_eq!(hit.byte, words);
     assert!(position_at(&document, &mut sources, 5, 0.0, 0.0).is_none());
 }
+
+#[test]
+fn text_written_in_a_function_or_show_rule_is_set_aside() {
+    let main = "#set page(width: 8cm, height: auto, margin: 1cm)\n\
+        #let label(body) = [Label #body]\n\
+        #show heading: it => [Chapter #it.body]\n\
+        #label[mine]\n\n\
+        = Title\n";
+    let (document, source) = compiled(main);
+    let byte_at = |x: f64, y: f64| position_at(&document, &mut Sources::new([&source]), 0, x, y);
+    let line = |needle: &str| -> (f64, f64) {
+        let start = main.rfind(needle).unwrap();
+        let area = selection(&document, &source, start..start + 1)[0];
+        (area.x + area.width / 2.0, area.y + area.height / 2.0)
+    };
+    let (x, y) = line("mine");
+    let hit = byte_at(x, y).unwrap();
+    assert!(!hit.aside, "the body written in the document: {hit:?}");
+    let (x, y) = line("Title");
+    assert!(!byte_at(x, y).unwrap().aside, "a heading's own text");
+    // Left of the body, on the same line: the function's own "Label".
+    let hit = byte_at(30.0, line("mine").1).unwrap();
+    assert!(hit.aside, "the function's text: {hit:?}");
+    let hit = byte_at(30.0, line("Title").1).unwrap();
+    assert!(hit.aside, "the show rule's text: {hit:?}");
+}

@@ -9,7 +9,7 @@
 namespace peertype::ui {
 
 // The editor's margin: line numbers and, beside them, a stripe in the colour of whoever last
-// wrote each line. It stays put while the text scrolls under it (contentY), and paints only
+// wrote each line; the number of a line with an error on a red mark (a warning's, amber). It stays put while the text scrolls under it (contentY), and paints only
 // the lines in view.
 class EditorGutter : public QQuickPaintedItem {
     Q_OBJECT
@@ -20,6 +20,9 @@ class EditorGutter : public QQuickPaintedItem {
     Q_PROPERTY(
         QVariantList lineColors MEMBER lineColors_ WRITE setLineColors NOTIFY lineColorsChanged)
     Q_PROPERTY(int currentLine MEMBER currentLine_ NOTIFY currentLineChanged)
+    // Lines (from 1) with errors, and with warnings only.
+    Q_PROPERTY(QVariantList errorLines MEMBER errorLines_ WRITE setErrorLines NOTIFY marksChanged)
+    Q_PROPERTY(QVariantList warningLines MEMBER warningLines_ WRITE setWarningLines NOTIFY marksChanged)
     Q_PROPERTY(QFont font MEMBER font_ NOTIFY fontChanged)
     Q_PROPERTY(QColor numberColor MEMBER numberColor_ NOTIFY fontChanged)
     Q_PROPERTY(QColor currentColor MEMBER currentColor_ NOTIFY fontChanged)
@@ -32,12 +35,15 @@ class EditorGutter : public QQuickPaintedItem {
     void setDocument(QQuickTextDocument *document);
     void setContentY(qreal contentY);
     void setLineColors(const QVariantList &colors);
+    void setErrorLines(const QVariantList &lines);
+    void setWarningLines(const QVariantList &lines);
 
   signals:
     void documentChanged();
     void contentYChanged();
     void textTopChanged();
     void lineColorsChanged();
+    void marksChanged();
     void currentLineChanged();
     void fontChanged();
 
@@ -47,6 +53,8 @@ class EditorGutter : public QQuickPaintedItem {
     qreal contentY_{0};
     qreal textTop_{0};
     QVariantList lineColors_;
+    QVariantList errorLines_;
+    QVariantList warningLines_;
     int currentLine_{0};
     QFont font_;
     QColor numberColor_{0x8A, 0x86, 0x7E};

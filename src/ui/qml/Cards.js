@@ -21,7 +21,7 @@ function argNamed(call, name) {
     return call.items.find(a => a.name === name) || null
 }
 
-// The card for an inspection ("ref", "cite", "footnote", "table", "figure", "generated",
+// The card for an inspection ("ref", "cite", "footnote", "ai", "table", "figure", "generated",
 // "inspector", "label") or "" for none. labels and keys: the project's label names and
 // bibliography keys, telling a reference from a citation.
 function chooseCard(info, labels, keys) {
@@ -36,6 +36,8 @@ function chooseCard(info, labels, keys) {
         return ""
     if (inner === "footnote")
         return "footnote"
+    if (inner === "ai" || inner === "ai-question")
+        return "ai"
     if (generators.includes(inner))
         return "generated"
     if (names.includes("table"))

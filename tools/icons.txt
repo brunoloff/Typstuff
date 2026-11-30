@@ -3,6 +3,8 @@ alert-circle
 alert-triangle
 arrow-back-up
 arrow-forward-up
+arrow-left
+arrow-right
 arrows-diff
 at
 blockquote
@@ -15,9 +17,12 @@ chevron-up
 circle-check
 clipboard
 clock
+clock-check
 cloud-check
+cloud-download
 cloud-off
 cloud-upload
+cloud-x
 code
 copy
 current-location
@@ -67,9 +72,11 @@ plus
 point
 refresh
 search
+send
 server
 settings
 share
+sparkles
 stack-2
 strikethrough
 subscript

@@ -3,12 +3,13 @@
 use std::collections::HashMap;
 
 use typst::diag::{Severity, SourceDiagnostic, Warned};
-use typst::syntax::Source;
+use typst::syntax::{FileId, Source};
 use typst::{World, WorldExt};
 use typst_layout::PagedDocument;
 
 use crate::error::{Error, Result};
 use crate::paths;
+use crate::shown_errors::{Insertion, mark, real_byte, stretch_for};
 use crate::world::Project;
 
 /// How many compiles an unused memoized result survives (as in typst-cli's watch mode).
@@ -38,10 +39,102 @@ pub struct Compiled {
     /// The project's files the compile read (the main file, what it includes, imports, reads
     /// as data or images), by path, in order.
     pub used: Vec<String>,
+    /// When the project does not compile: the document is of a copy with its errors shown as
+    /// code, and these are the UTF-16 insertions that made each file's copy (position in the
+    /// real text, length), in order. `sources` are then the copies.
+    pub marked: HashMap<String, Vec<(usize, usize)>>,
+    /// The errors as Typst gave them (for showing them as code).
+    pub errors: Vec<SourceDiagnostic>,
 }
 
-/// Compiles the project's main file.
+/// How many times errors are shown as code and compiled again (showing one as code can make
+/// another, such as a use of a name whose definition it was).
+const MARKING_ROUNDS: usize = 4;
+
+/// Compiles the project's main file; when it has errors, also a copy with them shown as code
+/// (see `shown_errors`), whose document is the one returned, with the real text's diagnostics.
 pub fn compile(project: &mut Project) -> Result<Compiled> {
+    let first = compile_once(project)?;
+    if first.document.is_some() {
+        return Ok(first);
+    }
+    let mut originals: HashMap<FileId, String> = HashMap::new();
+    let mut stretches: HashMap<FileId, Vec<std::ops::Range<usize>>> = HashMap::new();
+    let mut insertions: HashMap<FileId, Vec<Insertion>> = HashMap::new();
+    let mut errors = first.errors.clone();
+    let mut shown = None;
+    for _ in 0..MARKING_ROUNDS {
+        let mut grew = false;
+        for diag in &errors {
+            let Some(id) = diag.span.id() else { continue };
+            let Some(range) = project.range(diag.span) else {
+                continue;
+            };
+            let Ok(current) = project.files.source(id) else {
+                continue;
+            };
+            let real = originals
+                .entry(id)
+                .or_insert_with(|| current.text().to_string())
+                .clone();
+            // In the copy, the range is of the copy's text: back to the real text.
+            let known = insertions.get(&id).map(Vec::as_slice).unwrap_or_default();
+            let (Some(start), Some(end)) =
+                (real_byte(known, range.start), real_byte(known, range.end))
+            else {
+                continue;
+            };
+            let real_source = Source::new(id, real);
+            stretches
+                .entry(id)
+                .or_default()
+                .push(stretch_for(&real_source, start..end));
+            grew = true;
+        }
+        if !grew {
+            break;
+        }
+        for (id, ranges) in &stretches {
+            let (text, made) = mark(&originals[id], ranges);
+            project.files.set_text(*id, &text);
+            insertions.insert(*id, made);
+        }
+        let attempt = compile_once(project)?;
+        if attempt.document.is_some() {
+            shown = Some(attempt);
+            break;
+        }
+        errors = attempt.errors;
+    }
+    for (id, text) in &originals {
+        project.files.set_text(*id, text);
+    }
+    let Some(shown) = shown else {
+        return Ok(first);
+    };
+    let marked = insertions
+        .iter()
+        .map(|(id, made)| {
+            let real = &originals[id];
+            let utf16 = |byte: usize| real[..byte].encode_utf16().count();
+            let list = made
+                .iter()
+                .map(|i| (utf16(i.at), i.text.encode_utf16().count()))
+                .collect();
+            (paths::display(*id), list)
+        })
+        .collect();
+    Ok(Compiled {
+        document: shown.document,
+        diagnostics: first.diagnostics,
+        sources: shown.sources,
+        used: shown.used,
+        marked,
+        errors: first.errors,
+    })
+}
+
+fn compile_once(project: &mut Project) -> Result<Compiled> {
     let main = project.main();
     if !project.files.contains(main) {
         return Err(Error::not_found(format!(
@@ -85,6 +178,8 @@ pub fn compile(project: &mut Project) -> Result<Compiled> {
         diagnostics,
         sources,
         used,
+        marked: HashMap::new(),
+        errors,
     })
 }
 

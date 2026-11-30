@@ -23,6 +23,11 @@ class TypstHighlighter : public QObject {
   public:
     explicit TypstHighlighter(QTextDocument *document);
 
+  signals:
+    // A parse's colours were put on lines: the text item showing the document must draw them
+    // (see redrawText), as Qt's does not always for colours alone.
+    void recoloured();
+
   private:
     void changed(int position, int removed, int added);
     void reparse();
@@ -36,6 +41,10 @@ class TypstHighlighter : public QObject {
     int edits_{0}; // edits seen so far: a parse started before the latest one is out of date
     bool recolouring_{false};
 };
+
+// Makes a Qt Quick text item draw its document anew, colours included; for the item that owns
+// a QQuickTextDocument (its parent).
+void redrawText(QQuickTextDocument *document);
 
 // Typst colours for any text item's document in QML (the source lens):
 // TypstColours { document: edit.textDocument }.

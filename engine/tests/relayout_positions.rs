@@ -63,8 +63,9 @@ fn edits_anywhere_give_typsts_own_pages_and_carets() {
         let own = typst::compile::<PagedDocument>(&project).output;
         let (seeded, own) = match (compiled.document, own) {
             (Some(seeded), Ok(own)) => (seeded, own),
-            // A label renamed away breaks its references: the same errors as Typst's.
-            (None, Err(errors)) => {
+            // A label renamed away breaks its references: the same errors as Typst's (the
+            // document shown is then of a copy with them as code).
+            (_, Err(errors)) => {
                 let messages: Vec<String> = errors.iter().map(|e| e.message.to_string()).collect();
                 let ours: Vec<String> = compiled
                     .diagnostics
@@ -98,7 +99,7 @@ fn a_broken_reference_and_its_fix_compile_as_typst_does() {
     let broken = RICH.replace("@pic", "@nothing");
     project.files.set_text(main, &broken);
     let failed = compile(&mut project).unwrap();
-    assert!(failed.document.is_none());
+    assert!(!failed.marked.is_empty(), "shown with its error as code");
     assert!(
         failed
             .diagnostics

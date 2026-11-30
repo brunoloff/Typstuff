@@ -70,12 +70,30 @@ ApplicationWindow {
     Connections {
         target: Workspace.carets
         function onCaretsChanged() {
-            if (window.revealWhenPlaced && Workspace.carets.carets.some(c => c.mine)) {
+            if (!Workspace.carets.carets.some(c => c.mine))
+                return
+            if (window.revealWhenPlaced) {
                 window.revealWhenPlaced = false
                 preview.revealCursor()
             }
+            if (window.showPlaceWhenPlaced) { // a reopened project's place, on its first pages
+                window.showPlaceWhenPlaced = false
+                preview.showPlace(window.currentFile, editor.cursorPosition)
+            }
         }
     }
+    property bool showPlaceWhenPlaced: false
+    // Where the person is editing, kept a second after it settles and on closing, so that the
+    // project opens there next time.
+    function rememberPlace() {
+        if (Workspace.isOpen && currentFile !== "")
+            Workspace.rememberPlace(currentFile, editor.cursorPosition, cursorSide)
+    }
+    Timer { id: placeTimer; interval: 1000; onTriggered: window.rememberPlace() }
+    onCurrentFileChanged: placeTimer.restart()
+    onCursorPositionChanged: placeTimer.restart()
+    onCursorSideChanged: placeTimer.restart()
+    onClosing: rememberPlace()
     // One side at a time: only the side where the cursor is active shows (not in History, which
     // needs both).
     readonly property bool oneSide: Workspace.settings.oneSide && !windows && panel !== "history"
@@ -95,7 +113,29 @@ ApplicationWindow {
     // Opens a file, at a position if given. A jump (outline, search, Go to) brings the place into
     // view on both sides; a click on the pages (clicked) only moves the cursor, the views
     // scrolling no more than it takes to keep it in sight, as in any editor.
+    // Go to definition: to the place (its line flashing) or file; Typst's own functions have
+    // no place in the project.
+    function goToDefinition(definition) {
+        if (definition.kind === "std") {
+            editor.showToast(definition.name + " is one of Typst's own functions: its parameters show in its parentheses")
+            return
+        }
+        const from = here()
+        const position = definition.kind === "place" ? definition.start : 0
+        openFile(definition.path, position)
+        Qt.callLater(() => editor.flashAt(position))
+        editor.showToast("From " + from.file + ", line " + from.line + " · Alt+Left to go back")
+    }
+    // Where the editor is, as a place for the history.
+    function here() {
+        return { file: currentFile, position: editor.cursorPosition,
+                 line: currentFile !== "" ? Workspace.lineOf(currentFile, editor.cursorPosition) : 0 }
+    }
+    property bool navigating: false // going back or forward: not a jump of its own
     function openFile(path, position, clicked) {
+        if (!navigating && Workspace.isOpen && (path !== currentFile || position !== undefined))
+            places.jumped(here(), { file: path, position: position === undefined ? -1 : position,
+                                    line: position === undefined ? undefined : Workspace.lineOf(path, position) })
         currentFile = path
         if (panel === "history")
             panel = "files"
@@ -135,10 +175,22 @@ ApplicationWindow {
 
     Connections {
         target: Workspace
+        function onAboutToOpen() { window.rememberPlace() }
+        // Back where the person was when they last left this project, if it was kept; else the
+        // main file (or the first).
         function onOpened() {
-            window.currentFile = Workspace.files.indexOf(Workspace.mainFile) >= 0
-                    ? Workspace.mainFile : (Workspace.files.length > 0 ? Workspace.files[0] : "")
             window.panel = "files"
+            const place = Workspace.lastPlace()
+            if (place.file === undefined) {
+                window.currentFile = Workspace.files.indexOf(Workspace.mainFile) >= 0
+                        ? Workspace.mainFile : (Workspace.files.length > 0 ? Workspace.files[0] : "")
+                return
+            }
+            window.currentFile = place.file
+            Qt.callLater(() => editor.showPosition(place.position))
+            window.showPlaceWhenPlaced = true
+            if (place.side === "page")
+                Qt.callLater(() => window.setCursorSide("page"))
         }
         // The file being edited was deleted: the editor goes to the main file (or the first).
         function onFilesChanged() {
@@ -199,6 +251,34 @@ ApplicationWindow {
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+\\"; enabled: Workspace.isOpen; onActivated: window.menuAction("next-layout") }
     Shortcut { context: Qt.ApplicationShortcut; sequences: ["Ctrl+Return", "Ctrl+Enter"]; enabled: Workspace.isOpen; onActivated: window.toggleCursorSide() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+Shift+H"; enabled: Workspace.isOpen; onActivated: window.showPanel("history") }
+    Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+Tab"; enabled: Workspace.isOpen; onActivated: fileSwitcher.step(1) }
+    Shortcut { context: Qt.ApplicationShortcut; sequences: ["Ctrl+Shift+Tab", "Ctrl+Backtab"]; enabled: Workspace.isOpen; onActivated: fileSwitcher.step(-1) }
+    Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Left"; enabled: Workspace.isOpen; onActivated: historyPopup.step(-1) }
+    Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Right"; enabled: Workspace.isOpen; onActivated: historyPopup.step(1) }
+    PlaceHistory {
+        id: places
+        objectName: "placeHistory"
+        onGo: (file, position) => {
+            window.navigating = true
+            window.openFile(file, position < 0 ? undefined : position)
+            window.navigating = false
+        }
+    }
+    HistoryPopup {
+        id: historyPopup
+        objectName: "historyPopup"
+        history: places
+        onPicked: steps => places.step(steps < 0 ? -1 : 1, Math.abs(steps), window.here())
+        onClosed: editor.forceEditorFocus()
+    }
+    FileSwitcher {
+        id: fileSwitcher
+        objectName: "fileSwitcher"
+        current: window.currentFile
+        cursorRect: () => window.cursorSide === "source" ? editor.cursorRectIn(parent) : null
+        onPicked: path => window.openFile(path)
+        onClosed: editor.forceEditorFocus()
+    }
 
     Welcome {
         anchors.fill: parent
@@ -224,6 +304,12 @@ ApplicationWindow {
             side: window.cursorSide
             onSideSwitchRequested: window.toggleCursorSide()
             onBadgeClicked: badge => pushPopover.openAt(badge)
+            onBadgeHovered: (badge, on) => pushPopover.hoverAnchor(badge, on)
+            onAiRequested: button => aiPopover.openAt(button)
+            canBack: places.canBack
+            canForward: places.canForward
+            onBackRequested: places.step(-1, 1, window.here())
+            onForwardRequested: places.step(1, 1, window.here())
         }
         FormatBar {
             Layout.fillWidth: true
@@ -275,6 +361,8 @@ ApplicationWindow {
                     EditorPane {
                         id: editor
                         anchors.fill: parent
+                        onDefinitionChosen: definition => window.goToDefinition(definition)
+                        onReferenceChosen: (path, position) => window.openFile(path, position)
                         visible: window.panel !== "history"
                         path: window.currentFile
                         side: window.cursorSide
@@ -338,7 +426,8 @@ ApplicationWindow {
     }
 
     ShareDialog { id: shareDialog; onNetworkSettingsRequested: { close(); settingsDialog.openPage("network") } }
-    PushPopover { id: pushPopover }
+    PushPopover { id: pushPopover; objectName: "pushPopover" }
+    AiPopover { id: aiPopover; objectName: "aiPopover"; onGoTo: (path, position) => window.openFile(path, position) }
     SettingsDialog { id: settingsDialog }
     CommandPalette {
         id: palette
@@ -402,6 +491,7 @@ ApplicationWindow {
         case "copy": editor.copy(); break
         case "paste": editor.paste(); break
         case "find": window.find(); break
+        case "close": Workspace.closeProject(); break
         case "quit": Qt.quit(); break
         }
     }

@@ -2,12 +2,17 @@
 
 #include <QCoreApplication>
 #include <QDeadlineTimer>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickTextDocument>
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
 #include <QTextLayout>
 
 #include <gtest/gtest.h>
+
+#include <memory>
 
 using namespace peertype;
 
@@ -54,4 +59,40 @@ TEST(TypstHighlighter, ReplacingAllTheTextColoursTheNewText) {
     document.setPlainText(QStringLiteral("plain\n= New title"));
     EXPECT_TRUE(waitFor([&] { return coloured(document.lastBlock()); }));
     EXPECT_FALSE(coloured(document.firstBlock()));
+}
+
+TEST(TypstHighlighter, SaysWhenItHasColouredAParse) {
+    QTextDocument document;
+    document.setPlainText(QStringLiteral("= Title"));
+    auto *highlighter = new ui::TypstHighlighter(&document);
+    int recoloured = 0;
+    QObject::connect(highlighter, &ui::TypstHighlighter::recoloured, [&] { ++recoloured; });
+    EXPECT_TRUE(waitFor([&] { return recoloured > 0; }));
+    EXPECT_TRUE(coloured(document.firstBlock()));
+}
+
+namespace {
+QStringList warnings;
+void keepWarnings(QtMsgType type, const QMessageLogContext &, const QString &message) {
+    if (type == QtWarningMsg)
+        warnings.append(message);
+}
+} // namespace
+
+// Qt's text item draws colours put on its document only when told its whole text is out of
+// date, through a slot of its own; this checks the slot is still there in this Qt.
+TEST(TypstHighlighter, TheTextItemCanBeToldToDrawItsColours) {
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData("import QtQuick\nTextEdit { text: \"= Title\" }", QUrl());
+    std::unique_ptr<QObject> item(component.create());
+    ASSERT_TRUE(item) << component.errorString().toStdString();
+    auto *document = item->property("textDocument").value<QQuickTextDocument *>();
+    ASSERT_NE(document, nullptr);
+    EXPECT_GE(item->metaObject()->indexOfMethod("updateWholeDocument()"), 0);
+    warnings.clear();
+    const QtMessageHandler previous = qInstallMessageHandler(keepWarnings);
+    ui::redrawText(document);
+    qInstallMessageHandler(previous);
+    EXPECT_TRUE(warnings.isEmpty()) << warnings.join(QStringLiteral("; ")).toStdString();
 }

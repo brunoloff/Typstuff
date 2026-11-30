@@ -21,6 +21,15 @@ QtObject {
         target: motion.editor
         // Any other move ends a run of Up and Down.
         function onCursorPositionChanged() {
+            const arriving = motion.arriving
+            if (arriving) { // after Up or Down into another file: the run goes on there
+                motion.arriving = null
+                if (motion.editor.path === arriving.path
+                        && motion.editor.cursorPosition === arriving.position) {
+                    motion.onPage = arriving.page
+                    return
+                }
+            }
             if (!motion.moving) {
                 motion.stickyX = -1
                 motion.onPage = -1
@@ -31,6 +40,8 @@ QtObject {
     // The page the cursor was last moved to here: text shown on several pages (a table's repeated
     // header) is taken there.
     property int onPage: -1
+    // Where Up or Down went in another file, until the cursor is there: {path, position, page}.
+    property var arriving: null
     function moveTo(position, select, page) {
         if (page !== undefined)
             onPage = page
@@ -115,6 +126,10 @@ QtObject {
         const found = Workspace.carets.positionAt(page, stickyX, y)
         if (found.path === undefined)
             return null
+        // Not the main text (a running header, a page number, the outline, a template's
+        // "Chapter 2"): passed over, on to the main text beyond it.
+        if (found.aside)
+            return null
         const place = { path: found.path, position: found.position, page: page }
         if (found.path !== editor.path)
             return place
@@ -139,8 +154,10 @@ QtObject {
             return
         if (target.path === editor.path)
             moveTo(target.position, select, target.page)
-        else if (!select) // a selection stays within its file
+        else if (!select) { // a selection stays within its file
+            arriving = target
             crossFile(target.path, target.position)
+        }
     }
 
     // Home (-1) and End (1): the start or end of the pages' line the cursor is on.

@@ -1,3 +1,4 @@
+#include "app/mcp_relay.hpp"
 #include "session/identity.hpp"
 #include "ui/page_images.hpp"
 #include "ui/workspace.hpp"
@@ -51,6 +52,10 @@ void screenshotIfRequested(QQmlApplicationEngine &engine) {
 } // namespace
 
 int main(int argc, char **argv) {
+    // `peertype --mcp <socket>`: the AI assistant's relay for an agent tool, with no window.
+    for (int i = 1; i + 1 < argc; ++i)
+        if (QByteArray(argv[i]) == "--mcp")
+            return peertype::app::runMcpRelay(argc, argv, QString::fromLocal8Bit(argv[i + 1]));
 #if defined(Q_OS_LINUX)
     // File dialogs from the desktop (KDE's, GNOME's...) through its portal, unless chosen.
     if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORMTHEME"))

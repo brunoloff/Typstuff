@@ -2,6 +2,8 @@
 
 #include <QString>
 
+#include <optional>
+
 #include <vector>
 
 namespace peertype::project {
@@ -17,6 +19,7 @@ struct Settings {
     bool cursorNames{true};
     bool cursorsInPages{true}; // editor cursors drawn on the preview's pages
     bool oneSide{false};       // show only the side where the cursor is active
+    bool singlePage{false};    // the pages one at a time, each fitted to the view (for slides)
     bool pagesWindow{false};   // the pages in a window of their own
     int autosaveSeconds{30};
     int quietSeconds{60};
@@ -27,6 +30,8 @@ struct Settings {
     QString turn;
     bool systemFonts{true};
     bool allowDownloads{true};
+    QString aiTool{QStringLiteral("claude")}; // the AI assistant's tool: "claude" or "custom"
+    QString aiCommand; // the custom tool's command: {prompt} and {mcp_config} filled in
     bool operator==(const Settings &) const = default;
 };
 
@@ -50,5 +55,18 @@ void forgetRecent(const QString &folder, const QString &path);
 [[nodiscard]] QString loadMainFile(const QString &folder, const QString &project);
 // Throws std::runtime_error if the file cannot be written.
 void saveMainFile(const QString &folder, const QString &project, const QString &mainFile);
+
+// Where someone was editing a project when they last left it: the file, the cursor's UTF-16
+// position in it, and the side the cursor was active on ("source" or "page").
+struct EditingPlace {
+    QString file;
+    int position{0};
+    QString side{QStringLiteral("source")};
+    bool operator==(const EditingPlace &) const = default;
+};
+// The place kept for a project folder (in projects.json), or nullopt if none was kept.
+[[nodiscard]] std::optional<EditingPlace> loadPlace(const QString &folder, const QString &project);
+// Throws std::runtime_error if the file cannot be written.
+void savePlace(const QString &folder, const QString &project, const EditingPlace &place);
 
 } // namespace peertype::project

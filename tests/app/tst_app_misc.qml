@@ -3,7 +3,7 @@ import QtTest
 import PeerType
 
 // PR-01, PR-03…PR-05, CP-05, CF-02, CF-03, AU-01, LS-01, LS-02, LS-09, RC-04, ST-01,
-// LY-10…LY-12: the rest of the app, as far as one device offline can show it.
+// LY-10…LY-12, CM-06: the rest of the app, as far as one device offline can show it.
 AppCase {
     name: "AppMisc"
 
@@ -164,14 +164,61 @@ AppCase {
         verify(Workspace.openFolder(folder), "back")
         tryCompare(editor, "path", "main.typ")
     }
-    // CP-04: a first compile that fails shows no pages, and says why.
+    // CP-04, CP-15: a first compile that fails still shows pages, its error as code, and says why.
     function test_no_pages_yet() {
         const broken = AppTest.makeProject({ "main.typ": "= Broken\n\n#nosuchfunction()\n" })
         verify(Workspace.openFolder(broken))
         tryVerify(() => Workspace.errorCount > 0, 10000, "the error")
-        compare(preview.pageList.count, 0, "no pages")
+        tryVerify(() => Workspace.errorsShownAsCode && preview.pageList.count === 1, 10000, "the page, its error as code")
         verify(Workspace.diagnostics[0].message.indexOf("nosuchfunction") >= 0, Workspace.diagnostics[0].message)
         verify(Workspace.openFolder(folder), "back")
         tryVerify(() => preview.pageList.count > 0, 10000)
+    }
+
+    // CM-06: one icon for how safe the edits are; green only at the best state the project allows.
+    Component { id: saveIconMaker; SaveIcon {} }
+    function lookOf(status, unsaved, note, remote) {
+        const icon = createTemporaryObject(saveIconMaker, null, { status: status, unsaved: unsaved,
+                                                                 remoteNote: note || "", hasRemote: remote !== false })
+        return icon.look
+    }
+    function test_save_icon_states() {
+        compare(lookOf("local", true).icon, "pencil", "a folder being edited")
+        compare(lookOf("local", true).tone, "", "being edited is no warning")
+        compare(lookOf("local", false).tone, "success", "saved is the best a folder gets")
+        compare(lookOf("local", false).at, 1, "the folder's last step")
+        compare(lookOf("unpushed", false).icon, "deviceFloppy")
+        compare(lookOf("unpushed", false).tone, "", "saved but not in git is no warning")
+        compare(lookOf("autosaved", false).icon, "clockCheck")
+        compare(lookOf("autosaved", false).at, 2, "the safety copy is a step on the way")
+        compare(lookOf("pushed", false).tone, "success", "pushed is the best a repository gets")
+        compare(lookOf("pushed", false).at, 4)
+        compare(lookOf("pushed", false, "origin/main has 1 new commit").tone, "accent", "news from the remote")
+        compare(lookOf("pushed", true).icon, "pencil", "edits not yet in the files come first")
+        compare(lookOf("conflicts", true).tone, "warning", "conflicts need you, even while editing")
+        compare(lookOf("failed", false).tone, "danger", "a failed push is red")
+        verify(lookOf("failed", false).detail.length > 0, "and says why it matters")
+    }
+    // Without a remote, committed is as far as it goes: green, and nothing said of pushing.
+    function test_save_icon_without_a_remote() {
+        const done = lookOf("pushed", false, "", false)
+        compare(done.icon, "gitCommit")
+        compare(done.tone, "success")
+        compare(done.at, 3, "the last of four steps")
+        verify(done.title.indexOf("Committed") === 0, done.title)
+        verify(done.detail.indexOf("no remote") >= 0, done.detail)
+        verify(lookOf("failed", false, "", false).title.indexOf("Commit") === 0, "a failure is the commit's")
+        verify(lookOf("pushing", false, "", false).title.indexOf("Committing") === 0)
+    }
+    // A failure says git's own reason; a commit that could not go everywhere says where it is.
+    function test_save_icon_says_why() {
+        const failed = createTemporaryObject(saveIconMaker, null, { status: "failed", unsaved: false, hasRemote: false,
+            error: "Push failed: common: git push origin failed (1): remote: error: refusing to update checked out branch: refs/heads/main" })
+        verify(failed.look.detail.indexOf("Common: refusing to update checked out branch") === 0, failed.look.detail)
+        verify(failed.look.detail.indexOf("remote:") < 0 && failed.look.detail.indexOf("safe in the files") > 0, failed.look.detail)
+        const kept = createTemporaryObject(saveIconMaker, null, { status: "pushed", unsaved: false, hasRemote: false,
+            notice: "common: committed in this project's copy only." })
+        compare(kept.look.detail, "common: committed in this project's copy only.")
+        compare(kept.look.tone, "success")
     }
 }

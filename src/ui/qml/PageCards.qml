@@ -163,6 +163,7 @@ Item {
                 case "cite": return citation
                 case "figure": return figure
                 case "footnote": return footnote
+                case "ai": return ai
                 case "label": return label
                 case "generated": return generated
                 default: return null
@@ -185,6 +186,7 @@ Item {
     Component { id: citation; CiteCard { host: controller; reference: controller.info.reference; entries: controller.bibEntries() } }
     Component { id: figure; FigureCard { host: controller; info: controller.info } }
     Component { id: footnote; FootnoteCard { host: controller; call: controller.call } }
+    Component { id: ai; AiCard { host: controller } }
     Component {
         id: label
         RowLayout {

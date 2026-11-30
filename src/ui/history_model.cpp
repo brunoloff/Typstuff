@@ -135,6 +135,7 @@ QVariantList HistoryModel::describeDiffs(const std::vector<project::FileDiff> &d
         files.append(QVariantMap{{QStringLiteral("path"), diff.path},
                                  {QStringLiteral("change"), changeName(diff.change)},
                                  {QStringLiteral("bytes"), diff.bytes},
+                                 {QStringLiteral("submodule"), diff.submodule},
                                  {QStringLiteral("added"), diff.added},
                                  {QStringLiteral("removed"), diff.removed},
                                  {QStringLiteral("lines"), lines}});

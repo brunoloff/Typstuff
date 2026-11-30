@@ -8,6 +8,7 @@
 #include <mutex>
 #include <optional>
 #include <stdexcept>
+#include <map>
 #include <vector>
 
 struct PtWorld;
@@ -79,11 +80,22 @@ struct Area {
     double height{0};
 };
 
+// Where something is defined: in a project file ("place", path and UTF-16 range), a whole
+// project file ("file", path), or Typst's standard library ("std", name).
+struct Definition {
+    QString kind;
+    QString path;
+    qsizetype start{0};
+    qsizetype end{0};
+    QString name;
+};
+
 // The source position nearest a point on a page; exact when the point is on the text itself.
 struct PagePosition {
     QString path;
     qsizetype position{0};
     bool exact{false};
+    bool aside{false}; // not the main text: a header, footer or outline entry, or a template's
 };
 
 // An equation in a file: UTF-16 positions from its opening `$` to after its closing one.
@@ -115,8 +127,15 @@ class Result {
     [[nodiscard]] const std::vector<PageInfo> &pages() const { return pages_; }
     [[nodiscard]] const std::vector<Diagnostic> &diagnostics() const { return diagnostics_; }
     [[nodiscard]] bool failed() const;
+    // When the project did not compile and these pages are of a copy with its errors shown as
+    // code: for each file, what was inserted to make its copy ((position in the real text,
+    // length), UTF-16, in order). Empty when the project compiled.
+    using Insertions = std::vector<std::pair<qsizetype, qsizetype>>;
+    [[nodiscard]] const std::map<QString, Insertions> &marked() const { return marked_; }
     // Whether the compile read the project file at path (included, imported, read as data).
     [[nodiscard]] bool uses(const QString &path) const;
+    // The text of a file as this compile had it; none when it had no such text file.
+    [[nodiscard]] std::optional<QString> sourceText(const QString &path) const;
     // The page at the given pixels per point, or a null image.
     [[nodiscard]] QImage render(std::size_t page, float pixelsPerPoint) const;
     // Where a UTF-16 position of a file, as it was compiled, shows on the pages; every place
@@ -148,6 +167,7 @@ class Result {
     PtResult *result_;
     std::vector<PageInfo> pages_;
     std::vector<Diagnostic> diagnostics_;
+    std::map<QString, Insertions> marked_;
     QString mainFile_;
     mutable std::mutex mutex_;
 };
@@ -180,6 +200,10 @@ class World {
                                                               std::size_t page, double x, double y);
     [[nodiscard]] Completions complete(const Result *result, const QString &path,
                                        qsizetype position, bool explicitRequest);
+    // Where the item at a position is defined (go to definition); none when it is not a name,
+    // a reference or a path, or is defined outside the project.
+    [[nodiscard]] std::optional<Definition> definition(const Result *result, const QString &path,
+                                                       qsizetype position);
 
     [[nodiscard]] static std::vector<Highlight> highlight(const QString &text);
 

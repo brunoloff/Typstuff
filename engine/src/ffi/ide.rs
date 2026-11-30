@@ -6,7 +6,7 @@ use typst::syntax::Tag;
 
 use super::{PtResult, PtWorld, c_string, catch, free, into_raw, path_arg, query, text_arg};
 use crate::highlight::{self, Highlight};
-use crate::ide::{self, Completion, Kind};
+use crate::ide::{self, Completion, Defined, Kind};
 
 /// A completion with its strings ready for C.
 struct CCompletion {
@@ -249,4 +249,31 @@ mod tests {
         assert_eq!(Kind::Font as c_int, 8);
         assert_eq!(Kind::Symbol as c_int, 9);
     }
+}
+
+/// # Safety
+/// Pointers are null or valid, as in peertype_typst.h.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_world_definition(
+    world: *mut PtWorld,
+    result: *const PtResult,
+    path: *const c_char,
+    position: usize,
+) -> *mut c_char {
+    // SAFETY: passed on from the caller.
+    let found = unsafe {
+        PtWorld::with(world, |world| {
+            let document = result.as_ref().and_then(|result| result.document.as_ref());
+            ide::definition(&world.project, document, path_arg(path)?, position)
+        })
+    };
+    let json = match found {
+        Ok(Some(Defined::Place { path, start, end })) => {
+            serde_json::json!({"kind": "place", "path": path, "start": start, "end": end})
+        }
+        Ok(Some(Defined::File(path))) => serde_json::json!({"kind": "file", "path": path}),
+        Ok(Some(Defined::Std(name))) => serde_json::json!({"kind": "std", "name": name}),
+        Ok(None) | Err(_) => return std::ptr::null_mut(),
+    };
+    c_string(&json.to_string()).into_raw()
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "session/live_session.hpp"
+#include "text/edit_map.hpp"
 #include "typst/typst_world.hpp"
 
 #include <QObject>
@@ -8,7 +9,10 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
+#include <functional>
+#include <map>
 #include <memory>
+#include <optional>
 
 namespace peertype::ui {
 
@@ -22,20 +26,26 @@ class PageCarets : public QObject {
     QML_UNCREATABLE("The workspace has one")
     Q_PROPERTY(QVariantList carets READ carets NOTIFY caretsChanged)
     Q_PROPERTY(QVariantList selections READ selections NOTIFY caretsChanged)
+    // What my file has that the pages do not show yet (typed since they were compiled), and
+    // where on them it goes: {path, text, start, end (in the text now), page, x, top, height};
+    // empty when the pages show all of it.
+    Q_PROPERTY(QVariantMap typedAhead READ typedAhead NOTIFY caretsChanged)
 
   public:
     explicit PageCarets(session::LiveSession &session, QObject *parent = nullptr);
 
     [[nodiscard]] QVariantList carets() const { return carets_; }
+    [[nodiscard]] QVariantMap typedAhead() const { return typedAhead_; }
     [[nodiscard]] QVariantList selections() const { return selections_; }
 
     // The editor's cursor and the other end of its selection (UTF-16 positions); passed on to
     // the session.
     Q_INVOKABLE void setCursor(const QString &path, int position, int anchor);
-    // The source position nearest a point on a page (points): {path, position, exact}, or an
-    // empty map when there is none.
+    // The source position nearest a point on a page (points): {path, position, exact, aside},
+    // or an empty map when there is none.
     Q_INVOKABLE QVariantMap positionAt(int page, double x, double y) const;
-    // Where a position of a file shows (the first place, for text shown more than once):
+    // Where a position of a file (in its text now) shows, placed by the text the pages were
+    // compiled from (the first place, for text shown more than once):
     // {page, x, top, height, exact}, or an empty map.
     Q_INVOKABLE QVariantMap caretAt(const QString &path, int position) const;
     // The same, for text shown on several pages (a table's repeated header): the place on the
@@ -57,8 +67,15 @@ class PageCarets : public QObject {
     Q_INVOKABLE QVariantList areasOf(const QString &path, int from, int to) const;
     // The pages to place on, or null to show none (a past commit is shown).
     void setResult(std::shared_ptr<typst::Result> result);
+    // A position of a file now, on the pages (in the text they were compiled from, with its
+    // errors shown as code maybe); and a place on the pages, now.
+    [[nodiscard]] int compiledPosition(const QString &path, int position) const;
+    [[nodiscard]] int currentPosition(const QString &path, int position) const;
     // The name on my cursor when it is shown.
     void setMyName(const QString &name);
+    // The text of a file now (the cursors' positions are in it), for placing them on pages
+    // compiled from an earlier text: just after typing, before the compile catches up.
+    void setTextSource(std::function<std::optional<QString>(const QString &)> textOf);
 
   signals:
     void caretsChanged();
@@ -73,13 +90,26 @@ class PageCarets : public QObject {
     void refreshSoon();
     void place(const Cursor &cursor, const QVariantMap &who, QVariantList &carets,
                QVariantList &selections) const;
+    // A file's real text as the pages were compiled from it, and now; none without both.
+    [[nodiscard]] std::optional<std::pair<QString, QString>> textsOf(const QString &path) const;
+    // What the pages were compiled from: the real text, and what was inserted in it to show its
+    // errors as code (nothing when it compiled). None for a file the compile did not have.
+    struct CompiledText {
+        QString real;
+        std::vector<text::Inserted> inserted;
+    };
+    [[nodiscard]] const CompiledText *compiledText(const QString &path) const;
 
     session::LiveSession &session_;
     std::shared_ptr<typst::Result> result_;
     Cursor mine_;
     QString myName_;
+    std::function<std::optional<QString>(const QString &)> textOf_;
+    mutable std::map<QString, std::optional<CompiledText>> compiledTexts_; // of result_, as asked for
     QVariantList carets_;
     QVariantList selections_;
+    QVariantMap typedAhead_;
+    [[nodiscard]] QVariantMap findTypedAhead() const;
     QTimer refreshTimer_;
 };
 

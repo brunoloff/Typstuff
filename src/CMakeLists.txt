@@ -7,7 +7,7 @@ target_compile_options(peertype_doc PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
 
 # Reading texts: line diffs, conflict blocks, outlines and search.
-add_library(peertype_text STATIC text/line_diff.cpp text/conflicts.cpp text/outline.cpp
+add_library(peertype_text STATIC text/line_diff.cpp text/edit_map.cpp text/ai_calls.cpp text/conflicts.cpp text/outline.cpp
     text/bibtex.cpp text/labels.cpp)
 target_include_directories(peertype_text PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(peertype_text PUBLIC Qt6::Core)
@@ -31,7 +31,7 @@ target_compile_options(peertype_typst PRIVATE
 
 # An open project: its folder, document and compiler.
 add_library(peertype_project STATIC project/folder_files.cpp project/project.cpp project/project_disk.cpp
-    project/publish.cpp project/authorship.cpp project/history.cpp project/commit_diff.cpp project/file_tree.cpp project/settings_store.cpp
+    project/publish.cpp project/authorship.cpp project/history.cpp project/commit_diff.cpp project/file_tree.cpp project/submodules.cpp project/settings_store.cpp
     project/project_authors.cpp)
 target_include_directories(peertype_project PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(peertype_project PUBLIC peertype_doc peertype_git peertype_typst peertype_text Qt6::Core)
@@ -60,7 +60,7 @@ target_compile_options(peertype_session PRIVATE
 
 add_subdirectory(ui)
 
-qt_add_executable(peertype app/main.cpp)
+qt_add_executable(peertype app/main.cpp app/mcp_relay.cpp app/mcp_relay.hpp)
 target_link_libraries(peertype PRIVATE peertype_ui peertype_uiplugin peertype_session Qt6::Gui
     Qt6::Quick Qt6::QuickControls2)
 target_compile_options(peertype PRIVATE

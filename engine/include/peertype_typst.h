@@ -79,7 +79,25 @@ PtResult *pt_world_compile(PtWorld *world);
 void pt_result_free(PtResult *result);
 /* Whether the compile read the project file at path (the main file, what it includes or imports,
  * the data and images it reads): 1 or 0. */
+/* Where the item at a UTF-16 position of a file is defined (go to definition), as JSON:
+ * {"kind":"place","path","start","end"} (UTF-16), {"kind":"file","path"} or
+ * {"kind":"std","name"}; NULL when there is none. `result` (the last compile, may be NULL) is
+ * needed for references to labels. Free the string with pt_string_free. */
+char *pt_world_definition(PtWorld *world, const PtResult *result, const char *path,
+                          size_t position);
+
+/* For a document whose errors are shown as code (the project did not compile): JSON
+ * {"path": [[at, length], ...]}, the UTF-16 insertions (position in the real text, length) that
+ * made each file's copy, in order; NULL when the project compiled. Free with pt_string_free. */
+char *pt_result_marked(const PtResult *result);
+
 int pt_result_uses(const PtResult *result, const char *path);
+
+/* The text of a file as this result compiled it: sets *text (UTF-8, not NUL-terminated, owned
+ * by the result and valid until it is freed) and *len (bytes) and returns PT_OK;
+ * PT_ERR_NOT_FOUND when the compile had no such text file. Only reads the result. */
+int pt_result_source_text(const PtResult *result, const char *path, const char **text,
+                          size_t *len);
 
 /* Pages. 0 when compiling failed. Sizes are in Typst points (1/72 inch). */
 size_t pt_result_page_count(const PtResult *result);
@@ -144,11 +162,13 @@ size_t pt_result_selection(const PtResult *result, const char *path, size_t from
                            PtArea *out, size_t capacity);
 
 /* The source position nearest to a point on a page (in points from its top left): sets *path
- * (owned by the result, valid until it is freed), *position (UTF-16) and *exact (1 when the
- * point is on the text itself, 0 when only near it) and returns PT_OK; PT_ERR_NOT_FOUND when
- * the page shows no text of the project's files. Only reads the result. */
+ * (owned by the result, valid until it is freed), *position (UTF-16), *exact (1 when the
+ * point is on the text itself, 0 when only near it) and *aside (1 when that text is not the
+ * main text: a page header or footer, an outline entry, or text written inside a function or
+ * show rule, shown wherever the code runs) and returns PT_OK;
+ * PT_ERR_NOT_FOUND when the page shows no text of the project's files. Only reads the result. */
 int pt_result_position_at(const PtResult *result, size_t page, double x, double y,
-                          const char **path, size_t *position, int *exact);
+                          const char **path, size_t *position, int *exact, int *aside);
 
 /* The equation a UTF-16 position of a text file is strictly inside (between its dollar signs),
  * as compiled: sets *start and *end (UTF-16, from its opening `$` to after its closing one) and

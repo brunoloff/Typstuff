@@ -4,6 +4,7 @@
 #include "git/git.hpp"
 #include "project/authorship.hpp"
 #include "project/folder_files.hpp"
+#include "project/submodules.hpp"
 #include "typst/compiler.hpp"
 
 #include <QFileSystemWatcher>
@@ -25,7 +26,9 @@ class ProjectError : public std::runtime_error {
 // one) and that commit's text files.
 struct Origin {
     QByteArray commit; // empty outside a repository or before the first commit
-    doc::Texts texts;
+    doc::Texts texts;  // with its submodules' texts, as of their gitlinks
+    std::vector<Submodule> submodules;
+    QByteArray submoduleKey; // see project::submoduleKey
 };
 
 // An open project: a folder, the session document holding its texts, and the compiler that
@@ -42,12 +45,21 @@ class Project : public QObject {
     // mainFile: the file to compile, if it is there (the one chosen last time); otherwise
     // main.typ, or else the first Typst file.
     void open(const QString &folder, const doc::ClientInfo &me, const QString &mainFile = {});
+    // No folder open any more (back to nothing to edit); what was unsaved is the caller's to
+    // save first.
+    void close();
 
     [[nodiscard]] const QString &folder() const { return folder_; }
     [[nodiscard]] const std::optional<git::Repository> &repository() const { return repository_; }
     // The folder's path inside its repository ("" at its root).
     [[nodiscard]] const QString &prefix() const { return prefix_; }
     [[nodiscard]] const Origin &origin() const { return origin_; }
+    // The submodules in the folder (as of the commit opened), and those not checked out.
+    [[nodiscard]] const std::vector<Submodule> &submodules() const { return origin_.submodules; }
+    [[nodiscard]] QStringList missingSubmodules() const;
+    // What peers must share to edit together: the commit the text is based on, and the
+    // submodules' state when the project was opened (their texts are in the starting text).
+    [[nodiscard]] QByteArray sessionKey() const;
     [[nodiscard]] doc::ProjectDoc &doc() { return *doc_; }
     [[nodiscard]] const doc::ProjectDoc &doc() const { return *doc_; }
     [[nodiscard]] const Binaries &binaries() const { return binaries_; }

@@ -41,3 +41,14 @@ TEST(FileTree, EmptyFoldersShowWithTheirParents) {
     EXPECT_EQ(rows[1].path, QStringLiteral("notes/draft"));
     EXPECT_TRUE(fileTree({}, {}, {}).empty());
 }
+
+TEST(FileTree, SubmodulesAreMarked) {
+    const auto rows = fileTree({QStringLiteral("main.typ"), QStringLiteral("common/book.typ")}, {},
+                               {}, {QStringLiteral("common")});
+    ASSERT_EQ(rows.size(), 3U);
+    EXPECT_TRUE(rows[0].folder && rows[0].submodule);
+    EXPECT_FALSE(rows[1].submodule);
+    // A submodule not checked out (no files) still shows.
+    const auto empty = fileTree({QStringLiteral("main.typ")}, {}, {}, {QStringLiteral("common")});
+    EXPECT_TRUE(empty[0].submodule);
+}

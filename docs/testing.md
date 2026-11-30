@@ -76,6 +76,9 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PR-19 | `tst_project` test_export_pdf |
 | PR-20 | Manual: File → Quit saves (and pushes if set, see CM-10) and the app exits |
 | PR-23 | `tst_project` test_ctrl_enter_compiles_an_unused_file, engine `a_compile_lists_the_files_it_used` |
+| PR-24 | `submodule_test` SubmoduleTest.* (texts as of the gitlink, no spurious edits, commits keep the gitlink, push inside then move the gitlink, a moved remote stops it, untouched left alone, clone with submodules, missing one reported, session key, an origin with the branch checked out keeps the commit here), `tst_app_misc` test_save_icon_says_why, `file_tree_test` FileTree.SubmodulesAreMarked, `commit_diff` (submodule pointer changes) |
+| PR-25 | `authorship_test` Settings.EditingPlacesAreRememberedPerProject, `tst_project` test_reopening_goes_back_where_it_was_left; manual: the pages scroll to the place and the pages side is active again |
+| PR-26 | `tst_project` test_closing_goes_back_to_the_welcome_screen |
 | ST-09, ST-10 | `release_test` Release.* (versions, release parsing, checksums, names, launchers), `updater_test` UpdaterTest.* (install end to end from file URLs, damaged download, same version, non-AppImage); manual: Restart now starts the new AppImage |
 | PR-21, PR-22 | `file_tree_test` FileTree.EmptyFoldersShowWithTheirParents, `tst_project` test_new_folder_and_a_file_in_it, test_file_tree_folds_folders; manual: a folder's row buttons (hover) and right-click menu |
 
@@ -98,14 +101,17 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-15 | `tst_source_editor` test_long_text_typing, `tst_performance` |
 | ED-16 | `tst_source_editor` test_cursor_blinks_only_on_the_source_side; manual: watch the blink |
 | ED-17 | `tst_page_mouse` test_ctrl_enter_switches_sides (name shown, then hidden after 2 s) |
+| ED-18, ED-19 | `tst_file_switcher` |
+| ED-20, ED-21, ED-22 | `tst_go_to`, `ffi.rs` definitions_of_names_files_labels_and_typst_s_own_functions |
 
 ### 3. Syntax colouring and completion
 
 | ID | Tests |
 |---|---|
 | SY-01, SY-02 | `highlight_positions.rs`, `typst_highlighter_test` |
-| SY-03 | `typst_highlighter_test` ReplacingAllTheTextColoursTheNewText |
-| SY-04, SY-05 | `tst_formatting` test_completion_on_hash, test_completion_matching |
+| SY-03 | `typst_highlighter_test` ReplacingAllTheTextColoursTheNewText, SaysWhenItHasColouredAParse, TheTextItemCanBeToldToDrawItsColours; manual: a file opened in a project with many files shows its colours without typing |
+| SY-04, SY-05 | `tst_formatting` test_completion_on_hash, test_completion_matching, test_completion_narrows_and_closes |
+| SY-07 | `tst_param_card`, `inspect.rs` documentation_comes_as_plain_text |
 | SY-06 | `tst_formatting` test_reference_offers_labels |
 
 ### 4. Compiling and the preview
@@ -124,6 +130,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | CP-11 | Manual (needs the network): `#import "@preview/…"` downloads once into the data folder's `packages` |
 | CP-12 | `tst_project` test_bibliography_and_include_compile |
 | CP-13 | `tst_project`, `tst_page_motion_hard`, `caret_positions.rs`, `relayout_positions.rs` |
+| CP-14, CP-15 | `tst_errors`, `shown_errors.rs`, `page_carets_test` APointOnOldPagesIsAPlaceInTheTextNow, `text_test` EditMap (insertions too) |
 
 ### 5. The shared cursor and the active side
 
@@ -140,14 +147,15 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | CU-10 | `tst_page_motion` test_shift_selects_and_escape_clears, `selection_positions.rs` |
 | CU-11 | `tst_math_lens` test_carets_inside_math, `math_positions.rs` |
 | CU-12 | `tst_math_lens` test_errors_show_in_the_footer |
+| CU-13 | `page_carets_test` ACursorAheadOfTheCompileStaysAtTheEndOfWhatShows, `text_test` EditMap |
 
 ### 6. Editing on the pages
 
 | ID | Tests |
 |---|---|
 | PG-01 | `tst_page_editing` test_typing_edits_the_source, `tst_layouts` test_page_side_works_in_every_layout |
-| PG-02 | `tst_page_motion` (right/left through everything, link code), `tst_page_motion_hard` (tables), `tst_real_document` |
-| PG-03 | `tst_page_motion` test_down_and_up_visit_every_line, `tst_page_motion_hard` (table across pages, included file), `table_pages.rs`, `tst_real_document` |
+| PG-02 | `tst_page_motion` (right/left through everything, link code), `tst_page_motion_hard` (tables), `tst_page_footnotes`, `footnote_caret.rs`, `tst_real_document` |
+| PG-03 | `tst_page_motion` test_down_and_up_visit_every_line, `tst_page_motion_hard` (table across pages, included file), `table_pages.rs`, `tst_page_motion_book` (chapters with a template, headers, outline), `aside.rs`, `tst_real_document` |
 | PG-04 | `tst_page_motion` test_home_and_end, `tst_page_motion_hard` test_home_end_in_a_table_cell |
 | PG-05 | `tst_page_motion` test_ctrl_down_by_paragraphs |
 | PG-06 | `tst_page_motion_hard` test_page_down_and_up, test_shift_page_down_selects |
@@ -201,6 +209,8 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-10 | `tst_app_misc` test_edit_menu_actions, test_dialogs_open; manual: each menu opens and shows its shortcuts |
 | LY-11, LY-12 | `tst_app_misc` test_dialogs_open; manual: read them |
 | LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser |
+| LY-15 | `tst_single_page` |
+| AI-01…AI-05 | `tst_ai` (a stand-in agent, `tests/app/data/fake_agent.py`, through the relay and the MCP server), `ai_test` (the commands, the MCP answers), `ai_library.rs`, `text_test` AiCalls; manual: with Claude Code installed, `#ai[…]`, Send |
 
 ### 11. Navigation
 
@@ -233,7 +243,8 @@ over a local DHT node.
 | CM-01, CM-05 | `session_test` TheScribeCommitsPerAuthorAndMergesWithTheRemote, `attribution_test` |
 | CM-02, CM-03 | `session_test` (short intervals); manual: with the default 30 s / 60 s |
 | CM-04, CM-06 | `tst_project` test_save_and_push_and_history |
-| CM-07 | `tst_project` test_push_preview |
+| CM-06 | `tst_app_misc` test_save_icon_states, test_save_icon_without_a_remote; `session_test` WithoutARemoteSavingCommitsAndSaysSo |
+| CM-07 | `tst_project` test_push_preview, test_save_popover_opens_on_hover |
 | CM-08 | `publish_test` PublishReportsDivergenceAndMergesTexts, FastForward…, `git_test` PushIsRejected… |
 | CM-09 | Manual: a clone without push access keeps editing; a peer who can commits |
 | CM-10, ST-08 | Manual: Settings → When quitting → push; quit with unpushed edits, the push happens within 15 s |

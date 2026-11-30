@@ -1,4 +1,6 @@
+#include "text/ai_calls.hpp"
 #include "text/conflicts.hpp"
+#include "text/edit_map.hpp"
 #include "text/line_diff.hpp"
 #include "text/outline.hpp"
 
@@ -19,6 +21,72 @@ QString apply(const std::vector<DiffLine> &lines, bool after) {
 }
 
 } // namespace
+
+TEST(AiCalls, FindsRequestsProposalsAndQuestions) {
+    const QString text = QStringLiteral(
+        "A #ai[fill [this] in] b #ai([p], [the *proposal*]) c\n#ai-question([Why?], [Because.])\n"
+        "\\#ai[not one] #ai[unclosed");
+    const std::vector<AiCall> calls = aiCalls(text);
+    ASSERT_EQ(calls.size(), 3U);
+    EXPECT_EQ(calls[0].kind, AiCall::Kind::Fill);
+    EXPECT_EQ(calls[0].parts, QStringList{QStringLiteral("fill [this] in")});
+    EXPECT_EQ(text.mid(calls[0].start, calls[0].end - calls[0].start), QStringLiteral("#ai[fill [this] in]"));
+    EXPECT_EQ(calls[1].parts, (QStringList{QStringLiteral("p"), QStringLiteral("the *proposal*")}));
+    EXPECT_EQ(calls[2].kind, AiCall::Kind::Question);
+    EXPECT_EQ(calls[2].parts.size(), 2);
+}
+
+TEST(AiCalls, WritesCallsBack) {
+    EXPECT_EQ(aiCallText(AiCall::Kind::Fill, {QStringLiteral("x")}), QStringLiteral("#ai[x]"));
+    EXPECT_EQ(aiCallText(AiCall::Kind::Fill, {QStringLiteral("x"), QStringLiteral("y")}),
+              QStringLiteral("#ai([x], [y])"));
+    const QString question = aiCallText(AiCall::Kind::Question, {QStringLiteral("q"), QStringLiteral("a")});
+    EXPECT_EQ(aiCalls(question).front().parts.size(), 2);
+}
+
+TEST(EditMap, PositionsAfterTypingMapToTheTextBefore) {
+    const QString before = QStringLiteral("End.\n\nNext");
+    const QString after = QStringLiteral("End. more\n\nNext");
+    EXPECT_EQ(positionBefore(before, after, 2), 2);   // before the edit: as it was
+    EXPECT_EQ(positionBefore(before, after, 9), 4);   // right after what was typed: its start
+    EXPECT_EQ(positionBefore(before, after, 11), 6);  // after the edit: moved back
+    EXPECT_EQ(positionBefore(before, after, 7), 4);   // inside what was typed: the old end
+}
+
+TEST(EditMap, PositionsOnOldPagesMapToTheTextNow) {
+    const QString before = QStringLiteral("End.\n\nNext");
+    const QString after = QStringLiteral("End. more\n\nNext");
+    EXPECT_EQ(positionAfter(before, after, 2), 2);  // before the edit
+    EXPECT_EQ(positionAfter(before, after, 4), 4);  // at the edit: before what was typed
+    EXPECT_EQ(positionAfter(before, after, 6), 11); // after it: moved on by what was typed
+    EXPECT_EQ(positionAfter(QStringLiteral("abcdef"), QStringLiteral("abXef"), 3), 3); // inside: the new end
+    EXPECT_EQ(changedStretch(before, after), (Stretch{4, 4, 9}));
+    EXPECT_EQ(changedStretch(before, before), (Stretch{10, 10, 10}));
+}
+
+TEST(EditMap, InsertionsMapBothWaysAndCanBeTakenOut) {
+    // "a<b c" with "[" inserted before 1 and "]" before 3: "a[<b] c".
+    const std::vector<Inserted> inserted{{1, 1}, {3, 1}};
+    const QString copy = QStringLiteral("a[<b] c");
+    EXPECT_EQ(withoutInsertions(copy, inserted), QStringLiteral("a<b c"));
+    EXPECT_EQ(inCopy(inserted, 0), 0);
+    EXPECT_EQ(inCopy(inserted, 1), 2); // "<", after "["
+    EXPECT_EQ(inCopy(inserted, 4), 6); // "c"
+    EXPECT_EQ(inReal(inserted, 2), 1);
+    EXPECT_EQ(inReal(inserted, 1), 1); // in "[": where it was inserted
+    EXPECT_EQ(inReal(inserted, 6), 4);
+    EXPECT_EQ(inReal({}, 5), 5);
+}
+
+TEST(EditMap, DeletionsSameTextAndOutOfRange) {
+    const QString before = QStringLiteral("abcdef");
+    const QString after = QStringLiteral("abef");
+    EXPECT_EQ(positionBefore(before, after, 2), 2);
+    EXPECT_EQ(positionBefore(before, after, 3), 5);
+    EXPECT_EQ(positionBefore(before, before, 4), 4);
+    EXPECT_EQ(positionBefore(before, after, 99), 6); // clamped to the end
+    EXPECT_EQ(positionBefore(QStringLiteral("aa"), QStringLiteral("aaa"), 3), 2);
+}
 
 TEST(LineDiff, RebuildsBothSidesWithLineNumbers) {
     const QString a = QStringLiteral("one\ntwo\nthree\nfour\n");

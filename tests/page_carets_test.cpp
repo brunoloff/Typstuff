@@ -49,6 +49,42 @@ TEST_F(PageCaretsTest, PlacesMyCursorOnThePages) {
     EXPECT_GT(caret.value(QStringLiteral("height")).toDouble(), 0);
 }
 
+// Typing outruns the compile: placed by the pages' older text, the cursor just after the keys
+// stays at the end of the paragraph they show, not at the next paragraph's start.
+TEST_F(PageCaretsTest, ACursorAheadOfTheCompileStaysAtTheEndOfWhatShows) {
+    const QString compiledText = QStringLiteral("End.\n\nNext paragraph.");
+    const QString now = QStringLiteral("End.abc\n\nNext paragraph.");
+    const std::shared_ptr<typst::Result> result = compiled(compiledText);
+    carets.setResult(result);
+    carets.setTextSource([&now](const QString &path) -> std::optional<QString> {
+        return path == QStringLiteral("main.typ") ? std::optional(now) : std::nullopt;
+    });
+    carets.setCursor(QStringLiteral("main.typ"), 7, 7); // after "abc"
+    settle();
+    ASSERT_EQ(carets.carets().size(), 1);
+    const QVariantMap mine = carets.carets().front().toMap();
+    const typst::Caret end = result->carets(QStringLiteral("main.typ"), 4).front();
+    EXPECT_EQ(mine.value(QStringLiteral("page")).toInt(), static_cast<int>(end.page));
+    EXPECT_DOUBLE_EQ(mine.value(QStringLiteral("top")).toDouble(), end.top);
+    EXPECT_DOUBLE_EQ(mine.value(QStringLiteral("x")).toDouble(), end.x);
+}
+
+// The other way: a click on pages compiled before the latest typing finds the place in the
+// text as it is now (here, three characters further on).
+TEST_F(PageCaretsTest, APointOnOldPagesIsAPlaceInTheTextNow) {
+    const QString compiledText = QStringLiteral("End.\n\nNext paragraph.");
+    const QString now = QStringLiteral("End.abc\n\nNext paragraph.");
+    const std::shared_ptr<typst::Result> result = compiled(compiledText);
+    carets.setResult(result);
+    carets.setTextSource([&now](const QString &path) -> std::optional<QString> {
+        return path == QStringLiteral("main.typ") ? std::optional(now) : std::nullopt;
+    });
+    const qsizetype next = compiledText.indexOf(QStringLiteral("Next"));
+    const typst::Caret on = result->carets(QStringLiteral("main.typ"), next + 1).front();
+    const QVariantMap found = carets.positionAt(static_cast<int>(on.page), on.x - 0.5, on.top + on.height / 2);
+    EXPECT_EQ(found.value(QStringLiteral("position")).toInt(), now.indexOf(QStringLiteral("Next")) + 1);
+}
+
 TEST_F(PageCaretsTest, CodeShowsAtTheNearestTextAndAPastCommitShowsNone) {
     carets.setResult(compiled(QStringLiteral("Hello #let x = 1")));
     settle();

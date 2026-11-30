@@ -53,7 +53,9 @@ struct CommitSpec {
     Signature committer;
 };
 
-enum class PushResult { Pushed, Rejected };
+// Rejected: the remote moved on. CheckedOut: the remote is a working folder with the branch
+// checked out (git will not move it under someone's files).
+enum class PushResult { Pushed, Rejected, CheckedOut };
 
 // A commit as the history shows it.
 struct CommitInfo {

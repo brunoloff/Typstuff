@@ -5,6 +5,7 @@
 #include "project/folder_files.hpp"
 #include "project/history.hpp"
 #include "project/publish.hpp"
+#include "project/settings_store.hpp"
 #include "text/outline.hpp"
 #include "ui/workspace.hpp"
 
@@ -309,14 +310,38 @@ QVariantList Workspace::fileTree(const QStringList &collapsed) const {
     if (!isOpen())
         return rows;
     const QSet<QString> closed(collapsed.begin(), collapsed.end());
+    QStringList submodules;
+    for (const project::Submodule &submodule : project_->submodules())
+        submodules.append(submodule.path);
     for (const project::TreeRow &row :
-         project::fileTree(files() + otherFiles(), newFolders_, closed))
+         project::fileTree(files() + otherFiles(), newFolders_, closed, submodules))
         rows.append(QVariantMap{{QStringLiteral("path"), row.path},
                                 {QStringLiteral("name"), row.name},
                                 {QStringLiteral("depth"), row.depth},
                                 {QStringLiteral("folder"), row.folder},
-                                {QStringLiteral("open"), row.open}});
+                                {QStringLiteral("open"), row.open},
+                                {QStringLiteral("submodule"), row.submodule}});
     return rows;
+}
+
+void Workspace::rememberPlace(const QString &file, int position, const QString &side) {
+    if (!isOpen() || file.isEmpty())
+        return;
+    try {
+        project::savePlace(dataFolder_, project_->folder(), {file, position, side});
+    } catch (const std::exception &error) {
+        qWarning("PeerType could not keep the editing place: %s", error.what());
+    }
+}
+
+QVariantMap Workspace::lastPlace() const {
+    const auto place =
+        isOpen() ? project::loadPlace(dataFolder_, project_->folder()) : std::nullopt;
+    if (!place || !files().contains(place->file))
+        return {};
+    return {{QStringLiteral("file"), place->file},
+            {QStringLiteral("position"), place->position},
+            {QStringLiteral("side"), place->side}};
 }
 
 bool Workspace::compileUses(const QString &path) const { return !latest_ || latest_->uses(path); }

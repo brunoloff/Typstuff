@@ -20,7 +20,7 @@ target_compile_options(peertype_typst_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
 gtest_discover_tests(peertype_typst_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-add_executable(peertype_project_tests project_test.cpp)
+add_executable(peertype_project_tests project_test.cpp submodule_test.cpp)
 target_link_libraries(peertype_project_tests PRIVATE peertype_project Qt6::Test GTest::gtest)
 target_compile_options(peertype_project_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
@@ -59,7 +59,7 @@ target_compile_options(peertype_update_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
 gtest_discover_tests(peertype_update_tests)
 
-add_executable(peertype_ui_tests page_images_test.cpp page_carets_test.cpp typst_highlighter_test.cpp updater_test.cpp)
+add_executable(peertype_ui_tests page_images_test.cpp page_carets_test.cpp typst_highlighter_test.cpp updater_test.cpp ai_test.cpp)
 target_link_libraries(peertype_ui_tests PRIVATE peertype_ui Qt6::Test GTest::gtest)
 target_compile_options(peertype_ui_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
@@ -78,7 +78,9 @@ target_link_libraries(peertype_app_tests PRIVATE peertype_ui peertype_uiplugin p
     Qt6::QuickTest Qt6::Quick Qt6::QuickControls2)
 target_compile_definitions(peertype_app_tests PRIVATE
     QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app"
-    PEERTYPE_APP_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/app/data")
+    PEERTYPE_APP_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/app/data"
+    PEERTYPE_RELAY="$<TARGET_FILE:peertype>")
+add_dependencies(peertype_app_tests peertype) # the AI tests' relay
 target_compile_options(peertype_app_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
 add_test(NAME app_tests COMMAND peertype_app_tests)
