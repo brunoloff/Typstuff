@@ -143,6 +143,14 @@ AppCase {
         press(Qt.Key_Down)
         verify(cursor() > at("Shared line one") - 1 && cursor() < after("Shared line one."), "the third copy's next line: " + cursor())
         compare(myCaret().page, 2)
+        // My caret drawn on that copy only.
+        const drawn = []
+        for (let i = 0; i < 3; ++i) {
+            const cursors = findChild(preview.pageList.itemAtIndex(i), "pageCursors")
+            if (cursors.pageCarets.some(c => c.mine))
+                drawn.push(i)
+        }
+        compare(drawn, [2])
     }
     // PgDown onto a copy: Down from there stays on it.
     function test_animated_slides_page_down_then_down() {

@@ -9,6 +9,7 @@ Rectangle {
     id: bar
     property string currentFile
     signal menuAction(string action)
+    signal keysLeft() // a menu closed with the keyboard nowhere
     signal shareRequested()
     signal aiRequested(Item button)
     // One side at a time: which side shows, and a button beside Share to switch.
@@ -35,11 +36,11 @@ Rectangle {
         spacing: 2
 
         UiText { text: "PeerType"; font.weight: Font.Medium; Layout.rightMargin: 10 }
-        MenuButton { id: fileButton; text: "File"; menu: FileMenu { onAction: a => bar.menuAction(a) } }
-        MenuButton { text: "Edit"; menu: EditMenu { onAction: a => bar.menuAction(a) } }
-        MenuButton { text: "View"; menu: ViewMenu { sidebarOpen: bar.sidebarOpen; onAction: a => bar.menuAction(a) } }
-        MenuButton { text: "Session"; menu: SessionMenu { onAction: a => bar.menuAction(a) } }
-        MenuButton { text: "Help"; menu: HelpMenu { onAction: a => bar.menuAction(a) } }
+        MenuButton { id: fileButton; text: "File"; onKeysLeft: bar.keysLeft(); menu: FileMenu { onAction: a => bar.menuAction(a) } }
+        MenuButton { text: "Edit"; onKeysLeft: bar.keysLeft(); menu: EditMenu { onAction: a => bar.menuAction(a) } }
+        MenuButton { text: "View"; onKeysLeft: bar.keysLeft(); menu: ViewMenu { sidebarOpen: bar.sidebarOpen; onAction: a => bar.menuAction(a) } }
+        MenuButton { text: "Session"; onKeysLeft: bar.keysLeft(); menu: SessionMenu { onAction: a => bar.menuAction(a) } }
+        MenuButton { text: "Help"; onKeysLeft: bar.keysLeft(); menu: HelpMenu { onAction: a => bar.menuAction(a) } }
 
         Item { Layout.fillWidth: true }
 

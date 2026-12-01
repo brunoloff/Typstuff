@@ -342,6 +342,7 @@ ApplicationWindow {
             Layout.fillWidth: true
             currentFile: window.currentFile
             onMenuAction: action => window.menuAction(action)
+            onKeysLeft: editor.forceEditorFocus()
             onShareRequested: shareDialog.open()
             oneSide: window.oneSide
             sidebarOpen: window.sidebarOpen

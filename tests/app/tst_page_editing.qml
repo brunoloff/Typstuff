@@ -45,6 +45,12 @@ AppCase {
         place(at("first", 2))
         press(Qt.Key_Backspace)
         verify(text().indexOf("- frst") >= 0, JSON.stringify(text().slice(20, 50)))
+        // An item with no text left: it goes whole, the cursor to the end of the line before.
+        setText(doc.replace("- second", "- "), 0)
+        place(after("- first\n- "))
+        press(Qt.Key_Backspace)
+        verify(text().indexOf("- first\n\n+ alpha") >= 0, JSON.stringify(text().slice(20, 50)))
+        cursorIs(after("- first"), "at the end of the item before")
     }
     // CU-04: a typed space moves the page caret a space on.
     function test_trailing_space_moves_the_caret() {

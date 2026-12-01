@@ -95,6 +95,27 @@ AppCase {
         typeRaw("]")
         verify(text().indexOf("- x\n]") >= 0, "a closing bracket ends the list: " + JSON.stringify(text().slice(0, 80)))
     }
+    // Alt+Up and Alt+Down move the cursor's line (or the selected lines), one step to undo; at
+    // the text's ends nothing moves.
+    function test_alt_up_and_down_move_lines() {
+        place(at("- two", 3))
+        press(Qt.Key_Up, Qt.AltModifier)
+        verify(text().indexOf("- two\n- one\n") >= 0, JSON.stringify(text().slice(40, 80)))
+        cursorIs(at("- two", 3), "the cursor moved with its line")
+        press(Qt.Key_Down, Qt.AltModifier)
+        press(Qt.Key_Down, Qt.AltModifier)
+        verify(text().indexOf("- one\n\n- two\n") >= 0, JSON.stringify(text().slice(40, 80)))
+        press(Qt.Key_Z, Qt.ControlModifier)
+        verify(text().indexOf("- one\n- two\n") >= 0, "one step undone: " + JSON.stringify(text().slice(40, 80)))
+        editor.select(at("- one"), after("- two") + 1) // two lines, the newline after them too
+        press(Qt.Key_Up, Qt.AltModifier)
+        verify(text().indexOf("Second para.\n- one\n- two\n\n\n+ alpha") >= 0, "above the blank line: " + JSON.stringify(text().slice(20, 80)))
+        compare(editor.selectedText, "- one\n- two\n", "the selection moved with them")
+        place(0)
+        const before = text()
+        press(Qt.Key_Up, Qt.AltModifier)
+        compare(text(), before, "the first line has nowhere to go")
+    }
     function test_enter_on_an_empty_item_ends_the_list() {
         place(after("- two"))
         press(Qt.Key_Return)

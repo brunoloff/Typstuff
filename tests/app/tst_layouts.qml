@@ -57,6 +57,29 @@ AppCase {
                 ++shown
         compare(shown, 1, "only there")
     }
+    // A choice from a menu with the mouse leaves the keyboard with the text, on either side.
+    function test_typing_after_a_menu_choice_data() { return [{ tag: "pages", side: "page" }, { tag: "source", side: "source" }] }
+    function test_typing_after_a_menu_choice(data) {
+        place(0)
+        if (data.side === "page")
+            toPage()
+        else
+            toSource()
+        const before = text()
+        mouseClick(findChild(win, "menu:View"))
+        const item = findChild(win, "singlePageItem")
+        tryVerify(() => item.visible, 2000, "the menu open")
+        mouseClick(item)
+        tryVerify(() => Workspace.settings.singlePage, 2000)
+        settle(200)
+        try {
+            typeRaw("W")
+            compare(text().length, before.length + 1, "the key went into the text")
+        } finally {
+            Workspace.settings.singlePage = false
+            setText(before, 0)
+        }
+    }
     function test_side_by_side_shows_both() {
         verify(editor.visible && preview.visible)
         verify(preview.width > 200 && editor.width > 200, "both have room")

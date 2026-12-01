@@ -95,6 +95,9 @@ Rectangle {
     // fitted again, or a taller one kept in its range.
     onFitHeightChanged: if (single) Qt.callLater(() => showPage(shownPage, shownFromEnd))
     readonly property var myCarets: Workspace.carets.carets.filter(c => c.mine)
+    // My cursor shown on several pages (an animated slide's copies): the copy it is on, the
+    // one the view and the arrow keys follow; -1 when it shows once or not at all.
+    readonly property int myCopyPage: myCarets.length > 1 ? myCaret(myCarets).page : -1
     readonly property ViewThroughErrors viewKeeper: ViewThroughErrors { preview: preview; list: pages }
 
     required property var editor // EditorPane, for the source lens
@@ -464,12 +467,14 @@ Rectangle {
                 }
                 PageCursors {
                     id: carets
+                    objectName: "pageCursors"
                     anchors.fill: parent
                     pageIndex: page.index
                     pageScale: page.pageScale
                     showMyName: preview.nameShown
                     pageActive: preview.side === "page"
                     hideMine: lens.isOpen && lens.stale
+                    myPage: preview.myCopyPage
                     cutPx: page.cutPx
                     gap: page.gap
                     visible: Workspace.previewing === ""

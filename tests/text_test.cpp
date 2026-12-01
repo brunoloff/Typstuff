@@ -185,18 +185,38 @@ TEST(Outline, SlidesMadeByCalls) {
         QStringLiteral("#front-slide(\n  title: [The Christology \\ of #ACZ],\n  subtitle: [],\n)\n"
                        "#title-slide()[Part 1 \\ \"Before\"]\n"
                        "#slide(title:[What is a #ACZ bound?],)[\n- point\n]\n"
-                       "#slide[\nNo title here.\n]\n#sliders(x)\n// #slide(title: [not this])\n");
+                       "#slide[\nNo title here.\n]\n#sliders(x)\n// #slide(title: [not this])\n"
+                       "#slide(title: [Again _here_])[a]\n#slide(title: [Again "
+                       "_here_])[b]\n#slide(title: [Again here])[c]\n");
     const auto entries = outlineOf(QStringLiteral("main.typ"), text);
-    ASSERT_EQ(entries.size(), 4U);
+    ASSERT_EQ(entries.size(), 7U);
     EXPECT_EQ(entries[0].kind, OutlineEntry::Kind::Heading);
     EXPECT_EQ(entries[0].level, 1);
     EXPECT_EQ(entries[0].text, QStringLiteral("The Christology of ACZ"));
+    // The steps of an animation written out as slides of one title: numbered.
+    EXPECT_EQ(entries[4].text, QStringLiteral("Again here"));
+    EXPECT_EQ(entries[5].text, QStringLiteral("Again here · 2"));
+    EXPECT_EQ(entries[6].text, QStringLiteral("Again here · 3"));
     EXPECT_EQ(entries[1].level, 1);
     EXPECT_EQ(entries[1].text, QStringLiteral("Part 1 Before"));
     EXPECT_EQ(entries[2].level, 2);
     EXPECT_EQ(entries[2].text, QStringLiteral("What is a ACZ bound?"));
     EXPECT_EQ(entries[2].line, 6);
-    EXPECT_EQ(entries[3].text, QStringLiteral("slide"));
+    EXPECT_EQ(entries[3].text, QStringLiteral("Slide"));
+}
+
+// A file applying a template to itself is a document of its own: left out of the main
+// document's outline; a file nothing includes but that is not one is listed after it.
+TEST(Outline, SeparateDocumentsAreLeftOut) {
+    const std::map<QString, QString> texts{
+        {QStringLiteral("main.typ"), QStringLiteral("#show: tpl.with(a: 1)\n= Main\n")},
+        {QStringLiteral("example.typ"),
+         QStringLiteral("#import \"x\": *\n#show: other.with()\n= Example\n")},
+        {QStringLiteral("notes.typ"), QStringLiteral("#show heading: set text(red)\n= Notes\n")}};
+    const auto entries = outlineOf(texts, QStringLiteral("main.typ"));
+    ASSERT_EQ(entries.size(), 2U);
+    EXPECT_EQ(entries[0].text, QStringLiteral("Main"));
+    EXPECT_EQ(entries[1].text, QStringLiteral("Notes"));
 }
 
 TEST(Outline, SearchFindsLinesCaseInsensitively) {

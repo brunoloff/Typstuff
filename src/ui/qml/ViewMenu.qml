@@ -45,6 +45,7 @@ PMenu {
         onTriggered: Workspace.settings.singlePage = false
     }
     PMenuItem {
+        objectName: "singlePageItem"
         text: "Single page"
         radio: true
         checked: Workspace.settings.singlePage

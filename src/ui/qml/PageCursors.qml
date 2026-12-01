@@ -14,6 +14,10 @@ Item {
     property bool showMyName: false
     property bool pageActive: false
     property bool hideMine: false // my place on these pages is out of date
+    // Of text shown on several pages (an animated slide's copies), the page my cursor is on:
+    // my caret is drawn there only. -1: wherever it shows.
+    property int myPage: -1
+    onMyPageChanged: update()
     property real cutPx: 0
     property real gap: 0
     function shifted(y) { return gap > 0 && y >= cutPx ? y + gap : y }
@@ -31,7 +35,8 @@ Item {
     function update() {
         const on = Workspace.settings.cursorsInPages
         const selections = JSON.stringify(on ? Workspace.carets.selections.filter(a => a.page === pageIndex) : [])
-        const carets = JSON.stringify(on ? Workspace.carets.carets.filter(c => c.page === pageIndex) : [])
+        const carets = JSON.stringify(on ? Workspace.carets.carets.filter(c => c.page === pageIndex
+                                                                         && !(c.mine && myPage >= 0 && myPage !== pageIndex)) : [])
         if (selections !== selectionsText) {
             selectionsText = selections
             pageSelections = JSON.parse(selections)

@@ -5,6 +5,7 @@ import QtQuick
 QtObject {
     id: helper
     required property TextEdit area
+    required property var replaceRange // (from, to, text): one edit, one step to undo
 
     // Where a double click selects a word and a triple click a line, as the same clicks do here:
     // a word is a run of letters, digits and underscores (anything else is a word of one
@@ -69,13 +70,20 @@ QtObject {
         return true
     }
     // Backspace on the pages at the start of a list item's text: the item's marker goes, as a
-    // word processor takes a bullet away (not just the space after it, which would leave "-x").
+    // word processor takes a bullet away (not just the space after it, which would leave "-x");
+    // an item with no text goes whole, the cursor to the end of the line before (an empty line
+    // left there would show nothing on the pages).
     function markerBackspace() {
+        const t = area.text
         const at = area.cursorPosition
-        const lineStart = area.text.lastIndexOf("\n", at - 1) + 1
-        if (!/^[ \t]*([-+]|\d+\.)[ \t]+$/.test(area.getText(lineStart, at)))
+        const lineStart = t.lastIndexOf("\n", at - 1) + 1
+        if (!/^[ \t]*([-+]|\d+\.)[ \t]*$/.test(area.getText(lineStart, at)))
             return false
-        area.remove(lineStart, at)
+        const lineEnd = t.indexOf("\n", at) < 0 ? t.length : t.indexOf("\n", at)
+        if (lineStart > 0 && t.substring(at, lineEnd).trim() === "")
+            area.remove(lineStart - 1, lineEnd)
+        else
+            area.remove(lineStart, at)
         return true
     }
     // The keys that edit differently from a plain text editor; true when handled. Enter: on the
@@ -86,6 +94,11 @@ QtObject {
         const enter = (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                       && !(event.modifiers & Qt.ControlModifier)
         const shift = (event.modifiers & Qt.ShiftModifier) !== 0
+        if (side === "source" && (event.key === Qt.Key_Up || event.key === Qt.Key_Down)
+                && event.modifiers === Qt.AltModifier) {
+            moveLines(event.key === Qt.Key_Up ? -1 : 1)
+            return true
+        }
         if (enter && side === "page") {
             pageEnter(shift)
             return true
@@ -100,6 +113,30 @@ QtObject {
             return true
         }
         return false
+    }
+    // Alt+Up and Alt+Down in the source: the cursor's line, or the selected lines, swapped with
+    // the line above or below, the selection moving with them (one step to undo).
+    function moveLines(direction) {
+        const t = area.text
+        const cursor = area.cursorPosition
+        const anchor = area.selectionStart === cursor ? area.selectionEnd : area.selectionStart
+        const a = area.selectionStart
+        const b = area.selectionEnd > a && t[area.selectionEnd - 1] === "\n" ? area.selectionEnd - 1 : area.selectionEnd
+        const start = t.lastIndexOf("\n", a - 1) + 1
+        const end = t.indexOf("\n", b) < 0 ? t.length : t.indexOf("\n", b)
+        const block = t.substring(start, end)
+        let shift = 0
+        if (direction < 0 && start > 0) {
+            const above = t.lastIndexOf("\n", start - 2) + 1
+            replaceRange(above, end, block + "\n" + t.substring(above, start - 1))
+            shift = above - start
+        } else if (direction > 0 && end < t.length) {
+            const below = t.indexOf("\n", end + 1) < 0 ? t.length : t.indexOf("\n", end + 1)
+            replaceRange(start, below, t.substring(end + 1, below) + "\n" + block)
+            shift = below - end
+        }
+        area.cursorPosition = anchor + shift
+        area.moveCursorSelection(cursor + shift, TextEdit.SelectCharacters)
     }
     function removeSelection() {
         if (area.selectionStart !== area.selectionEnd)

@@ -90,13 +90,46 @@ QString slideText(const QString &text, qsizetype from, const QRegularExpressionM
     if (!found.hasMatch())
         found = slideBodyPattern.match(line.mid(slide.capturedEnd() - 1));
     if (!found.hasMatch())
-        return slide.captured(1);
+        return QStringLiteral("Slide");
     QString words = found.captured(1);
     words.replace(QLatin1Char('\\'), QLatin1Char(' '));
-    words.remove(QLatin1Char('#'));
-    words.remove(QLatin1Char('"'));
+    for (const QChar mark :
+         {QLatin1Char('#'), QLatin1Char('"'), QLatin1Char('_'), QLatin1Char('*')})
+        words.remove(mark);
     return words.simplified();
 }
+
+// Where in a file an entry is read: its text and the line's place.
+struct Reading {
+    const QString &path;
+    const QString &text;
+    qsizetype position;
+    int number;
+};
+
+// A slide's entry: a title or front slide opens a part, the others are slides in it. A title
+// the slides just before had too (an animation's steps written out as slides) gets a number.
+OutlineEntry slideEntry(const std::vector<OutlineEntry> &entries, const Reading &at,
+                        const QRegularExpressionMatch &slide, const QString &line) {
+    const QString name = slide.captured(1);
+    const bool inPart = name == QStringLiteral("slide") || name == QStringLiteral("focus-slide");
+    const QString title = slideText(at.text, at.position, slide, line);
+    int repeats = 1;
+    for (auto it = entries.rbegin(); it != entries.rend(); ++it) {
+        if (it->kind != OutlineEntry::Kind::Heading)
+            continue;
+        if (it->text != title && !it->text.startsWith(title + QStringLiteral(" · ")))
+            break;
+        ++repeats;
+    }
+    const QString text =
+        repeats > 1 ? title + QStringLiteral(" · ") + QString::number(repeats) : title;
+    return {OutlineEntry::Kind::Heading, at.path, at.position, at.number, inPart ? 2 : 1, text};
+}
+
+// A file that applies a template to itself (a bare "#show:") is a document of its own, such
+// as an example beside the main one: not part of the main document's outline.
+const QRegularExpression templatePattern(QStringLiteral("(^|\\n)#show\\s*:"));
 
 const QRegularExpression includePattern(QStringLiteral("^\\s*#include\\s+\"([^\"]+)\""));
 
@@ -152,14 +185,9 @@ std::vector<OutlineEntry> outlineOf(const QString &path, const QString &text) {
             else if (call)
                 entries.push_back({OutlineEntry::Kind::Heading, path, position, number, call->first,
                                    call->second});
-            else if (const auto slide = slidePattern.match(line); slide.hasMatch()) {
-                // A title or front slide opens a part; the others are slides in it.
-                const QString name = slide.captured(1);
-                const bool inPart =
-                    name == QStringLiteral("slide") || name == QStringLiteral("focus-slide");
-                entries.push_back({OutlineEntry::Kind::Heading, path, position, number,
-                                   inPart ? 2 : 1, slideText(text, position, slide, line)});
-            } else if (const auto figure = figurePattern.match(line); figure.hasMatch())
+            else if (const auto slide = slidePattern.match(line); slide.hasMatch())
+                entries.push_back(slideEntry(entries, {path, text, position, number}, slide, line));
+            else if (const auto figure = figurePattern.match(line); figure.hasMatch())
                 entries.push_back({OutlineEntry::Kind::Figure, path, position, number, 0,
                                    figureText(text, position + figure.capturedStart())});
             addLabels(entries, path, line, position, number);
@@ -175,7 +203,8 @@ std::vector<OutlineEntry> outlineOf(const std::map<QString, QString> &texts,
     std::set<QString> listed;
     appendWithIncludes(texts, mainFile, entries, listed);
     for (const auto &[path, text] : texts)
-        if (path.endsWith(QStringLiteral(".typ")))
+        if (path.endsWith(QStringLiteral(".typ")) && !listed.contains(path) &&
+            !text.contains(templatePattern))
             appendWithIncludes(texts, path, entries, listed); // those not included, by path
     return entries;
 }

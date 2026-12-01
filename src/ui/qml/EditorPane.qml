@@ -120,7 +120,7 @@ Rectangle {
         return true
     }
     readonly property TextEdit textArea: area
-    readonly property SourceText sourceText: SourceText { area: pane.textArea }
+    readonly property SourceText sourceText: SourceText { area: pane.textArea; replaceRange: pane.replaceRange }
     readonly property PageKeys pageKeys: PageKeys { editor: pane }
     function unitBounds(position, unit) { return sourceText.unitBounds(position, unit) }
     function paragraphMove(direction, select) { sourceText.paragraphFrom(direction, select) }
