@@ -83,6 +83,8 @@ Rectangle {
             return
         }
         pages.forceLayout()
+        if (myCarets.some(c => c.page === shownPage))
+            motion.onPage = shownPage // of an animated slide, the copy that was shown
         if (myCarets.length > 0)
             scrollTo(myCaret(myCarets), "third")
         else

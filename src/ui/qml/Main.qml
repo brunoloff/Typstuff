@@ -147,7 +147,7 @@ ApplicationWindow {
         if (position === undefined) {
             editor.forceEditorFocus()
         } else if (clicked) {
-            Qt.callLater(() => { editor.setCursor(position); editor.ensureCursorVisible() })
+            Qt.callLater(() => { editor.setCursor(position); editor.ensureCursorVisible(3) })
         } else {
             Qt.callLater(() => editor.showPosition(position))
             Qt.callLater(() => preview.showPlace(path, position)) // the pages go there too

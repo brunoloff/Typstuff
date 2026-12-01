@@ -114,7 +114,12 @@ AppCase {
         editor.flick.contentY = 0 // looking elsewhere, the cursor off screen
         openFile("main.typ")
         openFile("other.typ")
-        tryVerify(() => linesFromEdges().top >= 0 && linesFromEdges().bottom >= 0, 2000, "again: " + JSON.stringify(linesFromEdges()))
+        tryVerify(() => linesFromEdges().top >= 3 && linesFromEdges().bottom >= 3, 2000, "again, with lines around: " + JSON.stringify(linesFromEdges()))
+        place(at("Point 20."))
+        editor.flick.contentY = area.positionToRectangle(cursor()).y - 2 // its line flush with the top
+        openFile("main.typ")
+        openFile("other.typ")
+        tryVerify(() => linesFromEdges().top >= 3, 2000, "not flush with the edge: " + JSON.stringify(linesFromEdges()))
         openFile("main.typ")
     }
     // An animated slide: the same source on three pages, a line on the first only.
@@ -169,6 +174,58 @@ AppCase {
         verify(!editor.paramCard.opened, "not offered on arriving")
         press(Qt.Key_Right)
         tryVerify(() => editor.paramCard.opened, 2000, "offered once the cursor moves")
+    }
+    // Leaving single-page view, the cursor stays on the copy of an animated slide shown.
+    function test_animated_slides_leaving_single_page() {
+        setText(animated, 0)
+        tryVerify(() => preview.pageList.count === 3, 5000)
+        Workspace.settings.singlePage = true
+        try {
+            toPage()
+            preview.showPage(0)
+            press(Qt.Key_PageDown)
+            press(Qt.Key_PageDown)
+            tryCompare(preview, "shownPage", 2, 3000)
+        } finally {
+            Workspace.settings.singlePage = false
+        }
+        settle(300)
+        compare(myCaret().page, 2, "the copy shown")
+        verify(preview.inView(myCaret(), 0), "and in view")
+    }
+    // A click or a drag in the grey around the pages does nothing.
+    function test_presses_off_the_pages() {
+        const l = preview.pageList
+        const area = preview.pageMouseArea
+        place(at("Third point", 3))
+        toPage()
+        preview.zoom = 0.5 // room beside the pages
+        try {
+            settle(300)
+            const sheet = l.itemAtIndex(0).sheetItem
+            const left = sheet.mapToItem(area, 0, 0)
+            const before = cursor()
+            mouseClick(area, left.x - 10, left.y + 40)
+            settle(150)
+            compare(cursor(), before, "beside a page")
+            Workspace.settings.singlePage = true
+            settle(300)
+            const shown = preview.shownPage
+            const item = l.itemAtIndex(shown)
+            const below = item.sheetItem.mapToItem(area, item.sheetItem.width / 2, item.height + 30)
+            verify(below.y < area.height, "room below the page")
+            mouseClick(area, below.x, below.y)
+            settle(150)
+            compare(cursor(), before, "below the page, one at a time")
+            compare(preview.shownPage, shown, "the same page")
+            mouseDrag(area, below.x, below.y, 60, 20)
+            settle(150)
+            verify(!editor.hasSelection, "no selection from a drag there")
+            compare(preview.shownPage, shown)
+        } finally {
+            Workspace.settings.singlePage = false
+            preview.zoom = 1
+        }
     }
     property int shownNow: preview ? shownPage() + 0 * preview.pageList.contentY : -1
 }

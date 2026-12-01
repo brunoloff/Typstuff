@@ -95,6 +95,17 @@ MouseArea {
         const p = item.pagePoint(mouse, mx, my) // qmllint disable missing-property
         return { page: index, x: p.x, y: p.y }
     }
+    // Off the pages: in the grey beside a page, or (one page at a time) above or below it. A
+    // press there does nothing; between two pages it counts as on the nearest one.
+    function offPage(mx, my) {
+        const index = list.indexAt(mx + list.contentX, my + list.contentY)
+        if (index < 0)
+            return single
+        const sheet = list.itemAtIndex(index).sheetItem // qmllint disable missing-property
+        const p = sheet.mapFromItem(mouse, mx, my)
+        return p.x < 0 || p.x > sheet.width
+    }
+    property bool ignored: false // this press was off the pages
     function sourceAt(mx, my) {
         const place = placeAt(mx, my)
         if (!place)
@@ -117,6 +128,9 @@ MouseArea {
             event.accepted = false
             return
         }
+        ignored = event.button === Qt.LeftButton && offPage(event.x, event.y)
+        if (ignored)
+            return
         pressedOnPage()
         if (event.button === Qt.RightButton) {
             contextRequested(sourceAt(event.x, event.y), event.x, event.y)
@@ -161,7 +175,7 @@ MouseArea {
         anchorPlace = sourceAt(event.x, event.y)
     }
     onPositionChanged: event => {
-        if (counted && unit === "" && !anchorPlace)
+        if (ignored || counted && unit === "" && !anchorPlace)
             return
         last = Qt.point(event.x, event.y)
         if (!dragging && Math.hypot(event.x - pressedAt.x, event.y - pressedAt.y) < 4)
@@ -172,6 +186,10 @@ MouseArea {
     onReleased: event => {
         if (event.button === Qt.RightButton)
             return
+        if (ignored) {
+            ignored = false
+            return
+        }
         if (counted) {
             counted = false
             dragging = false
