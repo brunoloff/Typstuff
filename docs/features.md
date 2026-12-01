@@ -355,7 +355,7 @@ Along the bottom of the pages: the path to the cursor and the tool for one of it
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| PD-01 | The path to the cursor | Page side, cursor anywhere | The section, then each call around the cursor (Figure › Table, Block › Emphasis…), then a reference, an equation, an error or completions; the innermost step's tool below it, the step outlined on the page; in plain text only the section and no tool. A long path loses its start (faded), never the innermost steps or the zoom |
+| PD-01 | The path to the cursor | Page side, cursor anywhere | The section, then each call around the cursor (Figure › Table, Block › Emphasis…), then a reference, an equation, an error or completions; the innermost step's tool below it (nothing is outlined on the pages); in plain text only the section and no tool. A long path loses its start (faded), never the innermost steps or the zoom |
 | PD-02 | Another step | Click a step; Alt+Up / Alt+Down | That step's tool (a figure's around its table); it holds while the cursor stays inside the step, the innermost again once it leaves |
 | PD-03 | Select a step | Double-click it | Selects all of its source |
 | PD-04 | Fold | The chevron on the right | Only the path stays; the chevron brings the tool back. The keyboard stays with the text through clicks in the dock |

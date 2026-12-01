@@ -5,7 +5,7 @@ import PeerType
 // PD-01…PD-07: the dock along the bottom of the pages. It shows the path to the cursor (section ›
 // calls › …) and the tool for one step: by default the innermost; a step clicked or reached with
 // Alt+Up / Alt+Down while the cursor stays in it. Double-clicking a step selects its text. The
-// step shown is outlined on the pages, and the dock folds away.
+// dock folds away.
 AppCase {
     name: "PageDock"
 
@@ -76,10 +76,11 @@ AppCase {
         compare(editor.selectionEnd, figure.end)
         compare(editor.textRange(figure.start, figure.start + 8), "#figure(")
     }
-    function test_5_the_step_is_outlined_and_the_dock_folds() {
+    // Nothing is outlined on the pages (boxes there got in the way); the dock folds.
+    function test_5_nothing_outlined_and_the_dock_folds() {
         inTable()
-        tryVerify(() => dock.marks.length > 0, 3000, "the table outlined")
-        tryVerify(() => findChild(preview, "dockMark") !== null, 3000)
+        tryVerify(() => findChild(dock, "dockTools").height > 0, 3000, "the table's tools")
+        verify(findChild(preview, "dockMark") === null, "no box on the pages")
         const tools = findChild(dock, "dockTools")
         verify(tools.height > 0)
         mouseClick(findChild(dock, "dockFold"))

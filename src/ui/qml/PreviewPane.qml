@@ -445,24 +445,6 @@ Rectangle {
                         current: cards.isOpen && cards.call !== null && cards.call.range.start === modelData.start
                     }
                 }
-                // What the dock shows, outlined.
-                Repeater {
-                    model: pageDock.marks.filter(b => b.page === page.index)
-                    delegate: Rectangle {
-                        id: mark
-                        required property var modelData
-                        objectName: "dockMark"
-                        x: mark.modelData.x * page.pageScale - 3
-                        y: mark.modelData.y * page.pageScale - 3
-                        width: mark.modelData.width * page.pageScale + 6
-                        height: mark.modelData.height * page.pageScale + 6
-                        radius: 3
-                        color: "transparent"
-                        border.color: Theme.accent
-                        border.width: 1
-                        opacity: 0.7
-                    }
-                }
                 PageErrors {
                     anchors.fill: parent
                     pageIndex: page.index

@@ -118,24 +118,6 @@ Rectangle {
     readonly property string showing: !shownCrumb ? "" : shownCrumb.kind === "section" ? "" : shownCrumb.kind
     // Which call the cards show (an index into the inspection's calls; -1 for a reference).
     readonly property int cardCall: shownCrumb && shownCrumb.kind === "card" ? shownCrumb.call : 0
-    // What the pages mark: the step shown, all of it.
-    readonly property var marked: shownCrumb && shownCrumb.end > shownCrumb.start
-                                  ? { path: editor.path, start: shownCrumb.start, end: shownCrumb.end } : null
-    // The step shown, outlined on each page it is on: [{page, x, y, width, height}].
-    readonly property var marks: {
-        Workspace.carets.carets // read, so that the boxes are placed again on new pages
-        const m = marked
-        if (!m || showing === "" || showing === "completions")
-            return []
-        const boxes = {}
-        for (const a of Workspace.carets.areasOf(m.path, m.start, m.end)) {
-            const b = boxes[a.page]
-            boxes[a.page] = !b ? { page: a.page, x: a.x, y: a.y, right: a.x + a.width, bottom: a.y + a.height }
-                : { page: a.page, x: Math.min(b.x, a.x), y: Math.min(b.y, a.y),
-                    right: Math.max(b.right, a.x + a.width), bottom: Math.max(b.bottom, a.y + a.height) }
-        }
-        return Object.values(boxes).map(b => ({ page: b.page, x: b.x, y: b.y, width: b.right - b.x, height: b.bottom - b.y }))
-    }
     readonly property real toolHeight: showing === "error" ? errorTool.implicitHeight
                                        : showing === "completions" ? editor.completionsHeight
                                        : area.shownHeight
