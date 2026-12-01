@@ -17,6 +17,10 @@ Rectangle {
     // Read again when the selection changes too: select all moves the cursor without saying so.
     readonly property int cursorPosition: area.selectionStart >= 0 && area.selectionEnd >= 0 ? area.cursorPosition : 0
     property string side: "source" // where the cursor is active: "source" or "page"
+    // Just come to the source (Ctrl+Enter, a click from the pages): a call's parameters are not
+    // offered until a key is pressed or the cursor moves here, so they do not cover the code.
+    property bool arrived: false
+    onSideChanged: arrived = side === "source"
     property bool nameShown: false // my name by the cursor, for a moment after a switch
 
     // Ctrl+Enter: the other side becomes the active one.
@@ -69,9 +73,12 @@ Rectangle {
         else
             setCursor(position)
     }
-    function ensureCursorVisible() {
+    // With lines (arriving from the pages, from another file), also when it is that many lines
+    // or fewer from an edge: then it has the lines around it in view.
+    function ensureCursorVisible(lines) {
         const r = area.positionToRectangle(area.cursorPosition)
-        if (r.y < flick.contentY || r.y + r.height > flick.contentY + flick.height)
+        const margin = (lines ?? 0) * r.height
+        if (r.y < flick.contentY + margin || r.y + r.height > flick.contentY + flick.height - margin)
             flick.contentY = Math.max(0, Math.min(r.y - flick.height / 3, flick.contentHeight - flick.height))
     }
     // PgUp and PgDown in the source: the view and the cursor a screen up or down, the cursor
@@ -374,6 +381,7 @@ Rectangle {
 
                     Keys.onReleased: event => { if (event.key === Qt.Key_Control) nav.hover(null, false) }
                     Keys.onPressed: event => {
+                        pane.arrived = false
                         pane.sourceText.typedOverMarker(event)
                         if (event.key === Qt.Key_Control)
                             nav.hover(null, true)
@@ -460,6 +468,8 @@ Rectangle {
                         }
                     }
                     onCursorPositionChanged: {
+                        if (pane.side === "source")
+                            pane.arrived = false
                         pane.reportCursor()
                         stylesTimer.restart()
                         Qt.callLater(pane.followCompletions)
@@ -634,7 +644,7 @@ Rectangle {
         id: params
         area: area
         source: binding
-        active: pane.side === "source" && area.activeFocus && !completions.visible && !nav.references.opened
+        active: pane.side === "source" && !pane.arrived && area.activeFocus && !completions.visible && !nav.references.opened
                 && errorMarks.shown.length === 0 && editMarks.current === undefined
         readonly property real lineTop: area.cursorRectangle.y + area.topPadding - flick.contentY
                                         + (binding.conflicts.length > 0 ? 36 : 0)

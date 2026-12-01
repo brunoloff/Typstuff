@@ -29,11 +29,16 @@ QtObject {
             place.cursor = area.cursorPosition
         saved[path] = place
     }
-    // The scroll, once the file's text is laid out (its cursor is put back at once).
+    // The scroll, once the file's text is laid out (its cursor is put back at once); the cursor
+    // in view whatever the scroll was (a file not seen yet has none: the last file's stays).
     function restoreScroll() {
         const place = saved[path]
+        const highest = Math.max(0, flick.contentHeight - flick.height)
         if (place)
-            flick.contentY = Math.max(0, Math.min(place.contentY, flick.contentHeight - flick.height))
+            flick.contentY = Math.max(0, Math.min(place.contentY, highest))
+        const r = area.positionToRectangle(area.cursorPosition)
+        if (r.y < flick.contentY || r.y + r.height > flick.contentY + flick.height)
+            flick.contentY = Math.max(0, Math.min(r.y - flick.height / 3, highest))
         restoring = false
     }
 

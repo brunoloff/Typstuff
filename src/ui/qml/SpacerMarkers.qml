@@ -2,7 +2,8 @@ import QtQuick
 import PeerType
 
 // Where the pages show the calls that draw nothing (#v, #h, #pagebreak, #colbreak): a small
-// marker in the left margin at the place each one is, so that the cursor can get to them on
+// marker at the page's left edge at the place each one is (clear of the text, even on slides
+// with narrow margins), so that the cursor can get to them on
 // the pages. places: [{page, x, y, start, name}] in points; while the pages are active only.
 Item {
     id: markers
@@ -17,7 +18,7 @@ Item {
     }
     // The marker at a point on a page (points), or null.
     function hit(page, x, y) {
-        return places.find(p => p.page === page && x >= p.x - 2 && x <= p.x + 30 && y >= p.y - 2 && y <= p.y + 12) || null
+        return places.find(p => p.page === page && x >= p.x - 2 && x <= p.x + 16 && y >= p.y - 2 && y <= p.y + 12) || null
     }
     function refresh() {
         if (!active) {
@@ -28,7 +29,7 @@ Item {
         for (const call of editor.source.spacers()) {
             const caret = Workspace.carets.caretAt(editor.path, call.range.start)
             if (caret.page !== undefined)
-                found.push({ page: caret.page, x: 16, y: caret.top + (call.name === "h" ? 0 : caret.height), start: call.range.start, name: call.name })
+                found.push({ page: caret.page, x: 2, y: caret.top + (call.name === "h" ? 0 : caret.height), start: call.range.start, name: call.name })
         }
         places = found
     }

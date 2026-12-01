@@ -91,6 +91,9 @@ AppCase {
         press(Qt.Key_Return)
         typeRaw("x")
         verify(text().indexOf("- three\n- x") >= 0, "a word keeps the marker: " + JSON.stringify(text().slice(0, 80)))
+        press(Qt.Key_Return)
+        typeRaw("]")
+        verify(text().indexOf("- x\n]") >= 0, "a closing bracket ends the list: " + JSON.stringify(text().slice(0, 80)))
     }
     function test_enter_on_an_empty_item_ends_the_list() {
         place(after("- two"))

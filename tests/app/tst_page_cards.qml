@@ -121,6 +121,7 @@ AppCase {
         tryVerify(() => markers.places.length > 0, 3000, "a marker for #v")
         const m = markers.places[0]
         compare(text().slice(m.start, m.start + 3), "#v(")
+        verify(m.x <= 4, "at the page's edge, clear of the text even with narrow margins: " + m.x)
         clickPagePoint(m.page, m.x + 4, m.y + 4)
         cursorIs(m.start + 1, "the cursor goes into the call")
         compare(cards.kind, "inspector")

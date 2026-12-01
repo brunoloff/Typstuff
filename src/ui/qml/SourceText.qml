@@ -68,6 +68,16 @@ QtObject {
         area.remove(at - run, at)
         return true
     }
+    // Backspace on the pages at the start of a list item's text: the item's marker goes, as a
+    // word processor takes a bullet away (not just the space after it, which would leave "-x").
+    function markerBackspace() {
+        const at = area.cursorPosition
+        const lineStart = area.text.lastIndexOf("\n", at - 1) + 1
+        if (!/^[ \t]*([-+]|\d+\.)[ \t]+$/.test(area.getText(lineStart, at)))
+            return false
+        area.remove(lineStart, at)
+        return true
+    }
     // The keys that edit differently from a plain text editor; true when handled. Enter: on the
     // pages a word processor's (pageEnter); in the source's markup a list goes on (Shift+Enter
     // breaks the line there too). Backspace on the pages takes a whitespace run whole; Esc
@@ -84,7 +94,7 @@ QtObject {
             return shift ? breakLine() : listEnter()
         if (side === "page" && markup && event.key === Qt.Key_Backspace && event.modifiers === Qt.NoModifier
                 && area.selectionStart === area.selectionEnd)
-            return pageBackspace()
+            return markerBackspace() || pageBackspace()
         if (event.key === Qt.Key_Escape && area.selectionStart !== area.selectionEnd) {
             area.cursorPosition = area.cursorPosition
             return true
@@ -131,7 +141,8 @@ QtObject {
         return true
     }
     // The marker Enter just put on a list's new line: typed again ("- " out of habit, or "= " for
-    // a heading after the list), it is replaced, not doubled. Any other key keeps it.
+    // a heading after the list), or a closing bracket (the list was a call's last argument), it
+    // is replaced, not doubled. Any other key keeps it.
     property var autoMarker: null
     function typedOverMarker(event) {
         const marker = autoMarker
@@ -139,7 +150,7 @@ QtObject {
             return
         autoMarker = null
         if (area.cursorPosition === marker.end && area.selectionStart === area.selectionEnd
-                && event.text.length === 1 && "-+=/*0123456789".includes(event.text))
+                && event.text.length === 1 && "-+=/*0123456789])}".includes(event.text))
             area.remove(marker.start, marker.end)
     }
     // Enter with the pages active, as a word processor's: a new paragraph, or in a list a new

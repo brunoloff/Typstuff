@@ -35,6 +35,17 @@ AppCase {
         tryVerify(() => myCaret() !== null && myCaret().exact, 3000, "the caret shows after typing")
     }
 
+    // Backspace at the start of a list item's text takes its marker away; elsewhere in the item
+    // it is the usual Backspace.
+    function test_backspace_at_a_list_items_start() {
+        place(at("second"))
+        press(Qt.Key_Backspace)
+        verify(text().indexOf("- first\nsecond\n") >= 0, JSON.stringify(text().slice(20, 50)))
+        cursorIs(at("second"), "at the text's start")
+        place(at("first", 2))
+        press(Qt.Key_Backspace)
+        verify(text().indexOf("- frst") >= 0, JSON.stringify(text().slice(20, 50)))
+    }
     // CU-04: a typed space moves the page caret a space on.
     function test_trailing_space_moves_the_caret() {
         place(after("three."))

@@ -72,7 +72,7 @@ Rectangle {
             return
         const found = Workspace.carets.positionAt(shownPage, 0, 0)
         if (found.path === editor.path)
-            editor.moveCursor(found.position, false)
+            motion.moveTo(found.position, false, shownPage) // this page's copy (an animated slide)
     }
     // Into one page at a time: the cursor's page (else the one in the middle of the view). Out
     // of it: the pages around my cursor (else the page that was shown).
@@ -93,6 +93,7 @@ Rectangle {
     // fitted again, or a taller one kept in its range.
     onFitHeightChanged: if (single) Qt.callLater(() => showPage(shownPage, shownFromEnd))
     readonly property var myCarets: Workspace.carets.carets.filter(c => c.mine)
+    readonly property ViewThroughErrors viewKeeper: ViewThroughErrors { preview: preview; list: pages }
 
     required property var editor // EditorPane, for the source lens
     property string side: "source" // where the cursor is active
@@ -212,7 +213,7 @@ Rectangle {
         for (let line = 1; line <= 6 && found.path === editor.path && found.position === editor.cursorPosition; ++line)
             found = Workspace.carets.positionAt(index, c.x, at + direction * line * c.height * 1.2)
         if (found.path === editor.path)
-            editor.moveCursor(found.position, select)
+            motion.moveTo(found.position, select, index)
     }
     // While the pages are the active side, they follow my cursor when it moves out of view
     // (by the keyboard, or as typing pushes it on), but not when only the pages changed.
@@ -500,10 +501,12 @@ Rectangle {
         onClickedAt: (page, x, y, control) => {
             // A marker of a call that draws nothing: the cursor goes into the call.
             const marker = markers.hit(page, x, y)
-            if (marker && !control)
+            if (marker && !control) {
                 preview.editor.setCursor(marker.start + 1)
-            else
+            } else {
+                preview.motion.clickedPage = page
                 Workspace.jumpFromClick(page, x, y)
+            }
             preview.sideRequested(control ? "source" : "page")
         }
         onZoomed: steps => preview.zoomBy(steps)

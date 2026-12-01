@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import PeerType
 
-// One marker of a call that draws nothing, on its page: what it is (said in full on hover),
+// One marker of a call that draws nothing, on its page: an arrow (what it is said on hover),
 // darker while the cursor is in it.
 Rectangle {
     id: marker
@@ -21,7 +21,7 @@ Rectangle {
     UiText {
         id: label
         anchors.centerIn: parent
-        text: ({ v: "↕ v", h: "↔ h", pagebreak: "⤓ page", colbreak: "⤓ col" })[marker.place.name] || marker.place.name
+        text: ({ v: "↕", h: "↔", pagebreak: "⤓", colbreak: "⤓" })[marker.place.name] || marker.place.name
         font.pixelSize: 9
         color: marker.current ? Theme.accentText : Theme.muted
     }

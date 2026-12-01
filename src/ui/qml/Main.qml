@@ -34,10 +34,12 @@ ApplicationWindow {
         // cover the text.
         nameShown = Workspace.session.people.length > 0
         nameTimer.restart()
-        if (side === "page")
+        if (side === "page") {
+            preview.motion.toShownText(preview.myCarets)
             Qt.callLater(preview.revealCursor) // once the pages are laid out, if they just appeared
+        }
         else
-            editor.ensureCursorVisible()
+            editor.ensureCursorVisible(3)
         editor.forceEditorFocus() // typing goes through the editor either way (or the lens)
         if (windows)
             (side === "page" ? pagesWindow : window).requestActivate()
@@ -217,7 +219,10 @@ ApplicationWindow {
                         ? Workspace.mainFile : (Workspace.files.length > 0 ? Workspace.files[0] : "")
         }
         function onJumpTo(path, position) { window.openFile(path, position) }
-        function onClickedTo(path, position) { window.openFile(path, position, true) }
+        function onClickedTo(path, position) {
+            preview.motion.clickedTo(path, position)
+            window.openFile(path, position, true)
+        }
     }
 
     FolderDialog {

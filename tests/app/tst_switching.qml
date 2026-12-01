@@ -1,0 +1,174 @@
+import QtQuick
+import QtTest
+import PeerType
+
+// Ctrl+Enter between the source and the pages on a slide deck: slides made by a call, blank
+// lines and code between them, list items.
+AppCase {
+    name: "Switching"
+
+    readonly property string doc: "#set page(width: 16cm, height: 9cm)\n"
+        + "#let slide(title: none, body) = [#pagebreak(weak: true)\n== #title\n\n#body]\n\n"
+        + "#slide(title: [One])[\n- First point here.\n- Second point.\n]\n\n"
+        + "#slide(title: [Two])[\n- Third point.\n- Fourth point.\n]\n\n#grid(columns: 2, [Small print.], [Other.])\n"
+
+    function initTestCase() { openProject({ "main.typ": doc, "other.typ": "Other text.\n" + slides(30) }, "main.typ") }
+    function init() {
+        failOnWarning(/TypeError|ReferenceError/)
+        setText(doc, 0)
+        toSource()
+    }
+
+    // From code that shows nothing (a call's name, a blank line between slides), the cursor
+    // goes to the text its caret stands at on the pages: typing goes where it shows.
+    function test_into_the_pages_from_code_data() {
+        return [
+            { tag: "in a call's name", needle: "#slide(title: [Two]", offset: 3 },
+            { tag: "a blank line between slides", needle: "\n\n#slide(title: [Two]", offset: 1 },
+        ]
+    }
+    function test_into_the_pages_from_code(data) {
+        place(at(data.needle, data.offset))
+        settle(300)
+        verify(!myCaret().exact, "nothing shows there")
+        win.toggleCursorSide()
+        compare(win.cursorSide, "page")
+        tryVerify(() => myCaret().exact, 3000, "the cursor on text that shows")
+        typeRaw("Q")
+        verify(text().indexOf("#slide(title: [Two])") >= 0, "the code untouched: " + JSON.stringify(text().slice(150)))
+        verify(/Q/.test(text()), "typed into text")
+    }
+    // From text, the cursor stays where it is.
+    function test_into_the_pages_from_text() {
+        place(at("Third point", 3))
+        settle(300)
+        win.toggleCursorSide()
+        compare(cursor(), at("Third point", 3))
+    }
+    function shownPage() {
+        const l = preview.pageList
+        return l.indexAt(l.width / 2, l.contentY + l.height / 2)
+    }
+    function slides(n) {
+        let t = ""
+        for (let i = 1; i <= n; ++i)
+            t += "#slide(title: [Slide " + i + "])[\n- Point " + i + ".\n]\n\n"
+        return t
+    }
+    // Typing a new slide in the source (the rest an error until its bracket closes, the pages
+    // falling back to the top meanwhile) gives the view back once it compiles again.
+    function test_the_view_comes_back_after_an_error_data() {
+        return [
+            { tag: "typing where the pages show", typeAt: "Point 5.\n]\n", shown: 4, back: 5 },
+            { tag: "typing elsewhere", typeAt: "Point 2.\n]\n", shown: 5, back: 6 },
+        ]
+    }
+    function test_the_view_comes_back_after_an_error(data) {
+        const l = preview.pageList
+        setText(doc.slice(0, doc.indexOf("#slide(")) + slides(8), 0)
+        tryVerify(() => l.count === 8, 5000)
+        place(after(data.typeAt))
+        settle(300)
+        l.positionViewAtIndex(data.shown, ListView.Center)
+        settle(300)
+        compare(shownPage(), data.shown)
+        type("#slide(title: [New])[\n- New point")
+        tryVerify(() => Workspace.errorsShownAsCode, 3000, "the rest shown as code")
+        type("\n]\n")
+        tryVerify(() => !Workspace.errorsShownAsCode && l.count === 9, 3000)
+        tryCompare(this, "shownNow", data.back, 3000)
+    }
+    // The cursor's line, in lines from the top and the bottom of the source view.
+    function linesFromEdges() {
+        const r = area.positionToRectangle(cursor())
+        const f = editor.flick
+        return { top: (r.y - f.contentY) / r.height, bottom: (f.contentY + f.height - r.y - r.height) / r.height }
+    }
+    // From the pages to the source: the cursor's line with lines around it, not at an edge.
+    function test_into_the_source_the_line_has_context() {
+        setText(doc.slice(0, doc.indexOf("#slide(")) + slides(30), 0)
+        place(at("Point 20."))
+        editor.flick.contentY = area.positionToRectangle(cursor()).y - editor.flick.height + 20 // at the bottom edge
+        verify(linesFromEdges().bottom < 1, JSON.stringify(linesFromEdges()))
+        toPage()
+        win.toggleCursorSide()
+        compare(win.cursorSide, "source")
+        const e = linesFromEdges()
+        verify(e.top >= 3 && e.bottom >= 3, "lines around it: " + JSON.stringify(e))
+        // Already well in view: the source keeps still.
+        const y = editor.flick.contentY
+        toPage()
+        win.toggleCursorSide()
+        compare(editor.flick.contentY, y)
+    }
+    // Another file opened for the first time, and again later: its cursor in view.
+    function test_another_file_shows_its_cursor() {
+        setText(doc.slice(0, doc.indexOf("#slide(")) + slides(30), 0)
+        place(at("Point 29."))
+        editor.showPosition(cursor())
+        settle(100)
+        verify(editor.flick.contentY > 200, "main scrolled down")
+        openFile("other.typ")
+        tryVerify(() => linesFromEdges().top >= 0 && linesFromEdges().bottom >= 0, 2000, "first time: " + JSON.stringify(linesFromEdges()))
+        place(at("Point 25."))
+        editor.flick.contentY = 0 // looking elsewhere, the cursor off screen
+        openFile("main.typ")
+        openFile("other.typ")
+        tryVerify(() => linesFromEdges().top >= 0 && linesFromEdges().bottom >= 0, 2000, "again: " + JSON.stringify(linesFromEdges()))
+        openFile("main.typ")
+    }
+    // An animated slide: the same source on three pages, a line on the first only.
+    readonly property string animated: "#set page(width: 16cm, height: 9cm)\n"
+        + "#for i in range(1, 4) [\n#pagebreak(weak: true)\n== Title of the slide\n\n"
+        + "#if i == 1 [Only on the first.]\n\nShared line one.\n\nShared line two.\n]\n"
+    function caretOn(position, page) { return Workspace.carets.caretNear(editor.path, position, page) }
+    // A click on the third copy: the cursor is on that copy, the view keeps still, and Down goes
+    // to the next line of that copy (not to the first copy's).
+    function test_animated_slides_click_and_down() {
+        setText(animated, 0)
+        tryVerify(() => preview.pageList.count === 3, 5000)
+        const k = caretOn(at("Title of"), 2)
+        compare(k.page, 2)
+        toPage()
+        clickPagePoint(2, k.x + 2, k.top + k.height / 2)
+        tryCompare(preview.motion, "onPage", 2, 2000)
+        const y = preview.pageList.contentY
+        settle(300)
+        compare(preview.pageList.contentY, y, "the view keeps still")
+        press(Qt.Key_Down)
+        verify(cursor() > at("Shared line one") - 1 && cursor() < after("Shared line one."), "the third copy's next line: " + cursor())
+        compare(myCaret().page, 2)
+    }
+    // PgDown onto a copy: Down from there stays on it.
+    function test_animated_slides_page_down_then_down() {
+        setText(animated, 0)
+        tryVerify(() => preview.pageList.count === 3, 5000)
+        Workspace.settings.singlePage = true
+        try {
+            toPage()
+            preview.showPage(0)
+            press(Qt.Key_PageDown)
+            press(Qt.Key_PageDown)
+            tryCompare(preview, "shownPage", 2, 3000)
+            press(Qt.Key_Down)
+            compare(myCaret().page, 2, "still the third copy")
+            verify(text().slice(cursor() - 3, cursor() + 3).indexOf("first") < 0, "not the first copy's line")
+        } finally {
+            Workspace.settings.singlePage = false
+        }
+    }
+    // Arriving in the source in a call's parentheses, its parameters are not offered at once
+    // (they would cover the code); a key pressed there brings them.
+    function test_parameters_wait_after_arriving() {
+        place(at("Small print") + 2) // text in a call's content (a slide's, say)
+        tryVerify(() => editor.paramCard.opened, 2000, "offered while there")
+        toPage()
+        win.toggleCursorSide()
+        compare(win.cursorSide, "source")
+        settle(300)
+        verify(!editor.paramCard.opened, "not offered on arriving")
+        press(Qt.Key_Right)
+        tryVerify(() => editor.paramCard.opened, 2000, "offered once the cursor moves")
+    }
+    property int shownNow: preview ? shownPage() + 0 * preview.pageList.contentY : -1
+}

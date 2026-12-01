@@ -14,6 +14,22 @@ QtObject {
     // the cursor goes on there, in that file.
     signal crossFile(string path, int position)
 
+    // Onto the pages from a place that shows nothing there (code, a blank line): the cursor goes
+    // to the text its faint caret stands at, so that what is typed goes where it shows. (Text
+    // typed ahead of the pages has an exact caret, at the end of what they show.)
+    function toShownText(carets) {
+        if (carets.length === 0 || carets.some(c => c.exact))
+            return
+        const c = carets[0]
+        const found = Workspace.carets.positionAt(c.page, c.x, c.top + c.height / 2)
+        if (found.path === undefined || found.path === "")
+            return
+        if (found.path === editor.path)
+            editor.moveCursor(found.position, false)
+        else
+            crossFile(found.path, found.position)
+    }
+
     property real stickyX: -1
     property bool moving: false
 
@@ -42,6 +58,20 @@ QtObject {
     property int onPage: -1
     // Where Up or Down went in another file, until the cursor is there: {path, position, page}.
     property var arriving: null
+    // A click on the pages: the page clicked, until the click's place is known.
+    property int clickedPage: -1
+    // The click's place: of text shown on several pages (an animated slide's), the copy clicked
+    // is the one the cursor is on, for the view and for Up and Down.
+    function clickedTo(path, position) {
+        const page = clickedPage
+        clickedPage = -1
+        if (page < 0)
+            return
+        if (path === editor.path && position === editor.cursorPosition)
+            onPage = page
+        else
+            arriving = { path: path, position: position, page: page }
+    }
     function moveTo(position, select, page) {
         if (page !== undefined)
             onPage = page
