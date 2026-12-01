@@ -282,7 +282,7 @@ void Workspace::jumpFromClick(int page, double x, double y) {
         return carets_->currentPosition(path, static_cast<int>(position));
     };
     if (nearest && nearest->exact) {
-        emit clickedTo(nearest->path, now(nearest->path, nearest->position));
+        emit clickedTo(nearest->path, now(nearest->path, nearest->position), true);
         return;
     }
     project_->compiler().withWorld(
@@ -291,9 +291,9 @@ void Workspace::jumpFromClick(int page, double x, double y) {
         },
         [this, nearest, now](std::optional<typst::SourcePosition> target) {
             if (target)
-                emit clickedTo(target->path, now(target->path, target->position));
+                emit clickedTo(target->path, now(target->path, target->position), false);
             else if (nearest)
-                emit clickedTo(nearest->path, now(nearest->path, nearest->position));
+                emit clickedTo(nearest->path, now(nearest->path, nearest->position), false);
         });
 }
 

@@ -152,6 +152,38 @@ AppCase {
         press(Qt.Key_Down, Qt.ControlModifier)
         cursorIs(editor.length, "Ctrl+Down stops at the end")
     }
+    // Home and End go by the line as written, not its wrapped row: Home to the first character
+    // that is not a space, then to the line's start; with Shift they select.
+    function test_home_and_end_by_the_written_line() {
+        const long = "    " + "word ".repeat(60) + "end"
+        setText(long + "\nNext.\n", 0)
+        place(at("end") - 40)
+        verify(area.positionToRectangle(cursor()).y > area.positionToRectangle(0).y, "on a wrapped row")
+        press(Qt.Key_Home)
+        compare(cursor(), 4, "the first character")
+        press(Qt.Key_Home)
+        compare(cursor(), 0, "then the line's start")
+        press(Qt.Key_End)
+        compare(cursor(), long.length, "the end of the written line")
+        press(Qt.Key_Home, Qt.ShiftModifier)
+        compare(editor.selectedText, long.slice(4), "Shift selects")
+    }
+    // The bracket by the cursor and its partner are outlined: ( [ { with ) ] }, nested ones
+    // skipped; one without a partner alone.
+    function test_bracket_matching() {
+        const m = findChild(editor, "bracketMatch")
+        setText("#f(a, [b], {c(d)})\n#g(x\n", 0)
+        place(at("(a") + 1)
+        tryCompare(m, "pair", [at("(a"), at(")\n#g")], 2000, "after the opening one")
+        place(at(")\n#g") + 1)
+        tryCompare(m, "pair", [at(")\n#g"), at("(a")], 2000, "after the closing one")
+        place(at("[b"))
+        tryCompare(m, "pair", [at("[b"), at("], {")], 2000, "before one")
+        place(at("(x") + 1)
+        tryCompare(m, "pair", [at("(x")], 2000, "no partner")
+        place(at("#g"))
+        tryCompare(m, "pair", [], 2000, "none by the cursor")
+    }
     // ED-10
     function test_page_down_and_up() {
         place(at("Line 1 "))
@@ -220,6 +252,15 @@ AppCase {
         compare(text().slice(start.from, start.to), "= Source")
         const end = editor.unitBounds(editor.length, "line")
         compare(end.to, editor.length)
+        // A number with a decimal point is one word, from either side of the point; a sentence's
+        // full stop is not part of a word.
+        setText("Width 2.35 and end.\n", 0)
+        for (const p of [at("2.35"), at("35")]) {
+            const n = editor.unitBounds(p, "word")
+            compare(text().slice(n.from, n.to), "2.35", "at " + p)
+        }
+        const e = editor.unitBounds(at("end"), "word")
+        compare(text().slice(e.from, e.to), "end")
     }
     // ED-04, ED-05, ED-06
     function test_undo_redo_cut_copy_paste() {

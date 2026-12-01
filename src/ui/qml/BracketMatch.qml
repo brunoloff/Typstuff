@@ -1,0 +1,64 @@
+import QtQuick
+import PeerType
+
+// The bracket by the cursor ((, [ or {, and their closing ones) and the one it pairs with,
+// outlined as code editors do: the one just before the cursor, else just after it. One with no
+// partner is outlined in red. The search reaches 20 000 characters, so long files stay quick.
+Item {
+    id: match
+    objectName: "bracketMatch"
+    required property TextEdit area
+    property bool active: true
+    // The bracket's position and its partner's; just the one when it has none; empty.
+    property var pair: []
+
+    readonly property string opening: "([{"
+    readonly property string closing: ")]}"
+    function bracketAt(t, p) { return p >= 0 && p < t.length && (opening + closing).indexOf(t[p]) >= 0 }
+    function find() {
+        const t = area.text
+        const at = area.cursorPosition
+        const p = bracketAt(t, at - 1) ? at - 1 : bracketAt(t, at) ? at : -1
+        if (p < 0 || area.selectionStart !== area.selectionEnd) {
+            pair = []
+            return
+        }
+        const open = opening.indexOf(t[p])
+        const step = open >= 0 ? 1 : -1
+        const partner = open >= 0 ? closing[open] : opening[closing.indexOf(t[p])]
+        let depth = 0
+        for (let q = p, n = 0; q >= 0 && q < t.length && n < 20000; q += step, ++n) {
+            if (t[q] === t[p])
+                ++depth
+            else if (t[q] === partner && --depth === 0) {
+                pair = [p, q]
+                return
+            }
+        }
+        pair = [p]
+    }
+    readonly property Connections follow: Connections {
+        target: match.area
+        function onCursorPositionChanged() { Qt.callLater(match.find) }
+        function onTextChanged() { Qt.callLater(match.find) }
+        function onSelectionStartChanged() { Qt.callLater(match.find) }
+    }
+
+    Repeater {
+        model: match.active ? match.pair : []
+        delegate: Rectangle {
+            id: box
+            required property int modelData
+            readonly property rect here: match.area.positionToRectangle(modelData)
+            readonly property rect next: match.area.positionToRectangle(modelData + 1)
+            x: here.x - 1
+            y: here.y
+            width: (next.y === here.y ? next.x - here.x : 8) + 2
+            height: here.height
+            radius: 2
+            color: "transparent" // over the text: an outline only, the bracket shows through
+            border.width: 1
+            border.color: match.pair.length === 2 ? Theme.borderStrong : Theme.dangerText
+        }
+    }
+}

@@ -33,6 +33,9 @@ Rectangle {
     signal verticalMove(int direction, bool select)
     signal horizontalMove(int direction, bool select)
     signal lineEdge(int direction, bool select)
+    // Ctrl+Home (-1) and Ctrl+End (1) on the pages: the first text of the first page, the last
+    // of the last.
+    signal documentEdge(int direction, bool select)
     // PgUp (-1) and PgDown (1) while the pages are the active side: a screen of the pages.
     signal screenMove(int direction, bool select)
     // The text changed (by anyone).
@@ -105,8 +108,13 @@ Rectangle {
                 screenStep(direction, select)
             return true
         }
+        const edge = event.key === Qt.Key_Home || event.key === Qt.Key_End
         if (vertical && control)
             paragraphMove(direction, select)
+        else if (edge && side !== "page" && !control)
+            sourceText.lineEdge(direction, select)
+        else if (edge && side === "page" && control)
+            documentEdge(direction, select)
         else if (side !== "page" || control)
             return false
         else if (vertical)
@@ -498,6 +506,7 @@ Rectangle {
                     }
 
                     RemoteCursors { anchors.fill: parent; editor: area; path: binding.path }
+                    BracketMatch { anchors.fill: parent; area: area; active: pane.side === "source" }
                     SourceErrors {
                         id: errorMarks
                         anchors.fill: parent

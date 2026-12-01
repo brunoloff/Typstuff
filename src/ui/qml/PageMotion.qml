@@ -205,6 +205,23 @@ QtObject {
         }
         return best
     }
+    // Ctrl+Home (-1) and Ctrl+End (1): the first text of the first page, or the last text of the
+    // last (the source's own start is often code that shows nothing, or shows pages later).
+    function documentEdge(direction, select, pages) {
+        if (pages === 0)
+            return
+        const page = direction < 0 ? 0 : pages - 1
+        const far = direction < 0 ? 0 : 1e6
+        const found = Workspace.carets.positionAt(page, far, far)
+        if (found.path === undefined)
+            return
+        if (found.path === editor.path)
+            moveTo(found.position, select, page)
+        else if (!select) {
+            arriving = { path: found.path, position: found.position, page: page }
+            crossFile(found.path, found.position)
+        }
+    }
     // Home (-1) and End (1): the start or end of the pages' line the cursor is on.
     function lineEdge(direction, select) {
         const c = caret(editor.cursorPosition)

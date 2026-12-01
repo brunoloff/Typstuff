@@ -102,6 +102,7 @@ T.Popup {
             }
 
             GridLayout {
+                Layout.fillWidth: true // the page's width: long values wrap, not overflow
                 visible: dialog.page === "account"
                 columns: 2
                 columnSpacing: 14
@@ -116,6 +117,7 @@ T.Popup {
             }
 
             GridLayout {
+                Layout.fillWidth: true // the page's width: long values wrap, not overflow
                 visible: dialog.page === "editor"
                 columns: 2
                 columnSpacing: 14
@@ -127,23 +129,25 @@ T.Popup {
                     onActivated: index => dialog.s.editorFontSize = Number(model[index])
                 }
                 Field { text: "Long lines" }
-                PCheckBox { text: "Wrap them to the editor's width"; checked: dialog.s.wrapLines; onToggled: dialog.s.wrapLines = checked }
+                PCheckBox { Layout.fillWidth: true; text: "Wrap them to the editor's width"; checked: dialog.s.wrapLines; onToggled: dialog.s.wrapLines = checked }
                 Field { text: "In the margin" }
-                PCheckBox { text: "Colour lines by who wrote them"; checked: dialog.s.authorMargin; onToggled: dialog.s.authorMargin = checked }
+                PCheckBox { Layout.fillWidth: true; text: "Colour lines by who wrote them"; checked: dialog.s.authorMargin; onToggled: dialog.s.authorMargin = checked }
             }
 
             GridLayout {
+                Layout.fillWidth: true // the page's width: long values wrap, not overflow
                 visible: dialog.page === "collaboration"
                 columns: 2
                 columnSpacing: 14
                 rowSpacing: 10
                 Field { text: "You appear as" }
-                Row {
+                Flow {
                     spacing: 8
                     Layout.topMargin: 3
-                    Avatar { name: Workspace.settings.shownName; person: Workspace.session.myColor; anchors.verticalCenter: parent.verticalCenter }
-                    UiText { text: Workspace.settings.shownName + " · " + Workspace.settings.shownEmail; anchors.verticalCenter: parent.verticalCenter }
-                    UiText { text: dialog.s.name === "" ? "from git config" : "from Account"; color: Theme.faint; font.pixelSize: Theme.small; anchors.verticalCenter: parent.verticalCenter }
+                    Layout.fillWidth: true
+                    Avatar { name: Workspace.settings.shownName; person: Workspace.session.myColor }
+                    UiText { text: Workspace.settings.shownName + " · " + Workspace.settings.shownEmail }
+                    UiText { text: dialog.s.name === "" ? "from git config" : "from Account"; color: Theme.faint; font.pixelSize: Theme.small }
                 }
                 Field { text: "Autosave every" }
                 PComboBox {
@@ -168,17 +172,20 @@ T.Popup {
                     UiText { text: "Autosaves go to peertype/live/" + (Workspace.branch !== "" ? Workspace.branch : "…"); color: Theme.faint; font.pixelSize: Theme.small }
                 }
                 Field { text: "In the margin" }
-                PCheckBox { text: "Colour lines by who wrote them"; checked: dialog.s.authorMargin; onToggled: dialog.s.authorMargin = checked }
+                PCheckBox { Layout.fillWidth: true; text: "Colour lines by who wrote them"; checked: dialog.s.authorMargin; onToggled: dialog.s.authorMargin = checked }
                 Field { text: "Cursors" }
-                PCheckBox { text: "Show others' names next to their cursors"; checked: dialog.s.cursorNames; onToggled: dialog.s.cursorNames = checked }
-                PCheckBox { text: "Show cursors on the pages"; checked: dialog.s.cursorsInPages; onToggled: dialog.s.cursorsInPages = checked }
-                PCheckBox { text: "Show one side at a time: the source or the pages, wherever the cursor is"; checked: dialog.s.oneSide; onToggled: dialog.s.oneSide = checked }
+                PCheckBox { objectName: "cursorNamesBox"; Layout.fillWidth: true; text: "Show others' names next to their cursors"; checked: dialog.s.cursorNames; onToggled: dialog.s.cursorNames = checked }
+                Item { width: 1; height: 1 } // under "Cursors"
+                PCheckBox { objectName: "cursorsInPagesBox"; Layout.fillWidth: true; text: "Show cursors on the pages"; checked: dialog.s.cursorsInPages; onToggled: dialog.s.cursorsInPages = checked }
+                Field { text: "Layout" }
+                PCheckBox { Layout.fillWidth: true; text: "Show one side at a time: the source or the pages, wherever the cursor is"; checked: dialog.s.oneSide; onToggled: dialog.s.oneSide = checked }
                 Field { text: "When quitting" }
-                PCheckBox { text: "Push what I wrote first (up to 15 s)"; checked: dialog.s.pushOnQuit; onToggled: dialog.s.pushOnQuit = checked }
+                PCheckBox { Layout.fillWidth: true; text: "Push what I wrote first (up to 15 s)"; checked: dialog.s.pushOnQuit; onToggled: dialog.s.pushOnQuit = checked }
                 Note { text: "Pushing uses your own git credentials. If you can't push, you can still edit; someone who can will commit for you." }
             }
 
             GridLayout {
+                Layout.fillWidth: true // the page's width: long values wrap, not overflow
                 visible: dialog.page === "network"
                 columns: 2
                 columnSpacing: 14
@@ -195,14 +202,15 @@ T.Popup {
             }
 
             GridLayout {
+                Layout.fillWidth: true // the page's width: long values wrap, not overflow
                 visible: dialog.page === "packages"
                 columns: 2
                 columnSpacing: 14
                 rowSpacing: 10
                 Field { text: "Packages" }
-                PCheckBox { text: "Download @preview packages when a document imports them"; checked: dialog.s.allowDownloads; onToggled: dialog.s.allowDownloads = checked }
+                PCheckBox { Layout.fillWidth: true; text: "Download @preview packages when a document imports them"; checked: dialog.s.allowDownloads; onToggled: dialog.s.allowDownloads = checked }
                 Field { text: "Fonts" }
-                PCheckBox { text: "Use the fonts installed on this computer"; checked: dialog.s.systemFonts; onToggled: dialog.s.systemFonts = checked }
+                PCheckBox { Layout.fillWidth: true; text: "Use the fonts installed on this computer"; checked: dialog.s.systemFonts; onToggled: dialog.s.systemFonts = checked }
                 Note { text: "These apply the next time PeerType starts. Typst's own fonts are always available." }
             }
             Item { Layout.fillHeight: true }

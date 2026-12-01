@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import PeerType
 
@@ -21,6 +22,9 @@ Item {
                 checked: showLabels
                 onClicked: showLabels = !showLabels
                 Accessible.name: "Show labels"
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                ToolTip.text: showLabels ? "Hide the labels (<name>)" : "Show the labels (<name>) too"
                 property bool showLabels: false
                 id: labelsToggle
             }
@@ -66,7 +70,10 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     UiText {
+                        id: title
                         text: row.modelData.text
+                        // Cut in the middle: slides of one title keep their "· 2", "· 3".
+                        elide: Text.ElideMiddle
                         color: row.here ? Theme.accentText
                              : row.modelData.kind === "heading" && row.modelData.level === 1 ? Theme.ink : Theme.muted
                         width: Math.min(implicitWidth, row.width - parent.x - trailing.width - 16)
@@ -91,6 +98,10 @@ Item {
                     }
                 }
                 HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                // The whole title when it is cut short.
+                ToolTip.visible: hover.hovered && title.truncated
+                ToolTip.delay: 500
+                ToolTip.text: row.modelData.text
                 TapHandler { onTapped: panel.placeChosen(row.modelData.path, row.modelData.position) }
             }
         }

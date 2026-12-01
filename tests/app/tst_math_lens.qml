@@ -103,6 +103,21 @@ AppCase {
         press(Qt.Key_Z, Qt.ControlModifier)
         verify(text().indexOf("+q") < 0, "undo in the source does not bring the edit back: " + JSON.stringify(text().slice(0, 40)))
     }
+    // A click in empty space whose nearest text is an equation: the cursor after it, the lens
+    // shut; a click on the equation itself opens it.
+    function test_a_click_beside_an_equation_stays_out_of_it() {
+        setText("$ sum_(i=1)^n x_i $\n\n#v(4cm)\nEnd.\n", 0)
+        place(at("End"))
+        toPage()
+        const c = caretOf(at("x_i"))
+        const width = preview.pageList.itemAtIndex(c.page).widthPt
+        clickPagePoint(c.page, width - 15, c.top + c.height / 2)
+        settle(300)
+        verify(!lens.isOpen, "no lens for a click beside it")
+        cursorIs(after("x_i $"), "just after the equation")
+        clickPage(at("x_i"))
+        tryVerify(() => lens.isOpen, 2000, "a click on it opens it")
+    }
     // ML-05: leaving by each edge.
     function test_right_past_the_end() {
         openInline(6)

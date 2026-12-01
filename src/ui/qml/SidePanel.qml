@@ -10,6 +10,8 @@ Rectangle {
     required property var editor // EditorPane, for the style and AI panels
     signal fileChosen(string path, var position)
     signal searchDismissed()
+    // A search match shown: its text selected; keepKeys when Enter in the field went to it.
+    signal matchChosen(string path, int position, int length, bool keepKeys)
     color: Theme.background
 
     FilesPanel {
@@ -30,7 +32,7 @@ Rectangle {
         visible: side.panel === "search"
         active: visible
         currentFile: side.currentFile
-        onPlaceChosen: (path, position) => side.fileChosen(path, position)
+        onMatchChosen: (path, position, length, keepKeys) => side.matchChosen(path, position, length, keepKeys)
         onDismissed: side.searchDismissed()
     }
     readonly property alias stylePanel: style // for the app's tests

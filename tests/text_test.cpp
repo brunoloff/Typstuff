@@ -154,6 +154,13 @@ TEST(Outline, HeadingsFiguresLabelsAndSections) {
     EXPECT_EQ(sectionAt(entries, QStringLiteral("other.typ"), 0), -1);
 }
 
+TEST(Outline, ArrowsInMathAreNotLabels) {
+    const auto entries = outlineOf(QStringLiteral("main.typ"),
+                                   QStringLiteral("For $a <-> b$ and $x <=> y$ see <real>.\n"));
+    ASSERT_EQ(entries.size(), 1U);
+    EXPECT_EQ(entries[0].text, QStringLiteral("real"));
+}
+
 TEST(Outline, LabelsPassedToFunctionsAreNotEntries) {
     const QString text = QStringLiteral(
         "See #link(<lemma>)[A.1] and #ref(<lemma>), query(heading, <x>), (key: <y>).\n"

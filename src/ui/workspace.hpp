@@ -202,8 +202,9 @@ class Workspace : public QObject {
     void unsavedChanged();
     void messageChanged();
     void jumpTo(const QString &path, int position);
-    // Where a click on the pages put the cursor (the views keep still, unlike a jump).
-    void clickedTo(const QString &path, int position);
+    // Where a click on the pages put the cursor (the views keep still, unlike a jump); onText
+    // when the click was on text, not beside it (the nearest place, or what drew a shape).
+    void clickedTo(const QString &path, int position, bool onText);
     void completionsReady(const QString &path, int position, int from, const QVariantList &items);
     void definitionFound(const QString &path, int position, const QVariantMap &definition);
     void outlineChanged();

@@ -35,7 +35,7 @@ AppCase {
             { tag: "underline", key: Qt.Key_U, mods: Qt.ControlModifier, result: "#underline[words]" },
             { tag: "strike", key: Qt.Key_X, mods: Qt.ControlModifier | Qt.ShiftModifier, result: "#strike[words]" },
             { tag: "code", key: Qt.Key_C, mods: Qt.ControlModifier | Qt.ShiftModifier, result: "`words`" },
-            { tag: "footnote", key: Qt.Key_F, mods: Qt.ControlModifier | Qt.AltModifier, result: "#footnote[words]" },
+            { tag: "footnote after the words", key: Qt.Key_F, mods: Qt.ControlModifier | Qt.AltModifier, result: "words#footnote[]" },
             { tag: "math", key: Qt.Key_M, mods: Qt.ControlModifier, result: "$words$" },
         ]
     }

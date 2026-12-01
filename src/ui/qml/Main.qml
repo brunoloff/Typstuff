@@ -112,6 +112,7 @@ ApplicationWindow {
     readonly property alias previewPane: preview
     readonly property alias pagesWindowItem: pagesWindow
     readonly property alias pdfDialogItem: pdfDialog // for the app's tests
+    readonly property alias settingsDialogItem: settingsDialog
     readonly property alias paletteItem: palette
     readonly property alias sidePanelItem: sidePanel
 
@@ -137,7 +138,9 @@ ApplicationWindow {
                  line: currentFile !== "" ? Workspace.lineOf(currentFile, editor.cursorPosition) : 0 }
     }
     property bool navigating: false // going back or forward: not a jump of its own
-    function openFile(path, position, clicked) {
+    // From the outline (toText): a place that shows nothing on the pages, as a #slide( call's
+    // start, gives way to the first text after it, so the cursor and the pages are on that slide.
+    function openFile(path, position, clicked, toText) {
         if (!navigating && Workspace.isOpen && (path !== currentFile || position !== undefined))
             places.jumped(here(), { file: path, position: position === undefined ? -1 : position,
                                     line: position === undefined ? undefined : Workspace.lineOf(path, position) })
@@ -149,8 +152,9 @@ ApplicationWindow {
         } else if (clicked) {
             Qt.callLater(() => { editor.setCursor(position); editor.ensureCursorVisible(3) })
         } else {
-            Qt.callLater(() => editor.showPosition(position))
-            Qt.callLater(() => preview.showPlace(path, position)) // the pages go there too
+            const shown = toText ? preview.shownFrom(path, position) : position
+            Qt.callLater(() => editor.showPosition(shown))
+            Qt.callLater(() => preview.showPlace(path, shown)) // the pages go there too
         }
     }
     // The AI panel (docs/ai.md, "The conversation"): a message sent at once with the cursor and
@@ -219,9 +223,13 @@ ApplicationWindow {
                         ? Workspace.mainFile : (Workspace.files.length > 0 ? Workspace.files[0] : "")
         }
         function onJumpTo(path, position) { window.openFile(path, position) }
-        function onClickedTo(path, position) {
-            preview.motion.clickedTo(path, position)
-            window.openFile(path, position, true)
+        function onClickedTo(path, position, onText) {
+            // A click beside the text (empty slide space) whose nearest place is in an equation:
+            // just after the equation, not into it (its editor would open for no reason).
+            const equation = onText ? ({}) : Workspace.carets.equationAt(path, position)
+            const at = equation.end !== undefined ? equation.end : position
+            preview.motion.clickedTo(path, at)
+            window.openFile(path, at, true)
         }
     }
 
@@ -386,8 +394,14 @@ ApplicationWindow {
                 Layout.preferredWidth: window.panel === "ai" ? 320 : window.panel === "history" || window.panel === "style" ? 264 : 212
                 panel: window.panel
                 currentFile: window.currentFile
-                onFileChosen: (path, position) => window.openFile(path, position)
+                onFileChosen: (path, position) => window.openFile(path, position, false, true)
                 onSearchDismissed: editor.forceEditorFocus()
+                onMatchChosen: (path, position, length, keepKeys) => {
+                    window.openFile(path, position)
+                    Qt.callLater(() => editor.select(position, position + length))
+                    if (keepKeys)
+                        Qt.callLater(() => sidePanel.find())
+                }
             }
             Hairline { vertical: true; Layout.fillHeight: true; visible: window.sidebarOpen }
 
@@ -420,6 +434,7 @@ ApplicationWindow {
                         onVerticalMove: (direction, select) => preview.motion.vertical(direction, select)
                         onHorizontalMove: (direction, select) => preview.motion.horizontal(direction, select)
                         onLineEdge: (direction, select) => preview.motion.lineEdge(direction, select)
+                        onDocumentEdge: (direction, select) => preview.motion.documentEdge(direction, select, preview.pageList.count)
                         onScreenMove: (direction, select) => preview.screenStep(direction, select)
                     }
                     CommitDetail {

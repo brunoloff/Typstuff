@@ -183,6 +183,39 @@ AppCase {
         press(Qt.Key_Right)
         tryVerify(() => editor.paramCard.opened, 2000, "offered once the cursor moves")
     }
+    // A place chosen in the outline (or search) shows its slide one page at a time too.
+    function test_outline_jump_in_single_page() {
+        setText(doc.slice(0, doc.indexOf("#slide(")) + slides(8), 0)
+        tryVerify(() => preview.pageList.count === 8, 5000)
+        Workspace.settings.singlePage = true
+        try {
+            toPage()
+            preview.showPage(0)
+            settle(200)
+            win.openFile("main.typ", at("#slide(title: [Slide 6]"), false, true) // as the outline does
+            tryCompare(preview, "shownPage", 5, 3000)
+            toSource()
+            win.openFile("main.typ", at("#slide(title: [Slide 3]"), false, true)
+            tryCompare(preview, "shownPage", 2, 3000, "from the source side too")
+            tryVerify(() => cursor() === at("Slide 3]"), 2000, "the cursor on its title: " + cursor())
+        } finally {
+            Workspace.settings.singlePage = false
+        }
+    }
+    // Ctrl+Home and Ctrl+End on the pages: the first slide's text and the last's (the source's
+    // start is code that shows nothing).
+    function test_ctrl_home_and_end_on_the_pages() {
+        setText(doc.slice(0, doc.indexOf("#slide(")) + slides(6), 0)
+        tryVerify(() => preview.pageList.count === 6, 5000)
+        place(at("Point 3"))
+        toPage()
+        press(Qt.Key_End, Qt.ControlModifier)
+        tryVerify(() => myCaret().page === 5, 2000, JSON.stringify(myCaret()))
+        verify(myCaret().exact, "on its text")
+        press(Qt.Key_Home, Qt.ControlModifier)
+        tryVerify(() => myCaret().page === 0 && myCaret().exact, 2000, JSON.stringify(myCaret()))
+        verify(preview.inView(myCaret(), 0), "shown")
+    }
     // Leaving single-page view, the cursor stays on the copy of an animated slide shown.
     function test_animated_slides_leaving_single_page() {
         setText(animated, 0)

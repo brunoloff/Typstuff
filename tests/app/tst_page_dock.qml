@@ -89,6 +89,18 @@ AppCase {
         mouseClick(findChild(dock, "dockFold"))
         tryVerify(() => tools.height > 0, 3000)
     }
+    // The path, the page arrows and the zoom stay at the bottom as tools open above them.
+    function test_6b_the_dock_bar_stays_put() {
+        place(at("Plain words", 2))
+        settle(600)
+        const bar = () => Math.round(findChild(dock, "dockFold").mapToItem(win.contentItem, 0, 0).y)
+        const before = bar()
+        inTable()
+        tryVerify(() => findChild(dock, "dockTools").height > 0, 3000, "a tool shows")
+        settle(300)
+        compare(bar(), before, "the bar did not move")
+        verify(findChild(dock, "dockTools").mapToItem(win.contentItem, 0, 0).y < before, "the tool above it")
+    }
     function test_7_the_dock_leaves_the_keyboard_to_the_text() {
         inTable()
         mouseClick(crumb("Figure"))

@@ -66,9 +66,22 @@ AppCase {
         compare(win.panel, "search")
         const panel = win.sidePanelItem.searchPanelItem
         tryVerify(() => panel.hits.length === 3, 2000, "the selection is the query")
+        const before = text()
         keyClick(Qt.Key_Return)
         settle(200)
-        cursorIs(panel.hits[0].position, "Enter goes to the first")
+        compare(editor.selectionStart, panel.hits[0].position, "Enter goes to the first")
+        compare(editor.selectedText, "tensor", "the match selected")
+        keyClick(Qt.Key_Return)
+        settle(200)
+        compare(editor.selectionStart, panel.hits[1].position, "Enter again: the next one")
+        keyClick(Qt.Key_Return, Qt.ShiftModifier)
+        settle(200)
+        compare(editor.selectionStart, panel.hits[0].position, "Shift+Enter: back")
+        compare(text(), before, "the keys never reached the text")
+        // An edit: the matches as the text is now.
+        editor.replaceRange(at("tensor words"), after("tensor"), "matrix")
+        tryVerify(() => panel.hits.length === 2, 3000, "updated: " + panel.hits.length)
+        editor.replaceRange(at("matrix words"), after("matrix"), "tensor")
         win.showPanel("files")
     }
     function test_search_escape_goes_back() {

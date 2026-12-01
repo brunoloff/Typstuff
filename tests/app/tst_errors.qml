@@ -89,6 +89,27 @@ AppCase {
         type(" <oops")
         tryVerify(() => Workspace.errorCount > 0, 5000)
         tryVerify(() => findChild(win, "compileTime").text.indexOf("as code") >= 0, 3000, findChild(win, "compileTime").text)
+        // On the pages, in a narrow window, the long status texts are cut short, never drawn
+        // over each other.
+        toPage()
+        const width = win.width
+        win.width = 760
+        try {
+            settle(200)
+            const time = findChild(win, "compileTime")
+            const typing = findChild(editor, "typingOnPages")
+            const place = findChild(editor, "cursorPlace")
+            verify(typing.visible)
+            const right = item => item.mapToItem(win.contentItem, item.paintedWidth, 0).x
+            const left = item => item.mapToItem(win.contentItem, 0, 0).x
+            for (const item of [time, typing])
+                verify(item.paintedWidth <= item.width + 1, item.objectName + " cut short to fit: " + item.paintedWidth + " in " + item.width)
+            verify(right(time) <= left(typing) + 1, "the compile time before the hint: " + right(time) + " vs " + left(typing))
+            verify(right(typing) <= left(place) + 1, "the hint before Ln/Col: " + right(typing) + " vs " + left(place))
+            verify(place.paintedWidth <= place.width + 1, "Ln/Col whole")
+        } finally {
+            win.width = width
+        }
     }
     // One thing at a time: while completions are open nothing else shows; the card of an error
     // being typed waits for a pause.

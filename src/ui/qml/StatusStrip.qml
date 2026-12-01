@@ -40,6 +40,7 @@ Rectangle {
             // It gives way (cut short) before the cursor's place does.
             Layout.fillWidth: true
             Layout.minimumWidth: 0
+            elide: Text.ElideRight // never drawn over what follows
             font.pixelSize: Theme.small
             color: Theme.muted
             objectName: "compileTime"
@@ -51,6 +52,11 @@ Rectangle {
         UiText {
             objectName: "typingOnPages"
             visible: strip.pagesActive
+            // Second to give way, after the compile time; Ln and Col stay whole.
+            Layout.minimumWidth: 0
+            Layout.maximumWidth: implicitWidth
+            Layout.fillWidth: true
+            elide: Text.ElideRight
             text: "Typing on the pages (Ctrl+Enter: source)"
             font.pixelSize: Theme.small
             color: Theme.accentText

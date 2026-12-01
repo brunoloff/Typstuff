@@ -8,7 +8,24 @@ Item {
     property bool active: false
     property string currentFile
     property var hits: []
-    signal placeChosen(string path, int position)
+    onHitsChanged: current = -1
+    // The match Enter went to last (-1: none yet).
+    property int current: -1
+    // A match chosen: by a click, or by Enter or Shift+Enter (keepKeys: the field keeps the
+    // keyboard, so that Enter goes on to the next one rather than into the text).
+    signal matchChosen(string path, int position, int length, bool keepKeys)
+    function step(direction) {
+        if (hits.length === 0)
+            return
+        current = current < 0 ? (direction > 0 ? 0 : hits.length - 1) : (current + direction + hits.length) % hits.length
+        const hit = hits[current]
+        matchChosen(hit.path, hit.position, hit.matchLength, true)
+    }
+    // The text changed (anyone's typing, an undo): the matches as they are now.
+    readonly property Connections compiles: Connections {
+        target: Workspace
+        function onCompiled() { if (field.text.length > 0) searchTimer.restart() }
+    }
     // Esc in the field: back to the text.
     signal dismissed()
     onActiveChanged: if (active) field.forceActiveFocus()
@@ -32,12 +49,15 @@ Item {
             implicitHeight: 28
             placeholderText: "Search the project"
             onTextChanged: searchTimer.restart()
-            Keys.onReturnPressed: {
-                searchTimer.stop()
-                panel.hits = Workspace.search(field.text, panel.currentFile)
-                if (panel.hits.length > 0)
-                    panel.placeChosen(panel.hits[0].path, panel.hits[0].position)
+            function next(event) {
+                if (searchTimer.running) {
+                    searchTimer.stop()
+                    panel.hits = Workspace.search(field.text, panel.currentFile)
+                }
+                panel.step((event.modifiers & Qt.ShiftModifier) ? -1 : 1)
             }
+            Keys.onReturnPressed: event => next(event)
+            Keys.onEnterPressed: event => next(event)
             Keys.onEscapePressed: panel.dismissed()
             Timer { id: searchTimer; interval: 150; onTriggered: panel.hits = Workspace.search(field.text, panel.currentFile) }
         }
@@ -71,7 +91,8 @@ Item {
                 width: ListView.view.width
                 height: 26
                 radius: 5
-                color: hover.hovered ? Theme.hover : "transparent"
+                required property int index
+                color: hit.index === panel.current ? Theme.neutral : hover.hovered ? Theme.hover : "transparent"
                 UiText {
                     id: lineNumber
                     x: 6
@@ -97,7 +118,12 @@ Item {
                     text: escaped(p.substring(0, a)) + "<b>" + escaped(p.substring(a, b)) + "</b>" + escaped(p.substring(b))
                 }
                 HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: panel.placeChosen(hit.modelData.path, hit.modelData.position) }
+                TapHandler {
+                    onTapped: {
+                        panel.current = hit.index
+                        panel.matchChosen(hit.modelData.path, hit.modelData.position, hit.modelData.matchLength, false)
+                    }
+                }
             }
         }
     }

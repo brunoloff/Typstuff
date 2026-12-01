@@ -22,7 +22,8 @@ const QRegularExpression levelPattern(QStringLiteral("level\\s*:\\s*(\\d+)"));
 const QRegularExpression spacingCallPattern(QStringLiteral("#\\w+\\([^()\\[\\]]*\\)"));
 const QRegularExpression figurePattern(QStringLiteral("#figure\\s*\\("));
 const QRegularExpression captionPattern(QStringLiteral("caption\\s*:\\s*\\[([^\\]]*)\\]"));
-const QRegularExpression labelPattern(QStringLiteral("<([\\w:.-]+)>"));
+// A label's name starts with a letter or "_" (math's <-> and <=> are arrows, not labels).
+const QRegularExpression labelPattern(QStringLiteral("<([\\p{L}_][\\w:.-]*)>"));
 
 void addLabels(std::vector<OutlineEntry> &entries, const QString &path, const QString &line,
                qsizetype position, int number) {

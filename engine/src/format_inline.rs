@@ -61,6 +61,11 @@ pub fn inline_edit(text: &str, selection: Range<usize>, command: Command) -> Opt
     if styles_at(text, selection.start).mode != Mode::Markup {
         return None;
     }
+    // A footnote on selected words goes after them, empty, as in a word processor: the words
+    // stay in the text (wrapped, they would leave it for the note).
+    if command == Command::Footnote && !selection.is_empty() {
+        return Some(wrap(text, selection.end..selection.end, command, &style));
+    }
     Some(wrap(text, selection, command, &style))
 }
 

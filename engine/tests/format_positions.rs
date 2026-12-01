@@ -158,3 +158,20 @@ fn styles_after_embedded_code_can_be_switched_on() {
         assert!(after.ends_with("*b*"), "{text:?} became {after:?}");
     }
 }
+
+#[test]
+fn a_footnote_on_selected_words_goes_after_them_empty() {
+    let text = "Some word here.\n";
+    let from = at(text, "word");
+    let edit = apply(text, from..from + 4, Command::Footnote).expect("an edit");
+    let mut after = text.to_string();
+    after.replace_range(edit.range.clone(), &edit.text);
+    assert_eq!(after, "Some word#footnote[] here.\n");
+    let inside = at(&after, "[]") + 1;
+    assert_eq!(edit.selection, inside..inside, "the cursor in the note");
+    // With nothing selected, the note goes at the cursor as before.
+    let edit = apply(text, from..from, Command::Footnote).expect("an edit");
+    after = text.to_string();
+    after.replace_range(edit.range.clone(), &edit.text);
+    assert_eq!(after, "Some #footnote[]word here.\n");
+}

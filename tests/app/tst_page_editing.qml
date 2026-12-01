@@ -52,6 +52,35 @@ AppCase {
         verify(text().indexOf("- first\n\n+ alpha") >= 0, JSON.stringify(text().slice(20, 50)))
         cursorIs(after("- first"), "at the end of the item before")
     }
+    // Enter at the end of an item that is a call's argument on a line of its own (bullets made
+    // by a function, in a #stack): a new, empty item like it, the cursor in it; elsewhere in
+    // such an item, Enter is a paragraph break as usual.
+    function test_enter_after_an_item_of_a_call() {
+        const items = "#let bullet(b) = [• #b]\n#stack(spacing: 4pt,\n  bullet[One point.],\n  bullet[Two point.],\n)\n"
+        setText(items, 0)
+        place(after("Two point."))
+        toPage()
+        press(Qt.Key_Return)
+        verify(text().indexOf("  bullet[Two point.],\n  bullet[],\n)") >= 0, JSON.stringify(text().slice(40)))
+        typeRaw("Three")
+        verify(text().indexOf("  bullet[Three],") >= 0, JSON.stringify(text().slice(40)))
+        tryVerify(() => Workspace.errorCount === 0, 3000, "still compiles")
+        place(at("One point", 3))
+        press(Qt.Key_Return)
+        verify(text().indexOf("bullet[One\n\n point.]") >= 0, "mid-item, a paragraph break: " + JSON.stringify(text().slice(40, 90)))
+    }
+    // Tab on the pages: a list item a level in, Shift+Tab back out; in a word, nothing.
+    function test_tab_on_the_pages() {
+        place(at("second", 3))
+        press(Qt.Key_Tab)
+        verify(text().indexOf("- first\n  - second") >= 0, JSON.stringify(text().slice(20, 50)))
+        press(Qt.Key_Tab, Qt.ShiftModifier)
+        verify(text().indexOf("- first\n- second") >= 0, JSON.stringify(text().slice(20, 50)))
+        const before = text()
+        place(at("two", 1))
+        press(Qt.Key_Tab)
+        compare(text(), before, "nothing in a word")
+    }
     // CU-04: a typed space moves the page caret a space on.
     function test_trailing_space_moves_the_caret() {
         place(after("three."))

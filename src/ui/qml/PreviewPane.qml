@@ -94,6 +94,7 @@ Rectangle {
     // The view resized (not the dock growing, which singleView.height leaves alone): the page
     // fitted again, or a taller one kept in its range.
     onFitHeightChanged: if (single) Qt.callLater(() => showPage(shownPage, shownFromEnd))
+    onFitWidthChanged: if (single) Qt.callLater(() => showPage(shownPage, shownFromEnd)) // wider: the page grows
     readonly property var myCarets: Workspace.carets.carets.filter(c => c.mine)
     // My cursor shown on several pages (an animated slide's copies): the copy it is on, the
     // one the view and the arrow keys follow; -1 when it shows once or not at all.
@@ -127,6 +128,17 @@ Rectangle {
         const caret = Workspace.carets.caretAt(path, position)
         if (caret.page !== undefined)
             scrollTo(caret, "third")
+    }
+    // For a place that shows nothing on the pages (a #slide( call's start, as the outline gives
+    // it): the first text after it that does, its title say, rather than the text before it on
+    // the slide before; else the place itself.
+    function shownFrom(path, position) {
+        if (Workspace.carets.caretAt(path, position).exact !== false)
+            return position
+        for (let p = position + 1; p < position + 400; ++p)
+            if (Workspace.carets.caretAt(path, p).exact)
+                return p
+        return position
     }
     // My caret as the keys left it: of text shown on several pages (a table's repeated header),
     // the copy they moved to, else the one nearest the view.
@@ -229,7 +241,7 @@ Rectangle {
             return
         const target = myCaret(mine)
         const at = target.page + ":" + target.top + ":" + target.x
-        if (at === followedAt && !(single && target.page !== shownPage)) // one page: on its page
+        if (at === followedAt) // the same place: the pages are where the person put them
             return
         followedAt = at
         scrollTo(target, "edge")

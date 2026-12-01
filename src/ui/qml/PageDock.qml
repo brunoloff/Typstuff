@@ -160,8 +160,11 @@ Rectangle {
     }
 
     Hairline { anchors.top: parent.top; width: parent.width }
+    // At the bottom, where it stays as the dock grows: the tools open above it, so the page
+    // arrows and the zoom do not move from under the mouse.
     RowLayout {
         id: header
+        anchors.bottom: parent.bottom
         width: parent.width
         height: 34
         spacing: 4
@@ -250,7 +253,7 @@ Rectangle {
         id: area
         objectName: "dockTools"
         x: 10
-        y: header.height + 4
+        y: 4
         width: parent.width - 20
         height: dock.folded ? 0 : Math.min(dock.toolHeight, dock.maxToolHeight - 8)
         clip: true

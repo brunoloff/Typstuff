@@ -29,7 +29,38 @@ QtObject {
         } else if (position < t.length) {
             to = position + 1
         }
+        // A number is one word with its decimal point: 2.35, not 2 and 35.
+        const digit = c => c !== undefined && /[0-9]/.test(c)
+        while (from > 1 && t[from - 1] === "." && digit(t[from - 2]) && digit(t[from])) {
+            from -= 2
+            while (from > 0 && digit(t[from - 1]))
+                --from
+        }
+        while (to + 1 < t.length && t[to] === "." && digit(t[to - 1]) && digit(t[to + 1])) {
+            to += 2
+            while (to < t.length && digit(t[to]))
+                ++to
+        }
         return { from: from, to: to }
+    }
+    // Home and End in the source: the ends of the line as written, not of its wrapped row. Home
+    // goes to the first character that is not a space, and from there to the line's start.
+    function lineEdge(direction, select) {
+        const t = area.text
+        const at = area.cursorPosition
+        const start = t.lastIndexOf("\n", at - 1) + 1
+        const end = t.indexOf("\n", at) < 0 ? t.length : t.indexOf("\n", at)
+        let target = end
+        if (direction < 0) {
+            let first = start
+            while (first < end && (t[first] === " " || t[first] === "\t"))
+                ++first
+            target = at === first ? start : first
+        }
+        if (select)
+            area.moveCursorSelection(target, TextEdit.SelectCharacters)
+        else
+            area.cursorPosition = target
     }
     // Ctrl+Down: the start of the next paragraph; Ctrl+Up: the start of this one, or of the
     // one before when already there. Paragraphs are separated by blank lines.
@@ -99,6 +130,8 @@ QtObject {
             moveLines(event.key === Qt.Key_Up ? -1 : 1)
             return true
         }
+        if (side === "page" && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab))
+            return pageTab(event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1)
         if (enter && side === "page") {
             pageEnter(shift)
             return true
@@ -137,6 +170,20 @@ QtObject {
         }
         area.cursorPosition = anchor + shift
         area.moveCursorSelection(cursor + shift, TextEdit.SelectCharacters)
+    }
+    // Tab and Shift+Tab on the pages (a table's cells take them first): a list item goes a level
+    // in or out, as in a word processor; anywhere else nothing (a tab in a word shows as a gap).
+    function pageTab(direction) {
+        const t = area.text
+        const at = area.cursorPosition
+        const lineStart = t.lastIndexOf("\n", at - 1) + 1
+        const lineEnd = t.indexOf("\n", at) < 0 ? t.length : t.indexOf("\n", at)
+        const item = /^([ \t]*)([-+]|\d+\.)[ \t]/.exec(t.substring(lineStart, lineEnd))
+        if (item && direction > 0)
+            area.insert(lineStart, "  ")
+        else if (item && item[1].length > 0)
+            area.remove(lineStart, lineStart + Math.min(2, item[1].length))
+        return true
     }
     function removeSelection() {
         if (area.selectionStart !== area.selectionEnd)
@@ -177,6 +224,31 @@ QtObject {
         }
         return true
     }
+    // Enter on the pages at the end of an item's words, where the item is one argument of a call
+    // on a line of its own (`uncover("7-", bullet[…]),` in a #stack): a new item like it on the
+    // next line, empty, the cursor in it, as Enter in a list starts a new item.
+    function itemEnter() {
+        const t = area.text
+        const at = area.cursorPosition
+        const lineEnd = t.indexOf("\n", at) < 0 ? t.length : t.indexOf("\n", at)
+        const rest = t.substring(at, lineEnd)
+        if (area.selectionStart !== area.selectionEnd || !/^\][\])]*,\s*$/.test(rest))
+            return false
+        let open = at - 1
+        for (let depth = 0; open >= 0 && t[open] !== "\n"; --open) {
+            if (t[open] === "]")
+                ++depth
+            else if (t[open] === "[" && depth-- === 0)
+                break
+        }
+        const lineStart = t.lastIndexOf("\n", at - 1) + 1
+        const head = t.substring(lineStart, open + 1)
+        if (open < lineStart || !/^\s*#?[\w.-]+[(\[]/.test(head))
+            return false
+        area.insert(lineEnd, "\n" + head + rest.replace(/\s+$/, ""))
+        area.cursorPosition = lineEnd + 1 + head.length
+        return true
+    }
     // The marker Enter just put on a list's new line: typed again ("- " out of habit, or "= " for
     // a heading after the list), or a closing bracket (the list was a call's last argument), it
     // is replaced, not doubled. Any other key keeps it.
@@ -197,7 +269,7 @@ QtObject {
             breakLine()
             return
         }
-        if (!listEnter()) {
+        if (!listEnter() && !itemEnter()) {
             removeSelection()
             // A paragraph is already starting here (a blank line before the cursor): another
             // Enter would only add blank lines, which show as nothing.

@@ -221,4 +221,37 @@ AppCase {
         compare(kept.look.detail, "common: committed in this project's copy only.")
         compare(kept.look.tone, "success")
     }
+    // The settings dialog: every page's rows within the dialog (long ones wrap), the values in
+    // one column.
+    function test_settings_fit_the_dialog() {
+        const dialog = win.settingsDialogItem
+        dialog.open()
+        try {
+            for (const page of ["account", "editor", "collaboration", "network", "packages"]) {
+                dialog.page = page
+                settle(100)
+                const box = dialog.contentItem
+                const inside = item => {
+                    if (!item.visible || item.width === 0)
+                        return true
+                    const p = item.mapToItem(box, 0, 0)
+                    return p.x + item.width <= box.width + 1
+                }
+                const walk = item => {
+                    for (const child of item.children) {
+                        verify(inside(child), page + ": " + (child.text ?? child) + " past the dialog's edge")
+                        walk(child)
+                    }
+                }
+                walk(box)
+            }
+            dialog.page = "collaboration"
+            settle(100)
+            const a = findChild(dialog.contentItem, "cursorNamesBox")
+            const b = findChild(dialog.contentItem, "cursorsInPagesBox")
+            compare(b.mapToItem(null, 0, 0).x, a.mapToItem(null, 0, 0).x, "in the values' column")
+        } finally {
+            dialog.close()
+        }
+    }
 }

@@ -59,6 +59,33 @@ AppCase {
         mouseWheel(list, list.width / 2, list.height / 2, 0, 120)
         tryCompare(preview, "shownPage", 0, 2000)
     }
+    // Looking at another page (the arrows, the wheel) stays there when the carets are placed
+    // again (an edit elsewhere): the pages follow the cursor only when it moves.
+    function test_looking_elsewhere_stays() {
+        preview.showPage(2)
+        tryCompare(preview, "shownPage", 2, 2000)
+        editor.replaceRange(at("Second slide"), at("Second slide"), "Edited ")
+        settle(500)
+        compare(preview.shownPage, 2, "still the page looked at")
+        editor.replaceRange(at("Edited "), after("Edited "), "")
+        press(Qt.Key_Right)
+        tryCompare(preview, "shownPage", 0, 2000, "the cursor moving brings its page back")
+    }
+    // The pane wider (another layout, a moved divider): the page fitted and placed again.
+    function test_a_wider_pane_places_the_page_again() {
+        const where = () => shownItem().y - preview.pageList.contentY
+        const first = where()
+        win.menuAction("layout-one")
+        try {
+            tryVerify(() => Math.abs(where() - first) > 1 || shownItem().height > preview.pageList.height, 3000)
+            tryVerify(() => {
+                const top = where()
+                return top >= 0 && top + shownItem().height <= preview.pageList.height + 1
+            }, 3000, "in view: " + where() + " + " + shownItem().height + " in " + preview.pageList.height)
+        } finally {
+            win.menuAction("layout-split")
+        }
+    }
     function test_continuous_again() {
         Workspace.settings.singlePage = false
         settle()
