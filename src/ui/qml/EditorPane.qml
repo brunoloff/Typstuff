@@ -422,7 +422,8 @@ Rectangle {
                         } else if (pane.moveKey(event)) {
                             event.accepted = true
                         } else if (event.key === Qt.Key_Space && (event.modifiers & Qt.ControlModifier)) {
-                            Workspace.complete(binding.path, cursorPosition, true)
+                            if (pane.side !== "source" || !params.toggle()) // in a call: its parameters
+                                Workspace.complete(binding.path, cursorPosition, true)
                             event.accepted = true
                         }
                     }
@@ -648,7 +649,7 @@ Rectangle {
             area.cursorPosition = binding.applyCompletion(start, end, apply)
         }
     }
-    // In a call's parentheses: its parameters, under the cursor (above it with no room below).
+    // Ctrl+Space in a call's parentheses: its parameters under the cursor (above, with no room).
     ParamCard {
         id: params
         area: area

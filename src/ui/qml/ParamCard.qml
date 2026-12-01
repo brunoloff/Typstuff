@@ -4,10 +4,10 @@ import QtQuick.Templates as T
 import PeerType
 import "ParamHelp.js" as ParamHelp
 
-// In a call's parentheses in the source: the parameter the cursor is on (how it is passed, its
-// default, the values it takes and what it does), and every parameter's name below, small,
-// those in the call in green; hovering a name shows that one instead. Esc puts it away until
-// the cursor leaves the call.
+// In a call's parentheses in the source, on Ctrl+Space: the parameter the cursor is on (how it is
+// passed, its default, the values it takes and what it does), and every parameter's name below,
+// small, those in the call in green; hovering a name shows that one instead. It follows the
+// cursor from call to call; Ctrl+Space again, Esc or leaving every call puts it away.
 T.Popup {
     id: card
     required property var area     // the source's text area
@@ -15,7 +15,7 @@ T.Popup {
     required property bool active  // the source is the side being typed in, nothing else up
     property var focused: null     // ParamHelp.focus for the cursor, or null
     property string previewed: ""  // the name under the mouse
-    property var dismissed: null   // the call Esc put the card away for: [start, end]
+    property bool requested: false // Ctrl+Space asked for it, and the cursor stayed in calls
 
     readonly property var shownParam: {
         if (!focused)
@@ -27,17 +27,27 @@ T.Popup {
     function refresh() {
         const found = area.selectionStart === area.selectionEnd
                       ? ParamHelp.focus(source.inspect(area.cursorPosition), area.cursorPosition) : null
-        if (dismissed && !(found && found.call.range.start === dismissed[0] && found.call.range.end === dismissed[1]))
-            dismissed = null
         focused = found
-        if (focused && active && !dismissed)
+        if (!found)
+            requested = false
+        if (focused && active && requested)
             open()
         else
             close()
     }
+    // Ctrl+Space: shows the card, or puts it away; false outside a call's parentheses.
+    function toggle() {
+        refreshLater.stop()
+        if (opened) {
+            dismiss()
+            return true
+        }
+        requested = true
+        refresh()
+        return requested
+    }
     function dismiss() {
-        if (focused)
-            dismissed = [focused.call.range.start, focused.call.range.end]
+        requested = false
         close()
     }
     onActiveChanged: refreshLater.restart()

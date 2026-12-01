@@ -186,6 +186,20 @@ AppCase {
         win.sidePanelItem.fileChosen("chapter/one.typ", undefined)
         tryCompare(editor, "path", "chapter/one.typ")
     }
+    // PR-27: the Files panel's refresh button lists files another program added (an exported
+    // PDF, a picture); they do not show before.
+    function test_refresh_shows_files_added_outside() {
+        win.showPanel("files")
+        verify(AppTest.writeFile(folder, "exports/talk.pdf", "%PDF-1.7\n"))
+        settle(300)
+        const listed = () => Workspace.fileTree([]).some(r => r.path === "exports/talk.pdf")
+        verify(!listed(), "not listed until refreshed")
+        const button = findChild(win, "refreshFiles")
+        verify(button !== null && button.visible)
+        mouseClick(button)
+        tryVerify(listed, 2000, JSON.stringify(Workspace.fileTree([])))
+        verify(Workspace.otherFiles.indexOf("exports/talk.pdf") >= 0)
+    }
     // PR-08: the files as a tree, folders first, a folded folder's contents left out.
     function test_file_tree_folds_folders() {
         const rows = Workspace.fileTree([])

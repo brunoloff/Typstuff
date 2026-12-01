@@ -68,12 +68,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   Cut, Copy, Paste, Select all and AI.
   - Proposal: add Show in source, Move item up or down, and, in a slide, Duplicate slide.
   - Raised by: B and the designer.
-- **Medium – Parameters only while typing arguments.** The parameter card shows whenever the
-  cursor rests in a call. Near the bottom of the view it opens above the line and covers the
-  code being read.
-  - Proposal: show it while typing arguments (after "(" or ","), as VS Code does, and on
-    Ctrl+Shift+Space.
-  - Raised by: C and round 10.
+- **Done – Parameters only on request.** The parameter card showed whenever the cursor rested
+  in a call and covered the code being read. It now shows on Ctrl+Space in a call's parentheses
+  (Ctrl+Space again, Esc or leaving the calls puts it away).
+  - Raised by: C, round 10 and the user.
 - **Low – Fit-to-width and fit-to-page zoom.** Above 100% a slide is wider than the pane, and
   the sideways scroll bar shows only while scrolling.
   - Proposal: "Fit width" and "Fit page" in the zoom menu, and a visible horizontal scroll
@@ -111,10 +109,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   - Proposal: the full title on hover; one identity per group; consecutive saves with the same
     message shown as one.
   - Raised by: C and the designer.
-- **Low – The exported PDF in the Files panel.** A PDF exported into the project appears in
-  the Files panel only after the project is opened again. Listing it at once would make it
-  part of the project's files, shared in a session, which a 3.6 MB export should not be.
-  - Proposal: show exported files in the Files panel, greyed, as "not part of the project".
+- **Done – Files made by other programs.** An exported PDF appeared in the Files panel only after
+  the project was opened again. The panel's refresh button now reads the folder again.
+  - Proposal, still open: show exported files greyed, as "not part of the project", since a
+    file listed is shared in a session.
   - Raised by: C.
 
 ## Layout and look

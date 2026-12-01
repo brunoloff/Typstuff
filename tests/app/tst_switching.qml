@@ -170,10 +170,11 @@ AppCase {
             Workspace.settings.singlePage = false
         }
     }
-    // Arriving in the source in a call's parentheses, its parameters are not offered at once
-    // (they would cover the code); a key pressed there brings them.
+    // Arriving in the source in a call's parentheses, its parameters (asked for with Ctrl+Space)
+    // are not offered at once (they would cover the code); a key pressed there brings them.
     function test_parameters_wait_after_arriving() {
         place(at("Small print") + 2) // text in a call's content (a slide's, say)
+        press(Qt.Key_Space, Qt.ControlModifier)
         tryVerify(() => editor.paramCard.opened, 2000, "offered while there")
         toPage()
         win.toggleCursorSide()

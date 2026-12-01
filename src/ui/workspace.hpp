@@ -137,6 +137,9 @@ class Workspace : public QObject {
     // the folder; "" (with a message) when it cannot be.
     Q_INVOKABLE QString importImage(const QUrl &file);
     Q_INVOKABLE bool removeFile(const QString &path);
+    // The Files panel's refresh: the folder read again for files other programs added,
+    // changed or removed.
+    Q_INVOKABLE void rescanFolder() { project_->rescan(); }
     Q_INVOKABLE bool save();
     // Ctrl+S: saves to the folder, and has the scribe commit and push.
     Q_INVOKABLE void saveAndPush();

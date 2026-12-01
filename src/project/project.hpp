@@ -84,6 +84,9 @@ class Project : public QObject {
     // there already: false for a path outside the project or a text file's.
     bool addBinary(const QString &path, const QByteArray &bytes);
     bool removeFile(const QString &path);
+    // Reads the folder again for files other programs added, changed or removed (see
+    // project_disk.cpp).
+    void rescan();
     // A peer's update, written by author when known; false if malformed.
     bool applyRemote(QByteArrayView update, const std::optional<Person> &author = std::nullopt);
 
@@ -122,6 +125,7 @@ class Project : public QObject {
                  int person);
     void watchFiles();
     void readChangedFiles();
+    bool rescanBinaries(const Binaries &disk);
     void chooseMainFile();
     [[nodiscard]] Origin readOrigin() const;
 

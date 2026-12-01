@@ -47,7 +47,9 @@ Rectangle {
         shownFromEnd = fromEnd === true
         shownCaret = caret ?? null
         pages.forceLayout()
-        pages.positionViewAtIndex(shownPage, ListView.Center)
+        if (!pages.itemAtIndex(shownPage))
+            pages.positionViewAtIndex(shownPage, ListView.Center) // makes the page's item
+        centreShownPage() // in place before the next frame: centred in the list first, it shook
         Qt.callLater(centreShownPage)
     }
     // Pages far off are placed by estimate until they are made (as when the view changes): once

@@ -1,11 +1,13 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import PeerType
 
 // The project's files as a tree: folders (which fold away) above files, text files to edit and
 // the others (images, fonts) dimmed. A folder offers a new file or folder inside it, on its row
-// or its menu; the buttons at the top make them at the project's top.
+// or its menu; the buttons at the top make them at the project's top, and the last one reads
+// the folder again for files other programs added or removed.
 Item {
     id: panel
     property string currentFile
@@ -72,6 +74,15 @@ Item {
             SectionTitle { text: "Files"; Layout.fillWidth: true }
             SmallButton { iconName: "filePlus"; onClicked: panel.create("", false); Accessible.name: "New file" }
             SmallButton { folderIcon: true; onClicked: panel.create("", true); Accessible.name: "New folder" }
+            SmallButton {
+                objectName: "refreshFiles"
+                iconName: "refresh"
+                onClicked: Workspace.rescanFolder()
+                Accessible.name: "Refresh"
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                ToolTip.text: "Refresh: show files added or removed outside PeerType"
+            }
         }
         ListView {
             Layout.fillWidth: true

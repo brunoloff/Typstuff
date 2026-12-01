@@ -218,3 +218,33 @@ TEST_F(GitFixture, ReplacedTextsReachTheEditorsAsLocalEdits) {
     EXPECT_EQ(told.count(), 1); // no change, nothing said
     EXPECT_FALSE(project.replaceText(QStringLiteral("missing.typ"), QStringLiteral("x")));
 }
+
+// The Files panel's refresh: files other programs added or removed join or leave the project;
+// a text the session changed since stays, to be saved again.
+TEST(Project, RescanFindsFilesAddedAndRemovedElsewhere) {
+    QTemporaryDir folder;
+    write(folder.filePath(QStringLiteral("main.typ")), "Main");
+    write(folder.filePath(QStringLiteral("old.typ")), "Old");
+    write(folder.filePath(QStringLiteral("kept.typ")), "Kept");
+    write(folder.filePath(QStringLiteral("gone.png")), "\x89PNG");
+    project::Project project(offline);
+    project.open(folder.path(), me);
+    ASSERT_TRUE(project.edit(QStringLiteral("kept.typ"), 4, 0, QStringLiteral("!")));
+    QSignalSpy files(&project, &project::Project::filesChanged);
+    write(folder.filePath(QStringLiteral("new.typ")), "New");
+    write(folder.filePath(QStringLiteral("talk.pdf")), "%PDF");
+    ASSERT_TRUE(QFile::remove(folder.filePath(QStringLiteral("old.typ"))));
+    ASSERT_TRUE(QFile::remove(folder.filePath(QStringLiteral("kept.typ"))));
+    ASSERT_TRUE(QFile::remove(folder.filePath(QStringLiteral("gone.png"))));
+    project.rescan();
+    EXPECT_GE(files.count(), 1);
+    EXPECT_EQ(project.doc().text(QStringLiteral("new.typ")), QStringLiteral("New"));
+    EXPECT_TRUE(project.binaries().contains(QStringLiteral("talk.pdf")));
+    EXPECT_FALSE(project.binaries().contains(QStringLiteral("gone.png")));
+    EXPECT_FALSE(project.doc().text(QStringLiteral("old.typ")).has_value());
+    EXPECT_EQ(project.doc().text(QStringLiteral("kept.typ")), QStringLiteral("Kept!"));
+    // Nothing changed: nothing to tell.
+    files.clear();
+    project.rescan();
+    EXPECT_EQ(files.count(), 0);
+}

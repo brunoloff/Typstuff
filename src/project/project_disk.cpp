@@ -1,4 +1,4 @@
-// Project: following changes other programs make to the folder's text files.
+// Project: following changes other programs make to the folder's files.
 #include "git/git.hpp"
 #include "project/project.hpp"
 
@@ -48,6 +48,64 @@ void Project::readChangedFiles() {
         changed({change}, true, false, mePerson_);
     }
     watchFiles();
+}
+
+// The folder read again, when asked: what other programs added, changed or removed. New texts
+// become this device's added files; removed ones leave the project unless the session changed
+// them since (saving writes them back). Other files go to the compiler or leave it.
+void Project::rescan() {
+    if (folder_.isEmpty())
+        return;
+    const FolderFiles disk = classify(readFolder(folder_));
+    const bool binariesChanged = rescanBinaries(disk.binaries);
+    const QDir root(folder_);
+    for (const auto &[path, text] : onDisk_)
+        if (disk.texts.contains(path))
+            changedOnDisk_ << root.filePath(path);
+    std::vector<doc::FileChange> changes;
+    for (const auto &[path, text] : disk.texts)
+        if (!doc_->text(path) && doc_->addFile(path, text)) {
+            onDisk_[path] = text;
+            changes.push_back({doc::FileChange::Kind::Added, path, 0, 0, text});
+        }
+    for (auto it = onDisk_.begin(); it != onDisk_.end();) {
+        const std::optional<QString> text = doc_->text(it->first);
+        if (disk.texts.contains(it->first) || text != it->second || !doc_->removeFile(it->first)) {
+            ++it;
+            continue;
+        }
+        changes.push_back({doc::FileChange::Kind::Removed, it->first, 0, text->size(), {}});
+        it = onDisk_.erase(it);
+    }
+    changed(changes, true, false, mePerson_);
+    readChangedFiles(); // texts changed meanwhile, merged with the session's
+    if (binariesChanged && changes.empty()) {
+        compiler_.requestCompile();
+        emit filesChanged();
+    }
+}
+
+// The files that are not text as the folder has them now; true if any came, went or changed.
+bool Project::rescanBinaries(const Binaries &disk) {
+    bool any = false;
+    for (auto it = binaries_.begin(); it != binaries_.end();) {
+        if (disk.contains(it->first)) {
+            ++it;
+            continue;
+        }
+        compiler_.remove(it->first);
+        it = binaries_.erase(it);
+        any = true;
+    }
+    for (const auto &[path, bytes] : disk) {
+        const auto known = binaries_.find(path);
+        if (known != binaries_.end() && known->second == bytes)
+            continue;
+        binaries_[path] = bytes;
+        compiler_.setBytes(path, bytes);
+        any = true;
+    }
+    return any;
 }
 
 } // namespace peertype::project

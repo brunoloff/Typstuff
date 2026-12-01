@@ -61,6 +61,19 @@ AppCase {
     }
     // Looking at another page (the arrows, the wheel) stays there when the carets are placed
     // again (an edit elsewhere): the pages follow the cursor only when it moves.
+    // A page step puts the next page in its place at once, before anything is drawn: not
+    // centred in the whole list first and moved later (the view shook on PgDn and the wheel).
+    function test_a_step_places_the_page_at_once() {
+        const list = preview.pageList
+        for (const step of [() => keyClick(Qt.Key_PageDown), () => mouseWheel(list, list.width / 2, list.height / 2, 0, 120)]) {
+            const before = list.contentY
+            step() // the event handled, nothing drawn yet
+            const atOnce = list.contentY
+            settle(400)
+            verify(list.contentY !== before, "the view moved")
+            verify(Math.abs(atOnce - list.contentY) <= 1, "placed at once: " + atOnce + ", then " + list.contentY)
+        }
+    }
     function test_looking_elsewhere_stays() {
         preview.showPage(2)
         tryCompare(preview, "shownPage", 2, 2000)
