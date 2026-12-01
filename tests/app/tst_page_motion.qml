@@ -148,6 +148,17 @@ AppCase {
             { tag: "list item", needle: "two", line: "item two", end: "item two" },
         ]
     }
+    // A line that ends in code drawing something (a proof's box pushed right): End goes after
+    // the text, not into it.
+    function test_end_before_a_box_at_the_line_end() {
+        setText(doc + "\nIt tends to zero. #h(1fr) $square$\n", 0)
+        settle()
+        place(at("tends", 2))
+        press(Qt.Key_End)
+        typeRaw("!")
+        verify(text().indexOf("tends to zero.!") >= 0 || text().indexOf("$square$!") >= 0,
+               "End at the line's end: " + JSON.stringify(text().slice(text().indexOf("It tends"))))
+    }
     function test_home_and_end(data) {
         place(at(data.needle, 1))
         press(Qt.Key_End)

@@ -169,6 +169,11 @@ Rectangle {
         insertAt(before + text + after, before.length + cursor)
     }
     function insertReference() {
+        // At a heading's or list item's start, after its marker ("@== Title" is no heading).
+        const lineStart = area.text.lastIndexOf("\n", area.selectionStart - 1) + 1
+        const marker = /^(=+|[-+]|\d+\.)[ \t]+/.exec(area.text.substring(lineStart, lineStart + 40))
+        if (marker && area.selectionStart === area.selectionEnd && area.selectionStart < lineStart + marker[0].length)
+            area.cursorPosition = lineStart + marker[0].length
         // Right after a word, a space first: "see@intro" would read as one word.
         const at = area.selectionStart
         const space = at > 0 && /\w/.test(area.getText(at - 1, at)) ? " " : ""

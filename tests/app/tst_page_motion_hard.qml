@@ -211,7 +211,11 @@ AppCase {
         const endC = myCaret()
         press(Qt.Key_Home)
         verify(myCaret().x < endC.x, "Home is left of End in a table row")
-        compare(myCaret().top, endC.top, "the same row")
+        // The same row: End's caret (after the row's last cell, math) and Home's (text) are of
+        // different heights, so their tops differ; they overlap on the row.
+        const home = myCaret()
+        verify(home.top < endC.top + endC.height && endC.top < home.top + home.height,
+               "the same row: " + JSON.stringify([home, endC]))
     }
     // Inside long code with no text within reach (a table's arguments), Left and Right still
     // move, a character at a time, rather than stick.

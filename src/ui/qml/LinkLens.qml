@@ -51,9 +51,12 @@ Item {
     // The field's text as source: a label as it is, anything else as a quoted string (a bare
     // address stays bare).
     function written(text) {
-        const t = text.trim()
+        let t = text.trim()
         if (bare || (t.startsWith("<") && t.endsWith(">")))
             return t
+        // An address typed without its scheme ("en.wikipedia.org/…"): a web address.
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(t) && /^[^\s\/]+\.[^\s\/]+/.test(t))
+            t = "https://" + t
         return "\"" + t.replace(/\\/g, "\\\\").replace(/"/g, "\\\"") + "\""
     }
 
@@ -113,17 +116,22 @@ Item {
         topPt = mine.top + mine.height
     }
 
-    // Where the link goes, from the field.
+    // Where the link goes, from the field. The cursor goes on in the link's text (a new link's
+    // empty one), not in its address, which typing would change.
     function apply() {
         const now = written(field.text)
+        const cursor = editor.cursorPosition
+        const inTarget = cursor >= link.targetStart && cursor <= link.targetEnd
+        let shift = 0
+        applying = true
         if (now !== target && field.text.trim() !== "") {
-            applying = true
-            const cursor = editor.cursorPosition
-            const shift = now.length - (link.targetEnd - link.targetStart)
+            shift = now.length - (link.targetEnd - link.targetStart)
             editor.replaceRange(link.targetStart, link.targetEnd, now)
             editor.setCursor(cursor > link.targetStart ? cursor + shift : cursor)
-            applying = false
         }
+        if (inTarget && link.bodyEnd !== undefined)
+            editor.setCursor(link.bodyEnd + shift)
+        applying = false
         editor.forceEditorFocus()
     }
 

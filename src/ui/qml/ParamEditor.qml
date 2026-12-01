@@ -31,7 +31,11 @@ RowLayout {
     }
 
     UiText {
-        Layout.preferredWidth: Math.min(92, row.width * 0.3)
+        // 92 px, less in a narrow row (by the layout's own shrinking: a width read from the row
+        // here would lay the row out again and again).
+        Layout.preferredWidth: 92
+        Layout.minimumWidth: 40
+        Layout.fillWidth: false
         text: row.name
         color: row.arg ? Theme.ink : Theme.muted
         font.pixelSize: Theme.small

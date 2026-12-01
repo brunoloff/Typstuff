@@ -167,4 +167,19 @@ AppCase {
         settle()
         verify(text().indexOf("#link(\"https://example.com\")[Goal]") >= 0, text())
     }
+    // A new link with nothing selected: the address (its scheme added when left out), then Enter,
+    // then the link's text typed into it, not into the address.
+    function test_new_link_then_its_text() {
+        place(after("Goal text"))
+        typeRaw(" ")
+        keyClick(Qt.Key_K, Qt.ControlModifier | Qt.ShiftModifier)
+        tryCompare(card, "isOpen", true)
+        const field = fieldOf()
+        tryVerify(() => field.activeFocus, 2000)
+        typeRaw("en.wikipedia.org/wiki/Fourier")
+        keyClick(Qt.Key_Return)
+        settle()
+        typeRaw("Wikipedia")
+        verify(text().indexOf("#link(\"https://en.wikipedia.org/wiki/Fourier\")[Wikipedia]") >= 0, JSON.stringify(text()))
+    }
 }

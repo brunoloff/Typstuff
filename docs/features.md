@@ -62,7 +62,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PR-16 | Size limits | Very large or non-UTF-8 text files | Text over 4 MB or not UTF-8 is treated as binary |
 | PR-17 | Hidden files | `.git` and dot-folders | Never read into the project |
 | PR-18 | Import an image | Toolbar → figure, pick an image anywhere | Copied into `images/` and inserted as a figure |
-| PR-19 | Export PDF | Ctrl+E, File → Export PDF… | Writes the compiled document as PDF |
+| PR-19 | Export PDF | Ctrl+E, File → Export PDF… | Writes the compiled document as PDF; the dialog starts in the project's folder, named after the main file (main.pdf) |
 | PR-20 | Quit | File → Quit | Saves; pushes first if set (see ST-08) |
 
 ## 2. Source editor
@@ -109,7 +109,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ID | Feature | How | Expected |
 |---|---|---|---|
 | CP-01 | Live compile | Type | The main file recompiles on every change, in the background |
-| CP-02 | Status | Status strip | "Compiled in N ms", or the error count |
+| CP-02 | Status | Status strip | "Compiled in N ms", or the error count (a bracket left open counts once: what follows it in its file is not counted) |
 | CP-03 | Errors keep the pages | Introduce an error | The last good pages stay (no flash to empty) |
 | CP-04 | No pages yet | Broken first compile | The page shows with the error as code (CP-15); the preview explains only when even that does not compile |
 | CP-05 | Only changed pages redrawn | Edit page 40 of 91 | Only that page re-rendered; no flicker |
@@ -149,7 +149,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PG-01 | Typing on the pages | Page side, type | Edits the source at the cursor |
 | PG-02 | Left / Right | Page side | Step to where the cursor visibly moves, passing over code (a link's `#link(…)[`) to the next text; stop on entering an equation; into an empty footnote (at the foot of the page, its card open) and out of a note back to its marker in the line |
 | PG-03 | Up / Down | Page side | A line of the pages up/down as they show it, keeping the column; an equation counts as one line; through tables across pages (repeated headers too); into and out of included files (opening that file), but a Shift selection stops at a file's edge; down the main text only, passing over running headers and footers, page numbers, the outline and a template's own text (a "Chapter 2" label); a heading's caret is on its own page, not in the outline |
-| PG-04 | Home / End | Page side | Ends of the page line |
+| PG-04 | Home / End | Page side | Ends of the page line (past math at a line's end, as a proof's box, not into it) |
 | PG-05 | Ctrl+Up / Ctrl+Down | Page side | By paragraphs |
 | PG-06 | PgUp / PgDown | Page side | A screen of the pages; cursor to the text at the same place in view |
 | PG-07 | Shift + any move | Page side | Extends the selection |
@@ -181,7 +181,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ID | Feature | How | Expected |
 |---|---|---|---|
 | LK-01 | Opens on links | Page side, cursor inside `#link(…)[…]`, `#link(<label>)[…]` or a bare URL | The link card in the dock: the destination, Open, Remove link |
-| LK-02 | Edit the destination | Click the field, type, Enter | The source's destination changes (quoted for addresses, as-is for labels); Esc restores |
+| LK-02 | Edit the destination | Click the field, type, Enter | The source's destination changes (quoted for addresses, https:// added to one typed without it, as-is for labels), and the cursor goes on in the link's text (a new link's empty one); Esc restores |
 | LK-03 | Open | Open button (addresses only) | Opens in the browser |
 | LK-06 | Go to | Go to button (label links, `#link(<x>)[…]`) | Source and pages go to what the label marks, the cursor at its first text |
 | LK-04 | Remove link | Button (links with text) | Keeps the text, drops the link |

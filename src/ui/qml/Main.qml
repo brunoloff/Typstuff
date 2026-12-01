@@ -240,6 +240,11 @@ ApplicationWindow {
         fileMode: FileDialog.SaveFile
         nameFilters: ["PDF files (*.pdf)"]
         defaultSuffix: "pdf"
+        // In the project's folder, named after its main file (main.pdf), not wherever the
+        // app was started.
+        currentFolder: Workspace.folder !== "" ? "file://" + Workspace.folder : ""
+        selectedFile: Workspace.folder !== "" ? "file://" + Workspace.folder + "/"
+                                                + Workspace.mainFile.replace(/^.*\//, "").replace(/\.typ$/, "") + ".pdf" : ""
         onAccepted: Workspace.exportPdf(selectedFile)
     }
 

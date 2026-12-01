@@ -166,7 +166,12 @@ QtObject {
         if (c.page === undefined)
             return
         const found = Workspace.carets.positionAt(c.page, direction < 0 ? -1e6 : 1e6, c.top + c.height / 2)
-        if (found.path === editor.path && found.position !== editor.cursorPosition)
-            moveTo(found.position, select)
+        if (found.path !== editor.path)
+            return
+        // A line that ends (or starts) with math, a proof's box say: past all of it, not in it.
+        const equation = Workspace.carets.equationAt(editor.path, found.position)
+        const position = equation.start === undefined ? found.position : direction > 0 ? equation.end : equation.start
+        if (position !== editor.cursorPosition)
+            moveTo(position, select)
     }
 }

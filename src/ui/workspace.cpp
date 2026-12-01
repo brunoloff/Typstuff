@@ -9,6 +9,8 @@
 #include <QGuiApplication>
 #include <QSaveFile>
 
+#include <map>
+
 namespace peertype::ui {
 namespace {
 
@@ -25,6 +27,24 @@ std::pair<int, int> lineColumn(const QString &text, qsizetype position) {
     const auto line = static_cast<int>(before.count(QLatin1Char('\n'))) + 1;
     const auto column = static_cast<int>(before.size() - before.lastIndexOf(QLatin1Char('\n')));
     return {line, column};
+}
+
+// An unclosed bracket makes everything after it in its file read wrongly: the errors there are
+// its consequences (a "#figure(" being typed gave 92), so after the first unclosed delimiter of
+// a file only it is kept.
+std::vector<typst::Diagnostic> withoutCascades(const std::vector<typst::Diagnostic> &all) {
+    std::map<QString, qsizetype> unclosedAt;
+    for (const typst::Diagnostic &d : all)
+        if (d.error && d.message.startsWith(QStringLiteral("unclosed delimiter")))
+            if (const auto it = unclosedAt.find(d.path); it == unclosedAt.end() || d.start < it->second)
+                unclosedAt[d.path] = d.start;
+    std::vector<typst::Diagnostic> kept;
+    for (const typst::Diagnostic &d : all) {
+        const auto it = unclosedAt.find(d.path);
+        if (it == unclosedAt.end() || d.start <= it->second)
+            kept.push_back(d);
+    }
+    return kept;
 }
 
 } // namespace
@@ -325,7 +345,7 @@ void Workspace::takeResult(const std::shared_ptr<typst::Result> &result, qint64 
     if (result->mainFile() != project_->mainFile())
         return;
     diagnostics_.clear();
-    for (const typst::Diagnostic &diagnostic : result->diagnostics())
+    for (const typst::Diagnostic &diagnostic : withoutCascades(result->diagnostics()))
         diagnostics_.append(describe(diagnostic));
     // A failed compile keeps the last pages in the preview, so it does not flash empty.
     if (!result->pages().empty()) {

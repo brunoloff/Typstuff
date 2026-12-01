@@ -157,6 +157,19 @@ AppCase {
         press(Qt.Key_Escape)
         verify(!editor.completionPopup.visible)
     }
+    // At a heading's start (as after picking it in the outline), after its marker; after a
+    // word, with a space.
+    function test_reference_keeps_headings_and_words_apart() {
+        place(0)
+        editor.insertReference()
+        verify(text().startsWith("= @Head"), JSON.stringify(text().slice(0, 20)))
+        press(Qt.Key_Escape)
+        setText(doc, 0)
+        place(after("Plain words"))
+        editor.insertReference()
+        verify(text().indexOf("Plain words @ here") >= 0, JSON.stringify(text().slice(0, 40)))
+        press(Qt.Key_Escape)
+    }
     // SY-04, SY-05
     function test_completion_on_hash() {
         place(after("Second line."))
