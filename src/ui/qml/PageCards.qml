@@ -192,7 +192,8 @@ Item {
     }
     Component { id: table; TableStrip { host: controller; info: controller.info; cursor: controller.editor.cursorPosition } }
     Component { id: reference; RefCard { host: controller; reference: controller.info.reference; call: controller.call } }
-    Component { id: citation; CiteCard { host: controller; reference: controller.info.reference; entries: controller.bibEntries() } }
+    // The bibliography as read when the card was chosen (reading it in a binding would write the cache in one).
+    Component { id: citation; CiteCard { host: controller; reference: controller.info.reference; entries: controller.bibCache || [] } }
     Component { id: figure; FigureCard { host: controller; info: controller.info } }
     Component { id: footnote; FootnoteCard { host: controller; call: controller.call } }
     Component { id: ai; AiCard { host: controller } }

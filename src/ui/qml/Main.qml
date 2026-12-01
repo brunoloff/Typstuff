@@ -494,6 +494,8 @@ ApplicationWindow {
         case "sidebar": window.sidebarOpen = !window.sidebarOpen; break
         case "palette": palette.open(); break
         case "reveal": window.setCursorSide("page"); break
+        case "single-page": Workspace.settings.singlePage = true; break
+        case "continuous-pages": Workspace.settings.singlePage = false; break
         case "dock-out": preview.pageDock.step(-1); break
         case "dock-in": preview.pageDock.step(1); break
         // Zooming acts on the active side: the source's font, or the pages.

@@ -256,6 +256,22 @@ AppCase {
         editor.replaceRange(at(" #"), after(" #"), "")
         settle()
     }
+    // FM-05: with nothing selected, Ctrl+B and Ctrl+I switch the style on and off while typing.
+    function test_bold_and_italic_on_and_off_while_typing() {
+        place(after("Second line."))
+        typeRaw(" We ")
+        press(Qt.Key_B, Qt.ControlModifier)
+        typeRaw("stress")
+        press(Qt.Key_B, Qt.ControlModifier)
+        typeRaw(" the ")
+        press(Qt.Key_I, Qt.ControlModifier)
+        typeRaw("rate")
+        press(Qt.Key_I, Qt.ControlModifier)
+        typeRaw(" now")
+        verify(text().indexOf("Second line. We *stress* the _rate_ now") >= 0, JSON.stringify(text()))
+        editor.replaceRange(after("Second line."), after("_rate_ now"), "")
+        settle()
+    }
     // FM-14
     function test_table() {
         place(after("Second line."))

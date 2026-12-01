@@ -54,7 +54,8 @@ Rectangle {
         if (Math.abs(pages.contentY - wanted) > 1)
             pages.contentY = wanted
     }
-    // A page on, or back, with the cursor on its first text.
+    // PgDn / PgUp one page at a time: a page on, or back, with the cursor on its first text (the
+    // wheel and the arrows under the pages only show another page; typing shows the cursor's).
     function stepPage(direction) {
         const before = shownPage
         showPage(shownPage + direction)
@@ -218,7 +219,7 @@ Rectangle {
     // The dock grew: my cursor stays in view above it.
     function keepCursorClear() {
         const mine = Workspace.carets.carets.filter(c => c.mine)
-        if (side === "page" && mine.length > 0)
+        if (side === "page" && mine.length > 0 && !single) // one page at a time keeps its room
             scrollTo(myCaret(mine), "edge")
     }
 
@@ -307,7 +308,13 @@ Rectangle {
         bottomMargin: preview.single ? height / 2 : 16
         model: Workspace.pages
         cacheBuffer: 2000
+        // Zoomed in past the view, the pages are wider than it: as wide as the widest (a page is
+        // at most fitWidth × zoom), each centred, scrolled sideways (centred when the zoom changes).
+        contentWidth: Math.max(width, preview.fitWidth * preview.zoom + 48)
+        flickableDirection: Flickable.AutoFlickDirection
+        onContentWidthChanged: contentX = originX + Math.max(0, (contentWidth - width) / 2)
         ScrollBar.vertical: ScrollBar { policy: preview.single ? ScrollBar.AlwaysOff : ScrollBar.AsNeeded }
+        ScrollBar.horizontal: ScrollBar { policy: ScrollBar.AsNeeded }
 
         // Which pages are on screen, so that they are drawn before those kept around them.
         function pageAt(y, step) {
@@ -346,7 +353,7 @@ Rectangle {
             readonly property real cutPx: lens.cutPt * pageScale + 4
             property real gap: lens.gapPage === index ? lens.gap : 0
             Behavior on gap { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-            width: pages.width
+            width: pages.contentWidth
             height: heightPt * pageScale + gap
             // A point given in from's coordinates, in points on this page (the gap taken out).
             function pagePoint(from, mx, my) {
@@ -506,7 +513,7 @@ Rectangle {
         }
         onZoomed: steps => preview.zoomBy(steps)
         single: preview.single
-        onPageStep: direction => preview.stepPage(direction)
+        onPageStep: direction => preview.showPage(preview.shownPage + direction) // looking: the cursor stays
         onUnitClicked: (path, position, unit) => {
             preview.selectUnitInSource(path, position, unit)
             preview.sideRequested("page")

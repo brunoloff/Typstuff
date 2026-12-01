@@ -1,14 +1,14 @@
 import QtQuick
 import "Tables.js" as Tables
 
-// Tab and Shift+Tab in a table's cell on the pages, as in a word processor: the next or the
-// previous cell, its text selected (typing replaces it); Tab in the last cell adds a row and
-// goes to its first cell.
+// Keys on the pages that move as a word processor's: Tab and Shift+Tab in a table's cell go to
+// the next or the previous cell, its text selected (typing replaces it), Tab in the last cell
+// adding a row; Esc in a footnote's text goes back to the text after its mark.
 QtObject {
     required property var editor // EditorPane
 
     // True when the key was a table's (the cursor is in a cell of a #table).
-    function step(direction) {
+    function tableStep(direction) {
         const at = editor.cursorPosition
         const found = editor.source.inspect(at)
         const table = (found.calls || []).find(c => c.name === "table")
@@ -30,6 +30,16 @@ QtObject {
             editor.replaceRange(table.callee.start, table.range.end, written.text)
             editor.setCursor(table.callee.start + written.focus)
         }
+        return true
+    }
+
+    // True when the cursor was in a footnote's text (it is now just after the footnote).
+    function leaveNote() {
+        const found = editor.source.inspect(editor.cursorPosition)
+        const note = (found.calls || []).find(c => c.name === "footnote")
+        if (!note)
+            return false
+        editor.setCursor(note.range.end)
         return true
     }
 }

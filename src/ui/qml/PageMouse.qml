@@ -51,6 +51,8 @@ MouseArea {
         // it is, sideways too when the pages are wider than the view.
         const dy = wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y / 120 * 120
         const dx = wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x / 120 * 120
+        if (dx !== 0 && list.contentWidth > list.width)
+            list.contentX = Math.max(list.originX, Math.min(list.contentX - dx, list.originX + list.contentWidth - list.width))
         if (single) {
             // In notches (a touchpad's 100 px is one): notches that come as one event (a quick
             // turn of the wheel) are each a page.
@@ -64,8 +66,6 @@ MouseArea {
         const highestY = list.originY + list.contentHeight + list.bottomMargin - list.height
         const lowestY = list.originY - list.topMargin
         list.contentY = Math.max(lowestY, Math.min(list.contentY - dy, Math.max(lowestY, highestY)))
-        if (dx !== 0 && list.contentWidth > list.width)
-            list.contentX = Math.max(list.originX, Math.min(list.contentX - dx, list.originX + list.contentWidth - list.width))
     }
 
     // The page under (mx, my) and the point on it in points; a point between pages or past

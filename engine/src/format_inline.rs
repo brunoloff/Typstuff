@@ -39,12 +39,23 @@ fn style(command: Command) -> Option<Style> {
     })
 }
 
-/// Switches an inline style at the selection: off when the selection is in it, else on.
+/// Switches an inline style at the selection: off when the selection is in it, else on. With
+/// nothing selected, a text style (not math) works as in a word processor while typing: at the
+/// end of the styled text it is switched off from there on (the cursor goes past its closing
+/// mark); an empty pair (switched on and off again) goes.
 pub fn inline_edit(text: &str, selection: Range<usize>, command: Command) -> Option<Edit> {
     let style = style(command)?;
     let tree = parse(text);
     let root = LinkedNode::new(&tree);
     if let Some((outer, inner)) = enclosing(&root, text, selection.start, command, &style) {
+        let at = selection.start;
+        if style.word && selection.is_empty() && !inner.is_empty() && at == inner.end {
+            return Some(Edit {
+                range: at..at,
+                text: String::new(),
+                selection: outer.end..outer.end,
+            });
+        }
         return Some(unwrap(text, outer, inner, selection));
     }
     if styles_at(text, selection.start).mode != Mode::Markup {

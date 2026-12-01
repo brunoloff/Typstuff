@@ -34,7 +34,11 @@ T.AbstractButton {
         }
     }
 
-    ToolTip.visible: hovered && tip !== ""
+    // Once used, its tip has said what it needed to: it goes until the mouse comes back.
+    property bool used: false
+    onPressed: used = true
+    onHoveredChanged: if (!hovered) used = false
+    ToolTip.visible: hovered && !used && tip !== ""
     ToolTip.delay: 600
     ToolTip.text: tip
 }

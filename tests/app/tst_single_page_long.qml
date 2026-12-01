@@ -60,6 +60,7 @@ AppCase {
         toPage()
         place(at("Page 5 words"))
         tryCompare(preview, "shownPage", 4, 3000)
+        const where = cursor()
         const list = preview.pageList
         for (let i = 0; i < 3; ++i) {
             mouseWheel(list, list.width / 2, list.height / 2, 0, 120)
@@ -68,6 +69,9 @@ AppCase {
         // Two notches that come as one event are two pages.
         mouseWheel(list, list.width / 2, list.height / 2, 0, -240)
         tryCompare(preview, "shownPage", 3, 2000)
+        compare(cursor(), where, "looking at other pages leaves the cursor where it was")
+        typeRaw("Q")
+        tryCompare(preview, "shownPage", 4, 3000) // typing shows the cursor's page again
     }
     function test_back_to_continuous_shows_the_pages() {
         Workspace.settings.singlePage = true

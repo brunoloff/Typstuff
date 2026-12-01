@@ -51,6 +51,15 @@ fn with_no_selection_the_word_at_the_cursor_is_styled() {
     assert_eq!(run("one | three", Command::Bold), "one *|* three");
 }
 
+/// While typing: on, the word, off again goes on after it; on and off at once leaves nothing.
+#[test]
+fn switched_off_at_the_end_of_what_was_typed_the_cursor_goes_past_it() {
+    assert_eq!(run("We *stress|* that", Command::Bold), "We *stress*| that");
+    assert_eq!(run("the _rate|_", Command::Italic), "the _rate_|");
+    assert_eq!(run("one *|* three", Command::Bold), "one | three");
+    assert_eq!(run("one *wo|rd* three", Command::Bold), "one wo|rd three");
+}
+
 #[test]
 fn inside_a_word_or_across_paragraphs_the_function_is_used() {
     assert_eq!(
@@ -64,7 +73,8 @@ fn inside_a_word_or_across_paragraphs_the_function_is_used() {
 #[test]
 fn styles_without_markup_use_functions() {
     assert_eq!(run("a [b] c", Command::Underline), "a #underline[[b]] c");
-    assert_eq!(run("a #underline[b|] c", Command::Underline), "a b| c");
+    assert_eq!(run("a #underline[b|] c", Command::Underline), "a #underline[b]| c");
+    assert_eq!(run("a #underline[|b] c", Command::Underline), "a |b c");
     assert_eq!(run("H[2]O", Command::Subscript), "H#sub[[2]]O");
 }
 

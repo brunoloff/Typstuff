@@ -24,7 +24,7 @@ Row {
         visible: bar.preview.single
         variant: "ghost"; iconName: "chevronUp"; implicitWidth: 28
         enabled: bar.preview.shownPage > 0
-        onClicked: bar.preview.stepPage(-1)
+        onClicked: bar.preview.showPage(bar.preview.shownPage - 1) // looking: the cursor stays
         Accessible.name: "Previous page"
     }
     UiText {
@@ -40,7 +40,7 @@ Row {
         visible: bar.preview.single
         variant: "ghost"; iconName: "chevronDown"; implicitWidth: 28
         enabled: bar.preview.shownPage < bar.preview.pageList.count - 1
-        onClicked: bar.preview.stepPage(1)
+        onClicked: bar.preview.showPage(bar.preview.shownPage + 1)
         Accessible.name: "Next page"
     }
     Rectangle { width: 1; height: 16; color: Theme.border; anchors.verticalCenter: parent.verticalCenter }

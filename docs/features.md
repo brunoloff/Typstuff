@@ -196,7 +196,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | FM-02 | Inline styles | Buttons; Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Shift+X, Ctrl+Shift+C | Bold, italic, underline, strikethrough, code; markup where it works, function form inside words/across paragraphs |
 | FM-03 | More styles | Buttons | Highlight, superscript, subscript |
 | FM-04 | Toggle off | Button with the style on | Removes the style around the cursor/selection |
-| FM-05 | Word at the cursor | No selection | Styles the word under the cursor |
+| FM-05 | Word at the cursor, or while typing | No selection | Styles the word under the cursor; between words, switches the style on (an empty pair, the cursor in it), and pressed again at the end of what was typed switches it off (the cursor goes past the closing mark) |
 | FM-06 | Lit buttons | Move the cursor | Buttons show the styles in effect |
 | FM-07 | Faded buttons | Cursor in code or math | Buttons that don't apply fade |
 | FM-08 | Lists | Ctrl+Shift+8 / Ctrl+Shift+7 | Bullet / numbered list on the selected lines (toggle) |
@@ -226,7 +226,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | LY-11 | Keyboard shortcuts help | Help → Keyboard shortcuts | Lists them |
 | LY-12 | About | Help → About PeerType | Version and licenses |
 | LY-13 | Typst documentation | Help menu | Opens the docs in the browser |
-| LY-15 | Single page | View → Continuous pages / Single page | The pages one at a time (for slides), each fitted to the view and centred; PgDn / PgUp on the page side, the wheel, or the arrows by the page counter under the pages step a page, the cursor with it; the cursor going to another page (typing, arrows, search, the outline) shows that page; remembered |
+| LY-15 | Single page | View → Continuous pages / Single page | The pages one at a time (for slides), each fitted to the view and centred; PgDn / PgUp on the page side step a page, the cursor with it; the wheel (a page a notch) and the arrows by the page counter show another page and leave the cursor where it is; the cursor going to another page (typing, arrows, search, the outline) shows that page; remembered |
 
 ## 11. Navigation: outline, search, palette, problems
 
@@ -340,12 +340,12 @@ dialog has not been tried in the app yet.)
 |---|---|---|
 | WG-01 | Call inspector | Typed controls for the parameters of the call at the cursor (lengths with units, colours, alignments, switches, text); in the dock, the whole call outlined on the page |
 | WG-02 | Spacer markers | `#v`, `#h`, `#pagebreak()`, `#colbreak()` get a margin marker the cursor can land on |
-| WG-03 | Table strip | In a table cell: insert/delete rows and columns, merge cells, column widths, header row |
+| WG-03 | Table strip | In a table cell: insert/delete rows and columns (the cursor into a new row), merge cells, column widths, header row; on the pages Tab / Shift+Tab go to the next / previous cell, its text selected, and Tab in the last cell adds a row |
 | WG-04 | Reference card | `@label` / `#ref`: label picker, supplement, Go to |
 | WG-05 | Citation card | `@key` / `#cite`: search the .bib by title/author, supplement, form |
 | WG-06 | Label chip | Add or rename a label on headings, figures, equations; renaming updates every reference |
 | WG-07 | Figure card | Replace image, width, placement, kind, label |
-| WG-08 | Footnote card | The footnote's text, editable at its marker |
+| WG-08 | Footnote card | The footnote's text, editable at its marker; Esc in the footnote's text on the pages goes back after its mark |
 | WG-09 | Document style panel | Set rules with the same parameter editors |
 | WG-10 | Generated card | On text made by code: where it comes from, Ctrl+Enter to the source |
 

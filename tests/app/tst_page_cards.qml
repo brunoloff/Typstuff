@@ -56,6 +56,14 @@ AppCase {
     function test_which_card(data) {
         compare(cardAt(at(data.needle, data.offset)), data.kind)
     }
+    // Esc in a footnote's text on the pages: back to the text after its mark.
+    function test_escape_leaves_a_footnote() {
+        place(at("The note text", 4))
+        press(Qt.Key_Escape)
+        compare(cursor(), after("The note text.]"), "after the footnote")
+        typeRaw("Z")
+        verify(text().indexOf("Note#footnote[The note text.]Z after.") >= 0, JSON.stringify(text()))
+    }
     // Tab and Shift+Tab on the pages go from cell to cell, the text selected; Tab in the last
     // cell adds a row, the cursor in its first cell.
     function test_tab_goes_through_the_cells() {

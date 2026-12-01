@@ -114,7 +114,7 @@ Rectangle {
     }
     readonly property TextEdit textArea: area
     readonly property SourceText sourceText: SourceText { area: pane.textArea }
-    readonly property TableKeys tableKeys: TableKeys { editor: pane }
+    readonly property PageKeys pageKeys: PageKeys { editor: pane }
     function unitBounds(position, unit) { return sourceText.unitBounds(position, unit) }
     function paragraphMove(direction, select) { sourceText.paragraphFrom(direction, select) }
     // Whole words or lines from the one at anchor to the one at position (a double or triple
@@ -169,7 +169,10 @@ Rectangle {
         insertAt(before + text + after, before.length + cursor)
     }
     function insertReference() {
-        insertAt("@", 1)
+        // Right after a word, a space first: "see@intro" would read as one word.
+        const at = area.selectionStart
+        const space = at > 0 && /\w/.test(area.getText(at - 1, at)) ? " " : ""
+        insertAt(space + "@", space.length + 1)
         Workspace.complete(binding.path, area.cursorPosition, true) // the labels to choose from
     }
     function insertTable() {
@@ -385,7 +388,10 @@ Rectangle {
                             pane.toggleSideRequested()
                             event.accepted = true
                         } else if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && pane.side === "page"
-                                   && pane.tableKeys.step(event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1)) {
+                                   && pane.pageKeys.tableStep(event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1)) {
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Escape && pane.side === "page" && area.selectionStart === area.selectionEnd
+                                   && pane.pageKeys.leaveNote()) {
                             event.accepted = true
                         } else if (pane.sourceText.editKey(event, pane.side, pane.styles.mode === "markup")) {
                             event.accepted = true

@@ -230,6 +230,22 @@ AppCase {
         preview.zoomBy(2)
         compare(preview.zoom, 1)
     }
+    // Zoomed past the view's width: the pages scroll sideways, starting centred.
+    function test_zoomed_in_the_pages_scroll_sideways() {
+        const list = preview.pageList
+        preview.zoom = 2
+        try {
+            tryVerify(() => list.contentWidth > list.width + 100, 2000, "wider than the view")
+            const centred = list.contentX
+            verify(centred > list.originX, "centred, not at the left edge: " + centred)
+            mouseWheel(preview.pageMouseArea, 100, 100, 120, 0)
+            settle(50)
+            verify(list.contentX < centred, "the wheel sideways: " + list.contentX + " vs " + centred)
+        } finally {
+            preview.zoom = 1
+        }
+        tryCompare(list, "contentWidth", list.width, 2000)
+    }
     function test_zoom_limits() {
         preview.zoomBy(100)
         compare(preview.zoom, 4)
