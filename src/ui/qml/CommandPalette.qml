@@ -26,7 +26,7 @@ T.Popup {
         { text: "Show history", icon: "history", action: "history", keys: "Ctrl+Shift+H" },
         { text: "Show history of this file", icon: "history", action: "historyFile" },
         { text: "Next layout: side by side, one side at a time, separate windows", icon: "files", action: "next-layout", keys: "Ctrl+\\" },
-        { text: "Show the cursor on the pages", icon: "currentLocation", action: "reveal", keys: "Ctrl+Enter" },
+        { text: "Switch sides: type on the pages or in the source", icon: "currentLocation", action: "reveal", keys: "Ctrl+Enter" },
         { text: "Dock: the step around this one", icon: "chevronUp", action: "dock-out", keys: "Alt+Up" },
         { text: "Dock: the step inside this one", icon: "chevronDown", action: "dock-in", keys: "Alt+Down" },
         { text: "Toggle author colours in margin", icon: "palette", action: "margin" },

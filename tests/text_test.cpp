@@ -3,6 +3,7 @@
 #include "text/edit_map.hpp"
 #include "text/line_diff.hpp"
 #include "text/outline.hpp"
+#include "text/unknown_names.hpp"
 
 #include <gtest/gtest.h>
 
@@ -210,4 +211,28 @@ TEST(Outline, SearchListsTheCurrentFileFirst) {
     // Without a current file (or one that is not there): by path.
     EXPECT_EQ(search(texts, QStringLiteral("x"), 200, QStringLiteral("none.typ"))[0].path,
               QStringLiteral("a.typ"));
+}
+
+TEST(UnknownNames, SaysWhichOtherFileDefinesTheName) {
+    const std::map<QString, QString> texts{
+        {QStringLiteral("main.typ"),
+         QStringLiteral("#let theorem(title: none, body) = block(body)\n#include \"ch.typ\"\n")},
+        {QStringLiteral("ch.typ"), QStringLiteral("#theorem[Hi]\n")}};
+    const QString hint = unknownNameHint(texts, QStringLiteral("ch.typ"),
+                                         QStringLiteral("unknown variable: theorem"));
+    EXPECT_TRUE(hint.contains(QStringLiteral("`theorem` is defined in main.typ"))) << hint.toStdString();
+    EXPECT_TRUE(hint.contains(QStringLiteral("#import"))) << hint.toStdString();
+}
+
+TEST(UnknownNames, NothingWhenNoOtherFileDefinesIt) {
+    const std::map<QString, QString> texts{
+        {QStringLiteral("main.typ"), QStringLiteral("#let theorems = 1\n#let x = theorem\n")},
+        {QStringLiteral("ch.typ"), QStringLiteral("#let theorem = 2\n")}};
+    // A longer name is not it, and the file's own definition is not "elsewhere".
+    EXPECT_EQ(unknownNameHint(texts, QStringLiteral("ch.typ"), QStringLiteral("unknown variable: theorem")),
+              QString());
+    EXPECT_EQ(unknownNameHint(texts, QStringLiteral("main.typ"), QStringLiteral("unknown variable: nope")),
+              QString());
+    EXPECT_EQ(unknownNameHint(texts, QStringLiteral("main.typ"), QStringLiteral("expected expression")),
+              QString());
 }

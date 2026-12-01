@@ -61,6 +61,14 @@ AppCase {
                   "the caret goes to the start of the new line though nothing is there yet: "
                   + JSON.stringify(myCaret()) + " vs " + JSON.stringify(c))
     }
+    // A second Enter on the new, empty paragraph adds no blank lines (they would show as nothing).
+    function test_enter_twice_is_one_paragraph() {
+        place(after("three."))
+        press(Qt.Key_Return)
+        press(Qt.Key_Return)
+        typeRaw("X")
+        verify(text().indexOf("three.\n\nX\n\n- first") >= 0, JSON.stringify(text()))
+    }
     function test_enter_in_lists_data() {
         return [
             { tag: "bullet", needle: "first", result: "- first\n- \n- second" },

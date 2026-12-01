@@ -1,5 +1,7 @@
 #include "ui/workspace.hpp"
 
+#include "text/unknown_names.hpp"
+
 #include <QClipboard>
 #include <QDateTime>
 #include <QDir>
@@ -303,9 +305,14 @@ void Workspace::showMessage(const QString &text) {
 QVariantMap Workspace::describe(const typst::Diagnostic &diagnostic) const {
     const QString text = project_->doc().text(diagnostic.path).value_or(QString());
     const auto [line, column] = lineColumn(text, diagnostic.start);
+    const QString elsewhere =
+        text::unknownNameHint(project_->doc().texts(), diagnostic.path, diagnostic.message);
+    const QString hints = elsewhere.isEmpty() ? diagnostic.hints
+                          : diagnostic.hints.isEmpty() ? elsewhere
+                                                       : diagnostic.hints + QLatin1Char('\n') + elsewhere;
     return {{QStringLiteral("error"), diagnostic.error},
             {QStringLiteral("message"), diagnostic.message},
-            {QStringLiteral("hints"), diagnostic.hints},
+            {QStringLiteral("hints"), hints},
             {QStringLiteral("path"), diagnostic.path},
             {QStringLiteral("start"), static_cast<int>(diagnostic.start)},
             {QStringLiteral("end"), static_cast<int>(diagnostic.end)},

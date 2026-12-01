@@ -32,6 +32,22 @@ AppCase {
         tryVerify(() => Workspace.compileStatus.indexOf("Compiled") === 0, 3000, Workspace.compileStatus)
         tryVerify(() => caretOf(cursor()).exact === true, 3000, "the new text is on the pages")
     }
+    // ED: the status's line and column follow typing, new lines too, keystroke by keystroke.
+    function test_line_and_column_follow_typing() {
+        place(after("Second para"))
+        const place0 = findChild(editor, "cursorPlace")
+        const line = text().slice(0, cursor()).split("\n").length
+        for (const [keys, wantLine, wantColumn] of [["x", line, null], ["\n", line + 1, 1], ["yz", line + 1, 3]]) {
+            if (keys === "\n")
+                press(Qt.Key_Return)
+            else
+                typeRaw(keys)
+            const column = wantColumn ?? cursor() - text().lastIndexOf("\n", cursor() - 1)
+            compare(place0.text, "Ln " + wantLine + ", Col " + column, "after " + JSON.stringify(keys))
+        }
+        editor.replaceRange(after("Second para"), after("Second parax\nyz"), "")
+        settle()
+    }
     function test_error_count_shows() {
         place(after("Second para."))
         type(" #nosuchthing")

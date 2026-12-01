@@ -30,7 +30,9 @@ ApplicationWindow {
         if (side === cursorSide)
             return
         cursorSide = side
-        nameShown = true
+        // Whose cursor it is matters only with others in the session; alone it would just
+        // cover the text.
+        nameShown = Workspace.session.people.length > 0
         nameTimer.restart()
         if (side === "page")
             Qt.callLater(preview.revealCursor) // once the pages are laid out, if they just appeared

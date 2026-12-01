@@ -130,4 +130,15 @@ AppCase {
                   "the outline marks the section: " + JSON.stringify(Workspace.outline[0]))
         compare(Workspace.outline.find(e => e.text === "Last").errors, 0, "not the others")
     }
+    // The list open while the last error is fixed: it goes, not left empty.
+    function test_problems_close_when_fixed() {
+        place(after("Alpha tensor words."))
+        type(" #oops")
+        tryVerify(() => Workspace.errorCount > 0, 3000)
+        editor.showProblems()
+        tryVerify(() => editor.problemsPopup.visible, 2000)
+        editor.replaceRange(at(" #oops"), after(" #oops"), "")
+        tryCompare(Workspace, "errorCount", 0, 5000)
+        tryVerify(() => !editor.problemsPopup.visible, 2000, "an empty list stays open")
+    }
 }

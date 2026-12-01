@@ -2,10 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import PeerType
 
-// Under the editor: errors (click for the list), compile time, and the cursor's place.
+// Under the editor: errors (click for the list), compile time, whether typing goes through the
+// pages, and the cursor's place.
 Rectangle {
     id: strip
     property var position: ({ line: 1, column: 1 })
+    property bool pagesActive: false // typing goes through the pages (Enter starts a paragraph)
     signal problemsRequested()
     implicitHeight: 28
     color: Theme.surface
@@ -44,6 +46,13 @@ Rectangle {
                 : Workspace.compileMs > 0 ? "Compiled in " + Workspace.compileMs + " ms" : Workspace.compileStatus
         }
         Item { Layout.fillWidth: true }
-        UiText { font.pixelSize: Theme.small; color: Theme.muted; text: "Ln " + strip.position.line + ", Col " + strip.position.column }
+        UiText {
+            objectName: "typingOnPages"
+            visible: strip.pagesActive
+            text: "Typing on the pages · Ctrl+Enter for the source"
+            font.pixelSize: Theme.small
+            color: Theme.accentText
+        }
+        UiText { objectName: "cursorPlace"; font.pixelSize: Theme.small; color: Theme.muted; text: "Ln " + strip.position.line + ", Col " + strip.position.column }
     }
 }

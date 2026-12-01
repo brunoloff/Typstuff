@@ -85,7 +85,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ED-14 | Esc | With a selection | Clears it |
 | ED-15 | Long documents | A 300 KB file | Typing stays immediate (only the visible text is redrawn) |
 | ED-16 | Blinking cursor | — | Blinks only while the source is the active side |
-| ED-17 | My name by the cursor | Switching sides | Shown for 2 seconds by the cursor |
+| ED-17 | My name by the cursor | Switching sides, with others in the session | Shown for 2 seconds by the cursor (not when alone: it would only cover the text) |
 | ED-18 | Switch between recent files | Ctrl+Tab, Ctrl+Shift+Tab | A list of the files last open in the editor, current first, the previous one chosen; Ctrl+Tab goes down, Ctrl+Shift+Tab up, letting go of Ctrl opens the chosen file, Esc keeps the current one |
 | ED-19 | Each file keeps its place | Go back to a file | Its cursor and scroll are as they were left (while the project is open) |
 | ED-20 | Go to definition | F12, or Ctrl+click on what Ctrl-hover underlines | Your functions and variables (in any project file), imported names, labels from `@references`, the files of `#include` and `#import`; the line flashes and a note says where you came from; Typst's own functions say so (their parameters show in their parentheses); Ctrl+click elsewhere still switches to the pages |
@@ -132,10 +132,10 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | CU-02 | Cursor on the pages | Move the cursor in the source | Drawn at the right place on the pages, faded while the source is active |
 | CU-03 | Code positions | Cursor in code that draws nothing | Faded caret at the nearest text |
 | CU-04 | Trailing space | Type a space after a word | The page caret moves a space on |
-| CU-05 | Switch sides | Ctrl+Enter, the button beside Share, Ctrl+click | Switches; name shown 2 s on both sides |
+| CU-05 | Switch sides | Ctrl+Enter, the button beside Share, Ctrl+click | Switches; with others in the session, my name shown 2 s on both sides |
 | CU-06 | Click on the pages | Click text on a page | Cursor goes there in the source; pages become active; neither view jumps (the source scrolls only if the cursor is out of view) |
-| CU-07 | Ctrl+click on the pages | Ctrl+click | Cursor goes there, the source becomes active, name tag shown |
-| CU-08 | Reveal the cursor | Ctrl+Enter / View → Show cursor on pages | Pages scroll to it (unless in view) and a ring pulses |
+| CU-07 | Ctrl+click on the pages | Ctrl+click | Cursor goes there, the source becomes active (my name tag shown with others in the session) |
+| CU-08 | Reveal the cursor | Ctrl+Enter / View → Switch sides | Pages scroll to it (unless in view) and a ring pulses |
 | CU-09 | Pages follow the cursor | Page side: arrows, typing, PgDown past the view's edge | Pages scroll just enough to keep it in view |
 | CU-10 | Selections on the pages | Select in the source | Drawn on the pages like an editor's selection |
 | CU-11 | Math carets | Cursor in a complex equation | Carets at sensible glyph edges, tall for big operators |

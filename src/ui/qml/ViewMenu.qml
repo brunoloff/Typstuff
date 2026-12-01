@@ -49,7 +49,7 @@ PMenu {
         onTriggered: Workspace.settings.singlePage = true
     }
     PMenuSeparator {}
-    PMenuItem { text: "Show cursor on pages"; iconName: "currentLocation"; shortcutText: "Ctrl+Enter"; onTriggered: menu.action("reveal") }
+    PMenuItem { text: "Switch sides: type on the pages or in the source"; iconName: "currentLocation"; shortcutText: "Ctrl+Enter"; onTriggered: menu.action("reveal") }
     PMenuItem {
         text: Workspace.settings.authorMargin ? "Hide authors in margin" : "Show authors in margin"
         iconName: "palette"

@@ -226,6 +226,25 @@ Rectangle {
         onStylesFound: found => pane.styles = found
     }
 
+    // A key while the completions are open: true when the list took it. Keys typed faster than
+    // the app takes them come in one go, so what was typed since is looked at first: "(" then
+    // Enter is a new line after "figure(", not the completion over it.
+    function completionKey(key) {
+        followCompletions()
+        if (!completions.visible)
+            return false
+        if (key === Qt.Key_Down)
+            completions.move(1)
+        else if (key === Qt.Key_Up)
+            completions.move(-1)
+        else if (key === Qt.Key_Return || key === Qt.Key_Tab)
+            completions.apply()
+        else if (key === Qt.Key_Escape)
+            completions.close()
+        else
+            return false
+        return true
+    }
     // Open completions after an edit or a move (once both the text and the cursor have changed):
     // a name typed on from where they apply narrows them; anything else closes them.
     function followCompletions() {
@@ -353,10 +372,7 @@ Rectangle {
                             return
                         }
                         if (completions.visible) {
-                            if (event.key === Qt.Key_Down) { completions.move(1); event.accepted = true }
-                            else if (event.key === Qt.Key_Up) { completions.move(-1); event.accepted = true }
-                            else if (event.key === Qt.Key_Return || event.key === Qt.Key_Tab) { completions.apply(); event.accepted = true }
-                            else if (event.key === Qt.Key_Escape) { completions.close(); event.accepted = true }
+                            event.accepted = pane.completionKey(event.key)
                         } else if (event.key === Qt.Key_Escape && params.opened) {
                             params.dismiss()
                             event.accepted = true
@@ -523,6 +539,7 @@ Rectangle {
         StatusStrip {
             Layout.fillWidth: true
             position: binding.lineColumn(area.cursorPosition)
+            pagesActive: pane.side === "page"
             onProblemsRequested: problems.open()
         }
     }

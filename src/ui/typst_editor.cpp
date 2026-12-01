@@ -9,6 +9,7 @@
 #include "ui/workspace.hpp"
 
 #include <QQuickItem>
+#include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
 
@@ -228,12 +229,16 @@ void TypstEditor::replaceRange(int from, int to, const QString &text) {
     cursor.insertText(text); // typed() sends the difference to the project
 }
 
+// Of the editor's text as it is now (not the last one sent to the project, which can be a
+// keystroke behind when the cursor moves): a line is a block of the document.
 QVariantMap TypstEditor::lineColumn(int position) const {
-    const QStringView before =
-        QStringView(shadow_).left(std::clamp<qsizetype>(position, 0, shadow_.size()));
-    const auto line = static_cast<int>(before.count(QLatin1Char('\n'))) + 1;
-    const auto column = static_cast<int>(before.size() - before.lastIndexOf(QLatin1Char('\n')));
-    return {{QStringLiteral("line"), line}, {QStringLiteral("column"), column}};
+    QTextDocument *text = textDocument();
+    if (text == nullptr)
+        return {{QStringLiteral("line"), 1}, {QStringLiteral("column"), 1}};
+    const int at = std::clamp(position, 0, std::max(0, text->characterCount() - 1));
+    const QTextBlock block = text->findBlock(at);
+    return {{QStringLiteral("line"), block.blockNumber() + 1},
+            {QStringLiteral("column"), at - block.position() + 1}};
 }
 
 QVariantMap TypstEditor::inspect(int position) const {

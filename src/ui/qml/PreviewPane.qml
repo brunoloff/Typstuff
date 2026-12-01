@@ -12,7 +12,20 @@ Rectangle {
     color: Theme.desk
     property real zoom: 1.0
     // Ctrl+plus, Ctrl+minus and Ctrl+wheel with the pages active, and the buttons under them.
-    function zoomBy(steps) { zoom = Math.max(0.25, Math.min(4, zoom * Math.pow(1.1, steps))) }
+    // Whole steps (the buttons, Ctrl+plus/minus, a mouse wheel's notch) go through these levels,
+    // the same each way; a touchpad's fractions of a step zoom smoothly.
+    readonly property var zoomLevels: [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4]
+    function zoomBy(steps) {
+        if (!Number.isInteger(steps)) {
+            zoom = Math.max(0.25, Math.min(4, zoom * Math.pow(1.1, steps)))
+            return
+        }
+        let z = zoom
+        for (let i = 0; i < Math.abs(steps); ++i)
+            z = steps > 0 ? (zoomLevels.find(l => l > z + 0.001) ?? 4)
+                          : (zoomLevels.slice().reverse().find(l => l < z - 0.001) ?? 0.25)
+        zoom = z
+    }
     readonly property real fitWidth: Math.max(100, pages.width - 48)
     // One page at a time (View → Single page, for slides): each fitted to the view, centred,
     // the wheel and PgUp/PgDn stepping a page, the cursor moving to another page showing it.

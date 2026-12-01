@@ -58,19 +58,21 @@ AppCase {
         clickPage(at("please", 2), Qt.ControlModifier)
         cursorIs(at("please", 2), "Ctrl+click")
         compare(win.cursorSide, "source")
-        verify(win.nameShown, "my name shows")
+        verify(!win.nameShown, "alone: no name over the text")
     }
-    // CU-05, ED-17: Ctrl+Enter switches; the name shows for a moment.
+    // CU-05, ED-17: Ctrl+Enter switches; alone, no name over the text.
     function test_ctrl_enter_switches_sides() {
         place(at("here"))
         press(Qt.Key_Return, Qt.ControlModifier)
         compare(win.cursorSide, "page")
-        verify(win.nameShown)
+        verify(!win.nameShown)
+        verify(findChild(editor, "typingOnPages").visible, "the source says typing goes through the pages")
         cursorIs(at("here"), "the cursor stays")
         compare(text(), mainText, "Ctrl+Enter types nothing")
         press(Qt.Key_Return, Qt.ControlModifier)
         compare(win.cursorSide, "source")
         tryCompare(win, "nameShown", false, 3000)
+        verify(!findChild(editor, "typingOnPages").visible)
     }
     // CU-08: revealing scrolls the pages to the cursor.
     function test_reveal_scrolls_to_the_cursor() {
@@ -216,6 +218,17 @@ AppCase {
         mouseWheel(m, 100, 100, 0, -240, Qt.NoButton, Qt.ControlModifier)
         settle(50)
         verify(preview.zoom < 1, "zoomed out: " + preview.zoom)
+    }
+    // Whole steps go through the same levels each way: out three and in three is back where it was.
+    function test_zoom_steps_are_even() {
+        preview.zoom = 1
+        const seen = []
+        for (let i = 0; i < 3; ++i) { preview.zoomBy(-1); seen.push(preview.zoom) }
+        compare(seen, [0.9, 0.8, 0.75])
+        preview.zoomBy(1)
+        compare(preview.zoom, 0.8, "one step back in")
+        preview.zoomBy(2)
+        compare(preview.zoom, 1)
     }
     function test_zoom_limits() {
         preview.zoomBy(100)

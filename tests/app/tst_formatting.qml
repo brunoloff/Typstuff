@@ -212,6 +212,25 @@ AppCase {
         editor.replaceRange(at(" #text(font: "), after(" #text(font: " + first), "")
         settle()
     }
+    // Keys typed faster than the app takes them come in one go: a "(" closes the list before the
+    // Enter after it, which is then only a new line (not the completion, "figure()" over "figure(").
+    function test_enter_after_a_bracket_typed_in_one_go_is_a_newline() {
+        place(after("Second line."))
+        type(" #")
+        tryVerify(() => editor.completionPopup.visible, 5000)
+        type("figure")
+        verify(editor.completionPopup.visible)
+        const at = cursor()
+        area.insert(at, "(")       // typed, its check for the list still to come ...
+        verify(editor.completionPopup.visible, "not looked at yet")
+        verify(!editor.completionKey(Qt.Key_Return), "... when the Enter after it arrives: not the list's")
+        keyClick(Qt.Key_Return)
+        settle()
+        compare(text().slice(at - 7, at + 2), "#figure(\n", "a new line, no completion: " + JSON.stringify(text().slice(at - 10, at + 20)))
+        verify(!editor.completionPopup.visible)
+        editor.replaceRange(at - 8, at + 2, "")
+        settle()
+    }
     // The list narrows while a name is typed, and closes on anything else or when the cursor leaves.
     function test_completion_narrows_and_closes() {
         place(after("Second line."))

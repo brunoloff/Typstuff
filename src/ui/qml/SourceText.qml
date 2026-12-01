@@ -137,7 +137,11 @@ QtObject {
         }
         if (!listEnter()) {
             removeSelection()
-            area.insert(area.cursorPosition, "\n\n")
+            // A paragraph is already starting here (a blank line before the cursor): another
+            // Enter would only add blank lines, which show as nothing.
+            const at = area.cursorPosition
+            if (!/\n[ \t]*\n[ \t]*$/.test(area.getText(Math.max(0, at - 40), at)))
+                area.insert(at, "\n\n")
         }
     }
 }

@@ -32,5 +32,7 @@ RowLayout {
         Keys.onReturnPressed: card.apply()
         Keys.onEnterPressed: card.apply()
         Keys.onEscapePressed: { text = card.written; card.host.done() }
+        // Shown from its start until clicked into (a long note would show only its end).
+        onTextChanged: if (!activeFocus) cursorPosition = 0
     }
 }

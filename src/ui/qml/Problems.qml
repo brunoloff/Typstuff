@@ -11,6 +11,9 @@ T.Popup {
     signal chosen(string path, int position)
     padding: 6
     implicitHeight: Math.min(320, list.contentHeight + 12)
+    // Nothing left to show (the errors fixed while it was open): it goes.
+    readonly property bool empty: Workspace.diagnostics.length === 0
+    onEmptyChanged: if (empty) close()
     background: Rectangle { color: Theme.surface; radius: Theme.menuRadius; border.width: 1; border.color: Theme.borderStrong }
     contentItem: ListView {
         id: list

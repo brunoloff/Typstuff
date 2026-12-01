@@ -71,7 +71,7 @@ Item {
         readonly property real s: errors.pageScale
         x: (errors.ahead.x || 0) * s
         y: errors.shifted((errors.ahead.top || 0) * s)
-        width: Math.min(typed.implicitWidth + 4, errors.width - x - 4)
+        width: Math.max(0, Math.min(typed.implicitWidth + 4, errors.width - x - 4))
         height: Math.max(8, (errors.ahead.height || 0) * s)
         color: "#FFFFFF"
         Rectangle { anchors.fill: parent; color: Theme.dangerBg; opacity: 0.6 }
@@ -91,7 +91,7 @@ Item {
             anchors.bottom: parent.bottom
             spacing: 2
             Repeater {
-                model: Math.ceil(chip.width / 5)
+                model: Math.max(0, Math.ceil(chip.width / 5))
                 Rectangle { width: 3; height: 1.5; color: Theme.dangerText }
             }
         }

@@ -13,10 +13,10 @@ Row {
         implicitWidth: 28
         enabled: bar.preview.myCarets.length > 0 && Workspace.previewing === ""
         onClicked: bar.preview.sideRequested("page")
-        Accessible.name: "Show the cursor on the pages"
+        Accessible.name: "Type on the pages, at the cursor"
         ToolTip.visible: hovered
         ToolTip.delay: 500
-        ToolTip.text: "Show the cursor on the pages (Ctrl+Enter)"
+        ToolTip.text: "Type on the pages, at the cursor (Ctrl+Enter switches sides)"
     }
     // One page at a time: which, and back and on.
     Rectangle { visible: bar.preview.single; width: 1; height: 16; color: Theme.border; anchors.verticalCenter: parent.verticalCenter }

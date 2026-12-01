@@ -7,7 +7,7 @@ target_compile_options(peertype_doc PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
 
 # Reading texts: line diffs, conflict blocks, outlines and search.
-add_library(peertype_text STATIC text/line_diff.cpp text/edit_map.cpp text/ai_calls.cpp text/conflicts.cpp text/outline.cpp
+add_library(peertype_text STATIC text/line_diff.cpp text/edit_map.cpp text/ai_calls.cpp text/unknown_names.cpp text/conflicts.cpp text/outline.cpp
     text/bibtex.cpp text/labels.cpp)
 target_include_directories(peertype_text PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(peertype_text PUBLIC Qt6::Core)
