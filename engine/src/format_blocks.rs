@@ -72,8 +72,11 @@ pub fn block_edit(text: &str, selection: Range<usize>, command: Command) -> Opti
             .filter(|l| !l.rest.is_empty() || l.marker != Marker::None)
     };
     let all = |marker: Marker| filled().count() > 0 && filled().all(|l| l.marker == marker);
+    // The cursor alone on an empty line (a new paragraph): the style goes on it, for what is
+    // typed next.
+    let lone_empty = lines.len() == 1 && filled().count() == 0;
     let new_prefix = |l: &Line| -> String {
-        if l.rest.is_empty() && l.marker == Marker::None {
+        if l.rest.is_empty() && l.marker == Marker::None && !lone_empty {
             return l.indent.to_string();
         }
         match command {

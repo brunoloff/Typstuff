@@ -22,8 +22,9 @@ Item {
     FormatShortcut { sequence: "Ctrl+Shift+M"; command: "displayMath" }
     FormatShortcut { sequence: "Ctrl+Shift+K"; command: "link" }
     FormatShortcut { sequence: "Ctrl+Alt+F"; command: "footnote" }
-    FormatShortcut { sequences: ["Ctrl+Shift+8", "Ctrl+*"]; command: "bullet" }
-    FormatShortcut { sequences: ["Ctrl+Shift+7", "Ctrl+&"]; command: "numbered" }
+    // Shift+8 and Shift+7 come as * and & on most layouts (with Shift held, or not).
+    FormatShortcut { sequences: ["Ctrl+Shift+8", "Ctrl+*", "Ctrl+Shift+*"]; command: "bullet" }
+    FormatShortcut { sequences: ["Ctrl+Shift+7", "Ctrl+&", "Ctrl+Shift+&"]; command: "numbered" }
     FormatShortcut { sequence: "Ctrl+Alt+0"; command: "paragraph" }
     FormatShortcut { sequence: "Ctrl+Alt+1"; command: "heading1" }
     FormatShortcut { sequence: "Ctrl+Alt+2"; command: "heading2" }

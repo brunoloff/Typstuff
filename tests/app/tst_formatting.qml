@@ -286,6 +286,19 @@ AppCase {
         editor.replaceRange(after("Second line."), after("_rate_ now"), "")
         settle()
     }
+    // A heading or list put on a new, empty paragraph is there for what is typed next; the list
+    // shortcuts as the keyboard sends them (Shift+7 is "&").
+    function test_styles_on_an_empty_paragraph_and_list_shortcuts() {
+        place(after("Second line."))
+        press(Qt.Key_Return)
+        press(Qt.Key_Return)
+        press(Qt.Key_1, Qt.ControlModifier | Qt.AltModifier)
+        typeRaw("Small cases")
+        verify(text().indexOf("Second line.\n\n= Small cases") >= 0, JSON.stringify(text().slice(20, 70)))
+        place(after("Plain words here and more."))
+        keyClick(Qt.Key_Ampersand, Qt.ControlModifier | Qt.ShiftModifier)
+        verify(text().indexOf("+ Plain words here and more.") >= 0, JSON.stringify(text().slice(0, 50)))
+    }
     // FM-14
     function test_table() {
         place(after("Second line."))

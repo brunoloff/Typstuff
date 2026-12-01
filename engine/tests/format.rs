@@ -73,7 +73,10 @@ fn inside_a_word_or_across_paragraphs_the_function_is_used() {
 #[test]
 fn styles_without_markup_use_functions() {
     assert_eq!(run("a [b] c", Command::Underline), "a #underline[[b]] c");
-    assert_eq!(run("a #underline[b|] c", Command::Underline), "a #underline[b]| c");
+    assert_eq!(
+        run("a #underline[b|] c", Command::Underline),
+        "a #underline[b]| c"
+    );
     assert_eq!(run("a #underline[|b] c", Command::Underline), "a |b c");
     assert_eq!(run("H[2]O", Command::Subscript), "H#sub[[2]]O");
 }
@@ -96,6 +99,7 @@ fn math_and_code_toggle() {
     assert_eq!(run("let $x|$ be", Command::Math), "let x| be");
     assert_eq!(run("run [ls]", Command::Code), "run `[ls]`");
     assert_eq!(run("[x + y]", Command::DisplayMath), "$ [x + y] $");
+    assert_eq!(run("formula|", Command::DisplayMath), "formula $ | $");
     assert_eq!(run("$ x |+ y $", Command::DisplayMath), "x |+ y");
 }
 
@@ -155,4 +159,15 @@ fn styles_are_reported_where_they_apply() {
     assert_eq!(styles_at(text, at("item")).list, 1);
     assert!(styles_at(text, at("x$")).math);
     assert!(!styles_at(text, at("and")).bold);
+}
+
+/// A new, empty paragraph: the heading or list goes on it, the cursor after its marker.
+#[test]
+fn a_style_on_an_empty_line_is_ready_for_typing() {
+    assert_eq!(run("Text.\n\n|", Command::Heading(1)), "Text.\n\n= |");
+    assert_eq!(
+        run("Text.\n\n|\n\nMore.", Command::Bullet),
+        "Text.\n\n- |\n\nMore."
+    );
+    assert_eq!(run("Text.\n\n|", Command::Numbered), "Text.\n\n+ |");
 }

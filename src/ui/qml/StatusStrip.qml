@@ -37,6 +37,9 @@ Rectangle {
             TapHandler { enabled: Workspace.diagnostics.length > 0; onTapped: strip.problemsRequested() }
         }
         UiText {
+            // It gives way (cut short) before the cursor's place does.
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
             font.pixelSize: Theme.small
             color: Theme.muted
             objectName: "compileTime"
@@ -45,11 +48,10 @@ Rectangle {
                 : Workspace.errorCount > 0 ? "Pages from the last compile without errors"
                 : Workspace.compileMs > 0 ? "Compiled in " + Workspace.compileMs + " ms" : Workspace.compileStatus
         }
-        Item { Layout.fillWidth: true }
         UiText {
             objectName: "typingOnPages"
             visible: strip.pagesActive
-            text: "Typing on the pages · Ctrl+Enter for the source"
+            text: "Typing on the pages (Ctrl+Enter: source)"
             font.pixelSize: Theme.small
             color: Theme.accentText
         }

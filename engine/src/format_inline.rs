@@ -167,7 +167,7 @@ fn wrap(text: &str, selection: Range<usize>, command: Command, style: &Style) ->
     }
     let inside_word =
         wraps_word(text[..start].chars().next_back()) || wraps_word(text[end..].chars().next());
-    let (open, close) = match (style.markup, style.function) {
+    let (mut open, close) = match (style.markup, style.function) {
         (Some((open, close, _)), function)
             if function.is_none() || (!inside_word && !content.contains("\n\n")) =>
         {
@@ -176,6 +176,15 @@ fn wrap(text: &str, selection: Range<usize>, command: Command, style: &Style) ->
         (_, Some(function)) => (format!("#{function}["), "]".to_string()),
         _ => (String::new(), String::new()),
     };
+    // Display math right after a word: apart from it in the source too ("formula $ … $").
+    if command == Command::DisplayMath
+        && text[..start]
+            .chars()
+            .next_back()
+            .is_some_and(|c| !c.is_whitespace())
+    {
+        open = format!(" {open}");
+    }
     let cursor = start + open.len();
     Edit {
         range: start..end,

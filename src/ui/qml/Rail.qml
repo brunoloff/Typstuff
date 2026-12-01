@@ -29,9 +29,11 @@ Rectangle {
             size: 18
             color: rail.current === button.panel ? Theme.ink : Theme.muted
         }
-        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { onTapped: button.pressed() }
-        ToolTip.visible: hover.hovered
+        // Once clicked, its tip has said what it needed to: it goes until the mouse comes back.
+        property bool used: false
+        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (!hovered) button.used = false }
+        TapHandler { onTapped: { button.used = true; button.pressed() } }
+        ToolTip.visible: hover.hovered && !used
         ToolTip.delay: 500
         ToolTip.text: tip
         Accessible.role: Accessible.Button

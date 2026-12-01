@@ -512,6 +512,8 @@ ApplicationWindow {
         case "sidebar": window.sidebarOpen = !window.sidebarOpen; break
         case "palette": palette.open(); break
         case "reveal": window.setCursorSide("page"); break
+        case "format-bullet": case "format-numbered": case "format-heading1": case "format-heading2":
+        case "format-heading3": case "format-paragraph": editor.format(action.slice("format-".length)); break
         case "single-page": Workspace.settings.singlePage = true; break
         case "continuous-pages": Workspace.settings.singlePage = false; break
         case "dock-out": preview.pageDock.step(-1); break
