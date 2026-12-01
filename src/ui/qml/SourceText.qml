@@ -1,4 +1,5 @@
 import QtQuick
+import "LineMoves.js" as LineMoves
 
 // Editing helpers on the editor's text: words and lines for double and triple clicks, paragraphs
 // for Ctrl+Up and Ctrl+Down, and Enter as a word processor's while the pages are active.
@@ -125,9 +126,8 @@ QtObject {
         const enter = (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                       && !(event.modifiers & Qt.ControlModifier)
         const shift = (event.modifiers & Qt.ShiftModifier) !== 0
-        if (side === "source" && (event.key === Qt.Key_Up || event.key === Qt.Key_Down)
-                && event.modifiers === Qt.AltModifier) {
-            moveLines(event.key === Qt.Key_Up ? -1 : 1)
+        if ((event.key === Qt.Key_Up || event.key === Qt.Key_Down) && event.modifiers === Qt.AltModifier) {
+            moveLines(event.key === Qt.Key_Up ? -1 : 1, side === "page")
             return true
         }
         if (side === "page" && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab))
@@ -147,29 +147,18 @@ QtObject {
         }
         return false
     }
-    // Alt+Up and Alt+Down in the source: the cursor's line, or the selected lines, swapped with
-    // the line above or below, the selection moving with them (one step to undo).
-    function moveLines(direction) {
-        const t = area.text
+    // Alt+Up and Alt+Down: the cursor's line, or the selected lines (on the pages its paragraph
+    // or list item), moved past the line above or below, or past the paragraph beyond a blank
+    // line (LineMoves.js); the selection moves with them, one step to undo.
+    function moveLines(direction, paragraph) {
         const cursor = area.cursorPosition
         const anchor = area.selectionStart === cursor ? area.selectionEnd : area.selectionStart
-        const a = area.selectionStart
-        const b = area.selectionEnd > a && t[area.selectionEnd - 1] === "\n" ? area.selectionEnd - 1 : area.selectionEnd
-        const start = t.lastIndexOf("\n", a - 1) + 1
-        const end = t.indexOf("\n", b) < 0 ? t.length : t.indexOf("\n", b)
-        const block = t.substring(start, end)
-        let shift = 0
-        if (direction < 0 && start > 0) {
-            const above = t.lastIndexOf("\n", start - 2) + 1
-            replaceRange(above, end, block + "\n" + t.substring(above, start - 1))
-            shift = above - start
-        } else if (direction > 0 && end < t.length) {
-            const below = t.indexOf("\n", end + 1) < 0 ? t.length : t.indexOf("\n", end + 1)
-            replaceRange(start, below, t.substring(end + 1, below) + "\n" + block)
-            shift = below - end
-        }
-        area.cursorPosition = anchor + shift
-        area.moveCursorSelection(cursor + shift, TextEdit.SelectCharacters)
+        const edit = LineMoves.move(area.text, area.selectionStart, area.selectionEnd, direction, paragraph)
+        if (!edit)
+            return
+        replaceRange(edit.from, edit.to, edit.text)
+        area.cursorPosition = anchor + edit.shift
+        area.moveCursorSelection(cursor + edit.shift, TextEdit.SelectCharacters)
     }
     // Tab and Shift+Tab on the pages (a table's cells take them first): a list item goes a level
     // in or out, as in a word processor; anywhere else nothing (a tab in a word shows as a gap).

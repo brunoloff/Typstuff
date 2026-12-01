@@ -4,7 +4,7 @@ import PeerType
 
 // PD-01…PD-07: the dock along the bottom of the pages. It shows the path to the cursor (section ›
 // calls › …) and the tool for one step: by default the innermost; a step clicked or reached with
-// Alt+Up / Alt+Down while the cursor stays in it. Double-clicking a step selects its text. The
+// Alt+Shift+Up / Alt+Shift+Down while the cursor stays in it. Double-clicking a step selects its text. The
 // dock folds away.
 AppCase {
     name: "PageDock"
@@ -57,13 +57,13 @@ AppCase {
         inTable()
         compare(dock.shownCrumb.label, "Table", "the innermost again")
     }
-    function test_3_alt_up_and_down_step_out_and_in() {
+    function test_3_alt_shift_up_and_down_step_out_and_in() {
         inTable()
-        keyClick(Qt.Key_Up, Qt.AltModifier)
+        keyClick(Qt.Key_Up, Qt.AltModifier | Qt.ShiftModifier)
         tryCompare(dock.shownCrumb, "label", "Figure", 3000)
-        keyClick(Qt.Key_Up, Qt.AltModifier)
+        keyClick(Qt.Key_Up, Qt.AltModifier | Qt.ShiftModifier)
         compare(dock.shownCrumb.label, "Figure", "the section has no tool: no further")
-        keyClick(Qt.Key_Down, Qt.AltModifier)
+        keyClick(Qt.Key_Down, Qt.AltModifier | Qt.ShiftModifier)
         tryCompare(dock.shownCrumb, "label", "Table", 3000)
         compare(text(), doc, "no text moved")
     }

@@ -8,6 +8,8 @@ T.Popup {
     id: commandPalette
     signal fileChosen(string path, int position)
     signal command(string action)
+    // The last entry for any text typed: that text searched for in the project.
+    signal searchWanted(string text)
     parent: T.Overlay.overlay
     x: (parent.width - width) / 2
     y: 80
@@ -41,8 +43,8 @@ T.Popup {
         { text: "Layout: source and pages side by side", icon: "files", action: "layout-split" },
         { text: "Layout: one side at a time", icon: "files", action: "layout-one" },
         { text: "Layout: pages in a separate window", icon: "files", action: "layout-windows" },
-        { text: "Dock: the step around this one", icon: "chevronUp", action: "dock-out", keys: "Alt+Up" },
-        { text: "Dock: the step inside this one", icon: "chevronDown", action: "dock-in", keys: "Alt+Down" },
+        { text: "Dock: the step around this one", icon: "chevronUp", action: "dock-out", keys: "Alt+Shift+Up" },
+        { text: "Dock: the step inside this one", icon: "chevronDown", action: "dock-in", keys: "Alt+Shift+Down" },
         { text: "Toggle author colours in margin", icon: "palette", action: "margin" },
         { text: "Search the project", icon: "search", action: "search", keys: "Ctrl+F" },
         { text: "Export PDF…", icon: "fileTypePdf", action: "pdf", keys: "Ctrl+E" },
@@ -67,12 +69,15 @@ T.Popup {
         for (const c of commands)
             if (matches(c.text))
                 out.push({ group: "Commands", text: c.text, icon: c.icon, detail: c.keys ?? "", action: c.action })
-        results = out.slice(0, 40)
+        results = out.slice(0, 39).concat(q === "" ? [] : [{ group: "Search", text: "Search the project for “" + query.text.trim() + "”",
+                                                             icon: "search", detail: "Ctrl+F", search: query.text.trim() }])
         current = 0
     }
     function choose(item) {
         close()
-        if (item.action)
+        if (item.search)
+            searchWanted(item.search)
+        else if (item.action)
             command(item.action)
         else
             fileChosen(item.path, item.position)

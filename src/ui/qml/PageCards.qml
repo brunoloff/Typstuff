@@ -46,7 +46,8 @@ Item {
     }
     Connections {
         target: Workspace
-        function onCompiled() { controller.bibCache = null }
+        // Read again (the .bib may have changed); at once while a card shows the entries.
+        function onCompiled() { controller.bibCache = controller.isOpen ? Workspace.bibEntries() : null }
     }
 
     // For the cards: the source, edits to it, and the keyboard back to the editor.

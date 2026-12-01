@@ -95,8 +95,8 @@ AppCase {
         typeRaw("]")
         verify(text().indexOf("- x\n]") >= 0, "a closing bracket ends the list: " + JSON.stringify(text().slice(0, 80)))
     }
-    // Alt+Up and Alt+Down move the cursor's line (or the selected lines), one step to undo; at
-    // the text's ends nothing moves.
+    // Alt+Up and Alt+Down move the cursor's line (or the selected lines), one step to undo; a
+    // whole paragraph passes the next one, the blank line kept; at the text's ends nothing moves.
     function test_alt_up_and_down_move_lines() {
         place(at("- two", 3))
         press(Qt.Key_Up, Qt.AltModifier)
@@ -109,12 +109,23 @@ AppCase {
         verify(text().indexOf("- one\n- two\n") >= 0, "one step undone: " + JSON.stringify(text().slice(40, 80)))
         editor.select(at("- one"), after("- two") + 1) // two lines, the newline after them too
         press(Qt.Key_Up, Qt.AltModifier)
-        verify(text().indexOf("Second para.\n- one\n- two\n\n\n+ alpha") >= 0, "above the blank line: " + JSON.stringify(text().slice(20, 80)))
+        verify(text().indexOf("Still first.\n\n- one\n- two\n\nSecond para.\n\n+ alpha") >= 0,
+               "past the paragraph above, not into it: " + JSON.stringify(text().slice(20, 80)))
         compare(editor.selectedText, "- one\n- two\n", "the selection moved with them")
         place(0)
         const before = text()
         press(Qt.Key_Up, Qt.AltModifier)
         compare(text(), before, "the first line has nowhere to go")
+    }
+    // On the pages Alt+Down moves the cursor's whole paragraph past the next one.
+    function test_alt_down_on_the_pages_moves_the_paragraph() {
+        toPage()
+        place(at("word"))
+        press(Qt.Key_Down, Qt.AltModifier)
+        verify(text().indexOf("= Source\n\nSecond para.\n\nFirst para word.\nStill first.\n\n- one") >= 0,
+               JSON.stringify(text().slice(0, 70)))
+        verify(cursor() === at("word"), "the cursor went with it")
+        toSource()
     }
     function test_enter_on_an_empty_item_ends_the_list() {
         place(after("- two"))

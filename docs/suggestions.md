@@ -4,7 +4,9 @@ Ideas for improvements that came out of testing PeerType on a real slide deck (a
 with `typslides`). They are not bugs, or not only bugs; the bugs those rounds found are fixed.
 Each entry says who raised it, why it matters and a concrete proposal.
 
-Status: recorded 2026-12-01, from four testers working in parallel:
+Status: recorded 2026-12-01 and 2026-12-02, from four testers working in parallel, then rounds of
+one tester at a time (round 12 on: an end user or an interface designer, on the article or the
+talk). The four testers were:
 - an experienced interface designer reviewing the whole interface;
 - three end users:
   - A, who writes in the source, keyboard first;
@@ -22,11 +24,20 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
     Shift+Enter to step, and matches highlighted on the pages too. The project search moves to
     Ctrl+Shift+F.
   - Raised by: A and the designer.
-- **Medium – Text in the command palette.** Ctrl+K finds commands, files and headings, but not
-  text: typing "Second point" finds nothing.
-  - Proposal: a "Search for '…'" entry at the end of the list, opening the search with that
-    text.
-  - Raised by: round 10.
+- **Done – Text in the command palette.** Ctrl+K now ends its list with "Search the project for
+  '…'", so text that names no command still leads somewhere.
+  - Raised by: round 10 and round 12.
+- **High – Insert commands for an article.** A LaTeX user looked in Ctrl+K and the toolbar for
+  Theorem, Proof, Lemma and Numbered equation and found nothing; `#theo` completed to a bare name.
+  - Proposal: an Insert section in the palette (and a toolbar menu) with Theorem, Proof, Numbered
+    equation (with a label), Citation and Reference; completions of functions insert a snippet
+    with the parentheses and brackets, the cursor in the first.
+  - Raised by: round 12.
+- **Medium – Citations and bibliography entries.** Adding a reference meant opening refs.bib and
+  typing BibTeX.
+  - Proposal: `@` completions listing the .bib keys (with titles) and the labels; a "New
+    bibliography entry" form (type, key, author, title, year) that writes the BibTeX.
+  - Raised by: round 12.
 - **Medium – Go to a slide.** On the pages there is no quick way to a given slide.
   - Proposal: a "Go to slide N" box (Ctrl+G on the pages), and a strip of slide thumbnails in
     single-page view.
@@ -59,11 +70,14 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 ## Editing on the pages
 
-- **Medium – The same structural keys on both sides.** Alt+Up and Alt+Down move lines in the
-  source; on the pages they step through the dock.
-  - Proposal: on the pages, Alt+Up and Alt+Down move the list item or paragraph, as in the
-    source. The dock's steps would move to Alt+Left and Alt+Right.
-  - Raised by: the designer.
+- **Done – The same structural keys on both sides.** Alt+Up and Alt+Down move the paragraph (or
+  list item) on the pages and the line in the source; a whole paragraph passes the next one with
+  the blank line kept. The dock's steps moved to Alt+Shift+Up and Alt+Shift+Down.
+  - Raised by: the designer and round 12.
+- **Low – Moving a paragraph with the mouse.** Proposal: a drag handle in the margin of the
+  pages beside the paragraph under the mouse. Raised by: round 12.
+- **Low – Splitting a bullet.** After turning a paragraph into a list, Enter splits it into
+  items; nothing says so. Proposal: a one-time hint by the list button. Raised by: round 12.
 - **Medium – A context menu that knows the pages.** Right-click on the pages offers only
   Cut, Copy, Paste, Select all and AI.
   - Proposal: add Show in source, Move item up or down, and, in a slide, Duplicate slide.

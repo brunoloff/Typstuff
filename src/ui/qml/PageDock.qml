@@ -8,7 +8,7 @@ import "ErrorHelp.js" as ErrorHelp
 // Along the bottom of the pages: what the cursor is in, as a path of what holds it (its section,
 // the calls around it, a reference, an equation, an error), and the tool for one of them, so
 // that nothing covers the pages. By default the innermost one with a tool; a step clicked (or
-// Alt+Up / Alt+Down) is shown instead while the cursor stays in it; a step double-clicked
+// Alt+Shift+Up / Alt+Shift+Down) is shown instead while the cursor stays in it; a step double-clicked
 // selects all of its text. On the right, the page counter (one page at a time) and the zoom.
 Rectangle {
     id: dock
@@ -139,7 +139,7 @@ Rectangle {
         const c = crumbs[index]
         chosen = c ? { kind: c.kind, start: c.start, end: c.end } : null
     }
-    // Alt+Up (-1, outwards) and Alt+Down (1, inwards): the step next to the one shown.
+    // Alt+Shift+Up (-1, outwards) and Alt+Shift+Down (1, inwards): the step next to the one shown.
     function step(direction) {
         const target = current + direction
         if (target >= 0 && target < crumbs.length && crumbs[target].kind !== "section")

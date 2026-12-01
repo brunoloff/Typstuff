@@ -92,6 +92,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ED-20 | Go to definition | F12, or Ctrl+click on what Ctrl-hover underlines | Your functions and variables (in any project file), imported names, labels from `@references`, the files of `#include` and `#import`; the line flashes and a note says where you came from; Typst's own functions say so (their parameters show in their parentheses); Ctrl+click elsewhere still switches to the pages |
 | ED-21 | Back and forward | Alt+Left / Alt+Right, the arrows by the file's name | Through the places jumps went (files, search results, definitions, references), as in a browser; holding Alt shows them, the arrows step, letting go of Alt goes there |
 | ED-22 | A label's references | Cursor on a `<label>` or an `@reference` | A strip lists the label and every reference to it in the project (its own file first); F8 / Shift+F8 or a click go through them |
+| ED-23 | Move lines and paragraphs | Alt+Up / Alt+Down | In the source the cursor's line (or the selected lines) passes the line above or below; a whole paragraph passes the next paragraph, the blank line kept between. On the pages the cursor's paragraph or list item moves. One step to undo |
 
 ## 3. Syntax colouring and completion
 
@@ -357,7 +358,7 @@ Along the bottom of the pages: the path to the cursor and the tool for one of it
 | ID | Feature | How | Expected |
 |---|---|---|---|
 | PD-01 | The path to the cursor | Page side, cursor anywhere | The section, then each call around the cursor (Figure › Table, Block › Emphasis…), then a reference, an equation, an error or completions; the innermost step's tool below it (nothing is outlined on the pages); in plain text only the section and no tool. A long path loses its start (faded), never the innermost steps or the zoom |
-| PD-02 | Another step | Click a step; Alt+Up / Alt+Down | That step's tool (a figure's around its table); it holds while the cursor stays inside the step, the innermost again once it leaves |
+| PD-02 | Another step | Click a step; Alt+Shift+Up / Alt+Shift+Down | That step's tool (a figure's around its table); it holds while the cursor stays inside the step, the innermost again once it leaves |
 | PD-03 | Select a step | Double-click it | Selects all of its source |
 | PD-04 | Fold | The chevron on the right | Only the path stays; the chevron brings the tool back. The keyboard stays with the text through clicks in the dock |
 | PD-05 | Completions | Page side, type `#` | The list in the dock, as tall as its entries, in every layout; Enter, Tab, arrows and Esc as in the source |

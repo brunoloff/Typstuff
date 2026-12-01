@@ -305,8 +305,8 @@ ApplicationWindow {
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Left"; enabled: Workspace.isOpen; onActivated: historyPopup.step(-1) }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Right"; enabled: Workspace.isOpen; onActivated: historyPopup.step(1) }
     // The dock along the pages: the step out or in from the one shown.
-    Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Up"; enabled: Workspace.isOpen && window.cursorSide === "page"; onActivated: preview.pageDock.step(-1) }
-    Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Down"; enabled: Workspace.isOpen && window.cursorSide === "page"; onActivated: preview.pageDock.step(1) }
+    Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Shift+Up"; enabled: Workspace.isOpen && window.cursorSide === "page"; onActivated: preview.pageDock.step(-1) }
+    Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Shift+Down"; enabled: Workspace.isOpen && window.cursorSide === "page"; onActivated: preview.pageDock.step(1) }
     PlaceHistory {
         id: places
         objectName: "placeHistory"
@@ -501,6 +501,7 @@ ApplicationWindow {
         id: palette
         onFileChosen: (path, position) => window.openFile(path, position)
         onCommand: action => window.menuAction(action)
+        onSearchWanted: text => window.find(text)
     }
     CloneDialog { id: cloneDialog }
     JoinDialog { id: joinDialog }

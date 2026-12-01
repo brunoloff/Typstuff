@@ -162,6 +162,15 @@ AppCase {
         settle()
         verify(text().indexOf("@lamport for more") >= 0, JSON.stringify(text().slice(at("See"), at("See") + 40)))
     }
+    // The entry stays found while the document compiles again (typing elsewhere): the card does
+    // not say "No entry" in between.
+    function test_citation_card_keeps_the_entry_through_compiles() {
+        place(at("@knuth", 2))
+        compare(cards.kind, "cite")
+        verify(cards.cardContent.entry !== null)
+        Workspace.compiled() // as after any edit
+        verify(cards.cardContent.entry !== null, "still found after a compile")
+    }
     // WG-06: renaming a label updates every reference.
     function test_label_chip_renames_everywhere() {
         place(at("Intro", 2))

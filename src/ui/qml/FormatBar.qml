@@ -8,12 +8,14 @@ import PeerType
 // buttons work). It edits the source, whichever side is active.
 Rectangle {
     id: bar
+    objectName: "formatBar"
     required property var editor // EditorPane
     signal figureRequested()
 
     readonly property var s: editor.styles
     readonly property string mode: s.mode !== undefined ? s.mode : "markup"
-    readonly property bool markup: mode === "markup"
+    // Formatting is for Typst files; a .bib or other text file has none.
+    readonly property bool markup: mode === "markup" && editor.path.endsWith(".typ")
     readonly property string paragraphStyle: s.heading > 0 ? "Heading " + s.heading
                                            : s.list === 1 ? "Bullet list"
                                            : s.list === 2 ? "Numbered list"

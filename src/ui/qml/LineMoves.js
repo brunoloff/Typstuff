@@ -1,0 +1,77 @@
+.pragma library
+
+// Alt+Up and Alt+Down: lines moved past their neighbours, as text, apart from the editor.
+// A whole paragraph (blank lines, or the text's ends, on both sides) moving across a blank line
+// trades places with the whole paragraph beyond it, the blank lines staying between the two:
+// paragraphs never merge. Part of a paragraph moves a line at a time. On the pages the block is
+// the cursor's whole paragraph (or list item).
+
+function blank(line) { return line.trim() === "" }
+function item(line) { return /^\s*([-+]|\d+\.)\s/.test(line) }
+
+// The lines [i, j] the selection (from, to) covers, as indexes into lines.
+function covered(lines, from, to) {
+    let i = -1, j = -1
+    for (let k = 0, at = 0; k < lines.length; at += lines[k].length + 1, ++k) {
+        const end = at + lines[k].length
+        if (i < 0 && from <= end) i = k
+        if (to <= end) { j = k; break }
+    }
+    return [i, j < 0 ? lines.length - 1 : j]
+}
+
+// On the pages: the paragraph around line i (a run of lines that are not blank), unless it is a
+// list item, which moves alone.
+function paragraphOf(lines, i) {
+    if (blank(lines[i]) || item(lines[i]))
+        return [i, i]
+    let a = i, b = i
+    while (a > 0 && !blank(lines[a - 1]) && !item(lines[a - 1])) --a
+    while (b < lines.length - 1 && !blank(lines[b + 1]) && !item(lines[b + 1])) ++b
+    return [a, b]
+}
+
+// The lines the block [i, j] trades places with, going direction (-1 up, 1 down): the next line;
+// or, past blank lines, the paragraph there, with those blank lines as the gap. Null at an end.
+function neighbour(lines, i, j, direction) {
+    const near = direction > 0 ? j + 1 : i - 1
+    if (near < 0 || near >= lines.length)
+        return null
+    const inside = k => k >= 0 && k < lines.length
+    let text = false
+    for (let k = i; k <= j; ++k) text = text || !blank(lines[k])
+    const whole = (i === 0 || blank(lines[i - 1])) && (j === lines.length - 1 || blank(lines[j + 1]))
+    if (!text || !whole || !blank(lines[near]))
+        return { gap: [], other: [near, near] }
+    let g = near
+    while (inside(g) && blank(lines[g])) g += direction
+    if (!inside(g))
+        return { gap: [], other: [near, near] }
+    let far = g
+    while (inside(far + direction) && !blank(lines[far + direction])) far += direction
+    const gap = direction > 0 ? [near, g - 1] : [g + 1, near]
+    return { gap: gap, other: direction > 0 ? [g, far] : [far, g] }
+}
+
+// The edit moving the selection's lines (from, to: the selection) one step: { from, to, text }
+// to replace and shift, how far the selection moves; null when nothing can move.
+function move(text, from, to, direction, paragraph) {
+    const lines = text.split("\n")
+    if (to > from && text[to - 1] === "\n")
+        --to // a selection to a line's start leaves that line
+    let [i, j] = covered(lines, from, to)
+    if (paragraph && i === j)
+        [i, j] = paragraphOf(lines, i)
+    const n = neighbour(lines, i, j, direction)
+    if (!n)
+        return null
+    const part = r => r.length === 0 ? [] : lines.slice(r[0], r[1] + 1)
+    const block = lines.slice(i, j + 1)
+    const passed = direction > 0 ? part(n.other).concat(part(n.gap)) : part(n.gap).concat(part(n.other))
+    const first = Math.min(i, n.other[0]), last = Math.max(j, n.other[1])
+    const start = lines.slice(0, first).reduce((s, l) => s + l.length + 1, 0)
+    const old = lines.slice(first, last + 1).join("\n")
+    const moved = direction > 0 ? part(n.other).concat(part(n.gap), block) : block.concat(part(n.gap), part(n.other))
+    const shift = passed.reduce((s, l) => s + l.length + 1, 0)
+    return { from: start, to: start + old.length, text: moved.join("\n"), shift: direction * shift }
+}

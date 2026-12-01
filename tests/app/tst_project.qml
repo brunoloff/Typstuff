@@ -186,6 +186,14 @@ AppCase {
         win.sidePanelItem.fileChosen("chapter/one.typ", undefined)
         tryCompare(editor, "path", "chapter/one.typ")
     }
+    // The formatting buttons are for Typst files: greyed in a .bib file.
+    function test_no_formatting_in_a_bib_file() {
+        const bar = findChild(win, "formatBar")
+        verify(bar.markup, "a Typst file")
+        openFile("refs.bib")
+        tryCompare(editor, "path", "refs.bib")
+        tryVerify(() => !bar.markup, 2000, "greyed in refs.bib")
+    }
     // PR-27: the Files panel's refresh button lists files another program added (an exported
     // PDF, a picture); they do not show before.
     function test_refresh_shows_files_added_outside() {

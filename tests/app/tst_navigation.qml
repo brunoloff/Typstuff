@@ -106,6 +106,20 @@ AppCase {
         verify(!palette.visible)
         cursorIs(item.position, "chosen heading")
     }
+    // Text that names no command, heading or file: the palette offers to search for it.
+    function test_palette_searches_for_other_text() {
+        press(Qt.Key_K, Qt.ControlModifier)
+        const palette = win.paletteItem
+        tryVerify(() => palette.visible, 2000)
+        typeRaw("tensor words")
+        palette.refresh()
+        compare(palette.results.length, 1, JSON.stringify(palette.results))
+        compare(palette.results[0].search, "tensor words")
+        keyClick(Qt.Key_Return)
+        tryCompare(win, "panel", "search", 2000)
+        tryVerify(() => win.sidePanelItem.searchPanelItem.hits.length > 0, 3000, "searched")
+        focusMain()
+    }
     function test_palette_files_and_commands() {
         press(Qt.Key_K, Qt.ControlModifier)
         const palette = win.paletteItem
