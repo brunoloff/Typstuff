@@ -87,7 +87,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ID | Tests |
 |---|---|
 | ED-01 | `tst_source_editor` test_typing_compiles |
-| ED-02 | `tst_source_editor` test_line_and_column; manual: the gutter highlights the current line |
+| ED-02 | `tst_source_editor` test_line_and_column, test_line_and_column_in_a_new_file; manual: the gutter highlights the current line |
 | ED-03 | `tst_source_editor` test_wrap_long_lines |
 | ED-04, ED-05 | `tst_source_editor` test_undo_redo_cut_copy_paste, `tst_page_editing` test_undo_and_redo |
 | ED-06 | `tst_source_editor` test_right_click_menu |
@@ -110,7 +110,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 |---|---|
 | SY-01, SY-02 | `highlight_positions.rs`, `typst_highlighter_test` |
 | SY-03 | `typst_highlighter_test` ReplacingAllTheTextColoursTheNewText, SaysWhenItHasColouredAParse, TheTextItemCanBeToldToDrawItsColours; manual: a file opened in a project with many files shows its colours without typing |
-| SY-04, SY-05 | `tst_formatting` test_completion_on_hash, test_completion_matching, test_completion_narrows_and_closes |
+| SY-04, SY-05 | `tst_formatting` test_completion_on_hash, test_completion_matching, test_completion_narrows_and_closes, test_undo_after_a_completion |
 | SY-07 | `tst_param_card`, `inspect.rs` documentation_comes_as_plain_text |
 | SY-06 | `tst_formatting` test_reference_offers_labels |
 

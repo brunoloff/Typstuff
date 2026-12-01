@@ -559,7 +559,9 @@ Rectangle {
 
         StatusStrip {
             Layout.fillWidth: true
-            position: binding.lineColumn(area.cursorPosition)
+            // The length read too: another file's text in (a new file's, say) updates it even
+            // when the cursor's number stays the same.
+            position: binding.lineColumn(Math.min(area.cursorPosition, area.length))
             pagesActive: pane.side === "page"
             onProblemsRequested: problems.open()
         }

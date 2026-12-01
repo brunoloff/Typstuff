@@ -171,6 +171,28 @@ AppCase {
         verify(text().indexOf("Plain words @ here") >= 0, JSON.stringify(text().slice(0, 40)))
         press(Qt.Key_Escape)
     }
+    // An accepted completion is a step of its own to undo: what is typed after it goes first.
+    function test_undo_after_a_completion_data() { return [{ tag: "source", side: "source" }, { tag: "pages", side: "page" }] }
+    function test_undo_after_a_completion(data) {
+        place(after("Second line."))
+        if (data.side === "page")
+            toPage()
+        editor.insertReference()
+        tryVerify(() => editor.completionPopup.visible, 5000, "completions open")
+        press(Qt.Key_Return)
+        settle()
+        verify(text().indexOf("Second line. @h") >= 0 || text().indexOf("Second line.@h") >= 0, JSON.stringify(text().slice(20, 50)))
+        typeRaw(".")
+        settle()
+        const done = text()
+        verify(done.indexOf("@h.") >= 0, JSON.stringify(done.slice(20, 50)))
+        press(Qt.Key_Z, Qt.ControlModifier)
+        settle()
+        verify(text().indexOf("@h\n") >= 0, "only the full stop goes: " + JSON.stringify(text().slice(30, 60)))
+        press(Qt.Key_Z, Qt.ControlModifier)
+        settle()
+        verify(text().indexOf("@h") < 0, "then the completion: " + JSON.stringify(text().slice(20, 50)))
+    }
     // SY-04, SY-05
     function test_completion_on_hash() {
         place(after("Second line."))

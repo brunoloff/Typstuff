@@ -169,7 +169,11 @@ int TypstEditor::applyCompletion(int from, int to, const QString &snippet) {
     QTextCursor cursor(text);
     cursor.setPosition(from);
     cursor.setPosition(to, QTextCursor::KeepAnchor);
+    // A step of its own to undo, apart from the typing before and after it: Qt merges an edit
+    // into the one before only while the document is marked modified (a mark nothing else uses).
+    text->setModified(false);
     cursor.insertText(expanded); // typed() sends it to the project
+    text->setModified(false);
     return from + static_cast<int>(cursorOffset);
 }
 

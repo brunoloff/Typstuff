@@ -141,3 +141,34 @@ fn every_place_knows_the_equation_around_it() {
     assert!(equation_at(&source, at(MATH, "Done")).is_none());
     assert!(equation_at(&source, MATH.len()).is_none());
 }
+
+/// Just outside an inline equation ending in a subscript, the caret is as tall as the text next
+/// to it, not as the subscript; a display equation's edge keeps the math's own caret.
+#[test]
+fn outside_inline_math_the_caret_is_as_tall_as_the_text() {
+    let text = "Some $x_1$ more and $a_n$\n\n$ y_2 $\n";
+    let doc = compile_main(text);
+    let words = doc.one("main.typ", at(text, "more") + 1);
+    for edge in [at(text, "$x_1$"), at(text, " more"), at(text, "$a_n$") + 5] {
+        let caret = doc.one("main.typ", edge);
+        assert!(
+            caret.height >= words.height - 0.01,
+            "@{edge}: {caret:?} vs {words:?}"
+        );
+        assert!(
+            caret.top <= words.top + 0.01,
+            "@{edge}: {caret:?} vs {words:?}"
+        );
+    }
+    let display = at(text, "$ y_2 $") + "$ y_2 $".len();
+    let inside = doc.one("main.typ", display - 2);
+    let edge = doc.one("main.typ", display);
+    assert!(
+        edge.height < words.height,
+        "the subscript's own caret: {edge:?} vs {words:?}"
+    );
+    assert!(
+        (edge.x - inside.x).abs() < 0.01 && (edge.top - inside.top).abs() < 0.01,
+        "{edge:?} {inside:?}"
+    );
+}

@@ -48,6 +48,17 @@ AppCase {
         editor.replaceRange(after("Second para"), after("Second parax\nyz"), "")
         settle()
     }
+    // A new file's place shows at once, not the last file's.
+    function test_line_and_column_in_a_new_file() {
+        const place0 = findChild(editor, "cursorPlace")
+        place(at("Still first"))
+        compare(place0.text, "Ln 4, Col 1")
+        verify(Workspace.newFile("fresh.typ"), Workspace.message)
+        openFile("fresh.typ")
+        tryCompare(place0, "text", "Ln 1, Col 1", 2000, "the new file's")
+        openFile("main.typ")
+        verify(Workspace.removeFile("fresh.typ"))
+    }
     function test_error_count_shows() {
         place(after("Second para."))
         type(" #nosuchthing")

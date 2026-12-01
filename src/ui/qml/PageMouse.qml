@@ -21,8 +21,11 @@ MouseArea {
     signal unitClicked(string path, int position, string unit)
     // Ctrl+wheel: zoom by this many steps (in or out).
     signal zoomed(real steps)
-    // One page at a time: the wheel steps a page (a notch, or a touchpad's swipe of 100 px).
+    // One page at a time: the wheel steps a page (a notch, or a touchpad's swipe of 100 px),
+    // once it has scrolled through a page taller than the view (scrollInPage(dy), false at its
+    // end or when it fits).
     property bool single: false
+    property var scrollInPage: dy => false
     signal pageStep(int direction)
     property real wheelRest: 0
     // Any press on the pages, and the right button's (with the source position under it).
@@ -53,6 +56,10 @@ MouseArea {
         const dx = wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x / 120 * 120
         if (dx !== 0 && list.contentWidth > list.width)
             list.contentX = Math.max(list.originX, Math.min(list.contentX - dx, list.originX + list.contentWidth - list.width))
+        if (single && scrollInPage(-dy)) {
+            wheelRest = 0
+            return
+        }
         if (single) {
             // In notches (a touchpad's 100 px is one): notches that come as one event (a quick
             // turn of the wheel) are each a page.

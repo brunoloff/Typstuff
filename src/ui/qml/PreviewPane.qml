@@ -30,18 +30,28 @@ Rectangle {
     // One page at a time (View → Single page, for slides): each fitted to the view, centred,
     // the wheel and PgUp/PgDn stepping a page, the cursor moving to another page showing it.
     readonly property bool single: Workspace.settings.singlePage
-    readonly property real fitHeight: Math.max(100, pages.height - 32)
+    readonly property real fitHeight: Math.max(100, singleView.height - 32)
+    readonly property SinglePageView singleView: SinglePageView {
+        list: pages
+        height: pages.height + pageDock.height - pageDock.steadyHeight
+    }
     property int shownPage: 0
-    function showPage(index) {
+    // A page zoomed taller than the view shows from its top, or its bottom (fromEnd, going back
+    // to it), or around a caret on it.
+    property bool shownFromEnd: false
+    property var shownCaret: null
+    function showPage(index, fromEnd, caret) {
         if (pages.count === 0)
             return
         shownPage = Math.max(0, Math.min(index, pages.count - 1))
+        shownFromEnd = fromEnd === true
+        shownCaret = caret ?? null
         pages.forceLayout()
         pages.positionViewAtIndex(shownPage, ListView.Center)
         Qt.callLater(centreShownPage)
     }
     // Pages far off are placed by estimate until they are made (as when the view changes): once
-    // they are, the page shown is put in the middle again, not left on a gap between pages.
+    // they are, the page shown is put in place again, not left on a gap between pages.
     function centreShownPage() {
         if (!single)
             return
@@ -50,9 +60,8 @@ Rectangle {
             pages.positionViewAtIndex(shownPage, ListView.Center)
             return
         }
-        const wanted = item.y + item.height / 2 - pages.height / 2
-        if (Math.abs(pages.contentY - wanted) > 1)
-            pages.contentY = wanted
+        const c = shownCaret && shownCaret.page === shownPage ? shownCaret : null
+        singleView.place(item, shownFromEnd, c ? c.top * item.pageScale : undefined) // qmllint disable missing-property
     }
     // PgDn / PgUp one page at a time: a page on, or back, with the cursor on its first text (the
     // wheel and the arrows under the pages only show another page; typing shows the cursor's).
@@ -80,6 +89,9 @@ Rectangle {
             pages.positionViewAtIndex(shownPage, ListView.Beginning)
     })
     onZoomChanged: if (single) Qt.callLater(() => showPage(shownPage))
+    // The view resized (not the dock growing, which singleView.height leaves alone): the page
+    // fitted again, or a taller one kept in its range.
+    onFitHeightChanged: if (single) Qt.callLater(() => showPage(shownPage, shownFromEnd))
     readonly property var myCarets: Workspace.carets.carets.filter(c => c.mine)
 
     required property var editor // EditorPane, for the source lens
@@ -126,8 +138,8 @@ Rectangle {
     }
     // Whether a caret is in view, at least margin pixels from the edges.
     function inView(caret, margin) {
-        if (single)
-            return caret.page === shownPage
+        if (single && caret.page !== shownPage)
+            return false
         const item = pages.itemAtIndex(caret.page)
         if (!item)
             return false
@@ -139,8 +151,11 @@ Rectangle {
     // went past ("edge", as the cursor moves along the pages).
     function scrollTo(caret, how) {
         if (single) {
-            if (caret.page !== shownPage || how === "third")
-                showPage(caret.page)
+            const shown = pages.itemAtIndex(shownPage)
+            if (caret.page !== shownPage || how === "third" || !shown)
+                showPage(caret.page, false, caret)
+            else
+                singleView.reveal(shown, caret.top * shown.pageScale, (caret.top + caret.height) * shown.pageScale) // qmllint disable missing-property
             return
         }
         let item = pages.itemAtIndex(caret.page)
@@ -181,8 +196,8 @@ Rectangle {
             return
         const step = pages.height * 0.85
         const y = item.y + (c.top + c.height / 2) * item.pageScale + direction * step // qmllint disable missing-property
-        const x = item.x + item.sheetItem.x + c.x * item.pageScale // qmllint disable missing-property
-        const index = pages.indexAt(x, y)
+        // A screen on can end between two pages: then the page beyond the gap.
+        const index = pages.pageAt(y, direction * (pages.spacing + 1))
         const target = index >= 0 ? pages.itemAtIndex(index) : null
         const lowest = pages.originY - pages.topMargin
         const highest = pages.originY + pages.contentHeight + pages.bottomMargin - pages.height
@@ -190,11 +205,12 @@ Rectangle {
         if (!target)
             return
         const s = target.pageScale // qmllint disable missing-property
+        const at = Math.max(0, Math.min(y - target.y, target.height)) / s // in the gap: the page's edge
         // A screen on can land on the same text shown again (a table's repeated header): then
         // the line after it, so that the cursor always moves.
-        let found = Workspace.carets.positionAt(index, c.x, (y - target.y) / s)
+        let found = Workspace.carets.positionAt(index, c.x, at)
         for (let line = 1; line <= 6 && found.path === editor.path && found.position === editor.cursorPosition; ++line)
-            found = Workspace.carets.positionAt(index, c.x, (y - target.y) / s + direction * line * c.height * 1.2)
+            found = Workspace.carets.positionAt(index, c.x, at + direction * line * c.height * 1.2)
         if (found.path === editor.path)
             editor.moveCursor(found.position, select)
     }
@@ -297,10 +313,11 @@ Rectangle {
         id: pages
         anchors.fill: parent
         anchors.topMargin: pastBanner.height
-        anchors.bottomMargin: preview.single ? pageDock.steadyHeight : pageDock.height
+        anchors.bottomMargin: pageDock.height
         clip: true
-        // One page at a time: the others a screen away, out of sight.
-        spacing: preview.single ? height : 16
+        // One page at a time: the others a screen away, out of sight (the dock's height left
+        // out, or the pages after the first would move as it grows).
+        spacing: preview.single ? height + pageDock.height : 16
         interactive: !preview.single
         // One page at a time: room to centre the first and the last as the others (the list
         // cannot go past its ends), so that every page shows in the same place.
@@ -333,11 +350,7 @@ Rectangle {
             Workspace.showingPages(first < 0 ? 0 : first, last < 0 ? count - 1 : last)
         }
         onContentYChanged: reportShown()
-        onHeightChanged: {
-            reportShown()
-            if (preview.single)
-                Qt.callLater(() => preview.showPage(preview.shownPage))
-        }
+        onHeightChanged: reportShown()
         onCountChanged: reportShown()
 
         delegate: Item {
@@ -513,7 +526,12 @@ Rectangle {
         }
         onZoomed: steps => preview.zoomBy(steps)
         single: preview.single
-        onPageStep: direction => preview.showPage(preview.shownPage + direction) // looking: the cursor stays
+        // Looking: the cursor stays. Back a page, its end shows (it may be taller than the view).
+        onPageStep: direction => preview.showPage(preview.shownPage + direction, direction < 0)
+        scrollInPage: dy => {
+            const item = pages.itemAtIndex(preview.shownPage)
+            return item !== null && preview.singleView.scroll(item, dy)
+        }
         onUnitClicked: (path, position, unit) => {
             preview.selectUnitInSource(path, position, unit)
             preview.sideRequested("page")

@@ -15,7 +15,7 @@ use crate::equation::equation_at;
 use crate::footnote_caret::footnote_carets;
 use crate::glyphs::Indexes;
 use crate::line_caret;
-use crate::math_caret::math_carets;
+use crate::math_caret::{level_with_text, math_carets};
 use crate::pending_caret as pending;
 
 /// A caret on a page, in points from the page's top left corner.
@@ -79,8 +79,17 @@ pub(crate) fn carets_here(
             (found.range.end == cursor).then_some(found)
         });
     if let Some(equation) = equation {
-        let found = math_carets(document, source, equation.range, cursor, cache);
+        let (start, outside) = (equation.range.start, !equation.range.contains(&cursor));
+        let mut found = math_carets(document, source, equation.range, cursor, cache);
         if !found.is_empty() {
+            if outside || cursor == start {
+                // The text after it, else (at a paragraph's end) before it.
+                let mut text = leaf_carets(document, source, cursor, cache);
+                if text.is_empty() {
+                    text = leaf_carets(document, source, start, cache);
+                }
+                level_with_text(&mut found, &text);
+            }
             return found;
         }
     }
@@ -94,11 +103,7 @@ pub(crate) fn carets_here(
         .into_iter()
         .filter_map(|side| root.leaf_at(cursor, side))
         .collect();
-    let here: Vec<Target> = leaves
-        .iter()
-        .map(|leaf| Target::new(leaf, cursor))
-        .collect();
-    let found = best(find(document, &here, cache), Order::RankFirst);
+    let found = leaf_carets(document, source, cursor, cache);
     if !found.is_empty() {
         return found;
     }
@@ -117,6 +122,22 @@ pub(crate) fn carets_here(
         caret.exact = false;
     }
     found
+}
+
+/// The carets of the leaves right at the cursor.
+pub(crate) fn leaf_carets(
+    document: &PagedDocument,
+    source: &Source,
+    cursor: usize,
+    cache: Option<&Indexes>,
+) -> Vec<Caret> {
+    let root = LinkedNode::new(source.root());
+    let here: Vec<Target> = [Side::After, Side::Before]
+        .into_iter()
+        .filter_map(|side| root.leaf_at(cursor, side))
+        .map(|leaf| Target::new(&leaf, cursor))
+        .collect();
+    best(find(document, &here, cache), Order::RankFirst)
 }
 
 /// A syntax node whose glyphs are looked for, and the cursor's place in it.

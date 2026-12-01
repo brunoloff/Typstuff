@@ -26,6 +26,21 @@ struct Edge {
 const OPENING: &str = "([{\"_^";
 const CLOSING: &str = ")]}\"";
 
+/// Just outside an inline equation the caret stands at the math's edge, where its last glyph
+/// may be small (a subscript): it reaches over the text next to it on the line (`text`) too.
+pub fn level_with_text(found: &mut [Caret], text: &[Caret]) {
+    for caret in found.iter_mut() {
+        let (top, bottom) = (caret.top, caret.top + caret.height);
+        let beside = text
+            .iter()
+            .find(|t| t.page == caret.page && t.top < bottom && top < t.top + t.height);
+        if let Some(t) = beside {
+            caret.top = top.min(t.top);
+            caret.height = bottom.max(t.top + t.height) - caret.top;
+        }
+    }
+}
+
 /// The carets for byte `cursor` inside the equation `range`; empty when it shows nowhere.
 pub fn math_carets(
     document: &PagedDocument,

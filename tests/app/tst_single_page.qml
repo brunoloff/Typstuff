@@ -81,4 +81,57 @@ AppCase {
         settle(300)
         fuzzyCompare(where(), first, 1.5)
     }
+    // Zoomed in past the view: a page shows from its top, the wheel scrolls through it and only
+    // then turns it; back a page, its end shows.
+    function test_a_page_taller_than_the_view_scrolls() {
+        const list = preview.pageList
+        const view = preview.singleView
+        const wheel = dy => { mouseWheel(list, list.width / 2, list.height / 2, 0, dy); settle(50) }
+        preview.zoom = 4
+        try {
+            tryVerify(() => shownItem() && shownItem().height > list.height + 200, 3000, "taller than the view")
+            settle(300)
+            fuzzyCompare(shownItem().y - list.contentY, view.margin, 1.5, "its top shows")
+            const top = list.contentY
+            wheel(-120)
+            compare(preview.shownPage, 0, "the wheel scrolls within the page")
+            fuzzyCompare(list.contentY, top + 120, 1.5)
+            for (let i = 0; i < 30 && preview.shownPage === 0; ++i)
+                wheel(-120)
+            compare(preview.shownPage, 1, "at its end, the next page")
+            tryVerify(() => Math.abs(shownItem().y - list.contentY - view.margin) < 1.5, 2000, "from its top")
+            wheel(120)
+            compare(preview.shownPage, 0, "back at the top: the page before")
+            tryVerify(() => Math.abs(shownItem().y + shownItem().height + view.margin - list.contentY - list.height) < 1.5,
+                      2000, "its end shows")
+        } finally {
+            preview.zoom = 1
+        }
+        tryVerify(() => shownItem().height <= view.height, 3000)
+        wheel(-120)
+        tryCompare(preview, "shownPage", 1, 2000, "fitting the view again, a notch is a page")
+        preview.showPage(0)
+    }
+    // The cursor going down a tall page keeps in view; on a page that fits, nothing moves.
+    function test_the_cursor_on_a_tall_page_stays_in_view() {
+        const list = preview.pageList
+        const low = { page: 0, x: 10, top: shownItem().heightPt - 30, height: 12 } // qmllint disable missing-property
+        const y = list.contentY
+        preview.scrollTo(low, "edge")
+        compare(list.contentY, y, "it fits: the page stays")
+        preview.zoom = 4
+        try {
+            tryVerify(() => shownItem() && shownItem().height > list.height + 150, 3000, "taller than the view")
+            settle(300)
+            verify(!preview.inView(low, 8), "near the bottom: out of view")
+            preview.scrollTo(low, "edge")
+            verify(preview.inView(low, 8), "brought into view")
+            const high = { page: 0, x: 10, top: 5, height: 12 }
+            preview.scrollTo(high, "edge")
+            verify(preview.inView(high, 8), "back up: in view")
+            verify(!preview.inView(low, 8), "the low place out of view again")
+        } finally {
+            preview.zoom = 1
+        }
+    }
 }

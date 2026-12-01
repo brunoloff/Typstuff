@@ -196,6 +196,23 @@ AppCase {
         verify(editor.hasSelection, "Shift+PgDown selects")
         compare(editor.selectionStart, at("Head A"))
     }
+    // A screen down that ends in the gap between two pages: the cursor goes to the next page.
+    function test_page_down_into_the_gap_between_pages() {
+        const list = preview.pageList
+        const first = list.itemAtIndex(0)
+        const gap = first.y + first.height + list.spacing / 2 - list.height * 0.85
+        let from = -1
+        for (let p = 0; p < text().length && from < 0; ++p) {
+            const c = caretOf(p)
+            if (c.page === 0 && c.exact && Math.abs(first.y + (c.top + c.height / 2) * first.pageScale - gap) < 3)
+                from = p
+        }
+        verify(from >= 0, "a place a screen above the gap")
+        place(from)
+        press(Qt.Key_PageDown, Qt.ShiftModifier)
+        verify(editor.hasSelection, "the cursor moved, selecting")
+        compare(myCaret().page, 1, "onto the next page")
+    }
     // CU-09: the pages follow the cursor moving down past the view's edge.
     function test_pages_follow_the_cursor() {
         place(at("Head A"))

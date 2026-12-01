@@ -98,13 +98,25 @@ AppCase {
         tryVerify(() => text().indexOf("[Tx1]") >= 0, 3000, "typed into the cell: " + JSON.stringify(text()))
         compare(cursor(), before + 1)
     }
-    function test_8_one_page_at_a_time_the_page_stays_put() {
+    // On the first page and on one after it (the room between pages stays the same too).
+    function test_8_one_page_at_a_time_the_page_stays_put_data() {
+        return [{ tag: "first page", before: "" }, { tag: "second page", before: "#pagebreak()\n\n" }]
+    }
+    function test_8_one_page_at_a_time_the_page_stays_put(data) {
+        setText(doc.replace("Plain words here.\n\n", "Plain words here.\n\n" + data.before), 0)
         Workspace.settings.singlePage = true
         try {
+            place(at("T1", 1))
+            const page = caretOf(cursor()).page
             place(at("Plain words", 2))
+            tryCompare(preview, "shownPage", 0, 3000)
+            if (page > 0) {
+                place(at("More plain", 2))
+                tryCompare(preview, "shownPage", page, 3000)
+            }
             settle(200)
             const sheet = () => {
-                const item = preview.pageList.itemAtIndex(0)
+                const item = preview.pageList.itemAtIndex(page)
                 const p = item.mapToItem(preview, 0, 0)
                 return Math.round(p.y) + "," + Math.round(item.height)
             }
