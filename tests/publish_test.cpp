@@ -105,3 +105,14 @@ TEST_F(GitFixture, FastForwardFollowsAnotherDevicesPush) {
     EXPECT_TRUE(project::fastForward(targetFor(other, base), tip));
     EXPECT_EQ(git::Repository(other).resolve(QStringLiteral("refs/heads/main")), tip);
 }
+
+TEST(DefaultMessage, NamesTheSectionsOfAnEdit) {
+    const auto texts = [](const QString &main) { return doc::Texts{{QStringLiteral("main.typ"), main}}; };
+    const QString base = QStringLiteral("= Intro\nA.\n= Results\nB.\n= End\nC.\n");
+    EXPECT_EQ(project::defaultMessage(texts(base), texts(QString(base).replace("B.", "B!"))),
+              QStringLiteral("Edit main.typ: Results"));
+    EXPECT_EQ(project::defaultMessage(texts(base), texts(QString(base).replace("A.\n= Results\nB.", "A2\n= Results\nB2"))),
+              QStringLiteral("Edit main.typ: Intro, Results"));
+    EXPECT_EQ(project::defaultMessage(texts(QStringLiteral("no headings")), texts(QStringLiteral("no headings!"))),
+              QStringLiteral("Edit main.typ"));
+}

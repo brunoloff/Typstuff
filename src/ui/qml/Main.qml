@@ -334,7 +334,9 @@ ApplicationWindow {
         }
         FormatBar {
             Layout.fillWidth: true
-            visible: Workspace.isOpen && window.panel !== "history" && window.currentFile !== ""
+            // Kept (greyed) while History shows, so that nothing below it moves under the mouse.
+            visible: Workspace.isOpen && window.currentFile !== ""
+            enabled: window.panel !== "history"
             editor: editor
             onFigureRequested: imageDialog.open()
         }

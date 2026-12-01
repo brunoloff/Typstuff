@@ -48,6 +48,10 @@ Item {
     readonly property var aheadDiagnostics: aheadHere
         ? Workspace.diagnostics.filter(d => d.path === ahead.path && d.start >= ahead.start && d.start <= ahead.end) : []
     property var hovered: null   // the diagnostics under the mouse, with where: {list, x, y}
+    // What was under the mouse is gone or changed (fixed, recompiled): its card goes too; a mark
+    // made again under a still mouse does not say so itself.
+    onMarksChanged: hovered = null
+    onAheadDiagnosticsChanged: hovered = null
     // What the card shows: the error the text cursor is in (on the page side), else the hovered.
     readonly property var card: {
         if (completionsOpen)

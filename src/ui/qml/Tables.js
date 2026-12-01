@@ -95,6 +95,28 @@ function place(model) {
     model.rows = Math.max(r + (c > 0 ? 1 : 0), ...model.entries.filter(e => e.kind === "cell").map(e => e.row + e.rowspan))
 }
 
+// The leading spaces of the line a position is on (textOf(from, to) reads the text).
+function indentAt(textOf, position) {
+    const before = textOf(Math.max(0, position - 400), position)
+    return /^\s*/.exec(before.slice(before.lastIndexOf("\n") + 1))[0]
+}
+
+// What a cell's text is, to put the cursor in or select: inside its content block's brackets
+// ([text], or table.cell(...)[text]), else all of it ($x$, a number). {start, end}.
+function bodyRange(cell, textOf) {
+    const text = textOf(cell.start, cell.end)
+    if (!text.endsWith("]"))
+        return { start: cell.start, end: cell.end }
+    let depth = 0
+    for (let i = text.length - 1; i >= 0; --i) {
+        if (text[i] === "]" && text[i - 1] !== "\\")
+            ++depth
+        else if (text[i] === "[" && text[i - 1] !== "\\" && --depth === 0)
+            return { start: cell.start + i + 1, end: cell.end - 1 }
+    }
+    return { start: cell.start, end: cell.end }
+}
+
 // The cell a position is in, or null.
 function cellAt(model, position) {
     return model.entries.find(e => e.kind === "cell" && e.start <= position && position <= e.end) || null
@@ -116,11 +138,15 @@ function insertAt(model, r, c, cell) {
     all.splice(index + 1, 0, cell)
 }
 
+// A row of empty cells above or below the cell's; model.focus is the new row's first cell
+// (written out, the cursor goes there).
 function insertRow(model, cell, below) {
     const at = below ? cell.row + cell.rowspan - 1 : cell.row - 1
     const header = cells(model).some(e => e.header && e.row === at + 1) && !below
-    for (let c = model.widths.length - 1; c >= 0; --c)
-        insertAt(model, at, model.widths.length, emptyCell(header))
+    for (let c = model.widths.length - 1; c >= 0; --c) {
+        model.focus = emptyCell(header)
+        insertAt(model, at, model.widths.length, model.focus) // each before the one made before
+    }
     return model
 }
 

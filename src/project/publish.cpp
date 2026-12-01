@@ -2,10 +2,12 @@
 
 #include "project/folder_files.hpp"
 #include "project/submodules.hpp"
+#include "text/outline.hpp"
 
 #include <QDateTime>
 #include <QStringList>
 
+#include <algorithm>
 #include <set>
 
 namespace peertype::project {
@@ -52,13 +54,41 @@ QString authorKey(const QString &name, const QString &email) {
     return QStringLiteral("%1 <%2>").arg(name, email);
 }
 
+namespace {
+
+// The headings of the sections an edit of a file falls in, as it reads after it: "Intro,
+// Results", at most two named ("Intro, Results, …"); "" when the file has no headings there.
+QString sectionsTouched(const doc::FileChange &change, const QString &text) {
+    const std::vector<text::OutlineEntry> entries = text::outlineOf(change.path, text);
+    const int first = text::sectionAt(entries, change.path, change.position);
+    const int last = text::sectionAt(entries, change.path, change.position + change.inserted.size());
+    QStringList names;
+    for (int i = std::max(first, 0); first >= 0 && i <= last; ++i)
+        if (entries[static_cast<std::size_t>(i)].kind == text::OutlineEntry::Kind::Heading)
+            names << entries[static_cast<std::size_t>(i)].text;
+    if (names.size() > 2)
+        return names.mid(0, 2).join(QStringLiteral(", ")) + QStringLiteral(", …");
+    return names.join(QStringLiteral(", "));
+}
+
+} // namespace
+
 QString defaultMessage(const doc::Texts &before, const doc::Texts &after) {
+    const std::vector<doc::FileChange> changes = doc::differences(before, after);
     QStringList changed;
-    for (const doc::FileChange &change : doc::differences(before, after))
+    for (const doc::FileChange &change : changes)
         changed << change.path;
     if (changed.size() > 2)
         return QStringLiteral("Edit %1 files").arg(changed.size());
-    return QStringLiteral("Edit ") + changed.join(QStringLiteral(" and "));
+    QString message = QStringLiteral("Edit ") + changed.join(QStringLiteral(" and "));
+    // One file edited: where in it, so that commits can be told apart in the history.
+    if (changes.size() == 1 && changes.front().kind == doc::FileChange::Kind::Edited) {
+        const auto text = after.find(changes.front().path);
+        const QString sections = text == after.end() ? QString() : sectionsTouched(changes.front(), text->second);
+        if (!sections.isEmpty())
+            message += QStringLiteral(": ") + sections;
+    }
+    return message;
 }
 
 namespace {

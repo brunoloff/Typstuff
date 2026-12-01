@@ -236,3 +236,29 @@ TEST(UnknownNames, NothingWhenNoOtherFileDefinesIt) {
     EXPECT_EQ(unknownNameHint(texts, QStringLiteral("main.typ"), QStringLiteral("expected expression")),
               QString());
 }
+
+TEST(Outline, IncludedFilesWhereTheirIncludeIs) {
+    const std::map<QString, QString> texts{
+        {QStringLiteral("main.typ"),
+         QStringLiteral("= Intro\n#include \"ch/a.typ\"\n= Middle\n#include \"b.typ\"\n= End\n")},
+        {QStringLiteral("b.typ"), QStringLiteral("= Bee\n")},
+        {QStringLiteral("ch/a.typ"), QStringLiteral("= Ay\n#include \"/b.typ\"\n")},
+        {QStringLiteral("loose.typ"), QStringLiteral("= Loose\n#include \"loose.typ\"\n")}};
+    QStringList titles;
+    for (const OutlineEntry &e : outlineOf(texts, QStringLiteral("main.typ")))
+        titles << e.text;
+    // b.typ once (where it is first included), loose.typ (included by nothing) at the end, its
+    // include of itself not followed.
+    EXPECT_EQ(titles, QStringList({QStringLiteral("Intro"), QStringLiteral("Ay"), QStringLiteral("Bee"),
+                                   QStringLiteral("Middle"), QStringLiteral("End"), QStringLiteral("Loose")}))
+        << titles.join(QLatin1Char('|')).toStdString();
+}
+
+TEST(Outline, FigureCaptionOnALaterLine) {
+    const auto entries = outlineOf(QStringLiteral("m.typ"),
+                                   QStringLiteral("#figure(\n  table(columns: 1, [a]),\n  caption: [Small\n  table],\n)\n"
+                                                  "#figure(image(\"x.png\"))\n"));
+    ASSERT_EQ(entries.size(), 2U);
+    EXPECT_EQ(entries[0].text, QStringLiteral("Small table"));
+    EXPECT_EQ(entries[1].text, QStringLiteral("Figure")) << "not the caption of another figure";
+}

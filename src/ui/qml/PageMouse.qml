@@ -52,11 +52,13 @@ MouseArea {
         const dy = wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y / 120 * 120
         const dx = wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x / 120 * 120
         if (single) {
-            wheelRest += dy
-            if (Math.abs(wheelRest) >= 100) {
-                pageStep(wheelRest > 0 ? -1 : 1)
-                wheelRest = 0
-            }
+            // In notches (a touchpad's 100 px is one): notches that come as one event (a quick
+            // turn of the wheel) are each a page.
+            wheelRest += wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y / 100 : wheel.angleDelta.y / 120
+            const notches = Math.trunc(wheelRest)
+            wheelRest -= notches
+            for (let i = 0; i < Math.abs(notches); ++i)
+                pageStep(notches > 0 ? -1 : 1)
             return
         }
         const highestY = list.originY + list.contentHeight + list.bottomMargin - list.height

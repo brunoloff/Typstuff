@@ -23,7 +23,8 @@ struct OutlineEntry {
 // comments are skipped; this is a reading of the source, not of the compiled document.
 [[nodiscard]] std::vector<OutlineEntry> outlineOf(const QString &path, const QString &text);
 
-// The outline of several files: the main file first, then the others in path order.
+// The outline of several files as the document reads: the main file's, each included file's
+// entries where its #include is; then the files nothing includes, in path order.
 [[nodiscard]] std::vector<OutlineEntry> outlineOf(const std::map<QString, QString> &texts,
                                                   const QString &mainFile);
 

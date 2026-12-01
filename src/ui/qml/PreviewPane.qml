@@ -36,7 +36,23 @@ Rectangle {
         if (pages.count === 0)
             return
         shownPage = Math.max(0, Math.min(index, pages.count - 1))
+        pages.forceLayout()
         pages.positionViewAtIndex(shownPage, ListView.Center)
+        Qt.callLater(centreShownPage)
+    }
+    // Pages far off are placed by estimate until they are made (as when the view changes): once
+    // they are, the page shown is put in the middle again, not left on a gap between pages.
+    function centreShownPage() {
+        if (!single)
+            return
+        const item = pages.itemAtIndex(shownPage)
+        if (!item) {
+            pages.positionViewAtIndex(shownPage, ListView.Center)
+            return
+        }
+        const wanted = item.y + item.height / 2 - pages.height / 2
+        if (Math.abs(pages.contentY - wanted) > 1)
+            pages.contentY = wanted
     }
     // A page on, or back, with the cursor on its first text.
     function stepPage(direction) {
@@ -48,9 +64,20 @@ Rectangle {
         if (found.path === editor.path)
             editor.moveCursor(found.position, false)
     }
-    // Into one page at a time: the cursor's page (else the one in the middle of the view).
-    onSingleChanged: Qt.callLater(() => showPage(myCarets.length > 0 ? nearestCaret(myCarets).page
-                                                 : Math.max(0, pages.indexAt(pages.width / 2, pages.contentY + pages.height / 2))))
+    // Into one page at a time: the cursor's page (else the one in the middle of the view). Out
+    // of it: the pages around my cursor (else the page that was shown).
+    onSingleChanged: Qt.callLater(() => {
+        if (single) {
+            showPage(myCarets.length > 0 ? nearestCaret(myCarets).page
+                                         : Math.max(0, pages.indexAt(pages.width / 2, pages.contentY + pages.height / 2)))
+            return
+        }
+        pages.forceLayout()
+        if (myCarets.length > 0)
+            scrollTo(myCaret(myCarets), "third")
+        else
+            pages.positionViewAtIndex(shownPage, ListView.Beginning)
+    })
     onZoomChanged: if (single) Qt.callLater(() => showPage(shownPage))
     readonly property var myCarets: Workspace.carets.carets.filter(c => c.mine)
 

@@ -37,7 +37,8 @@ struct Target {
 
 // The key commit messages are given under for an author: "Name <email>".
 [[nodiscard]] QString authorKey(const QString &name, const QString &email);
-// "Edit main.typ", "Edit a.typ and b.typ", "Edit 4 files".
+// "Edit main.typ", "Edit a.typ and b.typ", "Edit 4 files"; one file edited, the sections the
+// edit is in: "Edit main.typ: Results".
 [[nodiscard]] QString defaultMessage(const doc::Texts &before, const doc::Texts &after);
 
 // One commit per stage on top of base, each authored by its stage's author, with the message

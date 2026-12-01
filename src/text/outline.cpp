@@ -1,8 +1,12 @@
 #include "text/outline.hpp"
 
+#include <QDir>
+#include <QFileInfo>
 #include <QRegularExpression>
 
+#include <algorithm>
 #include <optional>
+#include <set>
 #include <utility>
 
 namespace peertype::text {
@@ -47,9 +51,46 @@ std::optional<std::pair<int, QString>> headingCall(const QString &line) {
     return std::pair(level.hasMatch() ? level.captured(1).toInt() : 1, text.simplified());
 }
 
-QString figureText(const QString &line) {
-    const auto caption = captionPattern.match(line);
-    return caption.hasMatch() ? caption.captured(1).trimmed() : QStringLiteral("Figure");
+// A figure's caption, which is often lines after its #figure( (up to the next figure, or a
+// few lines on), else "Figure".
+QString figureText(const QString &text, qsizetype from) {
+    constexpr qsizetype reach = 2000;
+    const qsizetype next = text.indexOf(figurePattern, from + 1);
+    const QString span = text.mid(from, (next < 0 ? from + reach : std::min(next, from + reach)) - from);
+    const auto caption = captionPattern.match(span);
+    return caption.hasMatch() ? caption.captured(1).simplified() : QStringLiteral("Figure");
+}
+
+const QRegularExpression includePattern(QStringLiteral("^\\s*#include\\s+\"([^\"]+)\""));
+
+// The project path an #include in `from` names: relative to from's folder, or to the
+// project's root when it starts with "/".
+QString includedPath(const QString &from, const QString &target) {
+    if (target.startsWith(QLatin1Char('/')))
+        return QDir::cleanPath(target.mid(1));
+    const QString folder = QFileInfo(from).path();
+    return QDir::cleanPath(folder == QStringLiteral(".") ? target : folder + QLatin1Char('/') + target);
+}
+
+// A file's entries with each file it includes put where its #include is, as the document
+// reads; a file is listed once (an include cycle stops).
+void appendWithIncludes(const std::map<QString, QString> &texts, const QString &path,
+                        std::vector<OutlineEntry> &entries, std::set<QString> &listed) {
+    const auto file = texts.find(path);
+    if (file == texts.end() || !listed.insert(path).second)
+        return;
+    const std::vector<OutlineEntry> own = outlineOf(path, file->second);
+    auto next = own.begin();
+    qsizetype position = 0;
+    for (const QString &line : file->second.split(QLatin1Char('\n'))) {
+        if (const auto include = includePattern.match(line); include.hasMatch()) {
+            for (; next != own.end() && next->position <= position; ++next)
+                entries.push_back(*next);
+            appendWithIncludes(texts, includedPath(path, include.captured(1)), entries, listed);
+        }
+        position += line.size() + 1;
+    }
+    entries.insert(entries.end(), next, own.end());
 }
 
 } // namespace
@@ -74,9 +115,9 @@ std::vector<OutlineEntry> outlineOf(const QString &path, const QString &text) {
             else if (call)
                 entries.push_back({OutlineEntry::Kind::Heading, path, position, number, call->first,
                                    call->second});
-            else if (figurePattern.match(line).hasMatch())
-                entries.push_back(
-                    {OutlineEntry::Kind::Figure, path, position, number, 0, figureText(line)});
+            else if (const auto figure = figurePattern.match(line); figure.hasMatch())
+                entries.push_back({OutlineEntry::Kind::Figure, path, position, number, 0,
+                                   figureText(text, position + figure.capturedStart())});
             addLabels(entries, path, line, position, number);
         }
         position += line.size() + 1;
@@ -87,14 +128,11 @@ std::vector<OutlineEntry> outlineOf(const QString &path, const QString &text) {
 std::vector<OutlineEntry> outlineOf(const std::map<QString, QString> &texts,
                                     const QString &mainFile) {
     std::vector<OutlineEntry> entries;
-    if (const auto main = texts.find(mainFile); main != texts.end())
-        entries = outlineOf(main->first, main->second);
-    for (const auto &[path, text] : texts) {
-        if (path == mainFile || !path.endsWith(QStringLiteral(".typ")))
-            continue;
-        const auto more = outlineOf(path, text);
-        entries.insert(entries.end(), more.begin(), more.end());
-    }
+    std::set<QString> listed;
+    appendWithIncludes(texts, mainFile, entries, listed);
+    for (const auto &[path, text] : texts)
+        if (path.endsWith(QStringLiteral(".typ")))
+            appendWithIncludes(texts, path, entries, listed); // those not included, by path
     return entries;
 }
 

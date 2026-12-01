@@ -19,12 +19,7 @@ ColumnLayout {
     spacing: 6
 
     // The leading spaces of the line the table starts on.
-    function indent() {
-        const start = table.range.start
-        const before = host.textOf({ start: Math.max(0, start - 400), end: start })
-        const line = before.slice(before.lastIndexOf("\n") + 1)
-        return /^\s*/.exec(line)[0]
-    }
+    function indent() { return Tables.indentAt((a, b) => host.textOf({ start: a, end: b }), table.range.start) }
     // Runs an edit of the table's model (op(model, cell) gives null when it does not apply).
     function run(op) {
         const m = Tables.read(table, (a, b) => host.textOf({ start: a, end: b }))
@@ -34,7 +29,7 @@ ColumnLayout {
             return
         }
         const from = table.callee.start
-        const written = Tables.write(m, c, indent())
+        const written = Tables.write(m, m.focus || c, indent()) // a new row: the cursor in it
         host.applyEdit({ from, to: table.range.end, text: written.text })
         host.setCursor(from + written.focus)
         host.done()

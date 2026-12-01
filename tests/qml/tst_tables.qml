@@ -67,10 +67,21 @@ TestCase {
         Tables.insertRow(m, m.entries[0], true)
         Tables.place(m)
         compare(rows(m), ["[a] [b]", "[] []", "[c] [d]"])
+        compare(m.focus.row, 1, "the new row's ...")
+        compare(m.focus.col, 0, "... first cell has the cursor")
         m = model("table(columns: 2, [a], [b], [c], [d])")
         Tables.deleteRow(m, m.entries[2])
         Tables.place(m)
         compare(rows(m), ["[a] [b]"])
+    }
+
+    // Where a cell's text is: inside its brackets, else all of it.
+    function test_bodyRange() {
+        const text = "table(columns: 3, [ab], table.cell(colspan: 2)[c[d]], $x$)"
+        const m = model(text)
+        const of = e => { const r = Tables.bodyRange(e, (a, b) => text.slice(a, b)); return text.slice(r.start, r.end) }
+        compare(Tables.cells(m).map(of), ["ab", "c[d]", "$x$"])
+        compare(Tables.indentAt((a, b) => "x\n    #table(".slice(a, b), 6), "    ")
     }
 
     function test_columns() {

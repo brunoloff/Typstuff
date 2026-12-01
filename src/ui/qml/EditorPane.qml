@@ -114,6 +114,7 @@ Rectangle {
     }
     readonly property TextEdit textArea: area
     readonly property SourceText sourceText: SourceText { area: pane.textArea }
+    readonly property TableKeys tableKeys: TableKeys { editor: pane }
     function unitBounds(position, unit) { return sourceText.unitBounds(position, unit) }
     function paragraphMove(direction, select) { sourceText.paragraphFrom(direction, select) }
     // Whole words or lines from the one at anchor to the one at position (a double or triple
@@ -162,7 +163,10 @@ Rectangle {
         const t = area.text
         const at = area.selectionStart
         const before = at === 0 || t.substring(at - 2, at) === "\n\n" ? "" : t[at - 1] === "\n" ? "\n" : "\n\n"
-        insertAt(before + text + "\n\n", before.length + cursor)
+        // As many newlines after as make a blank line with what follows (none more).
+        const end = area.selectionEnd
+        const after = end >= t.length || t.substring(end, end + 2) === "\n\n" ? "" : t[end] === "\n" ? "\n" : "\n\n"
+        insertAt(before + text + after, before.length + cursor)
     }
     function insertReference() {
         insertAt("@", 1)
@@ -379,6 +383,9 @@ Rectangle {
                         } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                                    && (event.modifiers & Qt.ControlModifier)) {
                             pane.toggleSideRequested()
+                            event.accepted = true
+                        } else if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && pane.side === "page"
+                                   && pane.tableKeys.step(event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1)) {
                             event.accepted = true
                         } else if (pane.sourceText.editKey(event, pane.side, pane.styles.mode === "markup")) {
                             event.accepted = true

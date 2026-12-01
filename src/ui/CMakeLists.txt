@@ -19,7 +19,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         qml/RemoteCursors.qml qml/SearchPanel.qml qml/SessionMenu.qml
         qml/SaveIcon.qml qml/SettingsDialog.qml qml/SourceLens.qml qml/SourceText.qml qml/ShareDialog.qml qml/SidePanel.qml qml/StatusStrip.qml
         qml/Theme.qml qml/TopBar.qml qml/ViewMenu.qml qml/Welcome.qml
-        qml/CardFrame.qml qml/PageCards.qml qml/ParamEditor.qml qml/CallInspector.qml qml/TableStrip.qml
+        qml/CardFrame.qml qml/PageCards.qml qml/ParamEditor.qml qml/CallInspector.qml qml/TableStrip.qml qml/TableKeys.qml
         qml/RefCard.qml qml/CiteCard.qml qml/SupplementField.qml qml/PickerField.qml qml/LabelField.qml
         qml/FigureCard.qml qml/FootnoteCard.qml qml/GeneratedCard.qml qml/StylePanel.qml
         qml/SpacerMarkers.qml qml/SpacerMarker.qml qml/NoPages.qml qml/ZoomBar.qml qml/Cards.js qml/Tables.js qml/SaveState.js qml/SaveTrack.qml qml/FilePlaces.qml qml/FileSwitcher.qml qml/ParamCard.qml qml/ParamHelp.js qml/NavHelp.js qml/PlaceHistory.qml qml/HistoryPopup.qml qml/SourceNavigation.qml qml/ReferenceStrip.qml qml/SourceErrors.qml qml/ErrorHelp.js qml/PageErrors.qml qml/AiCard.qml qml/AiPopover.qml qml/PageDock.qml qml/AiPanel.qml qml/AiThreadEntry.qml qml/AiEditCard.qml qml/AiAskBox.qml qml/AiRequestRow.qml qml/AiWorking.qml qml/SourceEdits.qml

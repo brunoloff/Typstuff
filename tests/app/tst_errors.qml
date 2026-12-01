@@ -63,6 +63,18 @@ AppCase {
         tryVerify(() => errors.cardPopup.visible, 3000, "the mouse's card")
         mouseMove(preview, 5, 5)
         tryVerify(() => !errors.cardPopup.visible, 3000)
+        // A card the mouse brought (as over what was typed, which hides without saying the mouse
+        // left) goes with the error when it is fixed.
+        errors.hovered = { list: [Workspace.diagnostics[0]], x: 10, y: 10 }
+        tryVerify(() => errors.cardPopup.visible, 3000)
+        const fixed = text().replace(" <oops", " \\<oops")
+        editor.replaceRange(0, text().length, fixed)
+        tryCompare(Workspace, "errorCount", 0, 5000)
+        tryVerify(() => !errors.cardPopup.visible, 3000, "no card left for a fixed error")
+        editor.replaceRange(0, text().length, fixed.replace(" \\<oops", " <oops"))
+        tryVerify(() => Workspace.errorCount > 0, 5000)
+        place(at("<oops") + 2)
+        tryCompare(preview.pageDock, "showing", "error", 3000)
         const fix = findChild(preview.pageDock, "dockPlainFix")
         verify(fix && fix.visible, "Make it a plain <")
         tryVerify(() => preview.pageDock.height === preview.pageDock.wantedHeight, 3000, "the dock has grown")

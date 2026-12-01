@@ -56,6 +56,23 @@ AppCase {
     function test_which_card(data) {
         compare(cardAt(at(data.needle, data.offset)), data.kind)
     }
+    // Tab and Shift+Tab on the pages go from cell to cell, the text selected; Tab in the last
+    // cell adds a row, the cursor in its first cell.
+    function test_tab_goes_through_the_cells() {
+        place(at("A1", 1))
+        press(Qt.Key_Tab)
+        compare(editor.textRange(editor.selectionStart, editor.selectionEnd), "B1", "the next cell, selected")
+        typeRaw("X")
+        verify(text().indexOf("[A1], [X],") >= 0, JSON.stringify(text()))
+        press(Qt.Key_Tab, Qt.ShiftModifier)
+        compare(editor.textRange(editor.selectionStart, editor.selectionEnd), "A1", "back")
+        place(at("B2", 1))
+        press(Qt.Key_Tab)
+        tryVerify(() => /\[B2\],\n\s*\[\], \[\],/.test(text()), 3000, "a new row: " + JSON.stringify(text()))
+        typeRaw("N")
+        verify(/\[B2\],\n\s*\[N\], \[\],/.test(text()), "typed into its first cell: " + JSON.stringify(text()))
+        verify(text().indexOf("\t") < 0, "no tab characters")
+    }
     function test_no_card_on_the_source_side() {
         toSource()
         compare(cardAt(at("Boxed", 2)), "")
