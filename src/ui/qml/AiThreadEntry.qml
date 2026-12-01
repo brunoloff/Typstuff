@@ -5,9 +5,10 @@ import QtQuick.Layouts
 import PeerType
 
 // One event of the AI conversation (docs/ai.md, "The conversation"): a message typed in the
-// panel, the assistant's reply, an edit it proposed (with Accept and Reject while it waits), or
-// a line for what happened to a request written in the text (sent, proposed, answered,
-// accepted, rejected, removed), which goes to the request while it is there.
+// panel (on the right, with where it was sent from), the assistant's reply (Markdown, which can
+// be selected and copied), an edit it proposed (with Accept and Reject while it waits), or a
+// line for what happened to a request written in the text (sent, proposed, answered, accepted,
+// rejected, removed; it goes to the request while it is there) or to a run (stopped).
 Item {
     id: entry
     required property var modelData
@@ -28,33 +29,45 @@ Item {
         id: loader
         width: entry.width
         sourceComponent: entry.kind === "chat" && entry.event === "sent" ? asked
-                         : entry.kind === "chat" ? replied
+                         : entry.kind === "chat" && entry.event === "answered" ? replied
                          : entry.kind === "edit" && entry.event === "proposed" ? proposed
                          : happened
     }
 
     Component {
         id: asked
-        Rectangle {
-            implicitHeight: askedText.implicitHeight + 12
-            radius: Theme.radius
-            color: Theme.neutral
-            ColumnLayout {
-                id: askedText
-                anchors.fill: parent
-                anchors.margins: 6
-                spacing: 2
-                UiText {
-                    Layout.fillWidth: true
-                    text: entry.modelData.request || ""
-                    wrapMode: Text.Wrap
-                }
-                UiText {
-                    Layout.fillWidth: true
-                    text: (entry.modelData.path || "") + (entry.modelData.line ? ":" + entry.modelData.line : "")
-                          + (entry.modelData.selection ? " · on the selection" : "")
-                    color: Theme.faint
-                    font.pixelSize: Theme.caption
+        Item {
+            implicitHeight: bubble.height
+            Rectangle {
+                id: bubble
+                anchors.right: parent.right
+                width: Math.min(parent.width * 0.88, Math.max(message.implicitWidth, place.implicitWidth) + 20)
+                height: column.implicitHeight + 14
+                radius: Theme.cardRadius
+                color: Theme.accentBg
+                ColumnLayout {
+                    id: column
+                    anchors.fill: parent
+                    anchors.margins: 7
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    spacing: 2
+                    UiText {
+                        id: message
+                        Layout.fillWidth: true
+                        text: entry.modelData.request || ""
+                        color: Theme.accentText
+                        wrapMode: Text.Wrap
+                    }
+                    UiText {
+                        id: place
+                        Layout.fillWidth: true
+                        text: (entry.modelData.path || "") + (entry.modelData.line ? ", line " + entry.modelData.line : "")
+                              + (entry.modelData.selection ? " · the selection" : "")
+                        color: Theme.accentText
+                        opacity: 0.7
+                        font.pixelSize: Theme.caption
+                    }
                 }
             }
         }
@@ -62,13 +75,21 @@ Item {
     Component {
         id: replied
         RowLayout {
-            spacing: 6
-            Icon { name: "sparkles"; size: 14; color: Theme.syntaxFunction; Layout.alignment: Qt.AlignTop }
-            UiText {
+            spacing: 8
+            Icon { name: "sparkles"; size: 14; color: Theme.syntaxFunction; Layout.alignment: Qt.AlignTop; Layout.topMargin: 2 }
+            TextEdit {
                 objectName: "aiReply"
                 Layout.fillWidth: true
                 text: entry.modelData.text || ""
-                wrapMode: Text.Wrap
+                textFormat: TextEdit.MarkdownText
+                readOnly: true
+                selectByMouse: true
+                wrapMode: TextEdit.Wrap
+                font.family: Theme.sansFont
+                font.pixelSize: Theme.body
+                color: Theme.ink
+                selectionColor: Theme.accentBg
+                selectedTextColor: Theme.ink
             }
         }
     }
@@ -80,6 +101,7 @@ Item {
             oldText: entry.modelData.old || ""
             newText: entry.modelData.text || ""
             pending: entry.pendingEdit !== undefined
+            opacity: pending ? 1 : 0.6 // decided: the line after it says how
             onPlaceChosen: entry.placeChosen(entry.modelData.path, entry.pendingEdit ? entry.pendingEdit.position : 0)
             onAccepted: entry.ai.acceptEdit(entry.modelData.id)
             onRejected: entry.ai.rejectEdit(entry.modelData.id)
@@ -87,21 +109,35 @@ Item {
     }
     Component {
         id: happened
-        UiText {
-            readonly property string what: ({ "sent": "Sent", "proposed": "Proposed", "answered": "Answered",
-                                              "accepted": "Accepted", "rejected": "Rejected", "removed": "Removed" })[entry.event] || entry.event
-            text: (entry.kind === "edit" ? what + " the edit in " + entry.modelData.path
-                   : what + " · " + (entry.modelData.request || "") + (entry.modelData.text ? " → " + entry.modelData.text : ""))
-                  .replace(/\s+/g, " ")
-            color: entry.request ? Theme.muted : Theme.faint
-            font.pixelSize: Theme.small
-            wrapMode: Text.Wrap
-            maximumLineCount: 3
-            TapHandler {
-                enabled: entry.request !== undefined
-                onTapped: entry.placeChosen(entry.request.path, entry.request.start)
+        RowLayout {
+            spacing: 6
+            Icon {
+                name: entry.kind === "question" ? "help" : entry.kind === "fill" ? "pencil"
+                      : entry.event === "accepted" ? "check" : entry.event === "stopped" ? "x" : "arrowsDiff"
+                size: 12
+                color: Theme.faint
+                Layout.alignment: Qt.AlignTop
+                Layout.topMargin: 2
             }
-            HoverHandler { enabled: entry.request !== undefined; cursorShape: Qt.PointingHandCursor }
+            UiText {
+                readonly property string what: ({ "sent": "Sent", "proposed": "Proposed", "answered": "Answered",
+                                                  "accepted": "Accepted", "rejected": "Rejected", "removed": "Removed",
+                                                  "stopped": "Stopped" })[entry.event] || entry.event
+                Layout.fillWidth: true
+                text: (entry.kind === "edit" ? what + " the edit in " + entry.modelData.path
+                       : entry.kind === "run" ? what
+                       : what + " · " + (entry.modelData.request || "") + (entry.modelData.text ? " → " + entry.modelData.text : ""))
+                      .replace(/\s+/g, " ")
+                color: entry.request ? Theme.muted : Theme.faint
+                font.pixelSize: Theme.small
+                wrapMode: Text.Wrap
+                maximumLineCount: 3
+                TapHandler {
+                    enabled: entry.request !== undefined
+                    onTapped: entry.placeChosen(entry.request.path, entry.request.start)
+                }
+                HoverHandler { enabled: entry.request !== undefined; cursorShape: Qt.PointingHandCursor }
+            }
         }
     }
 }

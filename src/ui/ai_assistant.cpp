@@ -51,9 +51,9 @@ void AiAssistant::opened() {
     runner_.stop();
     sent_.clear();
     messages_.clear();
-    edits_.clear();
     lastError_.clear();
     history_.setFolder(project_.folder());
+    restoreEdits();
     const QByteArray hash = QCryptographicHash::hash(project_.folder().toUtf8(), QCryptographicHash::Sha1);
     server_.listen(QStringLiteral("peertype-ai-") + QString::fromLatin1(hash.toHex().left(12)));
     refresh();

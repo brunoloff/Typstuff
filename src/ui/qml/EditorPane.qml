@@ -461,6 +461,13 @@ Rectangle {
                         quiet: pane.cardsQuiet
                         completionsOpen: completions.visible
                     }
+                    SourceEdits {
+                        id: editMarks
+                        anchors.fill: parent
+                        area: area
+                        path: binding.path
+                        active: pane.side === "source" && area.activeFocus && !completions.visible
+                    }
                     SourceNavigation {
                         id: nav
                         anchors.fill: parent
@@ -558,6 +565,7 @@ Rectangle {
     readonly property alias completionPopup: completions
     readonly property alias paramCard: params
     readonly property alias problemsPopup: problems
+    readonly property alias aiEditMarks: editMarks
 
     // While the pages are the side typed in, completions go in their dock (completionsDock).
     property Item completionsDock: null
@@ -587,7 +595,7 @@ Rectangle {
         area: area
         source: binding
         active: pane.side === "source" && area.activeFocus && !completions.visible && !nav.references.opened
-                && errorMarks.shown.length === 0
+                && errorMarks.shown.length === 0 && editMarks.current === undefined
         readonly property real lineTop: area.cursorRectangle.y + area.topPadding - flick.contentY
                                         + (binding.conflicts.length > 0 ? 36 : 0)
         readonly property real below: lineTop + area.cursorRectangle.height + 4

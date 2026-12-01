@@ -212,6 +212,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-15 | `tst_single_page` |
 | AI-01…AI-05 | `tst_ai` (a stand-in agent, `tests/app/data/fake_agent.py`, through the relay and the MCP server), `ai_test` (the commands, the MCP answers), `ai_library.rs`, `text_test` AiCalls; manual: with Claude Code installed, `#ai[…]`, Send |
 | AI-06…AI-08 | `tst_ai` test_7…test_9c (the thread, the box and its context, Accept then Ctrl+Z, Reject, the refusal of an `old_text` that occurs twice), `ai_test` AiEdit.OldTextOccursOnce; manual: with Claude Code installed, ask for a change in the AI panel |
+| AI-09…AI-11 | `tst_ai` test_9d (marks and the source's card, Accept all), test_9z (edits kept across a reopening, Reject all), test_9f (Stop), test_9g (Ctrl+Shift+A with the selection, the right button's Improve the writing, Ask AI to fix on an error's card); manual: the Problems list's sparkles |
 
 ### 11. Navigation
 

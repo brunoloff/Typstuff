@@ -1,9 +1,11 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Templates as T
 import PeerType
 
-// The compile's errors and warnings, over the status strip.
+// The compile's errors and warnings, over the status strip, each to go to or to ask the AI
+// assistant to fix.
 T.Popup {
     id: popup
     signal chosen(string path, int position)
@@ -32,6 +34,19 @@ T.Popup {
                     Icon { name: row.modelData.error ? "alertCircle" : "alertTriangle"; size: 14; color: row.modelData.error ? Theme.dangerText : Theme.warningText }
                     UiText { text: row.modelData.message; Layout.fillWidth: true; wrapMode: Text.Wrap; elide: Text.ElideNone }
                     UiText { text: row.modelData.path !== "" ? row.modelData.path + ":" + row.modelData.line : ""; color: Theme.faint; font.pixelSize: Theme.small }
+                    PButton {
+                        visible: row.modelData.path !== ""
+                        variant: "ghost"
+                        iconName: "sparkles"
+                        implicitHeight: 22
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Ask AI to fix"
+                        onClicked: {
+                            window.askAiToFix(row.modelData, row.modelData.message
+                                              + (row.modelData.hints !== "" ? " Hint: " + row.modelData.hints : ""))
+                            popup.close()
+                        }
+                    }
                 }
                 UiText {
                     visible: row.modelData.hints !== ""

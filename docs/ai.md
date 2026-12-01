@@ -14,9 +14,9 @@ This document records the design as discussed, and what the first version implem
 |---|---|---|
 | **Fill in** | `#ai[fill this in please]` in the text | `#ai([fill this in please], [the proposal])`: the proposal shown on the pages, with Accept, Reject and Refine |
 | **Question** | `#ai-question[my question]` | `#ai-question([my question], [the answer], [a follow-up], …)`: a thread at that place; the text is not changed |
-| **On a selection** *(later)* | Select, then AI ▸ Rewrite / Shorten / Fix grammar / Translate / Ask… | Tracked changes (old struck, new marked), accepted or rejected together or one by one |
-| **From an error** *(later)* | "Ask AI to fix" on an error's card | A selection request on the error's text |
-| **A review** *(later)* | "Review chapter 3 for typos and consistency" | Many small suggestions, listed in a panel, stepped through on the pages, "Accept all" |
+| **On a selection** | Select, then the right button's AI assistant ▸ Improve the writing / Shorten / Fix spelling and grammar / Translate… / Ask about the selection… (Ctrl+Shift+A) | Proposed edits as tracked changes: marked in the source, the old text struck and the new shown in the panel and at the cursor, accepted or rejected one by one or all at once |
+| **From an error** | "Ask AI to fix" on an error's card in the source, or the sparkles of an error in the Problems list | A chat request with the error's message and its text as the selection |
+| **A review** | "Review chapter 3 for typos and consistency" in the AI panel | Many proposed edits, each in the thread and marked in the source, "Accept all" or "Reject all" |
 | **In the conversation** | The AI panel's box: "Ask, or ask for an edit…" | An answer in the panel's thread, and edits anywhere in the project, each accepted or rejected there |
 
 The requests are written in the document, so collaborators see them, they survive restarts, and
@@ -70,8 +70,21 @@ editors and the session like any other), **Reject** drops it. Both are in the hi
 that changed since the proposal must still hold the old text once, or the edit is not applied
 and the panel says why.
 
-Chat requests and proposed edits waiting for an answer are this run of the app's: after a
-restart the thread still shows them, without Accept and Reject.
+Proposed edits are tracked changes in the source too: the text an edit would replace is tinted
+in the assistant's purple and underlined, and with the cursor in it a card shows the old text
+and the new, with Accept and Reject. With several waiting (a review), the panel offers **Accept
+all** and **Reject all**. An edit waits until it is decided, across restarts: the waiting ones
+are read back from the history when the project opens (with a shared history, collaborators
+see them too).
+
+While the tool runs, the panel says so under the thread, with **Stop**: the run is ended, what
+was sent waits no more, and the thread notes it.
+
+The right button's **AI assistant** menu sends the selection with an instruction (Improve the
+writing, Shorten, Fix spelling and grammar), or opens the box with a draft to finish
+(Translate…, Ask about the selection…; Ctrl+Shift+A). An error's card in the source, and each
+error in the Problems list, has **Ask AI to fix**: a chat request with Typst's message and
+hint, the error's place, and its text as the selection.
 
 ## Waking the agent
 
@@ -112,7 +125,8 @@ answer and outcome (accepted, rejected, removed), with who asked, when, and whic
 - **Shared:** no `.gitignore`: the history is committed with the project, for collaborators and
   your other computers.
 
-The choice is in the AI button's popover, per project.
+The choice is in the AI button's popover, per project; the popover also opens the
+conversation.
 
 ## Safety
 
@@ -130,6 +144,8 @@ The choice is in the AI button's popover, per project.
   session resumed.
 - The AI button: the tool and its state, the open requests (Send all), the history (local or
   shared), the last error.
-- The AI panel: the conversation, the requests, the box with its context, and the proposed
-  edits with Accept and Reject.
-- Later: selection rewrites, fixing from an error, reviews, attached sessions, more presets.
+- The AI panel: the conversation, the requests, the box with its context, the proposed edits
+  with Accept and Reject (all at once for a review), Stop.
+- Proposed edits marked in the source, with their card at the cursor; kept across restarts.
+- The selection's AI menu, and Ask AI to fix on errors.
+- Later: attached sessions; presets for other tools (a custom command covers them now).

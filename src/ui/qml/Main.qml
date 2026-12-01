@@ -148,6 +148,21 @@ ApplicationWindow {
             Qt.callLater(() => preview.showPlace(path, position)) // the pages go there too
         }
     }
+    // The AI panel (docs/ai.md, "The conversation"): a message sent at once with the cursor and
+    // the selection, or the box with a draft to finish.
+    function askAi(message) {
+        showPanel("ai")
+        Workspace.ai.ask(message, currentFile, editor.cursorPosition, editor.hasSelection ? editor.selectedText : "")
+    }
+    function composeAi(draft) {
+        showPanel("ai")
+        Qt.callLater(() => sidePanel.aiPanel.compose(draft))
+    }
+    // An error to fix: sent with its place and its text as the selection.
+    function askAiToFix(diagnostic, message) {
+        showPanel("ai")
+        Workspace.ai.askToFix(message, diagnostic.path, diagnostic.start, diagnostic.end)
+    }
     function showPanel(name) {
         panel = name
         sidebarOpen = true
@@ -251,6 +266,7 @@ ApplicationWindow {
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+\\"; enabled: Workspace.isOpen; onActivated: window.menuAction("next-layout") }
     Shortcut { context: Qt.ApplicationShortcut; sequences: ["Ctrl+Return", "Ctrl+Enter"]; enabled: Workspace.isOpen; onActivated: window.toggleCursorSide() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+Shift+H"; enabled: Workspace.isOpen; onActivated: window.showPanel("history") }
+    Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+Shift+A"; enabled: Workspace.isOpen; onActivated: window.composeAi("") }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+Tab"; enabled: Workspace.isOpen; onActivated: fileSwitcher.step(1) }
     Shortcut { context: Qt.ApplicationShortcut; sequences: ["Ctrl+Shift+Tab", "Ctrl+Backtab"]; enabled: Workspace.isOpen; onActivated: fileSwitcher.step(-1) }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Left"; enabled: Workspace.isOpen; onActivated: historyPopup.step(-1) }
@@ -431,7 +447,12 @@ ApplicationWindow {
 
     ShareDialog { id: shareDialog; onNetworkSettingsRequested: { close(); settingsDialog.openPage("network") } }
     PushPopover { id: pushPopover; objectName: "pushPopover" }
-    AiPopover { id: aiPopover; objectName: "aiPopover"; onGoTo: (path, position) => window.openFile(path, position) }
+    AiPopover {
+        id: aiPopover
+        objectName: "aiPopover"
+        onGoTo: (path, position) => window.openFile(path, position)
+        onConversationWanted: window.showPanel("ai")
+    }
     SettingsDialog { id: settingsDialog }
     CommandPalette {
         id: palette

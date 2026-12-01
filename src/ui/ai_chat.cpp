@@ -50,16 +50,37 @@ QVariantList AiAssistant::thread() const {
 
 QVariantList AiAssistant::edits() const {
     QVariantList out;
-    for (const AiEdit &edit : edits_)
-        out.append(
-            QVariantMap{{QStringLiteral("id"), edit.id},
-                        {QStringLiteral("path"), edit.path},
-                        {QStringLiteral("line"),
-                         lineAt(project_.doc().text(edit.path).value_or(QString()), edit.position)},
-                        {QStringLiteral("position"), edit.position},
-                        {QStringLiteral("oldText"), edit.oldText},
-                        {QStringLiteral("newText"), edit.newText}});
+    for (const AiEdit &edit : edits_) {
+        // Where old_text is now (the file may have changed since), else where it was.
+        const QString text = project_.doc().text(edit.path).value_or(QString());
+        const qsizetype now = text.indexOf(edit.oldText);
+        const int position = now >= 0 ? static_cast<int>(now) : edit.position;
+        out.append(QVariantMap{{QStringLiteral("id"), edit.id},
+                               {QStringLiteral("path"), edit.path},
+                               {QStringLiteral("line"), lineAt(text, position)},
+                               {QStringLiteral("position"), position},
+                               {QStringLiteral("oldText"), edit.oldText},
+                               {QStringLiteral("newText"), edit.newText}});
+    }
     return out;
+}
+
+// The edits proposed and not decided yet, from the history: they wait across restarts (and,
+// with a shared history, for collaborators too).
+void AiAssistant::restoreEdits() {
+    edits_.clear();
+    for (const QVariant &entry : thread()) {
+        const QVariantMap event = entry.toMap();
+        if (event.value(QStringLiteral("kind")).toString() != QStringLiteral("edit"))
+            continue;
+        const QString id = event.value(QStringLiteral("id")).toString();
+        if (event.value(QStringLiteral("event")).toString() == QStringLiteral("proposed"))
+            edits_.append(AiEdit{id, event.value(QStringLiteral("path")).toString(),
+                                 event.value(QStringLiteral("old")).toString(),
+                                 event.value(QStringLiteral("text")).toString(), 0});
+        else
+            edits_.removeIf([&id](const AiEdit &e) { return e.id == id; });
+    }
 }
 
 void AiAssistant::ask(const QString &text, const QString &path, int position,
@@ -82,6 +103,12 @@ void AiAssistant::ask(const QString &text, const QString &path, int position,
         entry.insert(QStringLiteral("selection"), selected);
     note(entry);
     startRun();
+}
+
+void AiAssistant::askToFix(const QString &message, const QString &path, int start, int end) {
+    const QString text = project_.doc().text(path).value_or(QString());
+    ask(QStringLiteral("Fix this error: ") + message, path, start,
+        text.mid(start, std::max(0, end - start)));
 }
 
 QJsonArray AiAssistant::chatRequests() const {
@@ -152,13 +179,7 @@ void AiAssistant::acceptEdit(const QString &id) {
         emit stateChanged();
         return;
     }
-    const AiEdit edit = *it;
-    edits_.erase(it);
-    note({{QStringLiteral("event"), QStringLiteral("accepted")},
-          {QStringLiteral("kind"), QStringLiteral("edit")},
-          {QStringLiteral("id"), edit.id},
-          {QStringLiteral("path"), edit.path}});
-    emit editsChanged();
+    decided(QStringLiteral("accepted"), *it);
 }
 
 void AiAssistant::rejectEdit(const QString &id) {
@@ -166,13 +187,42 @@ void AiAssistant::rejectEdit(const QString &id) {
         std::find_if(edits_.begin(), edits_.end(), [&id](const AiEdit &e) { return e.id == id; });
     if (it == edits_.end())
         return;
-    const AiEdit edit = *it;
-    edits_.erase(it);
-    note({{QStringLiteral("event"), QStringLiteral("rejected")},
+    decided(QStringLiteral("rejected"), *it);
+}
+
+// An edit accepted or rejected: in the history, and no longer waiting.
+void AiAssistant::decided(const QString &event, const AiEdit &edit) {
+    note({{QStringLiteral("event"), event},
           {QStringLiteral("kind"), QStringLiteral("edit")},
           {QStringLiteral("id"), edit.id},
           {QStringLiteral("path"), edit.path}});
+    const QString id = edit.id; // edit may be one of edits_
+    edits_.removeIf([&id](const AiEdit &e) { return e.id == id; });
     emit editsChanged();
+}
+
+void AiAssistant::acceptAllEdits() {
+    for (const AiEdit &edit : QList<AiEdit>(edits_)) // acceptEdit changes edits_
+        acceptEdit(edit.id);
+}
+
+void AiAssistant::rejectAllEdits() {
+    for (const AiEdit &edit : QList<AiEdit>(edits_))
+        rejectEdit(edit.id);
+}
+
+void AiAssistant::stop() {
+    if (!runner_.busy())
+        return;
+    again_ = false;
+    sent_.clear();
+    messages_.clear();
+    runner_.stop(); // its end is heard at once, as an error: none, as it was asked for
+    lastError_.clear();
+    note({{QStringLiteral("event"), QStringLiteral("stopped")},
+          {QStringLiteral("kind"), QStringLiteral("run")}});
+    refresh();
+    emit stateChanged();
 }
 
 } // namespace peertype::ui

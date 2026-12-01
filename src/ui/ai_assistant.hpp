@@ -73,9 +73,16 @@ class AiAssistant : public QObject {
     // selected text): sent to the tool.
     Q_INVOKABLE void ask(const QString &text, const QString &path, int position,
                          const QString &selection);
+    // An error to fix (its message, and where it is): asked with its text as the selection.
+    Q_INVOKABLE void askToFix(const QString &message, const QString &path, int start, int end);
     // A proposed edit applied (an ordinary edit, undoable), or dropped.
     Q_INVOKABLE void acceptEdit(const QString &id);
     Q_INVOKABLE void rejectEdit(const QString &id);
+    // Every proposed edit applied (each an edit of its own), or dropped.
+    Q_INVOKABLE void acceptAllEdits();
+    Q_INVOKABLE void rejectAllEdits();
+    // The run going stopped: what was sent waits no more.
+    Q_INVOKABLE void stop();
 
     // The MCP server's name, and its tools (for tests too).
     [[nodiscard]] QString socketName() const { return server_.name(); }
@@ -107,6 +114,8 @@ class AiAssistant : public QObject {
     [[nodiscard]] QJsonArray chatRequests() const;
     AiServer::Outcome chatReply(const QString &text);
     AiServer::Outcome proposeEdit(const QJsonObject &arguments);
+    void restoreEdits();
+    void decided(const QString &event, const AiEdit &edit);
     [[nodiscard]] QJsonObject projectInfo() const;
     AiServer::Outcome answer(const QString &id, const QString &text, text::AiCall::Kind kind);
 

@@ -5,10 +5,12 @@ import PeerType
 
 // Hangs from the AI button (docs/ai.md): the assistant's tool and what it is doing, the open
 // requests in the project (each to go to or send; Send all), the project's AI history and
-// whether it is local or shared, and the tool's settings.
+// whether it is local or shared, the tool's settings, and the way to the AI panel's
+// conversation.
 T.Popup {
     id: popover
     signal goTo(string path, int position)
+    signal conversationWanted()
     width: 420
     padding: 14
     implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
@@ -71,32 +73,9 @@ T.Popup {
         }
         Repeater {
             model: popover.ai.requests.slice(0, 8)
-            delegate: RowLayout {
-                id: row
-                required property var modelData
+            delegate: AiRequestRow {
                 Layout.fillWidth: true
-                spacing: 8
-                Icon { name: row.modelData.kind === "fill" ? "pencil" : "help"; size: 14; color: Theme.muted }
-                UiText {
-                    Layout.fillWidth: true
-                    text: row.modelData.parts[0].replace(/\s+/g, " ").slice(0, 200)
-                    wrapMode: Text.NoWrap
-                    maximumLineCount: 1
-                    elide: Text.ElideRight
-                    font.pixelSize: Theme.small
-                    TapHandler { onTapped: { popover.goTo(row.modelData.path, row.modelData.start); popover.close() } }
-                    HoverHandler { cursorShape: Qt.PointingHandCursor }
-                }
-                UiText {
-                    text: row.modelData.path.slice(row.modelData.path.lastIndexOf("/") + 1) + ":" + row.modelData.line
-                    color: Theme.faint
-                    font.pixelSize: Theme.small
-                }
-                UiText {
-                    text: ({ "new": "not sent", "working": "working…", "proposed": "proposal ready", "answered": "answered" })[row.modelData.status] || ""
-                    color: row.modelData.status === "proposed" || row.modelData.status === "answered" ? Theme.successText : Theme.faint
-                    font.pixelSize: Theme.small
-                }
+                onChosen: (path, position) => { popover.goTo(path, position); popover.close() }
             }
         }
         Hairline { Layout.fillWidth: true }
@@ -141,21 +120,12 @@ T.Popup {
             wrapMode: Text.Wrap
             elide: Text.ElideNone
         }
-        Repeater {
-            model: popover.ai.history.slice(0, 4)
-            // One line each: a proposal can run to many (it is shown whole in the document).
-            delegate: UiText {
-                required property var modelData
-                Layout.fillWidth: true
-                text: (modelData.event + " · " + (modelData.request || "") + (modelData.text ? " → " + modelData.text : ""))
-                      .replace(/\s+/g, " ").slice(0, 200)
-                color: Theme.muted
-                font.pixelSize: Theme.small
-                wrapMode: Text.NoWrap
-                maximumLineCount: 1
-                elide: Text.ElideRight
-                clip: true
-            }
+        PButton {
+            objectName: "aiOpenConversation"
+            Layout.fillWidth: true
+            iconName: "sparkles"
+            text: "Open the conversation"
+            onClicked: { popover.conversationWanted(); popover.close() }
         }
     }
 }

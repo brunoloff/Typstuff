@@ -5,6 +5,7 @@ import PeerType
 // A dropdown or context menu: white, hairline border, rounded, rows with icons and shortcuts.
 T.Menu {
     id: menu
+    property string iconName: "" // as a submenu: its row's icon
     // As wide as the widest row (at least 240), measured again each time it opens: rows change
     // (a label or shortcut that depends on a setting) while it is closed.
     function widest() {

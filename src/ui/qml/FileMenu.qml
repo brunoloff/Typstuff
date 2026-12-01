@@ -9,6 +9,7 @@ PMenu {
     PMenu {
         id: recentMenu
         title: "Open recent"
+        iconName: "history"
         Instantiator {
             model: Workspace.recents
             delegate: PMenuItem {

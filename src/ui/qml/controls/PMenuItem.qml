@@ -6,8 +6,8 @@ import PeerType
 // row (one of a group of choices) shows a dot in place of the icon, filled when it is chosen.
 T.MenuItem {
     id: item
-    // A submenu's row is made by the menu, so it picks its own icon.
-    property string iconName: subMenu !== null ? "history" : ""
+    // A submenu's row is made by the menu: its icon is the submenu's.
+    property string iconName: subMenu !== null ? subMenu.iconName : ""
     property string shortcutText: ""
     property bool radio: false
     // Wide enough for the label and the shortcut side by side, with room between.

@@ -7,7 +7,8 @@ import "ErrorHelp.js" as ErrorHelp
 // The compile's errors and warnings in the source, laid over its text: a wavy line under each
 // (red, or amber for a warning; one that runs on to the end of the file only to the end of its
 // line), and, while the cursor is on one (or at its edges) or the mouse is over its line or its
-// mark by the line number, a card under the line with what Typst says.
+// mark by the line number, a card under the line with what Typst says, and a way to ask the AI
+// assistant to fix it.
 Item {
     id: errors
     required property var area      // the source's text area (this item fills it)
@@ -122,6 +123,16 @@ Item {
                         font.pixelSize: Theme.small
                         wrapMode: Text.Wrap
                         elide: Text.ElideNone
+                    }
+                    PButton {
+                        objectName: "aiFix"
+                        variant: "ghost"
+                        iconName: "sparkles"
+                        text: "Ask AI to fix"
+                        implicitHeight: 24
+                        font.pixelSize: Theme.small
+                        onClicked: window.askAiToFix(entry.modelData, ErrorHelp.message(entry.modelData)
+                                                     + (ErrorHelp.hints(entry.modelData) !== "" ? " Hint: " + ErrorHelp.hints(entry.modelData) : ""))
                     }
                 }
             }

@@ -2,11 +2,13 @@ import QtQuick
 import QtTest
 import PeerType
 
-// AI-01…AI-08 (docs/ai.md): requests written in the text, sent to a tool (here a stand-in
+// AI-01…AI-11 (docs/ai.md): requests written in the text, sent to a tool (here a stand-in
 // agent, tests/app/data/fake_agent.py, run as the custom command) that answers through
 // PeerType's MCP server and its relay; proposals accepted, rejected, refined; questions
 // answered and followed up; the project's history, local or shared; the AI panel's
-// conversation, messages sent from its box with their context, and the edits proposed there.
+// conversation, messages sent from its box with their context, and the edits proposed there
+// (marked in the source, accepted or rejected one by one or all at once, kept across a
+// reopening); a run stopped; the selection and an error sent to the assistant.
 AppCase {
     name: "Ai"
 
@@ -102,12 +104,15 @@ AppCase {
         return undefined
     }
     // Asks through the box, as a person would, and waits for the run to end.
-    function askInBox(message) {
+    function typeInBox(message) {
         mouseClick(aiPanel().askField)
         for (const ch of message)
             keyClick(ch === " " ? Qt.Key_Space : ch)
         keyClick(Qt.Key_Return)
         compare(aiPanel().askField.text, "", "the box is emptied once sent")
+    }
+    function askInBox(message) {
+        typeInBox(message)
         tryVerify(() => lastOf("sent", "chat") && lastOf("sent", "chat").request === message, 3000)
         tryVerify(() => !ai().working, 20000, "the run ends: " + ai().lastError)
     }
@@ -173,5 +178,84 @@ AppCase {
         verify(lastOf("answered", "chat").text.indexOf("old_text occurs 2 times in main.typ") >= 0,
                lastOf("answered", "chat").text)
         verify(text().indexOf("The cat sat. The cat ran.") >= 0)
+    }
+    function test_9d_edits_marked_in_the_source_then_all_accepted() {
+        askInBox("replace sat with stood and ran with flew and Notes with Jottings")
+        compare(ai().edits.length, 3, JSON.stringify(lastOf("answered", "chat")))
+        tryVerify(() => editor.aiEditMarks.ranges.length === 3, 3000, "marked in the source")
+        verify(findChild(editor, "aiEditMark") !== null)
+        toSource()
+        place(at("sat") + 1)
+        const card = findChild(editor, "aiEditCard")
+        tryVerify(() => card.visible, 3000, "the cursor in one: its card")
+        mouseClick(findChild(card.contentItem, "aiEditAccept"))
+        tryVerify(() => text().indexOf("The cat stood. The cat ran.") >= 0, 3000, JSON.stringify(text()))
+        tryVerify(() => !card.visible, 3000)
+        compare(ai().edits.length, 2)
+        const all = findChild(aiPanel(), "aiAcceptAll")
+        tryVerify(() => all.visible, 3000, "Accept all for several")
+        mouseClick(all)
+        tryVerify(() => text().indexOf("The cat stood. The cat flew.") >= 0 && text().indexOf("= Jottings") >= 0, 3000,
+                  JSON.stringify(text()))
+        compare(ai().edits.length, 0)
+    }
+    function test_9f_a_run_stopped() {
+        typeInBox("wait")
+        tryVerify(() => ai().working, 3000)
+        const stop = findChild(aiPanel(), "aiStop")
+        tryVerify(() => stop && stop.visible, 3000, "Stop while it works")
+        mouseClick(stop)
+        tryVerify(() => !ai().working, 5000)
+        compare(ai().lastError, "", "stopping is not an error")
+        compare(ai().thread[ai().thread.length - 1].event, "stopped")
+    }
+    function test_9g_the_selection_and_an_error_sent_to_the_assistant() {
+        toSource()
+        area.select(at("cat"), after("cat"))
+        keyClick(Qt.Key_A, Qt.ControlModifier | Qt.ShiftModifier)
+        tryVerify(() => aiPanel().askField.editing, 3000, "Ctrl+Shift+A: the box")
+        askInBox("what is it")
+        compare(lastOf("answered", "chat").text.indexOf("REPLY: what is it (main.typ:"), 0)
+        verify(lastOf("answered", "chat").text.indexOf("selection: cat)") > 0, lastOf("answered", "chat").text)
+        // The right button's AI assistant menu: Improve the writing, with the selection.
+        toSource()
+        area.select(at("cat"), after("cat"))
+        let menu = null
+        for (let i = 0; i < editor.contextMenu.count; ++i)
+            if (editor.contextMenu.itemAt(i).subMenu)
+                menu = editor.contextMenu.itemAt(i).subMenu
+        verify(menu !== null && menu.objectName === "aiMenu", "the AI assistant submenu")
+        compare(menu.itemAt(0).objectName, "aiImprove")
+        menu.itemAt(0).triggered()
+        tryVerify(() => lastOf("sent", "chat").request.indexOf("Improve the writing") === 0, 3000)
+        tryVerify(() => !ai().working, 20000)
+        verify(lastOf("answered", "chat").text.indexOf("selection: cat)") > 0, lastOf("answered", "chat").text)
+        // An error's card: Ask AI to fix, with the error's text as the selection.
+        editor.replaceRange(text().length, text().length, "\n#unknownfn()\n")
+        tryVerify(() => Workspace.errorCount > 0, 5000, "an error: " + JSON.stringify(text()) + " " + Workspace.compileStatus)
+        toSource()
+        place(at("unknownfn") + 2)
+        const card = findChild(editor, "errorCard")
+        tryVerify(() => card.visible, 3000)
+        mouseClick(findChild(card.contentItem, "aiFix"))
+        tryVerify(() => lastOf("sent", "chat").request.indexOf("Fix this error: ") === 0, 3000)
+        tryVerify(() => !ai().working, 20000)
+        verify(lastOf("answered", "chat").text.indexOf("selection: unknownfn)") > 0, lastOf("answered", "chat").text)
+        editor.replaceRange(at("\n#unknownfn()"), after("#unknownfn()"), "")
+        tryCompare(Workspace, "errorCount", 0, 5000)
+    }
+    // Last: the project opened again is its files as they are on the disk.
+    function test_9z_edits_wait_across_a_reopening_then_all_rejected() {
+        askInBox("replace stood with sat and flew with ran")
+        compare(ai().edits.length, 2)
+        verify(Workspace.openFolder(folder), "the project opens again")
+        tryVerify(() => editor.path === "main.typ" && area.length > 0, 5000)
+        tryCompare(ai().edits, "length", 2, 3000)
+        win.showPanel("ai")
+        const all = findChild(aiPanel(), "aiRejectAll")
+        tryVerify(() => all.visible, 3000)
+        mouseClick(all)
+        tryVerify(() => ai().edits.length === 0, 3000)
+        compare(lastOf("rejected", "edit").path, "main.typ")
     }
 }
