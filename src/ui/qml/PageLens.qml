@@ -180,7 +180,18 @@ Item {
             if (!controller.isOpen || text === controller.editor.textRange(controller.start, controller.end))
                 return
             controller.applying = true
-            controller.editor.replaceRange(controller.start, controller.end, text)
+            // Only what changed, so that letters typed one after another are one step to undo,
+            // as in the source (the whole equation each time was a step per letter).
+            const old = controller.editor.textRange(controller.start, controller.end)
+            let same = 0
+            while (same < old.length && same < text.length && old[same] === text[same])
+                ++same
+            let tail = 0
+            while (tail < old.length - same && tail < text.length - same
+                   && old[old.length - 1 - tail] === text[text.length - 1 - tail])
+                ++tail
+            controller.editor.replaceRange(controller.start + same, controller.end - tail,
+                                           text.slice(same, text.length - tail))
             controller.end = controller.start + text.length
             controller.editor.setCursor(controller.start + cursor)
             controller.applying = false

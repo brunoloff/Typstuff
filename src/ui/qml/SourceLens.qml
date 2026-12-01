@@ -136,7 +136,14 @@ Item {
                         const collapsed = selectionStart === selectionEnd
                         const firstLine = positionToRectangle(cursorPosition).y < 2
                         const lastLine = positionToRectangle(cursorPosition).y >= positionToRectangle(length).y
-                        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && control)
+                        if ((event.key === Qt.Key_Z || event.key === Qt.Key_Y) && control && lens.editor) {
+                            // The document's undo, not this field's own: that would come back as
+                            // a new edit, which undo in the source would then take back.
+                            if (event.key === Qt.Key_Y || select)
+                                lens.editor.redo()
+                            else
+                                lens.editor.undo()
+                        } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && control)
                             lens.leave("toggle", false)
                         else if (event.key === Qt.Key_Escape)
                             lens.leave("end", false)

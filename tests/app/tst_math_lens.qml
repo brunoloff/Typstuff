@@ -84,6 +84,25 @@ AppCase {
         verify(lens.isOpen, "still open")
     }
 
+    // Undo and redo in the lens are the document's: the source's undo afterwards goes on from
+    // there (the lens's own undo came back as a new edit, which undo then took back).
+    function test_undo_in_the_lens_is_the_documents() {
+        openInline(6)
+        typeRaw("+q")
+        compare(view.text, "$a + b+q$")
+        press(Qt.Key_Z, Qt.ControlModifier)
+        tryCompare(view, "text", "$a + b$")
+        press(Qt.Key_Z, Qt.ControlModifier | Qt.ShiftModifier)
+        tryCompare(view, "text", "$a + b+q$")
+        verify(lens.isOpen, "the lens stays open")
+        press(Qt.Key_Z, Qt.ControlModifier)
+        tryCompare(view, "text", "$a + b$")
+        verify(text().indexOf("+q") < 0)
+        win.toggleCursorSide()
+        compare(win.cursorSide, "source")
+        press(Qt.Key_Z, Qt.ControlModifier)
+        verify(text().indexOf("+q") < 0, "undo in the source does not bring the edit back: " + JSON.stringify(text().slice(0, 40)))
+    }
     // ML-05: leaving by each edge.
     function test_right_past_the_end() {
         openInline(6)

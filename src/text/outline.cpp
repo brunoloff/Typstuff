@@ -61,6 +61,43 @@ QString figureText(const QString &text, qsizetype from) {
     return caption.hasMatch() ? caption.captured(1).simplified() : QStringLiteral("Figure");
 }
 
+// A slide made by a call (#slide, #title-slide, #focus-slide… as slide packages name them).
+const QRegularExpression slidePattern(QStringLiteral("^\\s*#([\\w-]*slide)\\s*[(\\[]"));
+const QRegularExpression slideTitlePattern(QStringLiteral("title\\s*:\\s*\\[([^\\]]*)\\]"));
+const QRegularExpression slideBodyPattern(QStringLiteral("[)]?\\s*\\[([^\\]]*)\\]"));
+
+// A call's arguments, from its "(" to the matching ")" (on later lines too), or "".
+QString argumentsAt(const QString &text, qsizetype open) {
+    int depth = 0;
+    for (qsizetype i = open; i < text.size(); ++i) {
+        const QChar c = text[i];
+        if (c == QLatin1Char('(') || c == QLatin1Char('['))
+            ++depth;
+        else if ((c == QLatin1Char(')') || c == QLatin1Char(']')) && --depth == 0)
+            return text.mid(open + 1, i - open - 1);
+    }
+    return {};
+}
+
+// A slide's words for the outline: the title among its arguments, else the words in its
+// brackets on the call's line, else the call's name; markup and code marks taken away.
+QString slideText(const QString &text, qsizetype from, const QRegularExpressionMatch &slide,
+                  const QString &line) {
+    const qsizetype bracket = from + slide.capturedEnd() - 1;
+    const QString arguments =
+        text[bracket] == QLatin1Char('(') ? argumentsAt(text, bracket) : QString();
+    auto found = slideTitlePattern.match(arguments);
+    if (!found.hasMatch())
+        found = slideBodyPattern.match(line.mid(slide.capturedEnd() - 1));
+    if (!found.hasMatch())
+        return slide.captured(1);
+    QString words = found.captured(1);
+    words.replace(QLatin1Char('\\'), QLatin1Char(' '));
+    words.remove(QLatin1Char('#'));
+    words.remove(QLatin1Char('"'));
+    return words.simplified();
+}
+
 const QRegularExpression includePattern(QStringLiteral("^\\s*#include\\s+\"([^\"]+)\""));
 
 // The project path an #include in `from` names: relative to from's folder, or to the
@@ -115,7 +152,14 @@ std::vector<OutlineEntry> outlineOf(const QString &path, const QString &text) {
             else if (call)
                 entries.push_back({OutlineEntry::Kind::Heading, path, position, number, call->first,
                                    call->second});
-            else if (const auto figure = figurePattern.match(line); figure.hasMatch())
+            else if (const auto slide = slidePattern.match(line); slide.hasMatch()) {
+                // A title or front slide opens a part; the others are slides in it.
+                const QString name = slide.captured(1);
+                const bool inPart =
+                    name == QStringLiteral("slide") || name == QStringLiteral("focus-slide");
+                entries.push_back({OutlineEntry::Kind::Heading, path, position, number,
+                                   inPart ? 2 : 1, slideText(text, position, slide, line)});
+            } else if (const auto figure = figurePattern.match(line); figure.hasMatch())
                 entries.push_back({OutlineEntry::Kind::Figure, path, position, number, 0,
                                    figureText(text, position + figure.capturedStart())});
             addLabels(entries, path, line, position, number);

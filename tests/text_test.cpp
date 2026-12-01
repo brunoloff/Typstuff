@@ -179,6 +179,26 @@ TEST(Outline, HeadingsWrittenAsCalls) {
     EXPECT_EQ(entries[2].text, QStringLiteral("Plain"));
 }
 
+// Slides made by calls (as slide packages do) are the outline's sections.
+TEST(Outline, SlidesMadeByCalls) {
+    const QString text =
+        QStringLiteral("#front-slide(\n  title: [The Christology \\ of #ACZ],\n  subtitle: [],\n)\n"
+                       "#title-slide()[Part 1 \\ \"Before\"]\n"
+                       "#slide(title:[What is a #ACZ bound?],)[\n- point\n]\n"
+                       "#slide[\nNo title here.\n]\n#sliders(x)\n// #slide(title: [not this])\n");
+    const auto entries = outlineOf(QStringLiteral("main.typ"), text);
+    ASSERT_EQ(entries.size(), 4U);
+    EXPECT_EQ(entries[0].kind, OutlineEntry::Kind::Heading);
+    EXPECT_EQ(entries[0].level, 1);
+    EXPECT_EQ(entries[0].text, QStringLiteral("The Christology of ACZ"));
+    EXPECT_EQ(entries[1].level, 1);
+    EXPECT_EQ(entries[1].text, QStringLiteral("Part 1 Before"));
+    EXPECT_EQ(entries[2].level, 2);
+    EXPECT_EQ(entries[2].text, QStringLiteral("What is a ACZ bound?"));
+    EXPECT_EQ(entries[2].line, 6);
+    EXPECT_EQ(entries[3].text, QStringLiteral("slide"));
+}
+
 TEST(Outline, SearchFindsLinesCaseInsensitively) {
     const auto hits =
         search({{QStringLiteral("a.typ"),

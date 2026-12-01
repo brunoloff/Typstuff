@@ -11,28 +11,30 @@ PMenu {
     PMenuItem { text: "History"; iconName: "history"; shortcutText: "Ctrl+Shift+H"; onTriggered: menu.action("history") }
     PMenuItem { text: menu.sidebarOpen ? "Hide side panel" : "Show side panel"; iconName: "menu2"; onTriggered: menu.action("sidebar") }
     PMenuSeparator {}
-    // The layout: one choice of three. Ctrl+\ goes on to the next, so it is shown by that one.
-    readonly property string layout: Workspace.settings.pagesWindow ? "windows" : Workspace.settings.oneSide ? "one" : "split"
+    // The layout: one choice of three; Ctrl+\ goes on to the next, whichever it is.
     PMenuItem {
         text: "Source and pages side by side"
         radio: true
         checked: !Workspace.settings.oneSide && !Workspace.settings.pagesWindow
-        shortcutText: menu.layout === "windows" ? "Ctrl+\\" : ""
         onTriggered: menu.action("layout-split")
     }
     PMenuItem {
         text: "One side at a time"
         radio: true
         checked: Workspace.settings.oneSide && !Workspace.settings.pagesWindow
-        shortcutText: menu.layout === "split" ? "Ctrl+\\" : ""
         onTriggered: menu.action("layout-one")
     }
     PMenuItem {
         text: "Pages in a separate window"
         radio: true
         checked: Workspace.settings.pagesWindow
-        shortcutText: menu.layout === "one" ? "Ctrl+\\" : ""
         onTriggered: menu.action("layout-windows")
+    }
+    PMenuItem {
+        objectName: "nextLayout"
+        text: "Next layout"
+        shortcutText: "Ctrl+\\"
+        onTriggered: menu.action("next-layout")
     }
     PMenuSeparator {}
     // How the pages are laid out: one after another, or one at a time (slides).

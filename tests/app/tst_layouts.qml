@@ -43,6 +43,20 @@ AppCase {
     }
 
     // LY-01: both sides show; LY-02: only the active one.
+    // The View menu: Ctrl+\ by "Next layout" only, whatever the layout (by the choice it led to,
+    // it seemed to mean something else in each).
+    function test_the_menu_shows_next_layout_once() {
+        const next = findChild(win, "nextLayout")
+        verify(next !== null, "a Next layout item")
+        compare(next.shortcutText, "Ctrl+\\")
+        const menu = next.parent
+        verify(menu.children.length >= 8, "the menu's items: " + menu.children.length)
+        let shown = 0
+        for (let i = 0; i < menu.children.length; ++i)
+            if (menu.children[i].shortcutText === "Ctrl+\\")
+                ++shown
+        compare(shown, 1, "only there")
+    }
     function test_side_by_side_shows_both() {
         verify(editor.visible && preview.visible)
         verify(preview.width > 200 && editor.width > 200, "both have room")
