@@ -227,6 +227,7 @@ ApplicationWindow {
     FileDialog {
         id: imageDialog
         title: "Choose an image for the figure"
+        currentFolder: Workspace.folder !== "" ? "file://" + Workspace.folder : ""
         nameFilters: ["Images (*.png *.jpg *.jpeg *.gif *.svg *.webp)"]
         onAccepted: {
             const path = Workspace.importImage(selectedFile)
@@ -246,6 +247,10 @@ ApplicationWindow {
         selectedFile: Workspace.folder !== "" ? "file://" + Workspace.folder + "/"
                                                 + Workspace.mainFile.replace(/^.*\//, "").replace(/\.typ$/, "") + ".pdf" : ""
         onAccepted: Workspace.exportPdf(selectedFile)
+    }
+    Connections {
+        target: Workspace
+        function onPdfExported(path) { editor.showToast("Exported " + path.replace(/^.*\//, "")) }
     }
 
     Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.Open]; onActivated: folderDialog.open() }

@@ -264,6 +264,8 @@ void Workspace::exportPdf(const QUrl &file) {
                 showMessage(QStringLiteral("The document has errors; fix them to export a PDF."));
             else if (!out.open(QIODevice::WriteOnly) || out.write(*pdf) < 0 || !out.commit())
                 showMessage(QStringLiteral("Could not write %1: %2").arg(path, out.errorString()));
+            else
+                emit pdfExported(path);
         });
 }
 

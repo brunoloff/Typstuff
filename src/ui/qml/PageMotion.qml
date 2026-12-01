@@ -160,17 +160,39 @@ QtObject {
         }
     }
 
+    // The furthest place of this file on the caret's line, that way: the line's edge can be drawn
+    // by a function defined elsewhere (a proof's box from #let proof), which is not this text.
+    function furthestHere(c, direction) {
+        let best = null
+        for (let step = 1; step <= 200; ++step) {
+            const f = Workspace.carets.positionAt(c.page, c.x + direction * step * 4, c.top + c.height / 2)
+            if (f.path !== editor.path)
+                continue
+            const k = caret(f.position)
+            if (k.page === c.page && Math.abs(k.top + k.height / 2 - (c.top + c.height / 2)) < c.height / 2
+                    && (!best || (direction > 0 ? f.position > best.position : f.position < best.position)))
+                best = f
+        }
+        return best
+    }
     // Home (-1) and End (1): the start or end of the pages' line the cursor is on.
     function lineEdge(direction, select) {
         const c = caret(editor.cursorPosition)
         if (c.page === undefined)
             return
-        const found = Workspace.carets.positionAt(c.page, direction < 0 ? -1e6 : 1e6, c.top + c.height / 2)
+        let found = Workspace.carets.positionAt(c.page, direction < 0 ? -1e6 : 1e6, c.top + c.height / 2)
         if (found.path !== editor.path)
+            found = furthestHere(c, direction)
+        if (!found)
             return
         // A line that ends (or starts) with math, a proof's box say: past all of it, not in it.
         const equation = Workspace.carets.equationAt(editor.path, found.position)
-        const position = equation.start === undefined ? found.position : direction > 0 ? equation.end : equation.start
+        let position = equation.start === undefined ? found.position : direction > 0 ? equation.end : equation.start
+        // A line ending in a link's text: End goes past the link, so that typing goes on after it
+        // (again from there, the end of its text: so a link can be left at a paragraph's end).
+        const link = direction > 0 ? editor.source.linkAt(position) : ({})
+        if (link.bodyEnd !== undefined && position === link.bodyEnd)
+            position = link.end
         if (position !== editor.cursorPosition)
             moveTo(position, select)
     }

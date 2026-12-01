@@ -192,6 +192,8 @@ class Workspace : public QObject {
     Q_INVOKABLE QString startupJoinCode() const;
 
   signals:
+    // A PDF was written there (Export PDF), for saying so.
+    void pdfExported(const QString &path);
     // Another project is about to replace the open one, or it is about to close.
     void aboutToOpen();
     void opened();

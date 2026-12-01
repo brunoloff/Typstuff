@@ -124,9 +124,23 @@ QtObject {
             area.insert(area.cursorPosition, "\n")
         } else {
             const number = /^\d+\.$/.test(item[2]) ? (parseInt(item[2]) + 1) + "." : item[2]
+            const start = area.cursorPosition + 1 + item[1].length
             area.insert(area.cursorPosition, "\n" + item[1] + number + " ")
+            autoMarker = { start, end: area.cursorPosition }
         }
         return true
+    }
+    // The marker Enter just put on a list's new line: typed again ("- " out of habit, or "= " for
+    // a heading after the list), it is replaced, not doubled. Any other key keeps it.
+    property var autoMarker: null
+    function typedOverMarker(event) {
+        const marker = autoMarker
+        if (!marker || event.text === "")
+            return
+        autoMarker = null
+        if (area.cursorPosition === marker.end && area.selectionStart === area.selectionEnd
+                && event.text.length === 1 && "-+=/*0123456789".includes(event.text))
+            area.remove(marker.start, marker.end)
     }
     // Enter with the pages active, as a word processor's: a new paragraph, or in a list a new
     // item (an empty item ends the list); Shift+Enter breaks the line.

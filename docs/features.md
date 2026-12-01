@@ -62,7 +62,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PR-16 | Size limits | Very large or non-UTF-8 text files | Text over 4 MB or not UTF-8 is treated as binary |
 | PR-17 | Hidden files | `.git` and dot-folders | Never read into the project |
 | PR-18 | Import an image | Toolbar → figure, pick an image anywhere | Copied into `images/` and inserted as a figure |
-| PR-19 | Export PDF | Ctrl+E, File → Export PDF… | Writes the compiled document as PDF; the dialog starts in the project's folder, named after the main file (main.pdf) |
+| PR-19 | Export PDF | Ctrl+E, File → Export PDF… | Writes the compiled document as PDF; the dialog starts in the project's folder, named after the main file (main.pdf); "Exported name.pdf" said under the source |
 | PR-20 | Quit | File → Quit | Saves; pushes first if set (see ST-08) |
 
 ## 2. Source editor
@@ -75,7 +75,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ED-04 | Undo / redo | Ctrl+Z, Ctrl+Shift+Z, Edit menu | Qt's undo (note: also undoes peers' changes) |
 | ED-05 | Cut, copy, paste, select all | Shortcuts, Edit menu, right-click menu | Work on the selection; paste inserts plain text |
 | ED-06 | Right-click menu | Right-click in the source | Cut, Copy, Paste, Select all |
-| ED-07 | Enter in a list | Enter at the end of a list item | New item with the same marker; Enter on an empty item ends the list |
+| ED-07 | Enter in a list | Enter at the end of a list item | New item with the same marker; Enter on an empty item ends the list; a marker typed anyway right after ("- ", "= ") replaces the one put there |
 | ED-08 | Shift+Enter | In markup | Inserts a line break (`\`) |
 | ED-09 | Ctrl+Up / Ctrl+Down | Source side | Move by paragraphs (Shift selects) |
 | ED-10 | PgUp / PgDown | Source side | Cursor and view move a screen; Shift selects |
@@ -149,7 +149,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PG-01 | Typing on the pages | Page side, type | Edits the source at the cursor |
 | PG-02 | Left / Right | Page side | Step to where the cursor visibly moves, passing over code (a link's `#link(…)[`) to the next text; stop on entering an equation; into an empty footnote (at the foot of the page, its card open) and out of a note back to its marker in the line |
 | PG-03 | Up / Down | Page side | A line of the pages up/down as they show it, keeping the column; an equation counts as one line; through tables across pages (repeated headers too); into and out of included files (opening that file), but a Shift selection stops at a file's edge; down the main text only, passing over running headers and footers, page numbers, the outline and a template's own text (a "Chapter 2" label); a heading's caret is on its own page, not in the outline |
-| PG-04 | Home / End | Page side | Ends of the page line (past math at a line's end, as a proof's box, not into it) |
+| PG-04 | Home / End | Page side | Ends of the page line (past math at a line's end, as a proof's box, not into it; before what a function from another file draws there; End at a link's text's end goes past the link) |
 | PG-05 | Ctrl+Up / Ctrl+Down | Page side | By paragraphs |
 | PG-06 | PgUp / PgDown | Page side | A screen of the pages; cursor to the text at the same place in view |
 | PG-07 | Shift + any move | Page side | Extends the selection |
@@ -203,7 +203,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | FM-09 | Math | Ctrl+M, Ctrl+Shift+M | Inline / display math (toggle) |
 | FM-10 | Link | Ctrl+Shift+K | Wraps in `#link("https://")[…]` with the address selected; a selected address links itself |
 | FM-11 | Footnote | Ctrl+Alt+F | Wraps in `#footnote[…]` |
-| FM-12 | Reference | @ button | Inserts `@` and offers labels |
+| FM-12 | Reference | @ button | Inserts `@` and offers labels (after a heading's or item's marker at a line's start; spaced from a word before or after it) |
 | FM-13 | Figure | Image button | Pick an image; copied into the project, figure inserted |
 | FM-14 | Table | Table button | Inserts a 2×2 table |
 | FM-15 | Both windows | Separate-windows layout | Both windows' toolbars and shortcuts work |

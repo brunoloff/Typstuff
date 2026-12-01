@@ -162,7 +162,8 @@ AppCase {
     function test_reference_keeps_headings_and_words_apart() {
         place(0)
         editor.insertReference()
-        verify(text().startsWith("= @Head"), JSON.stringify(text().slice(0, 20)))
+        verify(text().startsWith("= @ Head"), "a space before the word: " + JSON.stringify(text().slice(0, 20)))
+        compare(cursor(), 3, "the label typed after the @")
         press(Qt.Key_Escape)
         setText(doc, 0)
         place(after("Plain words"))

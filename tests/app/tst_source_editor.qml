@@ -71,6 +71,16 @@ AppCase {
         verify(text().indexOf(data.result) >= 0, JSON.stringify(text().slice(at(data.needle) - 5, at(data.needle) + 20)))
         cursorIs(at(data.result) + data.result.length, "after the new marker")
     }
+    // The marker typed anyway after Enter continued the list replaces the one Enter put there.
+    function test_a_marker_typed_after_enter_is_not_doubled() {
+        place(after("- two"))
+        press(Qt.Key_Return)
+        typeRaw("- three")
+        verify(text().indexOf("- two\n- three") >= 0, JSON.stringify(text().slice(0, 80)))
+        press(Qt.Key_Return)
+        typeRaw("x")
+        verify(text().indexOf("- three\n- x") >= 0, "a word keeps the marker: " + JSON.stringify(text().slice(0, 80)))
+    }
     function test_enter_on_an_empty_item_ends_the_list() {
         place(after("- two"))
         press(Qt.Key_Return)

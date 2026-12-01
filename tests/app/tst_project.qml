@@ -73,6 +73,7 @@ AppCase {
         const out = AppTest.makeProject({})
         Workspace.exportPdf("file://" + out + "/doc.pdf")
         tryVerify(() => AppTest.exists(out, "doc.pdf"), 5000, "the PDF is written")
+        tryVerify(() => findChild(editor, "toast") && findChild(editor, "toast").text === "Exported doc.pdf", 3000, "and said so")
         verify(AppTest.readFile(out, "doc.pdf").startsWith("%PDF"))
     }
     // CP-03, CP-04

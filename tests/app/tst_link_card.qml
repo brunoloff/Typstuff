@@ -182,4 +182,19 @@ AppCase {
         typeRaw("Wikipedia")
         verify(text().indexOf("#link(\"https://en.wikipedia.org/wiki/Fourier\")[Wikipedia]") >= 0, JSON.stringify(text()))
     }
+    // End at a paragraph's end in a link's text: past the link, where typing goes on.
+    function test_end_leaves_a_link_at_the_line_end() {
+        place(after("Goal text."))
+        typeRaw(" ")
+        keyClick(Qt.Key_K, Qt.ControlModifier | Qt.ShiftModifier)
+        tryCompare(card, "isOpen", true)
+        typeRaw("example.org")
+        keyClick(Qt.Key_Return)
+        settle()
+        typeRaw("the page")
+        settle()
+        press(Qt.Key_End)
+        typeRaw(". Done")
+        verify(text().indexOf("[the page]. Done") >= 0, JSON.stringify(text()))
+    }
 }

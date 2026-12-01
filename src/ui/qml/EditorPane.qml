@@ -177,7 +177,9 @@ Rectangle {
         // Right after a word, a space first: "see@intro" would read as one word.
         const at = area.selectionStart
         const space = at > 0 && /\w/.test(area.getText(at - 1, at)) ? " " : ""
-        insertAt(space + "@", space.length + 1)
+        // Right before a word, a space after: the label chosen must not run into it.
+        const after = /\w/.test(area.getText(area.selectionEnd, area.selectionEnd + 1)) ? " " : ""
+        insertAt(space + "@" + after, space.length + 1)
         Workspace.complete(binding.path, area.cursorPosition, true) // the labels to choose from
     }
     function insertTable() {
@@ -372,6 +374,7 @@ Rectangle {
 
                     Keys.onReleased: event => { if (event.key === Qt.Key_Control) nav.hover(null, false) }
                     Keys.onPressed: event => {
+                        pane.sourceText.typedOverMarker(event)
                         if (event.key === Qt.Key_Control)
                             nav.hover(null, true)
                         if (event.key === Qt.Key_F12) {

@@ -159,6 +159,21 @@ AppCase {
         verify(text().indexOf("tends to zero.!") >= 0 || text().indexOf("$square$!") >= 0,
                "End at the line's end: " + JSON.stringify(text().slice(text().indexOf("It tends"))))
     }
+    // The box drawn by a function from another file (#let proof in defs.typ): End stops at this
+    // text's end, not nowhere.
+    function test_end_before_a_box_from_another_file() {
+        verify(Workspace.newFile("defs.typ"), Workspace.message)
+        openFile("defs.typ")
+        setText("#let proof(body) = block[_Proof._ #body #h(1fr) $square$]\n", 0)
+        openFile("main.typ")
+        setText(doc + "\n#import \"defs.typ\": proof\n#proof[It is irreducible and connected.]\n", 0)
+        tryVerify(() => Workspace.errorCount === 0, 8000, JSON.stringify(Workspace.diagnostics))
+        settle()
+        place(at("irreducible", 4))
+        press(Qt.Key_End)
+        typeRaw("!")
+        verify(text().indexOf("connected.!]") >= 0, JSON.stringify(text().slice(text().indexOf("#proof"))))
+    }
     function test_home_and_end(data) {
         place(at(data.needle, 1))
         press(Qt.Key_End)
