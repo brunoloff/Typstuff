@@ -129,8 +129,16 @@ Item {
             editor.replaceRange(link.targetStart, link.targetEnd, now)
             editor.setCursor(cursor > link.targetStart ? cursor + shift : cursor)
         }
-        if (inTarget && link.bodyEnd !== undefined)
-            editor.setCursor(link.bodyEnd + shift)
+        if (inTarget && link.bodyEnd !== undefined) {
+            // A link with no text yet shows its address (selected: typing gives it its own).
+            const shown = field.text.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")
+            if (link.bodyStart === link.bodyEnd && shown !== "" && !isLabel) {
+                editor.replaceRange(link.bodyStart + shift, link.bodyEnd + shift, shown)
+                editor.select(link.bodyStart + shift, link.bodyStart + shift + shown.length)
+            } else {
+                editor.setCursor(link.bodyEnd + shift)
+            }
+        }
         applying = false
         editor.forceEditorFocus()
     }

@@ -18,6 +18,8 @@ Item {
     // place as TypstEditor.inspect gives it, or null for none.
     property var editor: null
     property var labelled: null
+    // In a line of text (not display math): Home and End are the pages' line's, not the lens's.
+    property bool inline: false
 
     readonly property alias cursorPosition: edit.cursorPosition
     readonly property alias text: edit.text
@@ -138,6 +140,8 @@ Item {
                             lens.leave("toggle", false)
                         else if (event.key === Qt.Key_Escape)
                             lens.leave("end", false)
+                        else if ((event.key === Qt.Key_End || event.key === Qt.Key_Home) && !control && lens.inline)
+                            lens.leave(event.key === Qt.Key_End ? "lineEnd" : "lineStart", select)
                         else if (event.key === Qt.Key_Left && !control && cursorPosition === 0 && (select || collapsed))
                             lens.leave("start", select)
                         else if (event.key === Qt.Key_Right && !control && cursorPosition === length && (select || collapsed))

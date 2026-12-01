@@ -179,6 +179,8 @@ AppCase {
         typeRaw("en.wikipedia.org/wiki/Fourier")
         keyClick(Qt.Key_Return)
         settle()
+        verify(text().indexOf("#link(\"https://en.wikipedia.org/wiki/Fourier\")[en.wikipedia.org/wiki/Fourier]") >= 0,
+               "the address shows until the link has its own text: " + JSON.stringify(text()))
         typeRaw("Wikipedia")
         verify(text().indexOf("#link(\"https://en.wikipedia.org/wiki/Fourier\")[Wikipedia]") >= 0, JSON.stringify(text()))
     }

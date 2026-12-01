@@ -174,6 +174,7 @@ Item {
         error: controller.error ? controller.error.message : ""
         editor: controller.editor
         labelled: controller.labelled
+        inline: !controller.block
 
         onEdited: (text, cursor) => {
             if (!controller.isOpen || text === controller.editor.textRange(controller.start, controller.end))
@@ -209,13 +210,16 @@ Item {
                 controller.verticalLeave(where === "down" ? 1 : -1, select)
             } else {
                 // The cursor leaves the equation first, so that nothing reopens the lens on it.
-                const at = where === "start" ? controller.start : controller.end
+                const at = where === "start" || where === "lineStart" ? controller.start : controller.end
                 if (select)
                     editor.select(controller.start + view.anchor, at)
                 else
                     editor.setCursor(at)
                 controller.close(true)
                 controller.applying = false
+                // Home or End in inline math: on to the pages' line's start or end.
+                if (where === "lineStart" || where === "lineEnd")
+                    editor.lineEdge(where === "lineEnd" ? 1 : -1, select)
             }
         }
     }

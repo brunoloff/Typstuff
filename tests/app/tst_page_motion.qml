@@ -174,6 +174,15 @@ AppCase {
         typeRaw("!")
         verify(text().indexOf("connected.!]") >= 0, JSON.stringify(text().slice(text().indexOf("#proof"))))
     }
+    // From inside inline math, End goes to the line's end (not just out of the math).
+    function test_end_from_inside_inline_math() {
+        setText(doc + "\nEach time equals $n - 1$, as a waiting time confirms.\n", 0)
+        settle()
+        place(at("n - 1", 2))
+        press(Qt.Key_End)
+        typeRaw("!")
+        verify(text().indexOf("confirms.!") >= 0, JSON.stringify(text().slice(text().indexOf("Each time"))))
+    }
     function test_home_and_end(data) {
         place(at(data.needle, 1))
         press(Qt.Key_End)

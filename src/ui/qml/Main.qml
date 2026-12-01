@@ -109,6 +109,7 @@ ApplicationWindow {
     readonly property alias editorPane: editor
     readonly property alias previewPane: preview
     readonly property alias pagesWindowItem: pagesWindow
+    readonly property alias pdfDialogItem: pdfDialog // for the app's tests
     readonly property alias paletteItem: palette
     readonly property alias sidePanelItem: sidePanel
 
@@ -244,13 +245,20 @@ ApplicationWindow {
         // In the project's folder, named after its main file (main.pdf), not wherever the
         // app was started.
         currentFolder: Workspace.folder !== "" ? "file://" + Workspace.folder : ""
-        selectedFile: Workspace.folder !== "" ? "file://" + Workspace.folder + "/"
+        // The file exported to last (this session, this project), else named after the main file.
+        property string lastFile: ""
+        selectedFile: lastFile !== "" ? lastFile
+                      : Workspace.folder !== "" ? "file://" + Workspace.folder + "/"
                                                 + Workspace.mainFile.replace(/^.*\//, "").replace(/\.typ$/, "") + ".pdf" : ""
         onAccepted: Workspace.exportPdf(selectedFile)
     }
     Connections {
         target: Workspace
-        function onPdfExported(path) { editor.showToast("Exported " + path.replace(/^.*\//, "")) }
+        function onPdfExported(path) {
+            editor.showToast("Exported " + path.replace(/^.*\//, ""))
+            pdfDialog.lastFile = "file://" + path
+        }
+        function onOpened() { pdfDialog.lastFile = "" }
     }
 
     Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.Open]; onActivated: folderDialog.open() }
