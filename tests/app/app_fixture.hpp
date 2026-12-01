@@ -35,6 +35,9 @@ class AppFixture : public QObject {
     Q_INVOKABLE void setClipboardText(const QString &text);
     // git's output in a folder (for checking commits), or "" when it fails.
     Q_INVOKABLE QString git(const QString &folder, const QStringList &arguments) const;
+    // A picture of a window as shown, popups included, saved to a file (for looking at a
+    // layout). Returns whether it was saved.
+    Q_INVOKABLE bool grabWindow(QObject *window, const QString &file) const;
 
   private:
     std::vector<std::unique_ptr<QTemporaryDir>> folders_;

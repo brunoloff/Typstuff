@@ -52,13 +52,24 @@ AppCase {
         const inCode = Workspace.carets.caretAt(editor.path, at("<oops") + 2)
         const found = Workspace.carets.positionAt(inCode.page, inCode.x + 0.5, inCode.top + inCode.height / 2)
         verify(Math.abs(found.position - (at("<oops") + 2)) <= 1, "in the code: " + JSON.stringify(found) + " vs " + (at("<oops") + 2))
-        // The card while the cursor is in the error.
+        // The error in the dock while the cursor is in it, with the fix for a plain <.
         place(at("<oops") + 2)
+        tryCompare(preview.pageDock, "showing", "error", 3000)
+        // The mouse over it: its card on the page (the cursor's goes to the dock).
         const errors = findChild(preview, "typedAhead").parent
-        tryVerify(() => errors.cardPopup.visible, 3000, "its card")
-        editor.replaceRange(at(" <oops"), after(" <oops"), "")
+        verify(!errors.cardPopup.visible, "no card for the cursor on the page")
+        const wave = findChild(preview, "pageWave")
+        mouseMove(wave, wave.width / 2, 2)
+        tryVerify(() => errors.cardPopup.visible, 3000, "the mouse's card")
+        mouseMove(preview, 5, 5)
+        tryVerify(() => !errors.cardPopup.visible, 3000)
+        const fix = findChild(preview.pageDock, "dockPlainFix")
+        verify(fix && fix.visible, "Make it a plain <")
+        tryVerify(() => preview.pageDock.height === preview.pageDock.wantedHeight, 3000, "the dock has grown")
+        mouseClick(fix)
+        tryVerify(() => text().indexOf("\\<oops") >= 0, 3000, JSON.stringify(text()))
         tryCompare(Workspace, "errorCount", 0, 5000)
-        tryVerify(() => !Workspace.errorsShownAsCode && !errors.cardPopup.visible, 3000, "fixed: the pages as they are")
+        tryVerify(() => !Workspace.errorsShownAsCode && preview.pageDock.showing !== "error", 3000, "fixed: the pages as they are")
     }
     function test_the_status_says_the_pages_are_from_before_the_error() {
         toSource()

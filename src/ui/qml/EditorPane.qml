@@ -44,6 +44,7 @@ Rectangle {
     // errors the cursor is on wait for a pause in typing (a name half typed is an error).
     readonly property bool typing: typingPause.running
     readonly property bool completionsOpen: completions.visible
+    readonly property real completionsHeight: completions.height // the dock fits the list
     readonly property bool cardsQuiet: !typing && !completions.visible
     Timer { id: typingPause; interval: 1000 }
 
@@ -180,6 +181,9 @@ Rectangle {
     function lineOf(position) { return binding.lineColumn(position).line }
     function indexOf(text, from) { return area.text.indexOf(text, from) }
     readonly property bool editorFocused: area.activeFocus
+    // Whether the keyboard edits here: the editor has it, or the pages pass it on (from their
+    // own window too, where the editor's window is not the active one).
+    readonly property bool keysHere: area.activeFocus || side === "page"
 
     function forceEditorFocus() { area.forceActiveFocus() }
     function showPosition(position) {
@@ -428,7 +432,7 @@ Rectangle {
                     onTextChanged: {
                         pane.contentChanged()
                         stylesTimer.restart()
-                        if (activeFocus)
+                        if (pane.keysHere)
                             typingPause.restart()
                     }
                     // Typing a name (not the colouring's formatting passes, which also count as
@@ -440,7 +444,7 @@ Rectangle {
                         Qt.callLater(pane.followCompletions)
                         // Asked once the edit has reached the compiler (it hears of it after
                         // this), else the completions are for the text without the "#".
-                        if (activeFocus && cursorPosition > 0 && getText(cursorPosition - 1, cursorPosition) === "#") {
+                        if (pane.keysHere && cursorPosition > 0 && getText(cursorPosition - 1, cursorPosition) === "#") {
                             const at = cursorPosition
                             Qt.callLater(() => Workspace.complete(binding.path, at, false))
                         }
@@ -555,11 +559,17 @@ Rectangle {
     readonly property alias paramCard: params
     readonly property alias problemsPopup: problems
 
+    // While the pages are the side typed in, completions go in their dock (completionsDock).
+    property Item completionsDock: null
+    readonly property bool completionsDocked: side === "page" && completionsDock !== null
     CompletionPopup {
         id: completions
-        x: area.cursorRectangle.x + area.leftPadding + gutter.width
-        y: area.cursorRectangle.y + area.cursorRectangle.height + area.topPadding - flick.contentY
+        parent: pane.completionsDocked ? pane.completionsDock : pane
+        x: pane.completionsDocked ? 0 : area.cursorRectangle.x + area.leftPadding + gutter.width
+        y: pane.completionsDocked ? 0 : area.cursorRectangle.y + area.cursorRectangle.height + area.topPadding - flick.contentY
            + (binding.conflicts.length > 0 ? 36 : 0)
+        width: pane.completionsDocked ? pane.completionsDock.width : 380
+        maxHeight: pane.completionsDocked ? 166 : 264
         onApplied: (from, apply) => {
             // A string's completion comes with its quotes: those already there are replaced.
             let start = from

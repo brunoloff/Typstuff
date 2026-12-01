@@ -55,6 +55,7 @@ Item {
 
     // The notch: a square turned on its corner, half of it showing above the card.
     Rectangle {
+        visible: lens.notchX >= 0 // none in the dock
         x: Math.max(12, Math.min(lens.width - 22, lens.notchX - 5))
         y: 1
         width: 10

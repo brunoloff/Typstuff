@@ -106,6 +106,20 @@ AppCase {
         press(Qt.Key_B, Qt.ControlModifier)
         verify(text().indexOf("Some *words* here.") >= 0, JSON.stringify(text()))
     }
+    // PD-05 in each layout: completions typed on the pages show in the pages' dock, and work.
+    function test_dock_completions_in_every_layout_data() { return layouts() }
+    function test_dock_completions_in_every_layout(data) {
+        setLayout(data.layout)
+        place(after("The last one."))
+        toPage()
+        if (data.layout === "windows")
+            tryVerify(() => win.pagesWindowItem.active, 3000)
+        type(" #fig")
+        tryCompare(preview.pageDock, "showing", "completions", 3000)
+        press(Qt.Key_Return)
+        tryVerify(() => text().indexOf("The last one. #figure") >= 0, 3000, JSON.stringify(text()))
+        tryVerify(() => preview.pageDock.showing !== "completions", 3000)
+    }
     // LY-08 in each layout: zoom acts on the active side.
     function test_zoom_in_every_layout_data() { return layouts() }
     function test_zoom_in_every_layout(data) {

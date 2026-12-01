@@ -10,8 +10,8 @@ T.Popup {
     property var items: []
     property int askedAt: -1 // the cursor position the completions were asked for
     signal applied(int from, string apply)
-    width: 380
-    height: Math.min(view.contentHeight + 10, 264)
+    property real maxHeight: 264
+    height: Math.min(view.contentHeight + 10, maxHeight)
     padding: 5
     focus: false
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside

@@ -17,6 +17,12 @@ Item {
     property bool suspended: false // the source lens or the link card is open
     // Where the markers of calls that draw nothing are: placeOf(start) gives {page, x, y}.
     property var markers: null
+    // In the dock: where the card goes, whether it is the tool shown, and which of the calls
+    // around the cursor it is for (an index, innermost 0; -1 for a reference).
+    property Item dock: null
+    property bool shown: true
+    property int callIndex: 0
+    onCallIndexChanged: consider()
     signal toggleSide()
 
     property var info: ({})
@@ -28,7 +34,7 @@ Item {
     property bool applying: false
     readonly property alias cardItem: frame
     readonly property alias cardContent: loader.item // for the app's tests
-    readonly property var call: info.calls && info.calls.length > 0 ? info.calls[0] : null
+    readonly property var call: info.calls && info.calls.length > 0 ? info.calls[Math.max(0, Math.min(callIndex, info.calls.length - 1))] : null
 
     // The project's labels and bibliography keys, to tell references from citations.
     readonly property var labels: Workspace.outline.filter(e => e.kind === "label").map(e => e.text)
@@ -80,7 +86,8 @@ Item {
         }
         const found = editor.source.inspect(editor.cursorPosition)
         const keys = found.reference ? bibEntries().map(e => e.key) : []
-        const chosen = Cards.chooseCard(found, labels, keys)
+        const outer = callIndex > 0 && found.calls && found.calls.length > callIndex ? found.calls[callIndex] : null
+        const chosen = outer ? Cards.cardForCall(outer.name) : Cards.chooseCard(found, labels, keys)
         if (chosen === "") {
             close()
             return
@@ -138,6 +145,8 @@ Item {
         id: frame
         list: controller.list
         open: controller.isOpen
+        dock: controller.dock
+        shown: controller.shown
         page: controller.page
         notchPt: controller.notchPt
         topPt: controller.topPt

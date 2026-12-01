@@ -59,11 +59,14 @@ AppCase {
     }
 
     // ML-02, ML-03
-    function test_display_math_opens_a_gap() {
+    // The lens is in the dock along the bottom: the page opens no gap for it.
+    function test_display_math_edits_in_the_dock() {
         place(at("sum_", 1))
         tryVerify(() => lens.isOpen, 2000)
         verify(lens.block)
-        tryVerify(() => lens.gapPage >= 0 && lens.gap > 0, 2000, "a gap for the lens")
+        compare(lens.gapPage, -1, "no gap in the page")
+        tryCompare(preview.pageDock, "showing", "math", 2000)
+        verify(lens.lensItem.visible && lens.lensItem.parent === preview.pageDock.toolArea, "the source in the dock")
     }
     function test_inline_math_floats() {
         openInline()

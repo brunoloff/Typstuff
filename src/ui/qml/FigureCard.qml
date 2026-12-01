@@ -14,6 +14,10 @@ ColumnLayout {
     readonly property var imageArg: figure.items.find(a => a.name === null && a.call && a.call.name === "image") || null
     readonly property var image: imageArg ? imageArg.call : null
     readonly property var source: image ? image.items.find(a => a.name === null) || null : null
+    // What else a figure can hold (a table, code, any content), named when it is not an image.
+    readonly property var body: figure.items.find(a => a.name === null) || null
+    readonly property string bodyName: !body ? "" : !body.call ? "content" : body.call.name === "table" ? "a table"
+                                       : body.call.name === "raw" ? "code" : "#" + body.call.name
     readonly property var widthArg: image ? Cards.argNamed(image, "width") : null
     readonly property var widthValue: widthArg ? Cards.parseLength(host.textOf(widthArg.value)) : null
     readonly property var placements: ["none", "auto", "top", "bottom"]
@@ -35,11 +39,12 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: 6
-        Icon { name: "photo"; size: 15; color: Theme.muted }
+        Icon { name: card.body && card.body.call && card.body.call.name === "table" ? "table" : "photo"; size: 15; color: Theme.muted }
         UiText {
             Layout.fillWidth: true
-            text: card.source ? Cards.unquote(card.host.textOf(card.source.value)) : "No image in this figure"
-            font.family: Theme.monoFont
+            text: card.source ? Cards.unquote(card.host.textOf(card.source.value))
+                : card.bodyName !== "" ? "A figure of " + card.bodyName : "An empty figure"
+            font.family: card.source ? Theme.monoFont : Theme.sansFont
             font.pixelSize: Theme.small
             color: card.source ? Theme.ink : Theme.faint
         }

@@ -69,6 +69,11 @@ Rectangle {
         if (caret.page !== undefined)
             scrollTo(caret, "third")
     }
+    // My caret as the keys left it: of text shown on several pages (a table's repeated header),
+    // the copy they moved to, else the one nearest the view.
+    function myCaret(mine) {
+        return mine.find(c => c.page === motion.onPage) ?? nearestCaret(mine)
+    }
     // Of carets for the same place, the one on the page nearest the page in view.
     function nearestCaret(carets) {
         const shown = Math.max(0, pages.indexAt(pages.width / 2, pages.contentY + pages.height / 2))
@@ -129,7 +134,7 @@ Rectangle {
         }
         if (myCarets.length === 0)
             return
-        const c = nearestCaret(myCarets)
+        const c = myCaret(myCarets)
         const item = pages.itemAtIndex(c.page)
         if (!item)
             return
@@ -144,7 +149,11 @@ Rectangle {
         if (!target)
             return
         const s = target.pageScale // qmllint disable missing-property
-        const found = Workspace.carets.positionAt(index, c.x, (y - target.y) / s)
+        // A screen on can land on the same text shown again (a table's repeated header): then
+        // the line after it, so that the cursor always moves.
+        let found = Workspace.carets.positionAt(index, c.x, (y - target.y) / s)
+        for (let line = 1; line <= 6 && found.path === editor.path && found.position === editor.cursorPosition; ++line)
+            found = Workspace.carets.positionAt(index, c.x, (y - target.y) / s + direction * line * c.height * 1.2)
         if (found.path === editor.path)
             editor.moveCursor(found.position, select)
     }
@@ -155,7 +164,7 @@ Rectangle {
         const mine = Workspace.carets.carets.filter(c => c.mine)
         if (side !== "page" || mine.length === 0)
             return
-        const target = nearestCaret(mine)
+        const target = myCaret(mine)
         const at = target.page + ":" + target.top + ":" + target.x
         if (at === followedAt && !(single && target.page !== shownPage)) // one page: on its page
             return
@@ -166,6 +175,12 @@ Rectangle {
         target: Workspace.carets
         function onCaretsChanged() { preview.followCursor() }
     }
+    // The dock grew: my cursor stays in view above it.
+    function keepCursorClear() {
+        const mine = Workspace.carets.carets.filter(c => c.mine)
+        if (side === "page" && mine.length > 0)
+            scrollTo(myCaret(mine), "edge")
+    }
 
     // For the app's tests (tests/app).
     readonly property alias pageList: pages
@@ -173,6 +188,7 @@ Rectangle {
     readonly property alias mathLens: lens
     readonly property alias linkCard: linkLens
     readonly property alias pageCards: cards
+    readonly property alias pageDock: pageDock
     readonly property alias pageMenu: pageMenu
 
     // Moving the cursor while the pages are active (Left, Right, Up, Down, Home, End).
@@ -186,6 +202,8 @@ Rectangle {
         list: pages
         editor: preview.editor
         active: preview.side === "page"
+        dock: pageDock.toolArea
+        shown: pageDock.showing === "math"
         onToggleSide: preview.toggleSideRequested()
         onVerticalLeave: (direction, select) => preview.motion.vertical(direction, select)
     }
@@ -194,7 +212,8 @@ Rectangle {
         list: pages
         editor: preview.editor
         active: preview.side === "page"
-        suspended: lens.isOpen
+        dock: pageDock.toolArea
+        dockShown: pageDock.showing === "link"
     }
     // The other cards at the cursor (calls, tables, references, figures, ...), and the markers
     // of calls that draw nothing.
@@ -208,8 +227,10 @@ Rectangle {
         list: pages
         editor: preview.editor
         active: preview.side === "page"
-        suspended: lens.isOpen || linkLens.isOpen
         markers: markers
+        dock: pageDock.toolArea
+        shown: pageDock.showing === "card"
+        callIndex: pageDock.cardCall
         onToggleSide: preview.toggleSideRequested()
     }
 
@@ -235,7 +256,7 @@ Rectangle {
         id: pages
         anchors.fill: parent
         anchors.topMargin: pastBanner.height
-        anchors.bottomMargin: 40
+        anchors.bottomMargin: preview.single ? pageDock.steadyHeight : pageDock.height
         clip: true
         // One page at a time: the others a screen away, out of sight.
         spacing: preview.single ? height : 16
@@ -364,6 +385,24 @@ Rectangle {
                         current: cards.isOpen && cards.call !== null && cards.call.range.start === modelData.start
                     }
                 }
+                // What the dock shows, outlined.
+                Repeater {
+                    model: pageDock.marks.filter(b => b.page === page.index)
+                    delegate: Rectangle {
+                        id: mark
+                        required property var modelData
+                        objectName: "dockMark"
+                        x: mark.modelData.x * page.pageScale - 3
+                        y: mark.modelData.y * page.pageScale - 3
+                        width: mark.modelData.width * page.pageScale + 6
+                        height: mark.modelData.height * page.pageScale + 6
+                        radius: 3
+                        color: "transparent"
+                        border.color: Theme.accent
+                        border.width: 1
+                        opacity: 0.7
+                    }
+                }
                 PageErrors {
                     anchors.fill: parent
                     pageIndex: page.index
@@ -372,6 +411,7 @@ Rectangle {
                     cursor: preview.editor.cursorPosition
                     pageActive: preview.side === "page"
                     quiet: preview.editor.cardsQuiet
+                    docked: true
                     completionsOpen: preview.editor.completionsOpen
                     cutPx: page.cutPx
                     gap: page.gap
@@ -443,10 +483,18 @@ Rectangle {
         visible: pages.count === 0 && Workspace.isOpen
     }
 
-    ZoomBar {
+    // Along the bottom: what the cursor is in and its tool, the page counter and the zoom.
+    PageDock {
+        id: pageDock
+        objectName: "pageDock"
+        onHeightChanged: Qt.callLater(preview.keepCursorClear)
         anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: 6
+        width: parent.width
+        height: implicitHeight
+        z: 3
         preview: preview
+        editor: preview.editor
+        lens: lens
+        active: preview.side === "page" && Workspace.previewing === ""
     }
 }

@@ -10,6 +10,10 @@ Item {
     required property ListView list
     required property var editor // EditorPane
     property bool active: false // the cursor is active on the pages
+    // In the dock: the equation's source goes there (the page opens no gap), while it is the
+    // tool shown.
+    property Item dock: null
+    property bool shown: true
 
     signal toggleSide()
     // Up or Down out of the lens: the cursor goes on a line of the pages up or down.
@@ -34,7 +38,7 @@ Item {
         const found = block ? editor.source.inspect(start + 1).labelled : null
         labelled = found && found.kind === "equation" ? found : null
     }
-    readonly property int gapPage: isOpen && block ? page : -1
+    readonly property int gapPage: isOpen && block && !dock ? page : -1
     readonly property real gap: view.implicitHeight + 10
     readonly property var error: {
         if (!isOpen)
@@ -153,18 +157,18 @@ Item {
     readonly property Item pageItem: isOpen && page >= 0 ? list.itemAtIndex(page) : null
     SourceLens {
         id: view
-        parent: controller.list.contentItem
+        parent: controller.dock ? controller.dock : controller.list.contentItem
         z: 10
-        visible: controller.isOpen && controller.pageItem !== null
+        visible: controller.isOpen && (controller.dock ? controller.shown : controller.pageItem !== null)
         opacity: visible ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 140 } }
         readonly property real pageScale: controller.pageItem ? controller.pageItem.pageScale : 1 // qmllint disable missing-property
         readonly property real sheetX: controller.pageItem ? controller.pageItem.sheetItem.x : 0 // qmllint disable missing-property
         readonly property real sheetWidth: controller.pageItem ? controller.pageItem.sheetItem.width : 400 // qmllint disable missing-property
-        width: Math.min(sheetWidth - 16, Math.max(320, sheetWidth * 0.84))
-        x: (controller.pageItem ? controller.pageItem.x : 0) + sheetX + (sheetWidth - width) / 2
-        y: (controller.pageItem ? controller.pageItem.y : 0) + 1 + controller.cutPt * pageScale + 2
-        notchX: sheetX + controller.notchPt * pageScale - (x - (controller.pageItem ? controller.pageItem.x : 0))
+        width: controller.dock ? controller.dock.width : Math.min(sheetWidth - 16, Math.max(320, sheetWidth * 0.84))
+        x: controller.dock ? 0 : (controller.pageItem ? controller.pageItem.x : 0) + sheetX + (sheetWidth - width) / 2
+        y: controller.dock ? 0 : (controller.pageItem ? controller.pageItem.y : 0) + 1 + controller.cutPt * pageScale + 2
+        notchX: controller.dock ? -100 : sheetX + controller.notchPt * pageScale - (x - (controller.pageItem ? controller.pageItem.x : 0))
         line: controller.editor.lineOf(controller.start)
         file: controller.path
         error: controller.error ? controller.error.message : ""

@@ -14,6 +14,8 @@ Item {
     required property var editor // EditorPane
     property bool active: false // the cursor is active on the pages
     property bool suspended: false // another card (the source lens) is open
+    property Item dock: null  // the dock's tool area, where the card goes
+    property bool dockShown: true // in the dock: it is the tool shown
 
     property bool isOpen: false
     property string path: ""
@@ -159,6 +161,8 @@ Item {
         id: card
         list: controller.list
         open: controller.isOpen
+        dock: controller.dock
+        shown: controller.dockShown
         page: controller.page
         notchPt: controller.notchPt
         topPt: controller.topPt

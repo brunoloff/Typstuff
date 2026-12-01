@@ -255,6 +255,9 @@ ApplicationWindow {
     Shortcut { context: Qt.ApplicationShortcut; sequences: ["Ctrl+Shift+Tab", "Ctrl+Backtab"]; enabled: Workspace.isOpen; onActivated: fileSwitcher.step(-1) }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Left"; enabled: Workspace.isOpen; onActivated: historyPopup.step(-1) }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Right"; enabled: Workspace.isOpen; onActivated: historyPopup.step(1) }
+    // The dock along the pages: the step out or in from the one shown.
+    Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Up"; enabled: Workspace.isOpen && window.cursorSide === "page"; onActivated: preview.pageDock.step(-1) }
+    Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+Down"; enabled: Workspace.isOpen && window.cursorSide === "page"; onActivated: preview.pageDock.step(1) }
     PlaceHistory {
         id: places
         objectName: "placeHistory"
@@ -361,6 +364,7 @@ ApplicationWindow {
                     EditorPane {
                         id: editor
                         anchors.fill: parent
+                        completionsDock: preview.pageDock.toolArea
                         onDefinitionChosen: definition => window.goToDefinition(definition)
                         onReferenceChosen: (path, position) => window.openFile(path, position)
                         visible: window.panel !== "history"
@@ -465,6 +469,8 @@ ApplicationWindow {
         case "sidebar": window.sidebarOpen = !window.sidebarOpen; break
         case "palette": palette.open(); break
         case "reveal": window.setCursorSide("page"); break
+        case "dock-out": preview.pageDock.step(-1); break
+        case "dock-in": preview.pageDock.step(1); break
         // Zooming acts on the active side: the source's font, or the pages.
         case "zoom-in": window.cursorSide === "page" ? preview.zoomBy(1) : editor.zoomBy(1); break
         case "zoom-out": window.cursorSide === "page" ? preview.zoomBy(-1) : editor.zoomBy(-1); break

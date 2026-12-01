@@ -27,6 +27,8 @@ T.Popup {
         { text: "Show history of this file", icon: "history", action: "historyFile" },
         { text: "Next layout: side by side, one side at a time, separate windows", icon: "files", action: "next-layout", keys: "Ctrl+\\" },
         { text: "Show the cursor on the pages", icon: "currentLocation", action: "reveal", keys: "Ctrl+Enter" },
+        { text: "Dock: the step around this one", icon: "chevronUp", action: "dock-out", keys: "Alt+Up" },
+        { text: "Dock: the step inside this one", icon: "chevronDown", action: "dock-in", keys: "Alt+Down" },
         { text: "Toggle author colours in margin", icon: "palette", action: "margin" },
         { text: "Search the project", icon: "search", action: "search", keys: "Ctrl+F" },
         { text: "Export PDF…", icon: "fileTypePdf", action: "pdf", keys: "Ctrl+E" },

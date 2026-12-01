@@ -26,7 +26,7 @@ does not know them; requests are meant to be resolved, and accepting one leaves 
 
 On the pages, a request shows as a dashed, purple-tinted box ("AI: fill this in please"), a
 proposal as its text marked in green, a question thread as a box of questions and answers. With
-the cursor in one (on the pages), its card offers **Send** (for a request not sent yet),
+the cursor in one (on the pages), its card in the dock under the pages offers **Send** (for a request not sent yet),
 **Accept** (the proposal replaces the whole call), **Reject** (the proposal goes, the request
 stays), **Remove**, and a field to **refine** ("warmer, please") or ask a follow-up.
 

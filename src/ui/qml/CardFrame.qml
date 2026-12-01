@@ -1,10 +1,10 @@
 import QtQuick
 import PeerType
 
-// A card on the pages, under a place on them with a notch pointing at it: the frame the
-// preview's cards (link, call inspector, table strip, references, ...) share. It lives in the
-// pages' list content so that it scrolls with them, and is shown while open on a page that is
-// laid out. What goes in it is its content, laid out at contentWidth.
+// The frame the preview's cards (link, call inspector, table strip, references, ...) share: in
+// the dock along the bottom of the pages (dock set), shown while it is the dock's tool; or on
+// the pages, under a place with a notch pointing at it, in the list's content so that it
+// scrolls with them. What goes in it is its content, laid out at contentWidth.
 Item {
     id: frame
     required property ListView list
@@ -14,8 +14,10 @@ Item {
     property real topPt: 0   // the card's top: y on the page, in points (under the line)
     property real preferredWidth: 460
     property color borderColor: Theme.borderStrong
+    property Item dock: null  // the dock's tool area, where it goes instead
+    property bool shown: true // in the dock: it is the tool shown
     default property alias content: inner.data
-    readonly property real contentWidth: body.width - 20
+    readonly property real contentWidth: body.width - (dock ? 0 : 20)
 
     readonly property Item pageItem: open && page >= 0 ? list.itemAtIndex(page) : null
     readonly property real pageScale: pageItem ? pageItem.pageScale : 1 // qmllint disable missing-property
@@ -23,20 +25,21 @@ Item {
     readonly property real sheetWidth: pageItem ? pageItem.sheetItem.width : 400 // qmllint disable missing-property
     readonly property real pageX: pageItem ? pageItem.x + sheetX : 0
 
-    parent: list.contentItem
+    parent: dock ? dock : list.contentItem
     z: 10
-    visible: open && pageItem !== null
-    width: Math.max(220, Math.min(sheetWidth - 16, list.width - 16, preferredWidth))
+    visible: open && (dock ? shown : pageItem !== null)
+    width: dock ? dock.width : Math.max(220, Math.min(sheetWidth - 16, list.width - 16, preferredWidth))
     height: body.y + body.height
     // Inside the page and inside the view (the page may be wider than it).
     readonly property real leftmost: Math.max(pageX, list.contentX) + 8
     readonly property real rightmost: Math.min(pageX + sheetWidth, list.contentX + list.width) - width - 8
-    x: Math.max(leftmost, Math.min(rightmost, pageX + notchPt * pageScale - 28))
-    y: (pageItem ? pageItem.y : 0) + 1 + topPt * pageScale + 4
+    x: dock ? 0 : Math.max(leftmost, Math.min(rightmost, pageX + notchPt * pageScale - 28))
+    y: dock ? 0 : (pageItem ? pageItem.y : 0) + 1 + topPt * pageScale + 4
     readonly property real notchX: pageX + notchPt * pageScale - x
 
     // The notch: a square turned on its corner, half of it showing above the card.
     Rectangle {
+        visible: !frame.dock
         x: Math.max(12, Math.min(frame.width - 22, frame.notchX - 5))
         y: 1
         width: 10
@@ -48,17 +51,17 @@ Item {
     }
     Rectangle {
         id: body
-        y: 6
+        y: frame.dock ? 0 : 6
         width: parent.width
-        height: inner.childrenRect.height + 14
+        height: inner.childrenRect.height + (frame.dock ? 2 : 14)
         radius: Theme.radius
         color: Theme.surface
-        border.width: 1
+        border.width: frame.dock ? 0 : 1
         border.color: frame.borderColor
         Item {
             id: inner
-            x: 10
-            y: 7
+            x: frame.dock ? 0 : 10
+            y: frame.dock ? 0 : 7
             width: frame.contentWidth
         }
     }

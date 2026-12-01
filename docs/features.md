@@ -28,7 +28,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 16. [Authorship](#16-authorship)
 17. [History](#17-history)
 18. [Settings, environment and launch](#18-settings-environment-and-launch)
-19. [Page-side editing widgets](#19-page-side-editing-widgets)
+19. [Page-side editing widgets and the dock](#19-page-side-editing-widgets-and-the-dock)
 20. [Performance guarantees](#20-performance-guarantees)
 21. [AI assistant](#21-ai-assistant)
 
@@ -122,7 +122,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | CP-12 | Bibliographies | `#bibliography("refs.bib")` | Compiles with the project's .bib |
 | CP-13 | Include other files | `#include "notes.typ"` | Compiled, and their positions map to that file |
 | CP-14 | Errors in the source | A compile error or warning | A red (amber) mark behind the line number, a wavy line under it (to its line's end for one that runs on); a card with Typst's message and hints, and PeerType's for common slips (a `<` or `@` meant as text), while the cursor is on it or the mouse over its line or mark |
-| CP-15 | Errors on the pages | Type so that the document does not compile | The pages still show the text as it is now: each error's text set as marked code (a tinted box, in a monospace font, nothing in it read as markup or code; a call or equation with an error in it whole), the rest laid out as usual; the cursor, clicks and typing work in the marked code too; the project's text is never changed. A wavy line under each error, and its card while the cursor is in it or the mouse over it. The status says "Errors shown as code on the pages"; PDF export refuses until they are fixed. When even that does not compile, the last good pages stay, with what was typed since drawn where it goes |
+| CP-15 | Errors on the pages | Type so that the document does not compile | The pages still show the text as it is now: each error's text set as marked code (a tinted box, in a monospace font, nothing in it read as markup or code; a call or equation with an error in it whole), the rest laid out as usual; the cursor, clicks and typing work in the marked code too; the project's text is never changed. A wavy line under each error; while the cursor rests in one (not while typing), the error in the dock under the pages (PD-06), and its card while the mouse is over it. The status says "Errors shown as code on the pages"; PDF export refuses until they are fixed. When even that does not compile, the last good pages stay, with what was typed since drawn where it goes |
 
 ## 5. The shared cursor and the active side
 
@@ -167,9 +167,9 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| ML-01 | Opens in equations | Page side, cursor into `$…$` | A card under the equation shows its source, with the cursor |
-| ML-02 | Display math gap | Display equation | The page opens a gap for the lens |
-| ML-03 | Inline math | Inline equation | Lens floats over the lines below |
+| ML-01 | Opens in equations | Page side, cursor into `$…$` | The dock under the pages shows the equation's source, with the cursor; the equation is outlined on the page |
+| ML-02 | The page stays | Display equation | Nothing moves on the page: the lens is in the dock, not between the lines |
+| ML-03 | Inline math | Inline equation | The same, in the dock |
 | ML-04 | Typing in the lens | Type | Edits the equation in one step (no half-compiled states) |
 | ML-05 | Leaving | Arrows past its ends, Up/Down past first/last line, Esc, Ctrl+Enter | To the equation's edge, the page line above/below, after the equation, or the source |
 | ML-06 | Shift in the lens | Shift+arrows | Selection carried out of the lens |
@@ -180,7 +180,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| LK-01 | Opens on links | Page side, cursor inside `#link(…)[…]`, `#link(<label>)[…]` or a bare URL | A card under the line: the destination, Open, Remove link |
+| LK-01 | Opens on links | Page side, cursor inside `#link(…)[…]`, `#link(<label>)[…]` or a bare URL | The link card in the dock: the destination, Open, Remove link |
 | LK-02 | Edit the destination | Click the field, type, Enter | The source's destination changes (quoted for addresses, as-is for labels); Esc restores |
 | LK-03 | Open | Open button (addresses only) | Opens in the browser |
 | LK-06 | Go to | Go to button (label links, `#link(<x>)[…]`) | Source and pages go to what the label marks, the cursor at its first text |
@@ -329,15 +329,16 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ST-09 | Version | Welcome screen (bottom), Help → About PeerType | "PeerType 0.1.1" |
 | ST-10 | Updates | Started as an AppImage, with the network on | Checks GitHub's latest release; a newer one shows "Version X is available" with Update: downloads it beside the running one, checks its SHA-256, makes launchers run it, removes the old one, then Restart now. Other builds show Download (the release's page). A damaged download changes nothing |
 
-## 19. Page-side editing widgets
+## 19. Page-side editing widgets and the dock
 
-Cards that open on the page side when the cursor is in a construct whose source is not visible
-or not editable by typing on the page, in all three layouts. (The figure card's Replace file
+Tools for the page side when the cursor is in a construct whose source is not visible or not
+editable by typing on the page, in all three layouts. They show in the dock along the bottom of
+the pages, never over the pages themselves. (The figure card's Replace file
 dialog has not been tried in the app yet.)
 
 | ID | Widget | Expected |
 |---|---|---|
-| WG-01 | Call inspector | Typed controls for the parameters of the call at the cursor (lengths with units, colours, alignments, switches, text); opens under the whole call (a block's bottom edge) |
+| WG-01 | Call inspector | Typed controls for the parameters of the call at the cursor (lengths with units, colours, alignments, switches, text); in the dock, the whole call outlined on the page |
 | WG-02 | Spacer markers | `#v`, `#h`, `#pagebreak()`, `#colbreak()` get a margin marker the cursor can land on |
 | WG-03 | Table strip | In a table cell: insert/delete rows and columns, merge cells, column widths, header row |
 | WG-04 | Reference card | `@label` / `#ref`: label picker, supplement, Go to |
@@ -347,6 +348,20 @@ dialog has not been tried in the app yet.)
 | WG-08 | Footnote card | The footnote's text, editable at its marker |
 | WG-09 | Document style panel | Set rules with the same parameter editors |
 | WG-10 | Generated card | On text made by code: where it comes from, Ctrl+Enter to the source |
+
+### The dock
+
+Along the bottom of the pages: the path to the cursor and the tool for one of its steps.
+
+| ID | Feature | How | Expected |
+|---|---|---|---|
+| PD-01 | The path to the cursor | Page side, cursor anywhere | The section, then each call around the cursor (Figure › Table, Block › Emphasis…), then a reference, an equation, an error or completions; the innermost step's tool below it, the step outlined on the page; in plain text only the section and no tool. A long path loses its start (faded), never the innermost steps or the zoom |
+| PD-02 | Another step | Click a step; Alt+Up / Alt+Down | That step's tool (a figure's around its table); it holds while the cursor stays inside the step, the innermost again once it leaves |
+| PD-03 | Select a step | Double-click it | Selects all of its source |
+| PD-04 | Fold | The chevron on the right | Only the path stays; the chevron brings the tool back. The keyboard stays with the text through clicks in the dock |
+| PD-05 | Completions | Page side, type `#` | The list in the dock, as tall as its entries, in every layout; Enter, Tab, arrows and Esc as in the source |
+| PD-06 | Errors | Page side, cursor in an error, typing paused | The message, hints and what the pages show meanwhile; Make it a plain < (or @, $, *, _, [, ( ) for a character that was not meant as markup |
+| PD-07 | Steady | Move along text with links, references, tables | The dock grows at once but shrinks only once the cursor rests, so the pages do not bounce; my cursor kept in view above it; one page at a time, the page keeps its size and place whatever the dock shows |
 
 ## 20. Performance guarantees
 
@@ -368,7 +383,7 @@ The design and what comes later: [ai.md](ai.md).
 | ID | Feature | Where / how | Expected behaviour |
 |---|---|---|---|
 | AI-01 | Requests in the text | `#ai[what to write]`, `#ai-question[a question]` | Compile without an import (PeerType's library has them); on the pages, a request is a dashed purple box, a proposal its text in green, a question a thread |
-| AI-02 | Sending | The card on the pages (Send), the AI button's popover (Send all) | The tool runs once, in the project folder, with PeerType's MCP server (through `peertype --mcp`); it answers with `propose` (the request becomes `#ai([request], [proposal])`) or `reply` (the question's thread grows); errors and a run that answered nothing are said in the popover and the card |
+| AI-02 | Sending | Its card in the dock under the pages (Send), the AI button's popover (Send all) | The tool runs once, in the project folder, with PeerType's MCP server (through `peertype --mcp`); it answers with `propose` (the request becomes `#ai([request], [proposal])`) or `reply` (the question's thread grows); errors and a run that answered nothing are said in the popover and the card |
 | AI-03 | Proposals | The card: Accept, Reject, Remove, a field to refine | Accept puts the proposal in place of the request (an edit like any other: undone with Ctrl+Z); Reject keeps the request; refining sends the request, the old proposal and the change; a question's field asks a follow-up |
 | AI-04 | Tool | AI button → Tool | Claude Code (one-shot, only PeerType's tools, its session resumed per project) or a custom command with `{prompt}` and `{mcp_config}` |
 | AI-05 | History | AI button → History | Each project's requests, proposals, answers and outcomes in `.peertype/ai/history.jsonl`; local only (ignored by git, the default) or shared (committed with the project) |

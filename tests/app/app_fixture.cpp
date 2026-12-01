@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QProcess>
+#include <QQuickWindow>
 
 namespace peertype::testing {
 namespace {
@@ -120,6 +121,15 @@ bool AppFixture::copyData(const QString &name, const QString &folder, const QStr
         return false;
     }
     return writeText(QDir(folder).filePath(path), source.readAll());
+}
+
+bool AppFixture::grabWindow(QObject *window, const QString &file) const {
+    auto *quick = qobject_cast<QQuickWindow *>(window);
+    if (!quick) {
+        qWarning("AppFixture::grabWindow: not a window");
+        return false;
+    }
+    return quick->grabWindow().save(file);
 }
 
 QString AppFixture::dataFolder() const { return qEnvironmentVariable("PEERTYPE_DATA_DIR"); }

@@ -18,6 +18,7 @@ Item {
     property bool pageActive: false
     property bool quiet: true            // not typing, no completions: the cursor's card may show
     property bool completionsOpen: false // then no card at all
+    property bool docked: false          // the dock along the bottom shows the cursor's error instead
     property real cutPx: 0
     property real gap: 0
     function shifted(y) { return gap > 0 && y >= cutPx ? y + gap : y }
@@ -105,6 +106,7 @@ Item {
         model: errors.marks
         delegate: Canvas {
             id: wave
+            objectName: "pageWave"
             required property var modelData
             x: modelData.x * errors.pageScale
             y: errors.shifted((modelData.top + modelData.height) * errors.pageScale) - 3
@@ -128,13 +130,16 @@ Item {
         }
     }
 
+    // The card shown on the page: the cursor's error goes to the dock when there is one, so
+    // only the mouse's here then.
+    readonly property var shown: docked ? (completionsOpen ? null : hovered) : card
     readonly property alias cardPopup: cardPopup // for the app's tests
     T.Popup {
         id: cardPopup
         objectName: "pageErrorCard"
-        visible: errors.card !== null && errors.card.list.length > 0
-        x: errors.card ? Math.max(0, Math.min(errors.card.x - 12, errors.width - width - 4)) : 0
-        y: errors.card ? errors.card.y + 6 : 0
+        visible: errors.shown !== null && errors.shown.list.length > 0
+        x: errors.shown ? Math.max(0, Math.min(errors.shown.x - 12, errors.width - width - 4)) : 0
+        y: errors.shown ? errors.shown.y + 6 : 0
         width: Math.min(420, errors.width - 8)
         implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
         padding: 10
@@ -156,7 +161,7 @@ Item {
                 font.pixelSize: Theme.small
             }
             Repeater {
-                model: errors.card ? errors.card.list.slice(0, 3) : []
+                model: errors.shown ? errors.shown.list.slice(0, 3) : []
                 delegate: ColumnLayout {
                     id: entry
                     required property var modelData

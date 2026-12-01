@@ -53,6 +53,21 @@ function chooseCard(info, labels, keys) {
     return ""
 }
 
+// The card for a call itself (one around the cursor, picked in the dock's path).
+function cardForCall(name) {
+    if (name === "table" || name === "table.cell")
+        return "table"
+    if (name === "figure")
+        return "figure"
+    if (name === "footnote")
+        return "footnote"
+    if (name === "ai" || name === "ai-question")
+        return "ai"
+    if (generators.includes(name))
+        return "generated"
+    return "inspector"
+}
+
 // The table call the cursor is in, or null.
 function tableOf(info) {
     return info.calls.find(c => c.name === "table") || null

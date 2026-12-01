@@ -1,0 +1,331 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import PeerType
+import "ErrorHelp.js" as ErrorHelp
+
+// Along the bottom of the pages: what the cursor is in, as a path of what holds it (its section,
+// the calls around it, a reference, an equation, an error), and the tool for one of them, so
+// that nothing covers the pages. By default the innermost one with a tool; a step clicked (or
+// Alt+Up / Alt+Down) is shown instead while the cursor stays in it; a step double-clicked
+// selects all of its text. On the right, the page counter (one page at a time) and the zoom.
+Rectangle {
+    id: dock
+    required property var preview // PreviewPane
+    required property var editor  // EditorPane
+    required property var lens    // PageLens
+    property bool active: false   // the cursor is active on the pages
+    property bool folded: false
+    property var chosen: null     // the step picked: {kind, start, end}
+    readonly property alias toolArea: area
+
+    color: Theme.surface
+    // Its height: what the tool shown needs. It grows at once, but shrinks only once the cursor
+    // rests (or the tool is folded), so that moving along text past links and references does
+    // not make the pages above it bounce.
+    readonly property real wantedHeight: header.height + (folded || showing === "" || toolHeight <= 0 ? 0 : Math.min(toolHeight + 16, maxToolHeight))
+    property real heldHeight: 0
+    implicitHeight: heldHeight
+    Behavior on implicitHeight { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+    function hold() {
+        if (wantedHeight >= heldHeight) {
+            shrink.stop()
+            heldHeight = wantedHeight
+        } else {
+            shrink.restart()
+        }
+    }
+    onWantedHeightChanged: hold()
+    onFoldedChanged: { shrink.stop(); heldHeight = wantedHeight }
+    Component.onCompleted: heldHeight = wantedHeight
+    Timer { id: shrink; interval: 450; onTriggered: dock.heldHeight = dock.wantedHeight }
+    readonly property real maxToolHeight: preview.height * 0.4
+    // One page at a time, the page keeps its size and place: the dock has this much room under
+    // it whatever it shows (a taller tool goes over the page's bottom).
+    readonly property real steadyHeight: header.height + Math.min(160, maxToolHeight)
+
+    // What the cursor is in, asked of the text as it is now (the calls around it, innermost
+    // first, and a reference); kept apart from the cards', which follow the step shown.
+    property var found: ({})
+    function inspect() { found = active && editor && editor.path !== "" ? editor.source.inspect(editor.cursorPosition) : {} }
+    onActiveChanged: inspect()
+
+    // The path to the cursor, outermost first: [{kind, label, start, end, call}].
+    readonly property var crumbs: {
+        if (!active || !editor || editor.path === "")
+            return []
+        const out = []
+        const cursor = editor.cursorPosition
+        const sections = Workspace.outline.filter(e => e.kind === "heading" && e.path === editor.path && e.position <= cursor)
+        if (sections.length > 0) {
+            const s = sections[sections.length - 1]
+            out.push({ kind: "section", label: s.text, start: s.position, end: s.position })
+        }
+        const calls = found.calls || []
+        for (let i = calls.length - 1; i >= 0; --i) {
+            const c = calls[i]
+            out.push({ kind: kindOf(c.name), label: labelOf(c.name), start: c.range.start, end: c.range.end, call: i })
+        }
+        const ref = found.reference || null
+        if (ref)
+            out.push({ kind: "card", label: "@" + ref.name, start: ref.range.start, end: ref.range.end, call: -1 })
+        if (lens.isOpen)
+            out.push({ kind: "math", label: "Equation", start: lens.start, end: lens.end })
+        const error = errorAtCursor
+        if (error && editor.cardsQuiet) // not while typing: the error may be the half-typed word
+            out.push({ kind: "error", label: "Error", start: error.start, end: Math.max(error.end, error.start) })
+        if (editor.completionsDocked && editor.completionsOpen)
+            out.push({ kind: "completions", label: "Completions", start: cursor, end: cursor })
+        return out
+    }
+    function kindOf(name) { return name === "link" ? "link" : "card" }
+    function labelOf(name) {
+        const known = { "figure": "Figure", "table": "Table", "table.cell": "Cell", "image": "Image",
+                        "footnote": "Footnote", "link": "Link", "ai": "AI request", "ai-question": "AI question",
+                        "cite": "Citation", "ref": "Reference", "heading": "Heading", "block": "Block", "box": "Box",
+                        "text": "Text", "emph": "Emphasis", "strong": "Strong", "underline": "Underline",
+                        "strike": "Strikethrough", "highlight": "Highlight", "smallcaps": "Small caps",
+                        "sub": "Subscript", "super": "Superscript", "raw": "Code", "quote": "Quote",
+                        "align": "Align", "pad": "Padding", "grid": "Grid", "grid.cell": "Cell", "stack": "Stack",
+                        "columns": "Columns", "place": "Placed", "rect": "Rectangle", "circle": "Circle",
+                        "list": "List", "enum": "Numbered list", "terms": "Terms", "par": "Paragraph",
+                        "outline": "Outline", "bibliography": "Bibliography", "math.equation": "Equation" }
+        return known[name] || "#" + name
+    }
+    readonly property var errorAtCursor: {
+        if (!editor)
+            return null
+        const cursor = editor.cursorPosition
+        return Workspace.diagnostics.find(d => d.path === editor.path && d.start <= cursor && cursor <= Math.max(d.end, d.start)) || null
+    }
+
+    // The step shown: completions while they are open; the one picked while the cursor is in
+    // it; else the innermost (the section alone has no tool: then none shows).
+    readonly property int current: {
+        const n = crumbs.length
+        const listing = crumbs.findIndex(c => c.kind === "completions")
+        if (listing >= 0)
+            return listing
+        if (chosen)
+            for (let i = 0; i < n; ++i)
+                if (crumbs[i].kind === chosen.kind && crumbs[i].start === chosen.start && crumbs[i].end === chosen.end)
+                    return i
+        return n - 1
+    }
+    readonly property var shownCrumb: current >= 0 ? crumbs[current] : null
+    // Which tool is in the dock: "card", "math", "link", "error", "completions", or "" for none.
+    readonly property string showing: !shownCrumb ? "" : shownCrumb.kind === "section" ? "" : shownCrumb.kind
+    // Which call the cards show (an index into the inspection's calls; -1 for a reference).
+    readonly property int cardCall: shownCrumb && shownCrumb.kind === "card" ? shownCrumb.call : 0
+    // What the pages mark: the step shown, all of it.
+    readonly property var marked: shownCrumb && shownCrumb.end > shownCrumb.start
+                                  ? { path: editor.path, start: shownCrumb.start, end: shownCrumb.end } : null
+    // The step shown, outlined on each page it is on: [{page, x, y, width, height}].
+    readonly property var marks: {
+        Workspace.carets.carets // read, so that the boxes are placed again on new pages
+        const m = marked
+        if (!m || showing === "" || showing === "completions")
+            return []
+        const boxes = {}
+        for (const a of Workspace.carets.areasOf(m.path, m.start, m.end)) {
+            const b = boxes[a.page]
+            boxes[a.page] = !b ? { page: a.page, x: a.x, y: a.y, right: a.x + a.width, bottom: a.y + a.height }
+                : { page: a.page, x: Math.min(b.x, a.x), y: Math.min(b.y, a.y),
+                    right: Math.max(b.right, a.x + a.width), bottom: Math.max(b.bottom, a.y + a.height) }
+        }
+        return Object.values(boxes).map(b => ({ page: b.page, x: b.x, y: b.y, width: b.right - b.x, height: b.bottom - b.y }))
+    }
+    readonly property real toolHeight: showing === "error" ? errorTool.implicitHeight
+                                       : showing === "completions" ? editor.completionsHeight
+                                       : area.shownHeight
+
+    // A tap picks the step; a second one soon after on the same step selects its text. Counted
+    // here, not by the tap handler: the first tap can rebuild the steps under the second.
+    property var lastTap: null
+    function tapped(index) {
+        const c = crumbs[index]
+        const now = Date.now()
+        const again = lastTap && c && lastTap.start === c.start && lastTap.end === c.end && now - lastTap.time < 400
+        lastTap = again || !c ? null : { start: c.start, end: c.end, time: now }
+        folded = false
+        pick(index)
+        if (again && c.end > c.start)
+            editor.select(c.start, c.end)
+    }
+    function pick(index) {
+        const c = crumbs[index]
+        chosen = c ? { kind: c.kind, start: c.start, end: c.end } : null
+    }
+    // Alt+Up (-1, outwards) and Alt+Down (1, inwards): the step next to the one shown.
+    function step(direction) {
+        const target = current + direction
+        if (target >= 0 && target < crumbs.length && crumbs[target].kind !== "section")
+            pick(target)
+    }
+    // A choice holds while the cursor is in what it names.
+    Connections {
+        target: dock.editor
+        function onCursorPositionChanged() {
+            const c = dock.chosen
+            const at = dock.editor.cursorPosition
+            if (c && (at < c.start || at > c.end))
+                dock.chosen = null
+            dock.inspect()
+        }
+        function onContentChanged() { Qt.callLater(dock.inspect) }
+        function onPathChanged() { dock.chosen = null; dock.inspect() }
+    }
+
+    Hairline { anchors.top: parent.top; width: parent.width }
+    RowLayout {
+        id: header
+        width: parent.width
+        height: 34
+        spacing: 4
+        // The path: as much as fits, the innermost steps always (the start fades out instead).
+        Item {
+            id: strip
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.leftMargin: 4
+            clip: true
+            Row {
+                id: path
+                objectName: "dockPath"
+                x: Math.min(0, strip.width - width)
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 1
+                Repeater {
+                    model: dock.crumbs
+                    delegate: Row {
+                        id: crumb
+                        required property var modelData
+                        required property int index
+                        readonly property bool isCurrent: index === dock.current
+                        readonly property bool isSection: modelData.kind === "section"
+                        spacing: 1
+                        UiText {
+                            visible: crumb.index > 0
+                            text: "›"
+                            color: Theme.faint
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                        Rectangle {
+                            objectName: "crumb:" + crumb.modelData.label
+                            width: label.width + 12
+                            height: 22
+                            radius: Theme.rowRadius
+                            color: crumb.isCurrent && !crumb.isSection ? Theme.neutral : hover.hovered ? Theme.hover : "transparent"
+                            UiText {
+                                id: label
+                                anchors.centerIn: parent
+                                width: Math.min(implicitWidth, crumb.isSection ? 160 : 130)
+                                text: crumb.modelData.label
+                                elide: Text.ElideRight
+                                font.pixelSize: Theme.small
+                                font.weight: crumb.isCurrent && !crumb.isSection ? Font.Medium : Font.Normal
+                                color: crumb.modelData.kind === "error" ? Theme.dangerText
+                                     : crumb.isCurrent && !crumb.isSection ? Theme.ink : Theme.muted
+                            }
+                            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: dock.tapped(crumb.index) }
+                            ToolTip.visible: hover.hovered && label.truncated
+                            ToolTip.text: crumb.modelData.label
+                            ToolTip.delay: 500
+                        }
+                    }
+                }
+            }
+            Rectangle { // the start, cut off
+                visible: path.x < 0
+                width: 24
+                height: parent.height
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Theme.surface }
+                    GradientStop { position: 1; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0) }
+                }
+            }
+        }
+        ZoomBar { preview: dock.preview }
+        PButton {
+            objectName: "dockFold"
+            variant: "ghost"
+            iconName: dock.folded ? "chevronUp" : "chevronDown"
+            implicitWidth: 28
+            opacity: dock.showing !== "" ? 1 : 0
+            enabled: dock.showing !== ""
+            onClicked: dock.folded = !dock.folded
+            Accessible.name: dock.folded ? "Show the tool" : "Fold the tool away"
+        }
+        Item { Layout.preferredWidth: 2 }
+    }
+
+    // Where the tools go: the cards, the link card and the equation's source put themselves here
+    // (each visible while it is the one shown); an error's tool is the dock's own.
+    Item {
+        id: area
+        objectName: "dockTools"
+        x: 10
+        y: header.height + 4
+        width: parent.width - 20
+        height: dock.folded ? 0 : Math.min(dock.toolHeight, dock.maxToolHeight - 8)
+        clip: true
+        visible: !dock.folded
+        // The height of the child that shows.
+        readonly property real shownHeight: {
+            let h = 0
+            for (const child of children)
+                if (child.visible)
+                    h = Math.max(h, child.height)
+            return h
+        }
+
+        ColumnLayout {
+            id: errorTool
+            visible: dock.showing === "error"
+            width: parent.width
+            spacing: 4
+            readonly property var error: dock.errorAtCursor
+            RowLayout {
+                Layout.fillWidth: true
+                UiText {
+                    Layout.fillWidth: true
+                    text: errorTool.error ? ErrorHelp.message(errorTool.error) + "  ·  line " + errorTool.error.line : ""
+                    color: errorTool.error && errorTool.error.error ? Theme.dangerText : Theme.warningText
+                    font.weight: Font.Medium
+                    font.pixelSize: Theme.small
+                    wrapMode: Text.Wrap
+                    elide: Text.ElideNone
+                }
+                // The plain character, for a < or @ (or a delimiter) that was not meant as markup.
+                PButton {
+                    objectName: "dockPlainFix"
+                    readonly property string character: errorTool.error ? dock.editor.textRange(errorTool.error.start, errorTool.error.start + 1) : ""
+                    visible: errorTool.error !== null && "<@$*_[(".includes(character) && character !== ""
+                    text: "Make it a plain " + character
+                    onClicked: dock.editor.replaceRange(errorTool.error.start, errorTool.error.start, "\\")
+                }
+            }
+            UiText {
+                visible: text !== ""
+                Layout.fillWidth: true
+                text: errorTool.error ? ErrorHelp.hints(errorTool.error) : ""
+                color: Theme.muted
+                font.pixelSize: Theme.small
+                wrapMode: Text.Wrap
+                elide: Text.ElideNone
+            }
+            UiText {
+                Layout.fillWidth: true
+                text: Workspace.errorsShownAsCode ? "Shown as code on the pages until it's fixed."
+                                                  : "The pages show the text from before this error."
+                color: Theme.faint
+                font.pixelSize: Theme.small
+                wrapMode: Text.Wrap
+                elide: Text.ElideNone
+            }
+        }
+    }
+}
