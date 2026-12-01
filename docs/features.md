@@ -387,4 +387,7 @@ The design and what comes later: [ai.md](ai.md).
 | AI-03 | Proposals | The card: Accept, Reject, Remove, a field to refine | Accept puts the proposal in place of the request (an edit like any other: undone with Ctrl+Z); Reject keeps the request; refining sends the request, the old proposal and the change; a question's field asks a follow-up |
 | AI-04 | Tool | AI button → Tool | Claude Code (one-shot, only PeerType's tools, its session resumed per project) or a custom command with `{prompt}` and `{mcp_config}` |
 | AI-05 | History | AI button → History | Each project's requests, proposals, answers and outcomes in `.peertype/ai/history.jsonl`; local only (ignored by git, the default) or shared (committed with the project) |
+| AI-06 | The conversation | Rail → AI | The project's AI history as a thread, oldest first (messages, replies, proposed edits, what became of each request); the open requests with their state, each going to its place |
+| AI-07 | Asking in the panel | The AI panel's box: "Ask, or ask for an edit…", Enter | A chat request with the file, the cursor's line and the selection; the tool runs as for `#ai` requests and answers in the thread (`chat_reply`) |
+| AI-08 | Proposed edits | The agent's `propose_edit(path, old_text, new_text)`; Accept or Reject in the thread | Nothing changes until Accept, which applies it as an ordinary edit (Ctrl+Z undoes it); Reject drops it; both in the history; an `old_text` that is not in the file exactly once is refused |
 

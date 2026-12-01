@@ -2,10 +2,11 @@ import QtQuick
 import QtTest
 import PeerType
 
-// AI-01…AI-05 (docs/ai.md): requests written in the text, sent to a tool (here a stand-in
+// AI-01…AI-08 (docs/ai.md): requests written in the text, sent to a tool (here a stand-in
 // agent, tests/app/data/fake_agent.py, run as the custom command) that answers through
 // PeerType's MCP server and its relay; proposals accepted, rejected, refined; questions
-// answered and followed up; the project's history, local or shared.
+// answered and followed up; the project's history, local or shared; the AI panel's
+// conversation, messages sent from its box with their context, and the edits proposed there.
 AppCase {
     name: "Ai"
 
@@ -89,5 +90,88 @@ AppCase {
         verify(accept && accept.visible, "Accept for a proposal")
         mouseClick(accept)
         tryVerify(() => text().indexOf("#ai([c]") < 0 && text().indexOf("\nd\n") >= 0, 3000, JSON.stringify(text()))
+    }
+
+    // The AI panel.
+    function aiPanel() { return win.sidePanelItem.aiPanel }
+    function lastOf(event, kind) {
+        const thread = ai().thread
+        for (let i = thread.length - 1; i >= 0; --i)
+            if (thread[i].event === event && thread[i].kind === kind)
+                return thread[i]
+        return undefined
+    }
+    // Asks through the box, as a person would, and waits for the run to end.
+    function askInBox(message) {
+        mouseClick(aiPanel().askField)
+        for (const ch of message)
+            keyClick(ch === " " ? Qt.Key_Space : ch)
+        keyClick(Qt.Key_Return)
+        compare(aiPanel().askField.text, "", "the box is emptied once sent")
+        tryVerify(() => lastOf("sent", "chat") && lastOf("sent", "chat").request === message, 3000)
+        tryVerify(() => !ai().working, 20000, "the run ends: " + ai().lastError)
+    }
+    // A pending edit's card in the thread, and its button.
+    function editButton(id, name) {
+        const index = ai().thread.findIndex(e => e.kind === "edit" && e.event === "proposed" && e.id === id)
+        verify(index >= 0, "the edit is in the thread")
+        aiPanel().threadView.positionViewAtIndex(index, ListView.Contain)
+        let item = null
+        tryVerify(() => (item = aiPanel().threadView.itemAtIndex(index)) !== null, 3000)
+        const button = findChild(item, name)
+        tryVerify(() => button.visible, 3000, name + " shows while the edit waits")
+        return button
+    }
+
+    function test_7_the_panel_shows_the_thread_and_the_requests() {
+        win.railChosen("ai")
+        tryVerify(() => aiPanel().visible, 3000)
+        tryCompare(aiPanel().threadView, "count", ai().thread.length, 3000)
+        verify(ai().thread.length > 3)
+        verify(ai().thread[0].time <= ai().thread[ai().thread.length - 1].time, "oldest first")
+        compare(ai().thread[ai().thread.length - 1].event, "accepted", "the latest: test 6's Accept")
+    }
+    function test_8_the_box_sends_the_message_with_its_context() {
+        editor.replaceRange(text().length, text().length, "\nThe cat sat. The cat ran.\n")
+        tryVerify(() => text().indexOf("The cat ran.") >= 0, 3000)
+        const line = Workspace.lineOf(editor.path, at("The cat sat."))
+        area.select(at("sat"), after("sat"))
+        askInBox("hello there")
+        compare(ai().lastError, "")
+        compare(lastOf("sent", "chat").selection, "sat")
+        compare(lastOf("answered", "chat").text, "REPLY: hello there (main.typ:" + line + ", selection: sat)")
+        tryCompare(aiPanel().threadView, "count", ai().thread.length, 3000)
+    }
+    function test_9a_a_proposed_edit_accepted_then_undone() {
+        askInBox("replace sat with stood")
+        compare(ai().edits.length, 1, "proposed, not applied: " + JSON.stringify(lastOf("answered", "chat")))
+        verify(text().indexOf("The cat sat.") >= 0)
+        const edit = ai().edits[0]
+        compare(edit.oldText, "sat")
+        compare(edit.newText, "stood")
+        mouseClick(editButton(edit.id, "aiEditAccept"))
+        tryVerify(() => text().indexOf("The cat stood. The cat ran.") >= 0, 3000, JSON.stringify(text()))
+        compare(ai().edits.length, 0)
+        compare(lastOf("accepted", "edit").id, edit.id)
+        // An ordinary edit: undone with Ctrl+Z.
+        toSource()
+        keyClick(Qt.Key_Z, Qt.ControlModifier)
+        tryVerify(() => text().indexOf("The cat sat. The cat ran.") >= 0, 3000, "undone: " + JSON.stringify(text()))
+    }
+    function test_9b_a_proposed_edit_rejected() {
+        askInBox("replace ran with flew")
+        compare(ai().edits.length, 1)
+        const edit = ai().edits[0]
+        mouseClick(editButton(edit.id, "aiEditReject"))
+        tryCompare(ai().edits, "length", 0, 3000)
+        verify(text().indexOf("The cat ran.") >= 0, "the text is unchanged")
+        compare(lastOf("rejected", "edit").id, edit.id)
+    }
+    function test_9c_old_text_must_occur_once() {
+        askInBox("replace The cat with A dog")
+        compare(ai().edits.length, 0, "refused")
+        verify(lastOf("answered", "chat").text.indexOf("old_text occurs 2 times in main.typ") >= 0,
+               lastOf("answered", "chat").text)
+        verify(text().indexOf("The cat sat. The cat ran.") >= 0)
     }
 }

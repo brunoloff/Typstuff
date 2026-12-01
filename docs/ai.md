@@ -17,7 +17,7 @@ This document records the design as discussed, and what the first version implem
 | **On a selection** *(later)* | Select, then AI ▸ Rewrite / Shorten / Fix grammar / Translate / Ask… | Tracked changes (old struck, new marked), accepted or rejected together or one by one |
 | **From an error** *(later)* | "Ask AI to fix" on an error's card | A selection request on the error's text |
 | **A review** *(later)* | "Review chapter 3 for typos and consistency" | Many small suggestions, listed in a panel, stepped through on the pages, "Accept all" |
-| **Free question** | The AI button's popover: "Ask about this document…" | An answer in the popover's thread |
+| **In the conversation** | The AI panel's box: "Ask, or ask for an edit…" | An answer in the panel's thread, and edits anywhere in the project, each accepted or rejected there |
 
 The requests are written in the document, so collaborators see them, they survive restarts, and
 `git` records them while they are there. PeerType defines `ai` and `ai-question` in Typst's
@@ -47,6 +47,31 @@ agent mode, Windsurf, Zed).
   - `project_info`: the files, the main file, the outline and the compile errors.
   - `propose(id, text)`: a proposal for a fill-in request (Typst markup).
   - `reply(id, text)`: an answer in a question's thread.
+  - `chat_reply(text)`: a message in the AI panel's conversation.
+  - `propose_edit(path, old_text, new_text)`: a change anywhere in the project, waiting in the
+    conversation for Accept or Reject. `old_text` must occur exactly once in the file, or the
+    tool refuses, saying how often it occurs.
+
+## The conversation
+
+The rail's AI tab shows the project's conversation with the agent: its history, oldest first,
+as a thread. The open `#ai` and `#ai-question` requests are listed above it with their state,
+each going to its place when clicked, and so are the history's lines about a request while it is
+still in the text.
+
+The box at the bottom ("Ask, or ask for an edit…") sends a **chat request**: the message with
+where you were, the file, the cursor's line and the selected text, if any. It runs the tool as
+`#ai` requests do (on demand, the same prompt, which explains the chat's tools), and
+`list_requests` gives the agent the message with that context and the text around the cursor.
+The agent answers with `chat_reply`, and changes the text with `propose_edit`: nothing changes
+until you accept. Each proposed edit shows in the thread as its file and line, the old text
+struck out and the new; **Accept** applies it as your edit (undone with Ctrl+Z, seen by the
+editors and the session like any other), **Reject** drops it. Both are in the history. A file
+that changed since the proposal must still hold the old text once, or the edit is not applied
+and the panel says why.
+
+Chat requests and proposed edits waiting for an answer are this run of the app's: after a
+restart the thread still shows them, without Accept and Reject.
 
 ## Waking the agent
 
@@ -105,4 +130,6 @@ The choice is in the AI button's popover, per project.
   session resumed.
 - The AI button: the tool and its state, the open requests (Send all), the history (local or
   shared), the last error.
+- The AI panel: the conversation, the requests, the box with its context, and the proposed
+  edits with Accept and Reject.
 - Later: selection rewrites, fixing from an error, reviews, attached sessions, more presets.

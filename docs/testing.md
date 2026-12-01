@@ -211,6 +211,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser |
 | LY-15 | `tst_single_page` |
 | AI-01…AI-05 | `tst_ai` (a stand-in agent, `tests/app/data/fake_agent.py`, through the relay and the MCP server), `ai_test` (the commands, the MCP answers), `ai_library.rs`, `text_test` AiCalls; manual: with Claude Code installed, `#ai[…]`, Send |
+| AI-06…AI-08 | `tst_ai` test_7…test_9c (the thread, the box and its context, Accept then Ctrl+Z, Reject, the refusal of an `old_text` that occurs twice), `ai_test` AiEdit.OldTextOccursOnce; manual: with Claude Code installed, ask for a change in the AI panel |
 
 ### 11. Navigation
 

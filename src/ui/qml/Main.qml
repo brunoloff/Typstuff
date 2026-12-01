@@ -17,7 +17,7 @@ ApplicationWindow {
     font.pixelSize: Theme.body
 
     property string currentFile: ""
-    property string panel: "files" // files, outline, search, history
+    property string panel: "files" // files, outline, search, style, history, ai
     // The side panel can be put away for room: a click on its open tab hides it, any tab (or
     // anything that shows a panel) brings it back.
     property bool sidebarOpen: true
@@ -339,7 +339,7 @@ ApplicationWindow {
                 editor: editor
                 visible: window.sidebarOpen
                 Layout.fillHeight: true
-                Layout.preferredWidth: window.panel === "history" || window.panel === "style" ? 264 : 212
+                Layout.preferredWidth: window.panel === "ai" ? 320 : window.panel === "history" || window.panel === "style" ? 264 : 212
                 panel: window.panel
                 currentFile: window.currentFile
                 onFileChosen: (path, position) => window.openFile(path, position)

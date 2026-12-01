@@ -15,8 +15,13 @@ const char *const kPrompt =
     "\"peertype\": call list_requests to see them with the text around them (read_file and "
     "project_info give more), then answer every one: propose(id, text) for a fill-in request "
     "- Typst markup that will replace the request, in the document's language and style, "
-    "without the #ai call - or reply(id, text) for a question, in a few sentences. Do not "
-    "change any file yourself: your answers go through those tools.";
+    "without the #ai call - or reply(id, text) for a question, in a few sentences. A request "
+    "of kind chat is a message the user typed in PeerType's AI panel, with the file, line and "
+    "selected text they were at: answer it with chat_reply(text), and when it asks for a change "
+    "to the text, call propose_edit(path, old_text, new_text) for each change, where old_text "
+    "is the file's text exactly as read_file gives it and occurs only once in the file (take "
+    "enough of the text around it); the user accepts or rejects each edit. Do not change any "
+    "file yourself: your answers go through those tools.";
 
 QString kindName(AiCall::Kind kind) {
     return kind == AiCall::Kind::Question ? QStringLiteral("question") : QStringLiteral("fill");
@@ -45,6 +50,8 @@ void AiAssistant::setDiagnostics(std::function<QJsonArray()> diagnostics) {
 void AiAssistant::opened() {
     runner_.stop();
     sent_.clear();
+    messages_.clear();
+    edits_.clear();
     lastError_.clear();
     history_.setFolder(project_.folder());
     const QByteArray hash = QCryptographicHash::hash(project_.folder().toUtf8(), QCryptographicHash::Sha1);
@@ -52,6 +59,7 @@ void AiAssistant::opened() {
     refresh();
     emit stateChanged();
     emit historyChanged();
+    emit editsChanged();
 }
 
 QString AiAssistant::idOf(const QString &path, const AiCall &call) {
@@ -126,10 +134,15 @@ void AiAssistant::record(const QString &event, const Found &found, const QString
     QJsonObject entry{{QStringLiteral("event"), event},
                       {QStringLiteral("kind"), kindName(found.call.kind)},
                       {QStringLiteral("path"), found.path},
-                      {QStringLiteral("request"), found.call.parts.value(0)},
-                      {QStringLiteral("tool"), settings_.aiTool()}};
+                      {QStringLiteral("request"), found.call.parts.value(0)}};
     if (!text.isEmpty())
         entry.insert(QStringLiteral("text"), text);
+    note(entry);
+}
+
+// An event in the history, with the tool that answers.
+void AiAssistant::note(QJsonObject entry) {
+    entry.insert(QStringLiteral("tool"), settings_.aiTool());
     history_.add(entry);
     emit historyChanged();
 }
@@ -141,10 +154,7 @@ void AiAssistant::send(const QString &id) {
     sent_.insert(id);
     record(QStringLiteral("sent"), *found, found->call.parts.size() > 1 ? found->call.parts.back() : QString());
     refresh();
-    if (runner_.busy())
-        again_ = true;
-    else
-        run();
+    startRun();
 }
 
 void AiAssistant::sendAll() {
@@ -209,6 +219,14 @@ std::optional<std::pair<QString, QString>> AiAssistant::sharedHistory() const {
     return std::make_pair(AiHistory::relativePath(), text);
 }
 
+// A run for what was sent, or another after the one going.
+void AiAssistant::startRun() {
+    if (runner_.busy())
+        again_ = true;
+    else
+        run();
+}
+
 void AiAssistant::run() {
     again_ = false;
     // The relay is this program (in an AppImage, the AppImage), unless named.
@@ -223,6 +241,7 @@ void AiAssistant::run() {
     if (!runner_.start(project_.folder(), command, error)) {
         lastError_ = error;
         sent_.clear();
+        messages_.clear();
         refresh();
     } else {
         lastError_.clear();
@@ -234,13 +253,14 @@ void AiAssistant::ran(const QString &error, const QString &session) {
     history_.setSession(session);
     if (!error.isEmpty())
         lastError_ = error;
-    else if (!sent_.isEmpty() && !again_)
+    else if ((!sent_.isEmpty() || !messages_.isEmpty()) && !again_)
         lastError_ = QStringLiteral("The assistant finished without answering every request.");
     if (again_) {
         run();
         return;
     }
     sent_.clear();
+    messages_.clear();
     refresh();
     emit stateChanged();
 }

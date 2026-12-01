@@ -48,6 +48,7 @@ Rectangle {
         RailButton { iconName: "search"; panel: "search"; tip: "Search the project"; onPressed: rail.chosen(panel) }
         RailButton { iconName: "palette"; panel: "style"; tip: "Document style"; onPressed: rail.chosen(panel) }
         RailButton { iconName: "history"; panel: "history"; tip: "History"; onPressed: rail.chosen(panel) }
+        RailButton { iconName: "sparkles"; panel: "ai"; tip: "AI assistant"; onPressed: rail.chosen(panel) }
         Item { Layout.fillHeight: true }
         RailButton { iconName: "settings"; panel: "settings"; tip: "Settings"; onPressed: rail.settingsRequested() }
     }

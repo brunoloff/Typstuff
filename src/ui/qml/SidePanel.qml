@@ -1,12 +1,13 @@
 import QtQuick
 import PeerType
 
-// The panel beside the rail: files, outline, search, the document's style or history.
+// The panel beside the rail: files, outline, search, the document's style, history or the
+// AI conversation.
 Rectangle {
     id: side
     property string panel
     property string currentFile
-    required property var editor // EditorPane, for the style panel
+    required property var editor // EditorPane, for the style and AI panels
     signal fileChosen(string path, var position)
     signal searchDismissed()
     color: Theme.background
@@ -34,6 +35,7 @@ Rectangle {
     }
     readonly property alias stylePanel: style // for the app's tests
     readonly property alias searchPanelItem: searchPanel
+    readonly property alias aiPanel: ai
     StylePanel {
         id: style
         anchors.fill: parent
@@ -44,5 +46,13 @@ Rectangle {
         anchors.fill: parent
         visible: side.panel === "history"
         currentFile: side.currentFile
+    }
+    AiPanel {
+        id: ai
+        anchors.fill: parent
+        visible: side.panel === "ai"
+        editor: side.editor
+        currentFile: side.currentFile
+        onPlaceChosen: (path, position) => side.fileChosen(path, position)
     }
 }

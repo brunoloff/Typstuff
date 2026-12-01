@@ -2,12 +2,14 @@
 
 #include "project/project.hpp"
 #include "text/ai_calls.hpp"
+#include "ui/ai_chat.hpp"
 #include "ui/ai_history.hpp"
 #include "ui/ai_runner.hpp"
 #include "ui/ai_server.hpp"
 #include "ui/app_settings.hpp"
 
 #include <QJsonArray>
+#include <QList>
 #include <QObject>
 #include <QSet>
 #include <QTimer>
@@ -22,7 +24,9 @@ namespace peertype::ui {
 // The AI assistant (docs/ai.md): the requests written in the project's files (`#ai[…]`,
 // `#ai-question[…]`), sent to an agent tool run on demand, which answers through PeerType's
 // MCP server with proposals and replies that are written into the request's call; and what
-// you do with them (accept, reject, remove, refine). Its history is the project's.
+// you do with them (accept, reject, remove, refine). The AI panel's conversation: messages
+// typed there, the agent's replies, and the edits it proposes anywhere in the project, applied
+// only once accepted. Its history is the project's.
 class AiAssistant : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -35,6 +39,10 @@ class AiAssistant : public QObject {
     Q_PROPERTY(QString lastError READ lastError NOTIFY stateChanged)
     Q_PROPERTY(bool historyShared READ historyShared WRITE setHistoryShared NOTIFY historyChanged)
     Q_PROPERTY(QVariantList history READ history NOTIFY historyChanged)
+    // The conversation: the history's latest events, oldest first.
+    Q_PROPERTY(QVariantList thread READ thread NOTIFY historyChanged)
+    // The proposed edits waiting for an answer: [{id, path, line, position, oldText, newText}].
+    Q_PROPERTY(QVariantList edits READ edits NOTIFY editsChanged)
 
   public:
     AiAssistant(project::Project &project, AppSettings &settings, QObject *parent = nullptr);
@@ -47,6 +55,8 @@ class AiAssistant : public QObject {
     [[nodiscard]] bool historyShared() const { return history_.shared(); }
     void setHistoryShared(bool shared);
     [[nodiscard]] QVariantList history() const { return history_.recent(30); }
+    [[nodiscard]] QVariantList thread() const;
+    [[nodiscard]] QVariantList edits() const;
     // The history file and its text, to commit with the project when shared; none else.
     [[nodiscard]] std::optional<std::pair<QString, QString>> sharedHistory() const;
 
@@ -59,6 +69,13 @@ class AiAssistant : public QObject {
     Q_INVOKABLE void refine(const QString &id, const QString &text);
     // The request whose call holds a position of a file, or an empty map.
     Q_INVOKABLE QVariantMap requestAt(const QString &path, int position) const;
+    // A message from the AI panel, with where the person was (the file, the cursor and the
+    // selected text): sent to the tool.
+    Q_INVOKABLE void ask(const QString &text, const QString &path, int position,
+                         const QString &selection);
+    // A proposed edit applied (an ordinary edit, undoable), or dropped.
+    Q_INVOKABLE void acceptEdit(const QString &id);
+    Q_INVOKABLE void rejectEdit(const QString &id);
 
     // The MCP server's name, and its tools (for tests too).
     [[nodiscard]] QString socketName() const { return server_.name(); }
@@ -68,6 +85,7 @@ class AiAssistant : public QObject {
     void requestsChanged();
     void stateChanged();
     void historyChanged();
+    void editsChanged();
 
   private:
     struct Found {
@@ -80,10 +98,15 @@ class AiAssistant : public QObject {
     void opened();
     void refresh();
     bool rewrite(const Found &found, const QString &text);
+    void startRun();
     void run();
     void ran(const QString &error, const QString &session);
     void record(const QString &event, const Found &found, const QString &text = {});
+    void note(QJsonObject entry);
     [[nodiscard]] QJsonArray openRequests() const;
+    [[nodiscard]] QJsonArray chatRequests() const;
+    AiServer::Outcome chatReply(const QString &text);
+    AiServer::Outcome proposeEdit(const QJsonObject &arguments);
     [[nodiscard]] QJsonObject projectInfo() const;
     AiServer::Outcome answer(const QString &id, const QString &text, text::AiCall::Kind kind);
 
@@ -93,8 +116,10 @@ class AiAssistant : public QObject {
     AiRunner runner_;
     AiServer server_;
     std::function<QJsonArray()> diagnostics_;
-    QSet<QString> sent_; // sent and not answered yet
-    bool again_{false};  // sent while a run was going: run again after it
+    QSet<QString> sent_;        // sent and not answered yet
+    bool again_{false};         // sent while a run was going: run again after it
+    QList<AiMessage> messages_; // asked and not answered yet
+    QList<AiEdit> edits_;       // proposed and not accepted or rejected yet
     QVariantList requests_;
     QString lastError_;
     QTimer refreshTimer_;

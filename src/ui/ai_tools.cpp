@@ -1,5 +1,5 @@
 // The AI assistant's MCP tools (docs/ai.md, "The connection"): what the agent can read, and
-// how it answers.
+// how it answers (the chat's tools are in ai_chat.cpp).
 #include "ui/ai_assistant.hpp"
 
 #include <QJsonDocument>
@@ -39,7 +39,9 @@ QJsonArray AiAssistant::tools() {
              "The AI requests sent to you in the PeerType project, each with its id, kind "
              "(fill: write text to replace it; question: answer it), file, line, its thread "
              "(the request, then any earlier proposal and how to change it, or the questions "
-             "and answers so far) and the text before and after it.",
+             "and answers so far) and the text before and after it. A chat request (kind chat) "
+             "is a message from the AI panel: its text, and the file, line, selected text and "
+             "the text before and after the cursor where the user was.",
              {}, {}),
         tool("read_file", "A project file's text as it is now in the editor.",
              {{QStringLiteral("path"), stringProperty("The file's path in the project, as main.typ or chapters/one.typ.")}},
@@ -55,6 +57,16 @@ QJsonArray AiAssistant::tools() {
              {{QStringLiteral("id"), stringProperty("The request's id.")},
               {QStringLiteral("text"), stringProperty("The answer (Typst markup).")}},
              idAndText),
+        tool("chat_reply", "A message to the user in PeerType's AI panel: the answer to a chat request.",
+             {{QStringLiteral("text"), stringProperty("The message (plain text).")}}, {QStringLiteral("text")}),
+        tool("propose_edit",
+             "A change to a project file, shown to the user to accept or reject; nothing changes "
+             "until they accept it. old_text must occur exactly once in the file.",
+             {{QStringLiteral("path"), stringProperty("The file's path in the project, as main.typ.")},
+              {QStringLiteral("old_text"),
+               stringProperty("The text to replace, exactly as in the file, occurring once.")},
+              {QStringLiteral("new_text"), stringProperty("The text to put in its place.")}},
+             {QStringLiteral("path"), QStringLiteral("old_text"), QStringLiteral("new_text")}),
     };
 }
 
@@ -78,6 +90,8 @@ QJsonArray AiAssistant::openRequests() const {
             {QStringLiteral("before"), text.mid(std::max(0, start - 1500), std::min(start, 1500))},
             {QStringLiteral("after"), text.mid(end, 1500)}});
     }
+    for (const QJsonValue &message : chatRequests())
+        out.append(message);
     return out;
 }
 
@@ -132,6 +146,10 @@ AiServer::Outcome AiAssistant::callTool(const QString &name, const QJsonObject &
         return answer(id, text, AiCall::Kind::Fill);
     if (name == QStringLiteral("reply"))
         return answer(id, text, AiCall::Kind::Question);
+    if (name == QStringLiteral("chat_reply"))
+        return chatReply(text);
+    if (name == QStringLiteral("propose_edit"))
+        return proposeEdit(arguments);
     return {QStringLiteral("Unknown tool: ") + name, true};
 }
 

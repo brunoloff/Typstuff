@@ -1,3 +1,4 @@
+#include "ui/ai_chat.hpp"
 #include "ui/ai_runner.hpp"
 #include "ui/ai_server.hpp"
 
@@ -53,4 +54,20 @@ TEST(AiServer, AnswersMcp) {
               QStringLiteral("echo:hi"));
     EXPECT_TRUE(server.answer({{QStringLiteral("method"), QStringLiteral("notifications/initialized")}}).isEmpty());
     EXPECT_EQ(ask("nope")[QStringLiteral("error")][QStringLiteral("code")].toInt(), -32601);
+}
+
+// propose_edit's checks: a text file of the project, old_text there exactly once, a change.
+TEST(AiEdit, OldTextOccursOnce) {
+    const std::optional<QString> file = QStringLiteral("one two one");
+    const QString path = QStringLiteral("main.typ");
+    EXPECT_TRUE(aiEditError(file, path, QStringLiteral("two"), QStringLiteral("2")).isEmpty());
+    EXPECT_TRUE(aiEditError(file, path, QStringLiteral("one two"), QStringLiteral("")).isEmpty());
+    EXPECT_TRUE(aiEditError(file, path, QStringLiteral("one"), QStringLiteral("1"))
+                    .contains(QStringLiteral("occurs 2 times")));
+    EXPECT_TRUE(aiEditError(file, path, QStringLiteral("three"), QStringLiteral("3"))
+                    .contains(QStringLiteral("does not occur")));
+    EXPECT_TRUE(aiEditError(file, path, {}, QStringLiteral("x")).contains(QStringLiteral("empty")));
+    EXPECT_TRUE(aiEditError(file, path, QStringLiteral("two"), QStringLiteral("two")).contains(QStringLiteral("same")));
+    EXPECT_TRUE(aiEditError(std::nullopt, QStringLiteral("x.png"), QStringLiteral("a"), QStringLiteral("b"))
+                    .contains(QStringLiteral("not a text file")));
 }
