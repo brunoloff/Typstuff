@@ -1,14 +1,19 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import PeerType
+import "ErrorHelp.js" as ErrorHelp
+import "ErrorSteps.js" as ErrorSteps
 
-// Under the editor: errors (click for the list), compile time, whether typing goes through the
-// pages, and the cursor's place.
+// Under the editor: errors (click for the list), the first error's message (click to go to it),
+// compile time, whether typing goes through the pages, and the cursor's place.
 Rectangle {
     id: strip
     property var position: ({ line: 1, column: 1 })
     property bool pagesActive: false // typing goes through the pages (Enter starts a paragraph)
     signal problemsRequested()
+    signal errorChosen(string path, int position)
+    readonly property var firstError: ErrorSteps.first(Workspace.diagnostics)
     implicitHeight: 28
     color: Theme.surface
     Hairline { width: parent.width }
@@ -35,6 +40,23 @@ Rectangle {
             }
             HoverHandler { cursorShape: Workspace.diagnostics.length > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor }
             TapHandler { enabled: Workspace.diagnostics.length > 0; onTapped: strip.problemsRequested() }
+        }
+        UiText {
+            objectName: "firstError"
+            visible: strip.firstError !== null
+            // The first to give way, cut short to fit.
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Layout.maximumWidth: implicitWidth
+            elide: Text.ElideRight
+            font.pixelSize: Theme.small
+            color: strip.firstError && strip.firstError.error ? Theme.dangerText : Theme.warningText
+            text: strip.firstError ? ErrorHelp.message(strip.firstError) + " (" + strip.firstError.path + ":" + strip.firstError.line + ")" : ""
+            HoverHandler { id: firstHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: strip.errorChosen(strip.firstError.path, strip.firstError.start) }
+            ToolTip.visible: firstHover.hovered
+            ToolTip.delay: 500
+            ToolTip.text: "Go to it (F8: the next error, Shift+F8: the one before)"
         }
         UiText {
             // It gives way (cut short) before the cursor's place does.

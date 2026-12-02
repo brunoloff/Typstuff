@@ -27,7 +27,7 @@ Item {
             return
         back.sourceSize.width = pixelWidth
         back.source = source
-        if (back.status === Image.Ready)
+        if (back.status === Image.Ready && back.implicitWidth > 0)
             front = back
     }
 
@@ -40,8 +40,9 @@ Item {
         mipmap: true
         visible: layer === root.front
         onStatusChanged: {
-            // Only the newest request takes over; a failed one leaves the old picture.
-            if (layer.status === Image.Ready && layer === root.back && layer.source.toString() === root.source)
+            // Only the newest request takes over; a failed or empty one (a page no longer in the
+            // document) leaves the old picture.
+            if (layer.status === Image.Ready && layer.implicitWidth > 0 && layer === root.back && layer.source.toString() === root.source)
                 root.front = layer
         }
     }

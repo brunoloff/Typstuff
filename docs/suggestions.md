@@ -63,9 +63,16 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   taken off a whole list, the items become paragraphs again with a blank line between, and taken
   off one item, nothing is added. Raised by: round 18.
 - **Low – Wrapped lines indented.** A wrapped line's continuation starts at the left edge.
-  Proposal: a hanging indent to the line's own indentation. Raised by: round 17 (designer).
-- **Low – The dock's table tools.** Twelve text buttons in two rows, and tooltips that cover the
-  next buttons. Proposal: grouped icon buttons, tooltips above. Raised by: round 17 (designer).
+  Proposal: a hanging indent to the line's own indentation. Proposal, still open: Qt's text
+  document indents a block only through its block format, and every block-format change goes
+  into the document's undo stack (Ctrl+Z would undo invisible format steps, or the format's
+  upkeep after an undo would drop the redo steps, and the per-file undo replays steps as text);
+  it needs an indent the text layout applies without editing the document. Raised by: round 17
+  (designer).
+- **Done – The dock's table tools.** One row of icon buttons in groups (Rows: above, below,
+  delete; Columns: left, right, delete; Cells: merge right, merge down, split; the header row),
+  each a small table showing the row, column or cells it acts on, its tip above it. Raised by:
+  round 17 (designer).
 - **Done – Faster through long decks.** One page at a time, Shift+wheel turns five pages a notch
   (stopping at the ends). Raised by: round 13 (designer).
 
@@ -108,8 +115,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   closer too; typing the closer right before it steps over it, Backspace right after the opener
   takes both, a selection goes between them; not before a word. Settings → Editor → Brackets turns
   it off. Raised by: round 13 (designer).
-- **Low – The parameter card beside the code.** Below the cursor it covers the next lines.
-  Proposal: to the right of the line when there is room. Raised by: round 13 (designer).
+- **Done – The parameter card beside the code.** Ctrl+Space's card goes to the right of the
+  line when the lines it lies beside leave room (narrower, down to 300 px, if need be), else
+  under the line as before. Raised by: round 13 (designer).
 
 ## Editing on the pages
 
@@ -196,13 +204,14 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 ## Layout and look
 
-- **High – Errors explained where they are.** An unclosed `$` turned the rest of a paragraph
-  into math; the status bar said "2 errors" and nothing pointed at the place. Proposal: the
-  first error's message in the status bar, clickable, F8 to the next; the error's line marked
-  even when the error starts far from where it is reported. Raised by: round 15 (designer).
-- **Medium – Where the cursor is, in a multi-file document.** Proposal: the section the cursor
-  is in beside the file name in the title bar, and the pages following on every file change.
-  Raised by: round 15 (designer).
+- **Done – Errors explained where they are.** The status bar names the first error after the
+  count ("Unclosed delimiter (main.typ:3)"), a click going to it; F8 and Shift+F8 go to the next
+  and previous error or warning (a label's references, when listed, keep F8). A stray `$` that
+  took the next formula's `$` as its closer is marked where it is (the first paragraph with an
+  odd number of `$`), its hint naming the line Typst reported. Raised by: round 15 (designer).
+- **Done – Where the cursor is, in a multi-file document.** The top bar shows the heading the
+  cursor is under after the file's name, and going to another file (Files, Ctrl+Tab, Back)
+  takes the pages to its cursor's place. Raised by: round 15 (designer).
 - **Done – Labels in the palette say what they label.** Ctrl+K shows "Table 3: Spectral gaps"
   beside `<tab:mixing>` (what a reference reads, and the caption or title), from the latest
   compile, and typing the caption finds the label. Raised by: round 15 (designer).
@@ -216,18 +225,21 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   search panel's; each file's heading in the panel gives its count, and the lines are cut at
   words around the match. Raised by: round 15 (designer).
 
-- **Medium – One width for the side panels.** Files and Outline are narrower than Style and
-  History, so switching panels moves the source. Proposal: one width, kept when the person
-  resizes it. Raised by: round 13 (designer).
-- **Medium – Which style rule applies.** The Style panel lists rules (three alike `set par
-  justify`) without saying where each applies or which wins. Proposal: group them by file and
-  scope, and mark those overridden. Raised by: round 13 (designer).
+- **Done – One width for the side panels.** Files, Outline, Search, Style and History share one
+  width (the AI panel at least 320), which the line beside the panel drags (180 to 480 px) and
+  the settings keep. Raised by: round 13 (designer).
+- **Done – Which style rule applies.** The Style panel groups the file's rules by where they
+  apply (the whole document from each rule on, inside a block such as `#slide[…]`, a show rule's
+  elements) and notes, faded, a rule a later one of the same kind there sets again ("Overridden:
+  a later rule (line 3) sets the same again"). Proposal, still open: the rules of the other files
+  (a template's): the panel edits the file in the editor, and reading the others' rules needs
+  the project's texts parsed for it. Raised by: round 13 (designer).
 - **Done – Pages behind an error.** While the pages are the last good compile's (an error even
   marked code cannot compile), a small "Not up to date" badge shows at their top right, its
   tooltip saying why. Raised by: round 13 (designer).
-- **Low – Why the toolbar is greyed.** In code (`#v(0.1cm)`) the formatting buttons grey out, one
-  character after the `)` they come back, and nothing says why. Proposal: a tooltip "Formatting
-  is for text; the cursor is in code". Raised by: round 13 (designer).
+- **Done – Why the toolbar is greyed.** A greyed button's tip says why: "Bold: formatting is for
+  text; the cursor is in code", "…: not available inside math" (raw text and files that are not
+  Typst likewise). Raised by: round 13 (designer).
 - **Done – Single page sits high.** A page that fits is centred in the view above the dock's bar;
   a tool, opening, goes over its foot. Raised by: round 13 (designer).
 - **Low – Feedback from Refresh.** The Files panel's refresh says nothing when nothing changed.
@@ -238,9 +250,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   switching to the source keeps the dock's height (its tool gone), so the pages do not resize;
   back on the pages it follows the tool again, shrinking once the cursor rests.
   - Raised by: the designer.
-- **Medium – Keyboard reach.** No key moves between the rail, the panels, the source and the
-  pages; Alt+F and Alt+E do not open the menus; focus is not shown on the rail and toolbar.
-  Proposal: F6 to cycle the areas, Alt+letter for the menus, a focus ring. Raised by: round 19.
+- **Done – Keyboard reach.** F6 and Shift+F6 go round the rail (Up, Down, Enter there), the side
+  panel, the source and the pages; Alt+F, Alt+E, Alt+V, Alt+I, Alt+S and Alt+H open the top bar's
+  menus; a ring shows the rail or toolbar button with the keyboard (Tab reaches the toolbar; a
+  click never gives it the keyboard). Raised by: round 19.
 - **Done – Cards on the pages.** A citation, reference or footnote mark under the mouse is
   underlined on a faint ground, and a click on it with the cursor already there (after a first
   click on it) opens its card; a double click still does. Raised by: round 19 (designer).
@@ -249,19 +262,15 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   in a link it takes the link off, and Ctrl+Shift+K still wraps at once. The table button opens a
   size grid up to 8 × 8 (the mouse or the arrows, a click or Enter). Raised by: round 19
   (designer).
-- **Low – Explain the small markers.** The dot next to a file name in the Files panel, the ↕
-  marker for `#v` (its tooltip covers the source) and disabled toolbar buttons have no
-  explanation.
-  - Proposal: short tooltips placed beside the marker, and "Not available inside math" on
-    disabled buttons.
-  - Raised by: the designer.
-- **Low – Font warnings that say what to do.** "unknown font family: fira sans" (from
-  `typslides`) does not say what to do.
-  - Proposal: a hint to install the font or pick another in Document style.
-  - Raised by: C.
-- **Low – Body text size on slides.** `typslides` sets body text small next to the titles.
-  - Proposal: a hint about `font-size` in Document style.
-  - Raised by: A.
-- **Low – Console noise.** "This page is no longer in the document" shows in the log whenever
-  the deck loses pages; the old picture stays meanwhile, and nothing breaks.
-  - Raised by: A and the designer.
+- **Done – Explain the small markers.** The dot by the main file says it is the one compiled
+  (and how to compile another); the ↕ marker's tip shows beside it at its height; greyed
+  toolbar buttons say why (above). Raised by: the designer.
+- **Done – Font warnings that say what to do.** "Unknown font family" comes with a hint, on the
+  cards and in the Problems list: install the font (and restart PeerType) or choose another in
+  Document style. Raised by: C.
+- **Done – Body text size on slides.** In a typslides deck, Document style says the body text's
+  size is typslides' `font-size` (`#show: typslides.with(font-size: 22pt)`) or a rule for text;
+  in a touying or polylux deck, a rule for text. Raised by: A.
+- **Done – Console noise.** A page no longer in the document now draws nothing and says nothing
+  (the picture shown stays until its page goes), so the log stays quiet. Raised by: A and the
+  designer.

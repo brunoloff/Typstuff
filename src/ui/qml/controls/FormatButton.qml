@@ -4,7 +4,8 @@ import QtQuick.Templates as T
 import PeerType
 
 // A toolbar button: an icon in a rounded square, tinted while its style is on (bold where the
-// cursor is, say), faded where it does not apply. It never takes the keyboard from the text.
+// cursor is, say), faded where it does not apply. A click never takes the keyboard from the
+// text; Tab can bring it here (from the rail, say), and then a ring shows it.
 T.AbstractButton {
     id: control
     property string iconName
@@ -13,7 +14,7 @@ T.AbstractButton {
 
     implicitWidth: 28
     implicitHeight: 28
-    focusPolicy: Qt.NoFocus
+    focusPolicy: Qt.TabFocus
     hoverEnabled: true
     opacity: enabled ? 1 : 0.32
     Accessible.name: tip
@@ -23,6 +24,8 @@ T.AbstractButton {
         color: control.on ? Theme.accentBg
              : control.down ? Theme.neutral
              : control.hovered ? Theme.hover : "transparent"
+        border.width: control.visualFocus ? 2 : 0
+        border.color: Theme.accent
         Behavior on color { ColorAnimation { duration: 90 } }
     }
     contentItem: Item {

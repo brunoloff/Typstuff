@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Templates as T
 import PeerType
 import "Tables.js" as Tables
 
@@ -35,30 +36,50 @@ ColumnLayout {
         host.done()
     }
 
-    component Tool: PButton {
+    // An icon button (a small table showing what it acts on), its tip above it, clear of the
+    // other buttons.
+    component Tool: T.AbstractButton {
+        id: tool
+        required property string shape // the TableIcon drawn
         property string tip
-        variant: "ghost"
+        objectName: "tableTool:" + shape
+        implicitWidth: 28
         implicitHeight: 26
-        font.pixelSize: Theme.small
-        ToolTip.visible: hovered && tip !== ""
-        ToolTip.delay: 500
-        ToolTip.text: tip
+        hoverEnabled: true
+        focusPolicy: Qt.NoFocus
+        opacity: enabled ? 1 : 0.32
+        Accessible.name: tip
+        background: Rectangle {
+            radius: 6
+            color: tool.checked ? Theme.accentBg : tool.down ? Theme.neutral : tool.hovered ? Theme.hover : "transparent"
+        }
+        contentItem: Item { TableIcon { anchors.centerIn: parent; tool: tool.shape } }
+        ToolTip {
+            objectName: "tableToolTip"
+            visible: tool.hovered
+            delay: 500
+            text: tool.tip
+            y: -height - 4
+        }
     }
+    component Group: UiText { color: Theme.faint; font.pixelSize: Theme.caption; topPadding: 6; bottomPadding: 6; leftPadding: 6 }
     Flow {
         Layout.fillWidth: true
         spacing: 2
-        Icon { name: "table"; size: 15; color: Theme.muted; height: 26; verticalAlignment: Text.AlignVCenter; width: 22 }
-        Tool { text: "Row ↑"; tip: "Insert a row above"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.insertRow(m, c, false)) }
-        Tool { text: "Row ↓"; tip: "Insert a row below"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.insertRow(m, c, true)) }
-        Tool { text: "− Row"; tip: "Delete this row"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.deleteRow(m, c)) }
-        Tool { text: "Col ←"; tip: "Insert a column to the left"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.insertColumn(m, c, false)) }
-        Tool { text: "Col →"; tip: "Insert a column to the right"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.insertColumn(m, c, true)) }
-        Tool { text: "− Col"; tip: "Delete this column"; enabled: strip.cell !== null && strip.model.widths.length > 1; onClicked: strip.run((m, c) => Tables.deleteColumn(m, c)) }
-        Tool { text: "Merge →"; tip: "Merge with the cell to the right"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.merge(m, c, "right")) }
-        Tool { text: "Merge ↓"; tip: "Merge with the cell below"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.merge(m, c, "down")) }
-        Tool { text: "Split"; tip: "Split the merged cell"; enabled: strip.cell !== null && (strip.cell.colspan > 1 || strip.cell.rowspan > 1); onClicked: strip.run((m, c) => Tables.split(m, c)) }
+        Group { text: "Rows"; leftPadding: 0 }
+        Tool { shape: "rowAbove"; tip: "Insert a row above"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.insertRow(m, c, false)) }
+        Tool { shape: "rowBelow"; tip: "Insert a row below"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.insertRow(m, c, true)) }
+        Tool { shape: "rowDelete"; tip: "Delete this row"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.deleteRow(m, c)) }
+        Group { text: "Columns" }
+        Tool { shape: "colLeft"; tip: "Insert a column to the left"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.insertColumn(m, c, false)) }
+        Tool { shape: "colRight"; tip: "Insert a column to the right"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.insertColumn(m, c, true)) }
+        Tool { shape: "colDelete"; tip: "Delete this column"; enabled: strip.cell !== null && strip.model.widths.length > 1; onClicked: strip.run((m, c) => Tables.deleteColumn(m, c)) }
+        Group { text: "Cells" }
+        Tool { shape: "mergeRight"; tip: "Merge with the cell to the right"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.merge(m, c, "right")) }
+        Tool { shape: "mergeDown"; tip: "Merge with the cell below"; enabled: strip.cell !== null; onClicked: strip.run((m, c) => Tables.merge(m, c, "down")) }
+        Tool { shape: "split"; tip: "Split the merged cell"; enabled: strip.cell !== null && (strip.cell.colspan > 1 || strip.cell.rowspan > 1); onClicked: strip.run((m, c) => Tables.split(m, c)) }
         Tool {
-            text: "Header"
+            shape: "header"
             tip: "The first row as the table's header, repeated on each page"
             checkable: true
             checked: strip.model.entries.some(e => e.header)

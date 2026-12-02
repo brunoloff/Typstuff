@@ -18,6 +18,11 @@ Rectangle {
     readonly property string mode: s.mode !== undefined ? s.mode : "markup"
     // Formatting is for Typst files; a .bib or other text file has none.
     readonly property bool markup: mode === "markup" && editor.path.endsWith(".typ")
+    // Why the buttons are greyed where the cursor is (a tip over each says so), or "".
+    readonly property string greyedBecause: markup ? "" : !editor.path.endsWith(".typ") ? "formatting is for Typst files"
+                                          : mode === "math" ? "not available inside math"
+                                          : mode === "raw" ? "formatting is for text; the cursor is in raw text"
+                                          : "formatting is for text; the cursor is in code"
     readonly property string paragraphStyle: s.heading > 0 ? "Heading " + s.heading
                                            : s.list === 1 ? "Bullet list"
                                            : s.list === 2 ? "Numbered list"
@@ -43,7 +48,10 @@ Rectangle {
         Rectangle { anchors.centerIn: parent; width: 1; height: 18; color: Theme.border }
     }
 
+    HoverHandler { id: barHover }
+    GreyedTip { objectName: "greyedTip"; host: bar; hover: barHover; row: buttons; reason: bar.greyedBecause }
     Row {
+        id: buttons
         x: 10
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
@@ -54,7 +62,7 @@ Rectangle {
             width: 138
             height: 28
             enabled: bar.markup
-            focusPolicy: Qt.NoFocus
+            focusPolicy: Qt.TabFocus // as the buttons (FormatButton)
             hoverEnabled: true
             opacity: enabled ? 1 : 0.32
             onClicked: styleMenu.popup(styleButton, 0, height + 4)
@@ -62,8 +70,8 @@ Rectangle {
                 radius: 6
                 color: styleMenu.visible || styleButton.down ? Theme.neutral
                      : styleButton.hovered ? Theme.hover : "transparent"
-                border.width: 1
-                border.color: Theme.border
+                border.width: styleButton.visualFocus ? 2 : 1
+                border.color: styleButton.visualFocus ? Theme.accent : Theme.border
             }
             contentItem: Item {
                 UiText {
@@ -127,12 +135,14 @@ Rectangle {
             width: insertLabel.implicitWidth + 36
             height: 28
             enabled: bar.markup
-            focusPolicy: Qt.NoFocus
+            focusPolicy: Qt.TabFocus
             hoverEnabled: true
             opacity: enabled ? 1 : 0.32
             onClicked: insertMenu.popup(insertButton, 0, height + 4)
             background: Rectangle {
                 radius: 6
+                border.width: insertButton.visualFocus ? 2 : 0
+                border.color: Theme.accent
                 color: insertMenu.visible || insertButton.down ? Theme.neutral : insertButton.hovered ? Theme.hover : "transparent"
             }
             contentItem: Item {

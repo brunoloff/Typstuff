@@ -60,7 +60,6 @@ T.Popup {
         function onTextChanged() { card.refreshLater.restart() }
     }
 
-    width: 440
     implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
     padding: 10
     focus: false

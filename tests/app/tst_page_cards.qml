@@ -141,6 +141,40 @@ AppCase {
         settle()
         verify(text().indexOf("[B1]") < 0 && text().indexOf("[A1]") >= 0, JSON.stringify(text().slice(at("#table"), at("#table") + 60)))
     }
+    // WG-12: the table tools are icon buttons in groups, each tip above it (clear of the others).
+    function test_table_tools_are_grouped_icons_with_tips_above() {
+        place(at("A1", 1))
+        compare(cards.kind, "table")
+        const below = findChild(cards.cardContent, "tableTool:rowBelow")
+        verify(below && below.enabled, "the row-below tool")
+        const tips = ["rowAbove", "rowBelow", "rowDelete", "colLeft", "colRight", "colDelete", "mergeRight", "mergeDown", "split", "header"]
+        for (const name of tips)
+            verify(findChild(cards.cardContent, "tableTool:" + name) !== null, name)
+        verify(!findChild(cards.cardContent, "tableTool:split").enabled, "nothing merged: no split")
+        mouseMove(below, below.width / 2, below.height / 2)
+        const tip = findChild(below, "tableToolTip")
+        tryVerify(() => tip.visible, 3000, "its tip")
+        compare(tip.text, "Insert a row below")
+        verify(tip.y + tip.height <= 0, "above the button: " + tip.y)
+        mouseClick(below)
+        settle()
+        verify(/\[A1\], \[B1\],\s*\[\], \[\],\s*\[A2\]/.test(text()), JSON.stringify(text().slice(at("#table"), at("#table") + 70)))
+    }
+    // WG-13: a marker's tip shows beside it, at its height (not under it, over the lines below).
+    function test_a_markers_tip_is_beside_it() {
+        const markers = preview.pageCards.markers
+        tryVerify(() => markers.places.length > 0, 3000)
+        const m = markers.places[0]
+        tryVerify(() => findChild(preview, "spacerMarker") !== null, 3000, "the marker is drawn")
+        const marker = findChild(preview, "spacerMarker")
+        const tip = findChild(marker, "markerTip")
+        const p = pagePoint(m.page, m.x + 4, m.y + 4)
+        mouseMove(preview.pageMouseArea, p.x, p.y)
+        tryVerify(() => tip.visible, 3000, "the tip shows")
+        verify(tip.x >= marker.width, "to the right of the marker: " + tip.x)
+        verify(Math.abs(tip.y + tip.height / 2 - marker.height / 2) < 2, "at its height: " + tip.y)
+        mouseMove(preview, 5, 5)
+    }
     // WG-04
     function test_reference_card_renames_and_goes_to() {
         place(at("@intro", 2))

@@ -6,6 +6,7 @@ import PeerType
 // darker while the cursor is in it.
 Rectangle {
     id: marker
+    objectName: "spacerMarker"
     required property var place // {page, x, y, start, name}
     required property real pageScale
     property bool current: false
@@ -25,11 +26,17 @@ Rectangle {
         font.pixelSize: 9
         color: marker.current ? Theme.accentText : Theme.muted
     }
-    // What it stands for, on hover: it draws nothing itself.
+    // What it stands for, on hover, beside it at its height (not over the lines below).
     HoverHandler { id: hover }
-    ToolTip.visible: hover.hovered
-    ToolTip.delay: 300
-    ToolTip.text: ({ v: "Vertical space (#v)", h: "Horizontal space (#h)",
-                     pagebreak: "Page break (#pagebreak)", colbreak: "Column break (#colbreak)" })[marker.place.name]
-                  + " — invisible on the page. Click to put the cursor on it; its settings show below."
+    ToolTip {
+        objectName: "markerTip"
+        visible: hover.hovered
+        delay: 300
+        x: marker.width + 6
+        y: (marker.height - height) / 2
+        width: Math.min(implicitWidth, 280) // wrapped, to stay beside it
+        text: ({ v: "Vertical space (#v)", h: "Horizontal space (#h)",
+                 pagebreak: "Page break (#pagebreak)", colbreak: "Column break (#colbreak)" })[marker.place.name]
+              + " — invisible on the page. Click to put the cursor on it; its settings show below."
+    }
 }

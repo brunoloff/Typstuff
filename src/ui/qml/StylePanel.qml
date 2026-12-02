@@ -3,14 +3,17 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import PeerType
+import "StyleScopes.js" as StyleScopes
 
 // The document's style: the set rules of the file being edited (#set text(...), #set
-// heading(...)), each with the call inspector's property editors, and new rules added after
-// the last one (or at the top of the file).
+// heading(...)), grouped by where they apply (the whole document, a block, a show rule's
+// elements), each with the call inspector's property editors and a note when a later rule of the
+// same kind sets the same again; new rules added after the last one (or at the top of the file).
 Item {
     id: panel
     required property var editor // EditorPane
     property var rules: []
+    readonly property var groups: StyleScopes.grouped(editor.textRange(0, editor.length), rules, p => editor.lineOf(p))
     readonly property var kinds: ["text", "par", "page", "heading", "figure", "table", "list", "enum",
                                   "block", "math.equation", "link", "footnote.entry", "outline", "bibliography"]
 
@@ -21,7 +24,11 @@ Item {
         refresh()
     }
     function done() {}
-    function refresh() { rules = visible ? editor.source.setRules() : [] }
+    property string deckHint: "" // in a slide deck, where its body text's size is set
+    function refresh() {
+        rules = visible ? editor.source.setRules() : []
+        deckHint = visible ? StyleScopes.deckSizeHint(editor.textRange(0, 4000)) : ""
+    }
 
     // A new rule goes after the last one, else after the imports at the top.
     function addRule(name) {
@@ -58,6 +65,15 @@ Item {
             font.pixelSize: Theme.small
             wrapMode: Text.Wrap
         }
+        UiText {
+            objectName: "deckSizeHint"
+            visible: text !== ""
+            Layout.fillWidth: true
+            text: panel.deckHint
+            color: Theme.accentText
+            font.pixelSize: Theme.small
+            wrapMode: Text.Wrap
+        }
         ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -67,29 +83,24 @@ Item {
                 width: parent.width
                 spacing: 8
                 Repeater {
-                    model: panel.rules
-                    delegate: Rectangle {
-                        id: ruleCard
+                    model: panel.groups
+                    delegate: ColumnLayout {
+                        id: group
                         required property var modelData
                         Layout.fillWidth: true
-                        implicitHeight: sheet.implicitHeight + 16
-                        radius: Theme.radius
-                        color: Theme.surface
-                        border.width: 1
-                        border.color: Theme.border
-                        CallInspector {
-                            id: sheet
-                            x: 8
-                            y: 8
-                            width: parent.width - 16
-                            host: panel
-                            call: ruleCard.modelData
-                            expanded: true
-                            foldable: false
+                        spacing: 6
+                        UiText {
+                            objectName: "styleScope"
+                            Layout.fillWidth: true
+                            text: group.modelData.label
+                            color: Theme.muted
+                            font.pixelSize: Theme.small
+                            font.weight: Font.Medium
+                            wrapMode: Text.Wrap
                         }
-                        TapHandler {
-                            acceptedButtons: Qt.LeftButton
-                            onDoubleTapped: panel.editor.setCursor(ruleCard.modelData.range.start)
+                        Repeater {
+                            model: group.modelData.entries
+                            delegate: StyleRuleCard { panel: panel }
                         }
                     }
                 }

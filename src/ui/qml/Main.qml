@@ -149,6 +149,7 @@ ApplicationWindow {
             panel = "files"
         if (position === undefined) {
             editor.forceEditorFocus()
+            Qt.callLater(() => preview.showPlace(path, editor.cursorPosition)) // the pages follow, to its place
         } else if (clicked) {
             Qt.callLater(() => { editor.setCursor(position); editor.ensureCursorVisible(3) })
         } else {
@@ -287,6 +288,7 @@ ApplicationWindow {
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+E"; enabled: Workspace.isOpen; onActivated: pdfDialog.open() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+,"; onActivated: settingsDialog.open() }
     FindKeys { findBar: editor.findBar; searchPanel: sidePanel.searchPanelItem; active: Workspace.isOpen; onAction: name => window.menuAction(name) }
+    KeyReach { window: window; rail: rail; sidePanel: sidePanel; editor: editor; topBar: topBar; active: Workspace.isOpen }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+\\"; enabled: Workspace.isOpen; onActivated: window.menuAction("next-layout") }
     Shortcut { context: Qt.ApplicationShortcut; sequences: ["Ctrl+Return", "Ctrl+Enter"]; enabled: Workspace.isOpen; onActivated: window.toggleCursorSide() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+Shift+H"; enabled: Workspace.isOpen; onActivated: window.showPanel("history") }
@@ -340,6 +342,7 @@ ApplicationWindow {
             id: topBar
             Layout.fillWidth: true
             currentFile: window.currentFile
+            cursorPosition: window.cursorPosition
             onMenuAction: action => window.menuAction(action)
             onKeysLeft: editor.forceEditorFocus()
             onShareRequested: shareDialog.open()
@@ -371,6 +374,7 @@ ApplicationWindow {
             spacing: 0
 
             Rail {
+                id: rail
                 Layout.fillHeight: true
                 current: window.sidebarOpen ? window.panel : ""
                 onChosen: name => window.railChosen(name)
@@ -383,7 +387,7 @@ ApplicationWindow {
                 editor: editor
                 visible: window.sidebarOpen
                 Layout.fillHeight: true
-                Layout.preferredWidth: window.panel === "ai" ? 320 : window.panel === "history" || window.panel === "style" ? 264 : 212
+                Layout.preferredWidth: window.panel === "ai" ? Math.max(320, resizer.panelWidth) : resizer.panelWidth
                 panel: window.panel
                 currentFile: window.currentFile
                 onFileChosen: (path, position) => window.openFile(path, position, false, true)
@@ -395,7 +399,7 @@ ApplicationWindow {
                         Qt.callLater(() => sidePanel.find())
                 }
             }
-            Hairline { vertical: true; Layout.fillHeight: true; visible: window.sidebarOpen }
+            PanelResizer { id: resizer; panel: sidePanel; Layout.fillHeight: true; visible: window.sidebarOpen }
 
             SplitView {
                 id: split

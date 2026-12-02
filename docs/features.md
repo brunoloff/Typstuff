@@ -57,6 +57,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PR-25 | Back where you left off | Close a project (or open another), reopen it | The same file opens with the cursor where it was, the pages scroll there once compiled, and the side that was active (source or pages) is active again; kept per project in the data folder |
 | PR-26 | Close project | File → Close project | Saved (and pushed first, as on quitting, if settings say so), its place kept, the session left; back to the welcome screen |
 | PR-27 | Refresh the files | Files panel's refresh button | The folder is read again: files other programs added (an exported PDF, a picture, a `.typ`) join the project, those removed leave it (a text changed in PeerType since stays, and saving writes it back), changed texts are merged in |
+| PR-28 | The main file's dot | Hover the dot by a file in Files | A tip: the main file is the one compiled into the pages, and another `.typ` file's right-click menu can make it the one compiled |
 | PR-12 | Default main file | Open a project for the first time | `main.typ` if present, else a sensible first file |
 | PR-13 | Edits reach the disk | Type, wait for autosave | The files in the folder are rewritten with the session's text |
 | PR-14 | Changes by other programs | Edit a project file in another editor while open | The change is merged into the session as your edit |
@@ -113,6 +114,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | SY-08 | What a reference reads | `@` completions | Each label also says what a reference to it reads ("Equation 15", "Table 1"; nothing when the element is not numbered), from the latest compile; a .bib key says "Citation" with its title |
 | SY-09 | Speaker notes coloured | `// NOTE: …` comments | Drawn in amber on a pale amber ground, apart from other comments |
 | SY-07 | Parameter card | Ctrl+Space in a call's parentheses (Typst's own functions), source side; Ctrl+Space again, Esc, or leaving every call puts it away | Under the cursor: the parameter it is on (positional or named, required or its default, the types and values it takes, what it does from Typst's docs), or the function's summary between arguments; every parameter's name below, those in the call green; hovering a name shows it; it follows the cursor from call to call; hidden while completions are open |
+| SY-10 | Parameter card beside the code | Ctrl+Space in a call's parentheses | To the right of the line when the lines it lies beside leave room (narrower, down to 300 px, if need be), so that it covers no code; else under the line (above it at the foot of the view) |
 
 ## 4. Compiling and the preview
 
@@ -135,6 +137,10 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | CP-15 | Errors on the pages | Type so that the document does not compile | The pages still show the text as it is now: each error's text set as marked code (a tinted box, in a monospace font, nothing in it read as markup or code; a call or equation with an error in it whole), the rest laid out as usual; the cursor, clicks and typing work in the marked code too; the project's text is never changed. A wavy line under each error; while the cursor rests in one (not while typing), the error in the dock under the pages (PD-06), and its card while the mouse is over it. The status says "Errors shown as code on the pages"; PDF export refuses until they are fixed. When even that does not compile, the last good pages stay, with what was typed since drawn where it goes |
 | CP-16 | Fit width, fit page | A click on the zoom bar's percentage: Actual size, Fit width, Fit page | Fit width: the page as wide as the view (100% with continuous pages); Fit page: all of the page in view. While the pages are wider than the view, the sideways scroll bar stays shown |
 | CP-17 | Pages behind an error | An error that even marked code cannot compile | A small "Not up to date" badge at the top right of the pages while they are the last good compile's (none while the errors show as code) |
+| CP-18 | The first error, and F8 | Errors or warnings in the compile | The status bar names the first error after the count ("Unknown variable: nope (main.typ:7)"), a click going to it; F8 and Shift+F8 go to the next and the previous error or warning (by file, then place; round the ends), except while a label's references are listed under the cursor, which F8 steps through |
+| CP-19 | A stray `$` marked where it is | An unclosed `$` that took the next formula's `$` as its closer | The error is marked at the stray `$` (the last `$` of the first paragraph before the reported one with an odd number of them; escapes, raw text and comments left out), its hint saying the line where Typst found a `$` unclosed |
+| CP-20 | Font warnings say what to do | `unknown font family: …` | The card's and the Problems list's hint: install the font (and restart) or choose another in Document style |
+| CP-21 | Quiet about lost pages | A deck loses pages | A page no longer in the document draws nothing and logs nothing; the picture shown stays until its page goes |
 
 ## 5. The shared cursor and the active side
 
@@ -225,6 +231,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | FM-14 | Table | Table button | A size grid (up to 8 × 8; the mouse or the arrows pick, a click or Enter inserts) makes an empty table of that size, the cursor in its first cell |
 | FM-15 | Both windows | Separate-windows layout | Both windows' toolbars and shortcuts work |
 | FM-16 | List hint | The list button (or the style menu) first making a list of a paragraph | A note under the button: Enter splits an item, an empty item's Enter ends the list, Tab indents; shown once (kept in the settings) |
+| FM-17 | Why a button is greyed | Hover a greyed toolbar button | Its tip says why: "Bold: formatting is for text; the cursor is in code", "…: not available inside math" (in raw text, or a file that is not Typst, likewise) |
 
 ## 10. Layouts, panels and zoom
 
@@ -249,6 +256,10 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | LY-17 | Page thumbnails | One page at a time; View → Show / Hide page thumbnails | A strip of the pages' thumbnails above the page, the page shown outlined; a click shows that page (the cursor stays); thumbnails drawn small, only for those in the strip's view; remembered |
 | LY-18 | Go to a page | Ctrl+G on the page side, or a click on the page counter | A field to type the page (in a deck, the slide) to go to; Enter goes there, Esc does not; in continuous pages too (the page at the top of the view) |
 | LY-19 | Faster through decks | Shift+wheel, one page at a time | Five pages a notch (sideways wheel events as well), stopping at the ends |
+| LY-20 | Round the window by keyboard | F6, Shift+F6 | The keyboard goes round the rail, the side panel (its first field or list), the source and the pages; in the rail Up and Down go along the buttons, Enter or Space chooses |
+| LY-21 | Menus by keyboard | Alt+F, Alt+E, Alt+V, Alt+I, Alt+S, Alt+H | Opens File, Edit, View, Insert, Session or Help |
+| LY-22 | Focus shown | Tab or F6 to the rail or the toolbar | A ring on the rail button or toolbar button that has the keyboard (a click never gives the toolbar the keyboard) |
+| LY-23 | One side panel width | Drag the line between the side panel and the text | Files, Outline, Search, Style and History share one width (180–480 px), kept in the settings; the AI panel is never narrower than 320 |
 
 ## 11. Navigation: outline, search, palette, problems
 
@@ -269,6 +280,8 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | NV-13 | Search counts and snippets | Search panel | Each file's heading says how many matches it has; each line is cut at words around the match |
 | NV-14 | Replace across the project | Search panel → the → toggle | Every match listed with what it becomes, ticked; untick to leave one; Replace N applies them as edits that go to everyone, each file's undoable there (Ctrl+Z once it is shown); F3 / Shift+F3 step through the project's matches from the text |
 | NV-15 | Labels say what they mark | Ctrl+K, a label | Beside `<tab:gaps>`, what it marks from the latest compile: "Table 3: Spectral gaps" (its reference and caption or title); typing the caption finds it |
+| NV-16 | The section in the top bar | Move the cursor | After the file's name, the heading the cursor is under in that file |
+| NV-17 | The pages follow a file change | Files panel, Ctrl+Tab, Back | Going to another file shows its cursor's place on the pages too |
 
 ## 12. Live sessions
 
@@ -377,6 +390,10 @@ dialog has not been tried in the app yet.)
 | WG-09 | Document style panel | Set rules with the same parameter editors |
 | WG-10 | Generated card | On text made by code: where it comes from, Ctrl+Enter to the source |
 | WG-11 | Marks with cards | The mouse over a citation, reference or footnote mark on the pages | Underlined on a faint ground; a click on it with the cursor already there opens its card (a double click still does) |
+| WG-12 | Table tools as icons | In a table cell | Grouped icon buttons (Rows: above, below, delete; Columns: left, right, delete; Cells: merge right, merge down, split; header row), each drawn as a small table showing what it acts on, its tip above it |
+| WG-13 | Marker tips beside | Hover a `#v` (↕) marker | Its tip shows beside it at its height, not over the lines below |
+| WG-14 | Which style rule applies | Rail → Document style | Rules grouped by where they apply (the whole document from each rule on, inside a block such as `#slide[…]`, a show rule's elements); a rule a later one of the same kind in the same place sets again is noted ("Overridden: a later rule (line 3) sets the same again", or the arguments set again), the overridden one faded |
+| WG-15 | Text size on slides | Document style in a deck | A typslides deck: its body text's size is typslides' `font-size` (`#show: typslides.with(font-size: 22pt)`), or a rule for text; touying and polylux: a rule for text |
 
 ### The dock
 

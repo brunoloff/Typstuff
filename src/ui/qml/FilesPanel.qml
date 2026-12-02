@@ -133,6 +133,7 @@ Item {
                     SmallButton { folderIcon: true; onClicked: panel.create(row.modelData.path, true); Accessible.name: "New folder in " + row.modelData.name }
                 }
                 Icon {
+                    objectName: "mainFileDot"
                     anchors.right: parent.right
                     anchors.rightMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
@@ -140,6 +141,13 @@ Item {
                     name: "point"
                     size: 14
                     color: Theme.faint
+                    HoverHandler { id: dotHover }
+                    ToolTip {
+                        objectName: "mainFileTip"
+                        visible: dotHover.hovered
+                        delay: 300
+                        text: "The main file: the one compiled into the pages. Another .typ file's right-click menu can make it the one compiled."
+                    }
                 }
             }
         }

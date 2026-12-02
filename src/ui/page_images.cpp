@@ -31,7 +31,9 @@ class PageResponse : public QQuickImageResponse, public QRunnable {
         if (cancelled_) {
             error_ = QStringLiteral("No longer wanted");
         } else if (!result_ || page_ >= result_->pages().size()) {
-            error_ = QStringLiteral("This page is no longer in the document");
+            // The page went (a deck lost pages; its delegate goes next): no picture, and nothing
+            // to say about it. The preview keeps the picture it has (PageImage).
+            image_ = QImage();
         } else {
             const typst::PageInfo &info = result_->pages()[page_];
             float scale = defaultPixelsPerPoint;

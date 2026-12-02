@@ -3,11 +3,20 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import PeerType
 
-// The bar across the top: the name and menus, where you are (repository, branch, file), the
-// people in the session, Share, and the push badge.
+// The bar across the top: the name and menus, where you are (repository, branch, file and the
+// section the cursor is in), the people in the session, Share, and the push badge.
 Rectangle {
     id: bar
     property string currentFile
+    property int cursorPosition: 0
+    // The heading the cursor is under in the file being edited, shown after the file's name.
+    readonly property string section: {
+        let found = ""
+        for (const e of Workspace.outline)
+            if (e.kind === "heading" && e.path === currentFile && e.position <= cursorPosition)
+                found = e.text
+        return found
+    }
     signal menuAction(string action)
     signal keysLeft() // a menu closed with the keyboard nowhere
     signal shareRequested()
@@ -26,7 +35,13 @@ Rectangle {
     signal forwardRequested()
 
     implicitHeight: 44
-    function openMenu(name) { if (name === "file") fileButton.clicked() }
+    // A menu by name (Alt and its letter, the palette): file, edit, view, insert, session, help.
+    function openMenu(name) {
+        const button = ({ file: fileButton, edit: editButton, view: viewButton, insert: insertButton,
+                          session: sessionButton, help: helpButton })[name]
+        if (button && !button.menu.visible)
+            button.clicked()
+    }
     // Left and Right in an open menu: the menu beside it, round from Help to File.
     function walk(from, direction) {
         const buttons = [fileButton, editButton, viewButton, insertButton, sessionButton, helpButton]
@@ -83,6 +98,15 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 text: bar.currentFile
                 font.weight: Font.Medium
+            }
+            UiText {
+                objectName: "cursorSection"
+                visible: bar.section !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, Math.max(60, bar.width * 0.4 - x))
+                elide: Text.ElideRight
+                color: Theme.muted
+                text: "›  " + bar.section
             }
         }
 

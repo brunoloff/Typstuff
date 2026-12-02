@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Templates as T
 import PeerType
+import "ErrorHelp.js" as ErrorHelp
 
 // The compile's errors and warnings, over the status strip, each to go to or to ask the AI
 // assistant to fix.
@@ -22,6 +23,7 @@ T.Popup {
         delegate: Rectangle {
             id: row
             required property var modelData
+            readonly property string hints: ErrorHelp.hints(modelData) // Typst's, and what to do
             width: ListView.view.width
             height: column.implicitHeight + 10
             radius: Theme.rowRadius
@@ -46,14 +48,14 @@ T.Popup {
                         ToolTip.text: "Ask AI to fix"
                         onClicked: {
                             window.askAiToFix(row.modelData, row.modelData.message
-                                              + (row.modelData.hints !== "" ? " Hint: " + row.modelData.hints : ""))
+                                              + (row.hints !== "" ? " Hint: " + row.hints : ""))
                             popup.close()
                         }
                     }
                 }
                 UiText {
-                    visible: row.modelData.hints !== ""
-                    text: "Hint: " + row.modelData.hints
+                    visible: row.hints !== ""
+                    text: "Hint: " + row.hints
                     color: Theme.muted
                     font.pixelSize: Theme.small
                     wrapMode: Text.Wrap

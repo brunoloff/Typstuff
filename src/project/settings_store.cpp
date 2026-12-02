@@ -67,7 +67,8 @@ Settings loadSettings(const QString &folder) {
             flag("allowDownloads", d.allowDownloads),
             o.value(QStringLiteral("aiTool")).toString(d.aiTool),
             text("aiCommand"),
-            flag("listHintShown", d.listHintShown)};
+            flag("listHintShown", d.listHintShown),
+            clampedInt(o, "sidePanelWidth", d.sidePanelWidth, 180, 480)};
 }
 
 void saveSettings(const QString &folder, const Settings &s) {
@@ -94,7 +95,8 @@ void saveSettings(const QString &folder, const Settings &s) {
                         {QStringLiteral("allowDownloads"), s.allowDownloads},
                         {QStringLiteral("aiTool"), s.aiTool},
                         {QStringLiteral("aiCommand"), s.aiCommand},
-                        {QStringLiteral("listHintShown"), s.listHintShown}};
+                        {QStringLiteral("listHintShown"), s.listHintShown},
+                        {QStringLiteral("sidePanelWidth"), s.sidePanelWidth}};
     writeJson(QDir(folder).filePath(QStringLiteral("settings.json")), QJsonDocument(o));
 }
 

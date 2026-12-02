@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import PeerType
+import "ParamPlace.js" as ParamPlace
 
 // The editor for one file: the margin with line numbers and authors, the text with others'
 // cursors and any merge conflicts, completions, and the status strip under it. The cursor is
@@ -583,6 +584,7 @@ Rectangle {
             position: binding.lineColumn(Math.min(area.cursorPosition, area.length))
             pagesActive: pane.side === "page"
             onProblemsRequested: problems.open()
+            onErrorChosen: (path, position) => problems.chosen(path, position) // as from the list
         }
     }
     readonly property Flickable flick: scroll.contentItem as Flickable
@@ -653,17 +655,17 @@ Rectangle {
             area.cursorPosition = binding.applyCompletion(start, end, apply)
         }
     }
-    // Ctrl+Space in a call's parentheses: its parameters under the cursor (above, with no room).
+    // Ctrl+Space in a call's parentheses: its parameters beside the line, else under it (ParamPlace).
     ParamCard {
         id: params
         area: area
         source: binding
         active: pane.side === "source" && !pane.arrived && area.activeFocus && !completions.visible && !nav.references.opened
                 && errorMarks.shown.length === 0 && editMarks.current === undefined
-        readonly property real lineTop: area.cursorRectangle.y + area.topPadding - flick.contentY
-                                        + (binding.conflicts.length > 0 ? 36 : 0)
-        readonly property real below: lineTop + area.cursorRectangle.height + 4
-        x: Math.max(4, Math.min(area.cursorRectangle.x + area.leftPadding + gutter.width - 12, pane.width - width - 8))
-        y: below + height <= pane.height - 8 ? below : Math.max(4, lineTop - height - 4)
+        readonly property var at: ParamPlace.place(area, { width: 440, height: height, narrowest: 300 }, { x: gutter.width + area.leftPadding,
+            y: area.topPadding - flick.contentY + (binding.conflicts.length > 0 ? 36 : 0) }, { width: pane.width, height: pane.height })
+        x: at.x
+        y: at.y
+        width: at.width
     }
 }

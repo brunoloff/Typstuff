@@ -13,6 +13,17 @@ Rectangle {
     // A search match shown: its text selected; keepKeys when Enter in the field went to it.
     signal matchChosen(string path, int position, int length, bool keepKeys)
     color: Theme.background
+    // F6: the keyboard to the panel shown, its first field or list (else the panel itself).
+    function takeKeys() {
+        const first = side.nextItemInFocusChain(true)
+        let inside = false
+        for (let i = first; i && !inside; i = i.parent)
+            inside = i === side
+        if (inside)
+            first.forceActiveFocus()
+        else
+            side.forceActiveFocus()
+    }
 
     FilesPanel {
         anchors.fill: parent

@@ -35,6 +35,7 @@ struct Settings {
     QString aiTool{QStringLiteral("claude")}; // the AI assistant's tool: "claude" or "custom"
     QString aiCommand; // the custom tool's command: {prompt} and {mcp_config} filled in
     bool listHintShown{false}; // the hint after the list button's first list ("Enter splits…")
+    int sidePanelWidth{240};   // the side panel's width (Files, Outline, Search, Style, History)
     bool operator==(const Settings &) const = default;
 };
 

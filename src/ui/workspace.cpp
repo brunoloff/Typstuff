@@ -1,6 +1,7 @@
 #include "ui/workspace.hpp"
 
 #include "project/folder_files.hpp"
+#include "text/stray_dollar.hpp"
 #include "text/unknown_names.hpp"
 
 #include <QClipboard>
@@ -46,6 +47,24 @@ std::vector<typst::Diagnostic> withoutCascades(const std::vector<typst::Diagnost
             kept.push_back(d);
     }
     return kept;
+}
+
+// An unclosed `$` that Typst finds far from the slip (a stray `$` earlier, which took the next
+// formula's `$` as its closer): the diagnostic moved to the stray one, saying where Typst saw it.
+typst::Diagnostic atStrayDollar(typst::Diagnostic d, const QString &text) {
+    if (!d.message.startsWith(QStringLiteral("unclosed delimiter")) || d.start >= text.size() ||
+        text[d.start] != QLatin1Char('$'))
+        return d;
+    const std::optional<qsizetype> stray = text::strayDollar(text, d.start);
+    if (!stray)
+        return d;
+    const QString seen = QStringLiteral("Typst finds a $ unclosed at line %1: this one, alone in "
+                                        "its paragraph, took the next formula's $ as its closer.")
+                             .arg(lineColumn(text, d.start).first);
+    d.hints = d.hints.isEmpty() ? seen : d.hints + QLatin1Char('\n') + seen;
+    d.start = *stray;
+    d.end = *stray + 1;
+    return d;
 }
 
 } // namespace
@@ -329,8 +348,9 @@ void Workspace::showMessage(const QString &text) {
     emit messageChanged();
 }
 
-QVariantMap Workspace::describe(const typst::Diagnostic &diagnostic) const {
-    const QString text = project_->doc().text(diagnostic.path).value_or(QString());
+QVariantMap Workspace::describe(const typst::Diagnostic &reported) const {
+    const QString text = project_->doc().text(reported.path).value_or(QString());
+    const typst::Diagnostic diagnostic = atStrayDollar(reported, text);
     const auto [line, column] = lineColumn(text, diagnostic.start);
     const QString elsewhere =
         text::unknownNameHint(project_->doc().texts(), diagnostic.path, diagnostic.message);

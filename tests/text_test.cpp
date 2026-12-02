@@ -4,6 +4,7 @@
 #include "text/line_diff.hpp"
 #include "text/outline.hpp"
 #include "text/search.hpp"
+#include "text/stray_dollar.hpp"
 #include "text/unknown_names.hpp"
 
 #include <gtest/gtest.h>
@@ -329,4 +330,22 @@ TEST(Outline, FigureCaptionOnALaterLine) {
     ASSERT_EQ(entries.size(), 2U);
     EXPECT_EQ(entries[0].text, QStringLiteral("Small table"));
     EXPECT_EQ(entries[1].text, QStringLiteral("Figure")) << "not the caption of another figure";
+}
+
+TEST(StrayDollar, FindsTheOddParagraphBeforeTheReportedDollar) {
+    // The `$` before "y" pairs with the one before "z": Typst reports the last `$`.
+    const QString text = QStringLiteral("First $x$ and $y here.\n\nSecond $z$ paragraph.\n");
+    const qsizetype reported = text.lastIndexOf(QLatin1Char('$'));
+    EXPECT_EQ(strayDollar(text, reported), text.indexOf(QStringLiteral("$y")));
+}
+
+TEST(StrayDollar, LeavesEscapesRawAndCommentsOut) {
+    const QString text = QStringLiteral("Costs \\$5, `$` // a $ here\n\nOne $x$ and $y\n");
+    EXPECT_EQ(strayDollar(text, text.lastIndexOf(QLatin1Char('$'))), std::nullopt);
+}
+
+TEST(StrayDollar, NothingWhenTheReportedParagraphHoldsIt) {
+    const QString text = QStringLiteral("Even $a$ here.\n\nThen $b here.\n");
+    EXPECT_EQ(strayDollar(text, text.lastIndexOf(QLatin1Char('$'))), std::nullopt);
+    EXPECT_EQ(strayDollar(QString(), 0), std::nullopt);
 }

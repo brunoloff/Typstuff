@@ -79,6 +79,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PR-24 | `submodule_test` SubmoduleTest.* (texts as of the gitlink, no spurious edits, commits keep the gitlink, push inside then move the gitlink, a moved remote stops it, untouched left alone, clone with submodules, missing one reported, session key, an origin with the branch checked out keeps the commit here), `tst_app_misc` test_save_icon_says_why, `file_tree_test` FileTree.SubmodulesAreMarked, `commit_diff` (submodule pointer changes) |
 | PR-25 | `authorship_test` Settings.EditingPlacesAreRememberedPerProject, `tst_project` test_reopening_goes_back_where_it_was_left; manual: the pages scroll to the place and the pages side is active again |
 | PR-26 | `tst_project` test_closing_goes_back_to_the_welcome_screen |
+| PR-28 | `tst_hints` test_the_main_files_dot_explains_itself |
 | ST-09, ST-10 | `release_test` Release.* (versions, release parsing, checksums, names, launchers), `updater_test` UpdaterTest.* (install end to end from file URLs, damaged download, same version, non-AppImage); manual: Restart now starts the new AppImage |
 | PR-21, PR-22 | `file_tree_test` FileTree.EmptyFoldersShowWithTheirParents, `tst_project` test_new_folder_and_a_file_in_it, test_file_tree_folds_folders; manual: a folder's row buttons (hover) and right-click menu |
 
@@ -120,6 +121,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | SY-06 | `tst_formatting` test_reference_offers_labels |
 | SY-08 | `tst_insert` test_reference_completions_say_what_they_read; `label_reading.rs`; `typst_world_test` World.SaysWhatReferencesToLabelsRead |
 | SY-09 | `typst_highlighter_test` SpeakerNotesHaveAColourOfTheirOwn |
+| SY-10 | `tst_hints` test_the_parameter_card_goes_beside_the_code, `tests/qml/tst_param_place.qml` |
 
 ### 4. Compiling and the preview
 
@@ -140,6 +142,10 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | CP-14, CP-15 | `tst_errors`, `shown_errors.rs`, `page_carets_test` APointOnOldPagesIsAPlaceInTheTextNow, `text_test` EditMap (insertions too) |
 | CP-16 | `tst_page_mouse` test_fit_width_and_fit_page, test_the_sideways_bar_shows_while_wider |
 | CP-17 | `tst_errors` test_a_badge_while_the_pages_are_behind (the state where even marked code does not compile is set on a badge of its own: no document reliably reaches it) |
+| CP-18 | `tst_reach` test_the_status_bar_names_the_first_error_and_f8_goes_through_them, `tests/qml/tst_error_steps.qml` |
+| CP-19 | `tst_reach` test_a_stray_dollar_is_marked_where_it_is, `text_test` StrayDollar.* |
+| CP-20 | `tests/qml/tst_error_help.qml` test_a_missing_font_says_what_to_do |
+| CP-21 | `page_images_test` PageImages.AMissingPageIsEmptyAndSaysNothing, AMalformedIdIsEmptyToo; manual: delete slides of a deck, no "no longer in the document" in the log |
 
 ### 5. The shared cursor and the active side
 
@@ -211,6 +217,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | FM-14 | `tst_formatting` test_table, `tst_toolbar_tools` test_table_grid, test_table_grid_stays_in_bounds, `tests/qml/tst_inserts.qml` test_a_table_of_any_size |
 | FM-15 | `tst_layouts` test_format_shortcut_in_every_layout |
 | FM-16 | `tst_toolbar_tools` test_the_list_hint_shows_once, test_no_hint_in_a_list_already; `authorship_test` Settings.RoundTripAndClamp |
+| FM-17 | `tst_hints` test_greyed_buttons_say_why |
 
 ### 10. Layouts, panels and zoom
 
@@ -226,6 +233,8 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-15 | `tst_single_page` |
 | LY-16 | `tst_single_page` test_a_page_sits_in_the_middle |
 | LY-17…LY-19 | `tst_single_page_long` test_the_page_strip, test_ctrl_g_goes_to_a_page, test_shift_wheel_turns_five_pages; `authorship_test` Settings.RoundTripAndClamp (the strip remembered) |
+| LY-20…LY-22 | `tst_reach` test_f6_goes_round_the_areas, test_alt_letters_open_the_menus; manual: Tab from the rail to the toolbar shows the ring |
+| LY-23 | `tst_reach` test_one_width_for_the_side_panels, `authorship_test` Settings.RoundTripAndClamp |
 | AI-01…AI-05 | `tst_ai` (a stand-in agent, `tests/app/data/fake_agent.py`, through the relay and the MCP server), `ai_test` (the commands, the MCP answers), `ai_library.rs`, `text_test` AiCalls; manual: with Claude Code installed, `#ai[…]`, Send |
 | AI-06…AI-08 | `tst_ai` test_7…test_9c (the thread, the box and its context, Accept then Ctrl+Z, Reject, the refusal of an `old_text` that occurs twice), `ai_test` AiEdit.OldTextOccursOnce; manual: with Claude Code installed, ask for a change in the AI panel |
 | AI-09…AI-11 | `tst_ai` test_9d (marks and the source's card, Accept all), test_9z (edits kept across a reopening, Reject all), test_9f (Stop), test_9g (Ctrl+Shift+A with the selection, the right button's Improve the writing, Ask AI to fix on an error's card); manual: the Problems list's sparkles |
@@ -245,6 +254,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | NV-13 | `tst_find` test_project_search_options_and_counts; `search_test` Search.PreviewsAreCutAtWords, CountsPerFile, EveryMatchAndOptions |
 | NV-14 | `tst_find` test_f3_steps_the_project_search, test_project_replace; `file_undo_test` FileUndo.ARecordedEdit*, RecordedStepsAreCapped |
 | NV-15 | `tst_insert` test_palette_labels_say_what_they_mark; `label_reading.rs` |
+| NV-16, NV-17 | `tst_reach` test_the_top_bar_names_the_cursors_section, test_the_pages_follow_a_file_change |
 
 ### 12–15. Sessions, cursors, committing, conflicts
 
@@ -301,6 +311,8 @@ over a local DHT node.
 | WG-07 | Also manual: the figure card's Replace… file dialog |
 | WG-08 | Also `tst_page_cards` test_footnote_field_wraps |
 | WG-11 | `tst_page_cards` test_marks_open_their_cards, test_plain_text_has_no_mark |
+| WG-12, WG-13 | `tst_page_cards` test_table_tools_are_grouped_icons_with_tips_above, test_a_markers_tip_is_beside_it |
+| WG-14, WG-15 | `tst_hints` test_the_style_panel_says_which_rule_applies, test_a_deck_says_where_its_text_size_is, `tests/qml/tst_style_scopes.qml` |
 | PF-01…PF-04, PF-06 | `tst_performance` (bounds several times the measured times) |
 | PF-05 | By design (`docs/design.md`): colours, styles, history and past commits are read on other threads; `tst_performance` fails if typing in a 330 KB file stalls |
 
