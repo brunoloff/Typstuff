@@ -1,0 +1,7 @@
+[package]
+name = "typstuff"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["Bruno Loff"]
+license = "MIT"
+description = "The typstuff wordmark: one word, read as typst and as stuff."

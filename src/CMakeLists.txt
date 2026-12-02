@@ -85,8 +85,8 @@ target_compile_definitions(peertype PRIVATE PEERTYPE_VERSION="${PROJECT_VERSION}
 install(TARGETS peertype RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES "${CMAKE_SOURCE_DIR}/deploy/linux/io.github.brunoloff.PeerType.desktop"
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-# The app's icon in the sizes desktops ask for (deploy/icons: peertype.svg, and
-# peertype-small.svg simplified for 16 to 32 px): built in for the window, and installed in the
+# The app's icon in the sizes desktops ask for (deploy/icons, made by
+# packages/typstuff/examples/icon.typ): built in for the window, and installed in the
 # hicolor theme under the app's id, which the desktop file and the window name.
 set(peertype_icon_sizes 16 22 24 32 48 64 128 256 512)
 set(peertype_icon_files "${CMAKE_SOURCE_DIR}/deploy/icons/peertype.svg")
