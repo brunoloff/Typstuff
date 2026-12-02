@@ -77,6 +77,34 @@ AppCase {
         compare(String(win.pdfDialogItem.selectedFile), "file://" + out + "/doc.pdf", "the next export suggests the same file")
         verify(AppTest.readFile(out, "doc.pdf").startsWith("%PDF"))
     }
+    // Exported into the project: listed in the Files panel at once.
+    function test_export_into_the_project_is_listed() {
+        Workspace.exportPdf("file://" + folder + "/talk.pdf")
+        tryVerify(() => Workspace.otherFiles.indexOf("talk.pdf") >= 0, 5000, JSON.stringify(Workspace.otherFiles))
+    }
+    // A file that cannot be made says why.
+    function test_new_file_says_why_not() {
+        verify(!Workspace.newFile("../x.typ"))
+        verify(Workspace.message.indexOf("not inside the project") >= 0, Workspace.message)
+        verify(!Workspace.newFile("main.typ"))
+        verify(Workspace.message.indexOf("exists already") >= 0, Workspace.message)
+        Workspace.dismissMessage()
+    }
+    // A message goes after a while.
+    function test_a_message_goes_by_itself() {
+        Workspace.notify("Something to read")
+        const timer = findChild(win, "messageTimer")
+        verify(timer !== null && timer.running, "timed")
+        timer.triggered()
+        compare(Workspace.message, "")
+    }
+    // An empty folder (git keeps none) is still listed after the project is opened again.
+    function test_an_empty_folder_after_reopening() {
+        verify(Workspace.newFolder("empty-folder"), Workspace.message)
+        verify(Workspace.openFolder(folder))
+        tryVerify(() => Workspace.fileTree([]).some(r => r.path === "empty-folder" && r.folder), 3000,
+                  JSON.stringify(Workspace.fileTree([]).map(r => r.path)))
+    }
     // CP-03, CP-04
     function test_errors_keep_the_pages() {
         const count = preview.pageList.count

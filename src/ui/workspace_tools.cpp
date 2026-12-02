@@ -11,6 +11,7 @@
 
 #include <QDateTime>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
@@ -313,8 +314,18 @@ QVariantList Workspace::fileTree(const QStringList &collapsed) const {
     QStringList submodules;
     for (const project::Submodule &submodule : project_->submodules())
         submodules.append(submodule.path);
+    // The folders on disk too: an empty one (git keeps none) would vanish after reopening.
+    QStringList folders = newFolders_;
+    QDirIterator dirs(project_->folder(), QDir::Dirs | QDir::NoDotAndDotDot,
+                      QDirIterator::Subdirectories);
+    const QDir root(project_->folder());
+    while (dirs.hasNext()) {
+        const QString folder = root.relativeFilePath(dirs.next());
+        if (project::isProjectPath(folder) && !folders.contains(folder))
+            folders.append(folder);
+    }
     for (const project::TreeRow &row :
-         project::fileTree(files() + otherFiles(), newFolders_, closed, submodules))
+         project::fileTree(files() + otherFiles(), folders, closed, submodules))
         rows.append(QVariantMap{{QStringLiteral("path"), row.path},
                                 {QStringLiteral("name"), row.name},
                                 {QStringLiteral("depth"), row.depth},

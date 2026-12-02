@@ -268,6 +268,7 @@ ApplicationWindow {
     Connections {
         target: Workspace
         function onPdfExported(path) {
+            Workspace.rescanFolder() // one exported into the project shows in the Files panel
             editor.showToast("Exported " + path.replace(/^.*\//, ""))
             pdfDialog.lastFile = "file://" + path
         }
@@ -574,8 +575,15 @@ ApplicationWindow {
         }
     }
 
-    // Messages from the workspace: errors opening, saving or exporting.
+    // Messages from the workspace: errors opening, saving or exporting. One goes after a while
+    // (or on a click), so that it never covers the status bar for good.
+    Connections {
+        target: Workspace
+        function onMessageChanged() { if (Workspace.message !== "") messageTimer.restart() }
+    }
+    Timer { id: messageTimer; objectName: "messageTimer"; interval: 10000; onTriggered: Workspace.dismissMessage() }
     Rectangle {
+        objectName: "workspaceMessage"
         visible: Workspace.message !== "" || Workspace.busyMessage !== ""
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom

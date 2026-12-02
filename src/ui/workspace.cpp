@@ -1,5 +1,6 @@
 #include "ui/workspace.hpp"
 
+#include "project/folder_files.hpp"
 #include "text/unknown_names.hpp"
 
 #include <QClipboard>
@@ -178,9 +179,12 @@ bool Workspace::newFile(const QString &path) {
         trimmed.contains(QLatin1Char('.')) ? trimmed : trimmed + QStringLiteral(".typ");
     if (project_->addFile(name, {}))
         return true;
-    showMessage(QStringLiteral("“%1” cannot be added: it exists already, or is not a text file "
-                               "inside the project.")
-                    .arg(name));
+    const QString why = !project::isProjectPath(name)
+                            ? QStringLiteral("it is not inside the project")
+                        : project_->doc().text(name) ? QStringLiteral("it exists already")
+                        : !project::isTextPath(name) ? QStringLiteral("it is not a text file")
+                                                     : QStringLiteral("the project refused it");
+    showMessage(QStringLiteral("“%1” cannot be made: %2.").arg(name, why));
     return false;
 }
 

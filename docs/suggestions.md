@@ -159,6 +159,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Low – Say when an export is done.** After Export PDF nothing shows that the file was
   written. Proposal: a toast "Exported main.pdf (31 pages)" with Open and Show in folder.
   Raised by: round 14.
+- **Medium – Close project.** It sits under Export PDF and closes at once (saving, so nothing is
+  lost). Proposal: move it next to Quit, or confirm when there are changes not yet committed.
+  Raised by: round 19 (designer).
 - **Medium – Say what Ctrl+S does.** The File menu calls it "Save and push", and History says
   "pushed by …". A new user did not expect a push.
   - Proposal: a short toast after the first save, "Saved and pushed to origin". When no
@@ -220,6 +223,15 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   - Proposal: also keep the tool area's height while the pages are active, or collapse it to
     the bar instead of removing it.
   - Raised by: the designer.
+- **Medium – Keyboard reach.** No key moves between the rail, the panels, the source and the
+  pages; Alt+F and Alt+E do not open the menus; focus is not shown on the rail and toolbar.
+  Proposal: F6 to cycle the areas, Alt+letter for the menus, a focus ring. Raised by: round 19.
+- **Medium – Cards on the pages.** A click places the cursor; a double click opens a citation,
+  reference or footnote card; nothing shows that. Proposal: a hover underline on them, and the
+  card on a single click when the cursor is already there. Raised by: round 19 (designer).
+- **Low – Link and table tools.** The link tool inserts `#link("https://")[]`, and Tab does not
+  move from the address to the text; the table tool always makes 2×2. Proposal: a small popover
+  (address and text) for links, a size grid for tables. Raised by: round 19 (designer).
 - **Low – Explain the small markers.** The dot next to a file name in the Files panel, the ↕
   marker for `#v` (its tooltip covers the source) and disabled toolbar buttons have no
   explanation.
