@@ -30,6 +30,7 @@ class AppSettings : public QObject {
     PEERTYPE_SETTING(int, editorFontSize)
     PEERTYPE_SETTING(bool, wrapLines)
     PEERTYPE_SETTING(bool, closeBrackets)
+    PEERTYPE_SETTING(bool, spellCheck)
     PEERTYPE_SETTING(bool, authorMargin)
     PEERTYPE_SETTING(bool, cursorNames)
     PEERTYPE_SETTING(bool, cursorsInPages)

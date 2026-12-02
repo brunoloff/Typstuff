@@ -48,4 +48,19 @@ QVariantMap linkIn(const QString &text, qsizetype position) {
         .toMap();
 }
 
+std::vector<std::pair<qsizetype, qsizetype>> proseOf(const QString &text) {
+    const QByteArray bytes = text.toUtf8();
+    std::vector<std::pair<qsizetype, qsizetype>> ranges;
+    const QVariantList found =
+        takeJson(pt_inspect_prose(bytes.constData(), static_cast<std::size_t>(bytes.size())))
+            .toList();
+    ranges.reserve(static_cast<std::size_t>(found.size()));
+    for (const QVariant &range : found) {
+        const QVariantList ends = range.toList();
+        if (ends.size() == 2)
+            ranges.emplace_back(ends[0].toLongLong(), ends[1].toLongLong());
+    }
+    return ranges;
+}
+
 } // namespace peertype::typst

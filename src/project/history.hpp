@@ -10,11 +10,21 @@
 
 namespace peertype::project {
 
+// A row of the history: a commit, or several in a row that one author saved with the same
+// message (each Ctrl+S makes one), shown as one. `commit` is the newest of them, with the lines
+// added and removed of them all; `since` is the commit before the oldest, for what they changed
+// together.
+struct HistoryEntry {
+    git::CommitInfo commit;
+    int repeats{1};
+    QByteArray since;
+};
+
 // Commits that went out together: one push of a session's scribe (consecutive commits by one
 // committer within a few minutes), or a commit made with git elsewhere.
 struct HistoryGroup {
-    QString title; // "Today, 14:02 · pushed by Ana"
-    std::vector<git::CommitInfo> commits;
+    QString title; // "Today, 14:02 · Ana, Suhail": its authors, as its entries name them
+    std::vector<HistoryEntry> entries;
 };
 
 [[nodiscard]] std::vector<HistoryGroup> groupHistory(const std::vector<git::CommitInfo> &commits,

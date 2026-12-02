@@ -9,6 +9,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         typst_highlighter.hpp editor_gutter.cpp editor_gutter.hpp history_model.cpp
         history_model.hpp page_carets.cpp page_carets.hpp app_settings.cpp app_settings.hpp workspace_tools.cpp workspace_navigation.cpp ai_server.cpp ai_server.hpp ai_runner.cpp ai_runner.hpp ai_history.cpp ai_history.hpp ai_assistant.cpp ai_assistant.hpp ai_tools.cpp ai_chat.cpp ai_chat.hpp updater.cpp updater.hpp
         workspace_cards.cpp workspace_search.cpp typst_editor_search.cpp workspace_labels.cpp
+        spell_check.cpp spell_check.hpp
     QML_FILES qml/AboutDialog.qml qml/CloneDialog.qml qml/CommandPalette.qml
         qml/CommitDetail.qml qml/CommitRow.qml qml/CompletionPopup.qml qml/EditContextMenu.qml
         qml/ConflictBanner.qml qml/ConflictCard.qml qml/DiffRow.qml qml/EditMenu.qml qml/FormatBar.qml qml/FormatShortcuts.qml
@@ -31,6 +32,8 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         qml/ListHint.qml qml/LinkPopover.qml qml/TableGrid.qml
         qml/PageZoom.qml qml/PageStrip.qml qml/StaleBadge.qml qml/ImageImport.qml qml/DrawingClicks.qml
         qml/ErrorSteps.js qml/KeyReach.qml qml/PanelResizer.qml qml/GreyedTip.qml qml/StyleScopes.js qml/StyleRuleCard.qml qml/ParamPlace.js qml/TableIcon.qml
+        qml/Toast.qml qml/PdfExport.qml qml/SaveNotice.qml qml/FolderRefresh.qml qml/CloseProject.qml
+        qml/Wave.qml qml/SourceSpelling.qml
         qml/controls/Avatar.qml qml/controls/Badge.qml qml/controls/Card.qml qml/controls/FormatButton.qml
         qml/controls/Hairline.qml qml/controls/Icon.qml qml/controls/ListRow.qml
         qml/controls/PButton.qml qml/controls/PCheckBox.qml qml/controls/PComboBox.qml

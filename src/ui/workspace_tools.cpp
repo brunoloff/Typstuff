@@ -316,12 +316,14 @@ QVariantList Workspace::fileTree(const QStringList &collapsed) const {
     }
     for (const project::TreeRow &row :
          project::fileTree(files() + otherFiles(), folders, closed, submodules))
-        rows.append(QVariantMap{{QStringLiteral("path"), row.path},
-                                {QStringLiteral("name"), row.name},
-                                {QStringLiteral("depth"), row.depth},
-                                {QStringLiteral("folder"), row.folder},
-                                {QStringLiteral("open"), row.open},
-                                {QStringLiteral("submodule"), row.submodule}});
+        rows.append(QVariantMap{
+            {QStringLiteral("path"), row.path},
+            {QStringLiteral("name"), row.name},
+            {QStringLiteral("depth"), row.depth},
+            {QStringLiteral("folder"), row.folder},
+            {QStringLiteral("open"), row.open},
+            {QStringLiteral("submodule"), row.submodule},
+            {QStringLiteral("outside"), !row.folder && !project_->partOfProject(row.path)}});
     return rows;
 }
 

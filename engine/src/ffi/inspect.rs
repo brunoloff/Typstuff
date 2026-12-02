@@ -256,3 +256,14 @@ pub unsafe extern "C" fn pt_string_free(text: *mut c_char) {
         drop(unsafe { CString::from_raw(text) });
     }
 }
+
+/// # Safety
+/// `utf8` is null (with len 0) or points to len readable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_inspect_prose(utf8: *const c_char, len: usize) -> *mut c_char {
+    into_c(catch(|| {
+        // SAFETY: passed on from the caller.
+        let text = unsafe { text_arg(utf8, len) }?;
+        Ok(json!(crate::highlight::prose(text)))
+    }))
+}

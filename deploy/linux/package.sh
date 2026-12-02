@@ -31,6 +31,12 @@ main() {
     local appdir=$root/build/AppDir dist=$root/dist
     rm -rf "$appdir" && mkdir -p "$dist"
     DESTDIR=$appdir cmake --install "$root/build/linux" --prefix /usr
+    # The English spelling dictionary, where the app looks beside itself (linuxdeploy brings
+    # libhunspell along as a library the app links).
+    if [ -f /usr/share/hunspell/en_US.aff ] && [ -f /usr/share/hunspell/en_US.dic ]; then
+        mkdir -p "$appdir/usr/share/hunspell"
+        cp /usr/share/hunspell/en_US.aff /usr/share/hunspell/en_US.dic "$appdir/usr/share/hunspell/"
+    fi
     export PATH=$tools:$PATH APPIMAGE_EXTRACT_AND_RUN=1 QMAKE="$(qt_kit)/bin/qmake"
     # Offscreen lets automated checks start the app without a display.
     export QML_SOURCES_PATHS=$root/src/ui EXTRA_PLATFORM_PLUGINS="libqwayland.so;libqoffscreen.so"

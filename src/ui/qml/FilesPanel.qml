@@ -5,13 +5,17 @@ import QtQuick.Layouts
 import PeerType
 
 // The project's files as a tree: folders (which fold away) above files, text files to edit and
-// the others (images, fonts) dimmed. A folder offers a new file or folder inside it, on its row
-// or its menu; the buttons at the top make them at the project's top, and the last one reads
-// the folder again for files other programs added or removed.
+// the others (images, fonts) dimmed, greyer still those not part of the project (an exported
+// PDF: not in the commit opened, so neither shared nor committed). A folder offers a new file
+// or folder inside it, on its row or its menu; the buttons at the top make them at the
+// project's top, and the last one reads the folder again for files other programs added or
+// removed.
 Item {
     id: panel
     property string currentFile
     signal fileChosen(string path)
+    // The refresh button found nothing new, changed or gone: worth saying, or it seems dead.
+    signal nothingChanged()
 
     // The folders folded away, by path.
     property var collapsed: []
@@ -77,7 +81,7 @@ Item {
             SmallButton {
                 objectName: "refreshFiles"
                 iconName: "refresh"
-                onClicked: Workspace.rescanFolder()
+                onClicked: if (!Workspace.rescanFolder()) panel.nothingChanged()
                 Accessible.name: "Refresh"
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
@@ -98,9 +102,14 @@ Item {
                 indent: 14 + row.modelData.depth * 14 // room for a folder's chevron
                 iconName: row.modelData.submodule ? "packageIcon"
                         : row.modelData.folder ? (row.modelData.open ? "folderOpen" : "folder") : panel.iconFor(row.modelData.path)
-                text: row.modelData.name + (row.modelData.submodule ? "  · submodule" : "")
+                text: row.modelData.name + (row.modelData.submodule ? "  · submodule"
+                                            : row.modelData.outside ? "  · not part of the project" : "")
                 selected: !row.modelData.folder && row.modelData.path === panel.currentFile
                 dimmed: !row.modelData.folder && !row.editable
+                opacity: row.modelData.outside ? 0.6 : 1 // greyer than the project's own files
+                ToolTip.visible: row.modelData.outside && row.hovered
+                ToolTip.delay: 500
+                ToolTip.text: "Not part of the project: only this folder has it (an export, say). It is not shared in a session, and commits leave it out."
                 onClicked: {
                     if (row.modelData.folder)
                         panel.toggle(row.modelData.path)

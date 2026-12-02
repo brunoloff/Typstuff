@@ -482,7 +482,7 @@ Rectangle {
                     gap: page.gap
                     visible: Workspace.previewing === ""
                 }
-                PageFindMarks { anchors.fill: parent; pageItem: page; areas: preview.editor.findBar.finder.pageAreas }
+                PageFindMarks { anchors.fill: parent; pageItem: page; areas: preview.editor.findBar.finder.pageAreas; spellAreas: preview.editor.spelling.pageAreas }
                 PageCursors {
                     id: carets
                     objectName: "pageCursors"

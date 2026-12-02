@@ -45,7 +45,7 @@ Rectangle {
     signal definitionChosen(var definition)
     signal referenceChosen(string path, int position)
     function flashAt(position) { nav.flash(position) }
-    function showToast(text) { toast.text = text; toast.shown = true; toastTimer.restart() }
+    function showToast(text, actions) { toast.show(text, actions) }
     readonly property alias navigation: nav
     readonly property alias errorMarks: errorMarks
     // One thing at a time by the cursor: while completions are open, nothing else; and the
@@ -508,6 +508,7 @@ Rectangle {
 
                     RemoteCursors { anchors.fill: parent; editor: area; path: binding.path }
                     BracketMatch { anchors.fill: parent; area: area; active: pane.side === "source" }
+                    SourceSpelling { id: spellMarks; anchors.fill: parent; area: area; path: binding.path; flick: pane.flick }
                     SourceErrors {
                         id: errorMarks
                         anchors.fill: parent
@@ -536,10 +537,12 @@ Rectangle {
                         onReferenceChosen: (path, position) => pane.referenceChosen(path, position)
                         onNotFound: what => pane.showToast(what)
                     }
-                    // The right button: the edit menu (Cut, Copy, Paste, Select all).
+                    // The right button: the edit menu (Cut, Copy, Paste, Select all), with
+                    // corrections first on a misspelt word.
                     TapHandler {
                         acceptedButtons: Qt.RightButton
-                        onTapped: point => editMenu.popup(area, point.position.x, point.position.y)
+                        onTapped: point => editMenu.openAt(area, point.position.x, point.position.y,
+                                                           spellMarks.wordAt(area.positionAt(point.position.x, point.position.y)))
                     }
                     // Scrolling: four lines a notch (Qt's own step is slow in a long text); a
                     // touchpad's movement as it is.
@@ -593,26 +596,13 @@ Rectangle {
     // Each file's cursor and scroll, for going back to it.
     readonly property FilePlaces places: FilePlaces { area: area; flick: pane.flick; path: binding.path; source: binding }
 
-    // A word along the bottom after a jump: where it came from, how to go back.
-    Rectangle {
+    // A word along the bottom after a jump (where it came from, how to go back) or a command.
+    Toast {
         id: toast
-        property alias text: toastText.text
-        property bool shown: false
         objectName: "toast"
-        visible: opacity > 0
-        opacity: shown ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 150 } }
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 40
-        width: toastText.implicitWidth + 24
-        height: 28
-        radius: Theme.radius
-        color: Theme.surface
-        border.width: 1
-        border.color: Theme.borderStrong
-        UiText { id: toastText; anchors.centerIn: parent; color: Theme.muted; font.pixelSize: Theme.small }
-        Timer { id: toastTimer; interval: 4000; onTriggered: toast.shown = false }
     }
 
     Problems {
@@ -625,6 +615,7 @@ Rectangle {
 
     EditContextMenu { id: editMenu; editor: pane }
     readonly property alias contextMenu: editMenu // for the app's tests
+    readonly property alias spelling: spellMarks // its misspelt words, marked on the pages too
     readonly property alias completionPopup: completions
     readonly property alias paramCard: params
     readonly property alias problemsPopup: problems

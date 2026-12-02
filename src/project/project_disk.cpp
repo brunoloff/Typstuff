@@ -5,6 +5,8 @@
 #include <QDir>
 #include <QFile>
 
+#include <algorithm>
+
 namespace peertype::project {
 
 void Project::watchFiles() {
@@ -19,8 +21,9 @@ void Project::watchFiles() {
 }
 
 // Each changed file is merged three ways: what the folder had, what the session has now, and
-// what the other program wrote. The result is this device's edit.
-void Project::readChangedFiles() {
+// what the other program wrote. The result is this device's edit. Returns whether any was.
+bool Project::readChangedFiles() {
+    bool any = false;
     const QDir root(folder_);
     QStringList files = changedOnDisk_;
     files.removeDuplicates();
@@ -46,16 +49,19 @@ void Project::readChangedFiles() {
         if (!doc_->edit(path, change.position, change.removed, change.inserted))
             continue;
         changed({change}, true, false, mePerson_);
+        any = true;
     }
     watchFiles();
+    return any;
 }
 
 // The folder read again, when asked: what other programs added, changed or removed. New texts
 // become this device's added files; removed ones leave the project unless the session changed
-// them since (saving writes them back). Other files go to the compiler or leave it.
-void Project::rescan() {
+// them since (saving writes them back). Other files go to the compiler or leave it. Returns
+// whether anything changed.
+bool Project::rescan() {
     if (folder_.isEmpty())
-        return;
+        return false;
     const FolderFiles disk = classify(readFolder(folder_));
     const bool binariesChanged = rescanBinaries(disk.binaries);
     const QDir root(folder_);
@@ -78,11 +84,12 @@ void Project::rescan() {
         it = onDisk_.erase(it);
     }
     changed(changes, true, false, mePerson_);
-    readChangedFiles(); // texts changed meanwhile, merged with the session's
+    const bool textsChanged = readChangedFiles(); // texts changed meanwhile, merged in
     if (binariesChanged && changes.empty()) {
         compiler_.requestCompile();
         emit filesChanged();
     }
+    return binariesChanged || !changes.empty() || textsChanged;
 }
 
 // The files that are not text as the folder has them now; true if any came, went or changed.
@@ -106,6 +113,15 @@ bool Project::rescanBinaries(const Binaries &disk) {
         any = true;
     }
     return any;
+}
+
+bool Project::partOfProject(const QString &path) const {
+    if (origin_.commit.isEmpty() || doc_->text(path) || origin_.committed.contains(path))
+        return true;
+    return std::any_of(origin_.submodules.begin(), origin_.submodules.end(),
+                       [&path](const Submodule &submodule) {
+                           return path.startsWith(submodule.path + QLatin1Char('/'));
+                       });
 }
 
 } // namespace peertype::project

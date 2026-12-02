@@ -243,6 +243,10 @@ char *pt_inspect(const char *text, size_t len, size_t position);
 char *pt_inspect_spacers(const char *text, size_t len);
 /* Every set rule, in order, as a list of calls. */
 char *pt_inspect_set_rules(const char *text, size_t len);
+/* The prose of a text, for spell checking: [[start, end], ...] in UTF-16, in order: the words of
+ * its markup (and the quotes in them), not code, math, raw text, labels, references, links or
+ * comments. */
+char *pt_inspect_prose(const char *text, size_t len);
 /* The link a position is strictly inside (the innermost): {start, end (all of it, with the #
  * in markup), targetStart, targetEnd (where it goes, as written: quotes, angle brackets or the
  * bare URL), bodyStart, bodyEnd (its text inside the brackets; at targetEnd when it has none),

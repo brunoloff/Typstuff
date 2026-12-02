@@ -9,6 +9,7 @@
 
 #include <QFileSystemWatcher>
 #include <QObject>
+#include <QSet>
 #include <QTimer>
 
 #include <memory>
@@ -29,6 +30,7 @@ struct Origin {
     doc::Texts texts;  // with its submodules' texts, as of their gitlinks
     std::vector<Submodule> submodules;
     QByteArray submoduleKey; // see project::submoduleKey
+    QSet<QString> committed; // the commit's files in the folder, texts or not
 };
 
 // An open project: a folder, the session document holding its texts, and the compiler that
@@ -86,7 +88,12 @@ class Project : public QObject {
     bool removeFile(const QString &path);
     // Reads the folder again for files other programs added, changed or removed (see
     // project_disk.cpp).
-    void rescan();
+    bool rescan();
+    // Whether a file is the project's, shared with the others: every text is (the session has
+    // it and commits write it), another file only when the commit opened has it or it is a
+    // submodule's (commits keep such files as they are and add none). Outside a repository,
+    // with nothing shared, every file counts.
+    [[nodiscard]] bool partOfProject(const QString &path) const;
     // A peer's update, written by author when known; false if malformed.
     bool applyRemote(QByteArrayView update, const std::optional<Person> &author = std::nullopt);
 
@@ -124,7 +131,7 @@ class Project : public QObject {
     void changed(const std::vector<doc::FileChange> &changes, bool local, bool fromEditor,
                  int person);
     void watchFiles();
-    void readChangedFiles();
+    bool readChangedFiles();
     bool rescanBinaries(const Binaries &disk);
     void chooseMainFile();
     [[nodiscard]] Origin readOrigin() const;

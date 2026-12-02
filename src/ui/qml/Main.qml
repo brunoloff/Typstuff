@@ -240,31 +240,10 @@ ApplicationWindow {
         onAccepted: Workspace.openFolder(selectedFolder.toString())
     }
     ImageImport { id: imageDialog; onChosen: (path, width) => editor.insertFigure(path, width) }
-    FileDialog {
-        id: pdfDialog
-        title: "Export as PDF"
-        fileMode: FileDialog.SaveFile
-        nameFilters: ["PDF files (*.pdf)"]
-        defaultSuffix: "pdf"
-        // In the project's folder, named after its main file (main.pdf), not wherever the
-        // app was started.
-        currentFolder: Workspace.folder !== "" ? "file://" + Workspace.folder : ""
-        // The file exported to last (this session, this project), else named after the main file.
-        property string lastFile: ""
-        selectedFile: lastFile !== "" ? lastFile
-                      : Workspace.folder !== "" ? "file://" + Workspace.folder + "/"
-                                                + Workspace.mainFile.replace(/^.*\//, "").replace(/\.typ$/, "") + ".pdf" : ""
-        onAccepted: Workspace.exportPdf(selectedFile)
-    }
-    Connections {
-        target: Workspace
-        function onPdfExported(path) {
-            Workspace.rescanFolder() // one exported into the project shows in the Files panel
-            editor.showToast("Exported " + path.replace(/^.*\//, ""))
-            pdfDialog.lastFile = "file://" + path
-        }
-        function onOpened() { pdfDialog.lastFile = "" }
-    }
+    PdfExport { id: pdfDialog; editor: editor }
+    SaveNotice { id: saveNotice; objectName: "saveNotice"; editor: editor }
+    FolderRefresh { objectName: "folderRefresh"; window: window }
+    CloseProject { id: closer; objectName: "closeProject" }
 
     Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.Open]; onActivated: folderDialog.open() }
     PagesWindow {
@@ -283,7 +262,7 @@ ApplicationWindow {
     Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.ZoomIn, "Ctrl+="]; enabled: Workspace.isOpen; onActivated: window.menuAction("zoom-in") }
     Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.ZoomOut]; enabled: Workspace.isOpen; onActivated: window.menuAction("zoom-out") }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+0"; enabled: Workspace.isOpen; onActivated: window.menuAction("zoom-reset") }
-    Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.Save]; enabled: Workspace.isOpen; onActivated: Workspace.saveAndPush() }
+    Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.Save]; enabled: Workspace.isOpen; onActivated: saveNotice.save() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+K"; enabled: Workspace.isOpen; onActivated: palette.open() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+E"; enabled: Workspace.isOpen; onActivated: pdfDialog.open() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+,"; onActivated: settingsDialog.open() }
@@ -510,7 +489,7 @@ ApplicationWindow {
         case "clone": cloneDialog.open(); break
         case "join": joinDialog.open(); break
         case "new": newFileDialog.open(); break
-        case "push": Workspace.saveAndPush(); break
+        case "push": saveNotice.save(); break
         case "pdf": pdfDialog.open(); break
         case "settings": settingsDialog.open(); break
         case "share": shareDialog.open(); break
@@ -566,7 +545,7 @@ ApplicationWindow {
         case "move-up": editor.sourceText.moveLines(-1, window.cursorSide === "page"); break
         case "move-down": editor.sourceText.moveLines(1, window.cursorSide === "page"); break
         case "parameters": if (window.cursorSide === "source") editor.paramCard.toggle(); break
-        case "close": Workspace.closeProject(); break
+        case "close": closer.ask(); break
         case "quit": Qt.quit(); break
         default: formatBar.inserts.run(action) // Insert's actions, and those on slides
         }

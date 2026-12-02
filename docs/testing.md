@@ -73,12 +73,15 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PR-15, PR-16 | `project_test` FolderFiles.ClassifiesTextsAndBinaries, TakesImagesWhileOpen |
 | PR-17 | `tst_project` test_opens_with_its_files, `project_test` HiddenCommittedFilesAreLeftAlone, FolderFiles.HiddenPaths… |
 | PR-18 | `tst_formatting` test_import_image |
-| PR-19 | `tst_project` test_export_pdf |
+| PR-19 | `tst_project` test_export_pdf, `tst_feedback` test_export_says_pages_and_offers_to_open, test_export_of_one_page; manual: Open and Show in folder open the PDF and its folder |
 | PR-20 | Manual: File → Quit saves (and pushes if set, see CM-10) and the app exits |
 | PR-23 | `tst_project` test_ctrl_enter_compiles_an_unused_file, engine `a_compile_lists_the_files_it_used` |
 | PR-24 | `submodule_test` SubmoduleTest.* (texts as of the gitlink, no spurious edits, commits keep the gitlink, push inside then move the gitlink, a moved remote stops it, untouched left alone, clone with submodules, missing one reported, session key, an origin with the branch checked out keeps the commit here), `tst_app_misc` test_save_icon_says_why, `file_tree_test` FileTree.SubmodulesAreMarked, `commit_diff` (submodule pointer changes) |
 | PR-25 | `authorship_test` Settings.EditingPlacesAreRememberedPerProject, `tst_project` test_reopening_goes_back_where_it_was_left; manual: the pages scroll to the place and the pages side is active again |
-| PR-26 | `tst_project` test_closing_goes_back_to_the_welcome_screen |
+| PR-26 | `tst_project` test_closing_goes_back_to_the_welcome_screen, `tst_feedback` test_close_project_is_by_quit, test_close_confirms_uncommitted_edits, test_close_without_edits_closes_at_once |
+| PR-27 | `tst_project` test_refresh_shows_files_added_outside, `tst_feedback` test_refresh_says_no_changes |
+| PR-29 | `tst_feedback` test_refresh_when_the_window_is_back |
+| PR-30 | `tst_feedback` test_files_outside_the_project_are_marked |
 | PR-28 | `tst_hints` test_the_main_files_dot_explains_itself |
 | ST-09, ST-10 | `release_test` Release.* (versions, release parsing, checksums, names, launchers), `updater_test` UpdaterTest.* (install end to end from file URLs, damaged download, same version, non-AppImage); manual: Restart now starts the new AppImage |
 | PR-21, PR-22 | `file_tree_test` FileTree.EmptyFoldersShowWithTheirParents, `tst_project` test_new_folder_and_a_file_in_it, test_file_tree_folds_folders; manual: a folder's row buttons (hover) and right-click menu |
@@ -102,13 +105,14 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-15 | `tst_source_editor` test_long_text_typing, `tst_performance` |
 | ED-16 | `tst_source_editor` test_cursor_blinks_only_on_the_source_side; manual: watch the blink |
 | ED-17 | `tst_page_mouse` test_ctrl_enter_switches_sides (name shown, then hidden after 2 s) |
-| ED-18, ED-19 | `tst_file_switcher` |
+| ED-18, ED-19 | `tst_file_switcher` (test_a_file_seen_first_opens_at_its_top) |
 | ED-20, ED-21, ED-22 | `tst_go_to`, `ffi.rs` definitions_of_names_files_labels_and_typst_s_own_functions |
 | ED-24 | `tst_source_editor` test_closing_brackets, test_closing_bracket_after_a_completion_list; `tests/qml/tst_brackets.qml`; `authorship_test` Settings.RoundTripAndClamp |
 | ED-25 | `tst_insert` test_inserts_without_packages, test_the_projects_own_theorem_function, test_palette_insert_with_a_selection; `tests/qml/tst_inserts.qml`; `article_test` ArticleSetup.* |
 | ED-26 | `tst_insert` test_citation_completes_bib_keys, test_reference_completions_say_what_they_read |
 | ED-27 | `tst_insert` test_new_bibliography_entry; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked |
 | ED-28 | `tst_insert` test_speaker_note; `tests/qml/tst_inserts.qml` test_a_speaker_note_on_a_line_of_its_own |
+| ED-29 | `tst_spelling` (skipped without Hunspell or en_US), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed |
 
 ### 3. Syntax colouring and completion
 
@@ -282,6 +286,7 @@ over a local DHT node.
 | CM-09 | Manual: a clone without push access keeps editing; a peer who can commits |
 | CM-10, ST-08 | Manual: Settings → When quitting → push; quit with unpushed edits, the push happens within 15 s |
 | CM-11 | `project_test` ProjectStartsFromTheCommitAndCountsTheWorkingTreeAsLocal |
+| CM-12 | `tst_feedback` test_first_save_says_it_pushed, test_a_failed_push_says_so, test_saving_a_plain_folder_says_saved |
 | CF-01 | `project_test` RemoteChangesReachTheProjectsEditors, `publish_test` PublishReportsDivergence… |
 | CF-02, CF-03 | `tst_app_misc` test_conflict_cards, `text_test` Conflicts.FindsBlocksAndResolves |
 | CF-04 | Manual: with a conflict card open, Save and push waits until it is resolved |
@@ -296,6 +301,7 @@ over a local DHT node.
 | HI-05 | `commit_diff_test` AFirstCommitListsItsFilesBySize |
 | HI-06 | `tst_project` test_preview_a_commit |
 | HI-07, HI-08 | `tst_project` test_compare_and_restore, `project_test` ReplacedTextsReachTheEditors… |
+| HI-09 | `authorship_test` History.GroupsPushesAndLabelsTimes, History.CollapsesSavesInARow, `tst_feedback` test_history_rows |
 | ST-01 | `tst_app_misc` test_dialogs_open; manual: each page of the dialog |
 | ST-02 | `authorship_test` Settings.RoundTripAndClamp, `tst_layouts` test_layout_is_remembered |
 | ST-03 | `tst_project` test_identity (PEERTYPE_NAME, PEERTYPE_EMAIL); every app test runs with PEERTYPE_NETWORK=off |

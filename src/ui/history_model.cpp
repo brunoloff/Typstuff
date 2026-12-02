@@ -108,11 +108,16 @@ void HistoryModel::refresh() {
                 return c.author.email != project_.me().email || c.author.name != project_.me().name;
             });
     }
+    since_.clear();
     for (const project::HistoryGroup &group :
          project::groupHistory(commits_, QDateTime::currentDateTime())) {
         QVariantList commits;
-        for (const git::CommitInfo &commit : group.commits)
-            commits.append(describe(commit));
+        for (const project::HistoryEntry &entry : group.entries) {
+            QVariantMap row = describe(entry.commit);
+            row[QStringLiteral("repeats")] = entry.repeats;
+            commits.append(row);
+            since_[entry.commit.hash] = entry.since;
+        }
         groups_.append(QVariantMap{{QStringLiteral("title"), group.title},
                                    {QStringLiteral("commits"), commits}});
     }
@@ -157,7 +162,11 @@ void HistoryModel::select(const QString &hash) {
     selected_[QStringLiteral("comparing")] = false;
     selected_[QStringLiteral("loading")] = true;
     emit selectedChanged();
-    const QByteArray parent = commit->parents.empty() ? QByteArray() : commit->parents.front();
+    // A row of saves in a row shows what they changed together.
+    const auto since = since_.find(commit->hash);
+    const QByteArray parent = since != since_.end()     ? since->second
+                              : commit->parents.empty() ? QByteArray()
+                                                        : commit->parents.front();
     project::runAsync(
         this,
         [repository = where->repository, prefix = where->prefix, parent, after = commit->hash] {

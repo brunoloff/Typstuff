@@ -16,6 +16,7 @@ struct Settings {
     int editorFontSize{14};
     bool wrapLines{true};
     bool closeBrackets{true}; // typing an opening bracket or quote types its closer too
+    bool spellCheck{true};    // misspelt words underlined, when a dictionary is installed
     bool authorMargin{true};
     bool cursorNames{true};
     bool cursorsInPages{true}; // editor cursors drawn on the preview's pages

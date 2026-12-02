@@ -6,7 +6,9 @@
 
 #include <QObject>
 #include <QVariantList>
+
 #include <QtQml/qqmlregistration.h>
+#include <map>
 
 namespace peertype::ui {
 
@@ -55,6 +57,7 @@ class HistoryModel : public QObject {
     project::Project &project_;
     QVariantList groups_;
     std::vector<git::CommitInfo> commits_;
+    std::map<QByteArray, QByteArray> since_; // a row's commit -> the commit before its oldest
     int filter_{All};
     QString file_;
     QString branch_;

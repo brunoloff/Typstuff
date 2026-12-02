@@ -86,6 +86,9 @@ Workspace::Workspace(const QString &dataFolder, const session::DeviceKeys &keys,
     carets_->setTextSource([this](const QString &path) { return project_->doc().text(path); });
     updater_ = std::make_unique<update::Updater>(QStringLiteral(PEERTYPE_VERSION));
     ai_ = std::make_unique<AiAssistant>(*project_, *settings_);
+    spelling_ = std::make_unique<SpellCheck>(
+        QDir(dataFolder).filePath(QStringLiteral("words.txt")),
+        [this] { return project_->doc().text(mainFile()).value_or(QString()); });
     ai_->setDiagnostics([this] {
         QJsonArray errors;
         for (const QVariant &d : diagnostics_)
@@ -278,17 +281,19 @@ bool Workspace::save() {
 void Workspace::exportPdf(const QUrl &file) {
     const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
     project_->compiler().withWorld(
-        [](typst::World &world, const typst::Result *latest) -> std::optional<QByteArray> {
-            return latest == nullptr ? std::nullopt : world.pdf(*latest);
+        [](typst::World &world, const typst::Result *latest) {
+            using Pdf = std::optional<std::pair<QByteArray, int>>;
+            const auto pdf = latest == nullptr ? std::nullopt : world.pdf(*latest);
+            return pdf ? Pdf({*pdf, static_cast<int>(latest->pages().size())}) : Pdf();
         },
-        [this, path](std::optional<QByteArray> pdf) {
+        [this, path](const std::optional<std::pair<QByteArray, int>> &pdf) {
             QSaveFile out(path);
             if (!pdf)
                 showMessage(QStringLiteral("The document has errors; fix them to export a PDF."));
-            else if (!out.open(QIODevice::WriteOnly) || out.write(*pdf) < 0 || !out.commit())
+            else if (!out.open(QIODevice::WriteOnly) || out.write(pdf->first) < 0 || !out.commit())
                 showMessage(QStringLiteral("Could not write %1: %2").arg(path, out.errorString()));
             else
-                emit pdfExported(path);
+                emit pdfExported(path, pdf->second);
         });
 }
 

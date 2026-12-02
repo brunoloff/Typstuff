@@ -156,8 +156,14 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   size, Fit width and Fit page; while the pages are wider than the pane the sideways scroll bar
   stays shown.
   - Raised by: C and the designer.
-- **Low – Spell checking.** Proposed by B. Wavy underlines on misspelt words, on the pages
-  and in the source.
+- **Done – Spell checking.** Misspelt words of the prose (not code, math, raw text, labels,
+  references, links or comments) get a wavy line in the source and on the pages of the file
+  being edited, checked off the interface thread a moment after typing, with Hunspell and the
+  dictionary of the language `#set text(lang: …)` names (the file's, else the main file's) when
+  one is installed, else en_US. A right click on one offers corrections and "Add to the
+  dictionary" (the user's word list, `words.txt` in the data folder); Settings → Editor →
+  Spelling turns it off. Without Hunspell at build time, or a dictionary, it is simply off.
+  Raised by: B.
 - **Done – Triple-click a bullet or sentence.** Help → Mouse on the pages lists the clicks (double:
   a word, triple: a line or bullet, Shift, Ctrl, a mark's card, the drag handle, a formula), and
   Alt+click selects the sentence (dragging on extends by sentences). Ctrl+click already goes to the
@@ -180,27 +186,25 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 ## Saving and history
 
-- **Low – Say when an export is done.** After Export PDF nothing shows that the file was
-  written. Proposal: a toast "Exported main.pdf (31 pages)" with Open and Show in folder.
-  Raised by: round 14.
-- **Medium – Close project.** It sits under Export PDF and closes at once (saving, so nothing is
-  lost). Proposal: move it next to Quit, or confirm when there are changes not yet committed.
-  Raised by: round 19 (designer).
-- **Medium – Say what Ctrl+S does.** The File menu calls it "Save and push", and History says
-  "pushed by …". A new user did not expect a push.
-  - Proposal: a short toast after the first save, "Saved and pushed to origin". When no
-    remote is set, say "Saved" only.
-  - Raised by: C.
-- **Low – History labels.** Commit titles are cut off in the list, and a group says "pushed by
-  bruno" while its entries say "Tess Tester".
-  - Proposal: the full title on hover; one identity per group; consecutive saves with the same
-    message shown as one.
-  - Raised by: C and the designer.
+- **Done – Say when an export is done.** After Export PDF a toast says "Exported main.pdf (31
+  pages)" with Open and Show in folder (the system's programs, through Qt). Raised by: round 14.
+- **Done – Close project.** File → Close project sits by Quit, after Settings, and asks first when
+  closing would leave edits uncommitted (in a repository, with edits since the last commit, and
+  the settings not committing on quitting, or conflicts or a failed push in the way): they stay
+  in the files and the safety copy. Raised by: round 19 (designer).
+- **Done – Say what Ctrl+S does.** The first save in a project (Ctrl+S, File → Save and push)
+  says what it did once it is done: "Saved and pushed to origin", "Saved and committed" in a
+  repository without a remote, "Saved" in a folder without git, or that the push (or commit)
+  failed, or waits for conflicts. Raised by: C.
+- **Done – History labels.** A commit's title shows in full on hover; a push is named by its
+  authors, as its rows are (it said the scribe's committer, the device's git name, which can be
+  another name for the same person); saves in a row by one author with one message are one row,
+  "3 saves", showing what they changed together. Raised by: C and the designer.
 - **Done – Files made by other programs.** An exported PDF appeared in the Files panel only after
-  the project was opened again. The panel's refresh button now reads the folder again.
-  - Proposal, still open: show exported files greyed, as "not part of the project", since a
-    file listed is shared in a session.
-  - Raised by: C.
+  the project was opened again. The panel's refresh button now reads the folder again, and a
+  file that is not part of the project (not text, and not in the commit opened: neither shared
+  in a session nor committed, as an export) is greyer, "not part of the project", with a tip.
+  Raised by: C.
 
 ## Layout and look
 
@@ -215,10 +219,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Done – Labels in the palette say what they label.** Ctrl+K shows "Table 3: Spectral gaps"
   beside `<tab:mixing>` (what a reference reads, and the caption or title), from the latest
   compile, and typing the caption finds the label. Raised by: round 15 (designer).
-- **Low – A file seen for the first time at its top.** Opening a file not yet visited shows its
-  end (where loading the text leaves the cursor). Proposal: its top; the place kept for each file
-  has to be put back after any jump into it, which makes the order of the two delicate.
-  Raised by: round 16.
+- **Done – A file seen for the first time at its top.** Opening a file not yet visited shows its
+  top, the cursor at its start; a jump into it (search, Go to) still goes to its place, and each
+  file visited keeps its own. Raised by: round 16.
 - **Done – F3 in search.** F3 and Shift+F3 step through the matches from the text too: the find
   bar's while it is open, else the project search's. Raised by: round 16.
 - **Done – Search options.** Match case (Aa) and whole word (ab) by the find bar's field and the
@@ -242,9 +245,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   Typst likewise). Raised by: round 13 (designer).
 - **Done – Single page sits high.** A page that fits is centred in the view above the dock's bar;
   a tool, opening, goes over its foot. Raised by: round 13 (designer).
-- **Low – Feedback from Refresh.** The Files panel's refresh says nothing when nothing changed.
-  Proposal: a short "No changes" toast, and a refresh when the window gets the focus again.
-  Raised by: round 13 (designer).
+- **Done – Feedback from Refresh.** The Files panel's refresh says "No changes in the folder"
+  when it found nothing, and the folder is read again when the window comes back to the front
+  (a moment later, not again within five seconds). Raised by: round 13 (designer).
 
 - **Done – A steady dock.** The bar at the dock's bottom (path, page arrows, zoom) stays put, and
   switching to the source keeps the dock's height (its tool gone), so the pages do not resize;

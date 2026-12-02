@@ -1,5 +1,6 @@
 #include "project/history.hpp"
 
+#include <QStringList>
 #include <QTimeZone>
 
 #include <cstdlib>
@@ -17,12 +18,46 @@ bool samePush(const git::CommitInfo &first, const git::CommitInfo &next) {
            std::abs(first.commitTime - next.commitTime) <= pushWindow;
 }
 
-QString titleOf(const std::vector<git::CommitInfo> &commits, const QDateTime &now) {
-    const git::CommitInfo &newest = commits.front();
+// Whether `older` is another save of `newer`'s: the scribe's commits of one author with one
+// message, one right on the other.
+bool sameSave(const git::CommitInfo &newer, const git::CommitInfo &older) {
+    return madeByScribe(newer) && madeByScribe(older) && !newer.isMerge() && !older.isMerge() &&
+           newer.subject == older.subject && newer.author.name == older.author.name &&
+           newer.author.email == older.author.email && !newer.parents.empty() &&
+           newer.parents.front() == older.hash;
+}
+
+std::vector<HistoryEntry> collapseSaves(const std::vector<git::CommitInfo> &commits) {
+    std::vector<HistoryEntry> entries;
+    const git::CommitInfo *previous = nullptr;
+    for (const git::CommitInfo &commit : commits) {
+        if (previous != nullptr && sameSave(*previous, commit)) {
+            HistoryEntry &entry = entries.back();
+            ++entry.repeats;
+            entry.commit.added += commit.added;
+            entry.commit.removed += commit.removed;
+            entry.since = commit.parents.empty() ? QByteArray() : commit.parents.front();
+        } else {
+            entries.push_back(
+                {commit, 1, commit.parents.empty() ? QByteArray() : commit.parents.front()});
+        }
+        previous = &commit;
+    }
+    return entries;
+}
+
+// A push is named by its authors, as its rows are: the scribe that committed for them is a
+// device's git identity, which may be another name for the same person.
+QString titleOf(const std::vector<HistoryEntry> &entries, const QDateTime &now) {
+    const git::CommitInfo &newest = entries.front().commit;
     const QString when = timeLabel(newest.commitTime, now);
-    if (madeByScribe(newest) || newest.isMerge())
-        return when + QStringLiteral(" · pushed by ") + newest.committer.name;
-    return when + QStringLiteral(" · committed with git");
+    if (!madeByScribe(newest) && !newest.isMerge())
+        return when + QStringLiteral(" · committed with git");
+    QStringList authors;
+    for (const HistoryEntry &entry : entries)
+        if (!authors.contains(entry.commit.author.name))
+            authors << entry.commit.author.name;
+    return when + QStringLiteral(" · ") + authors.join(QStringLiteral(", "));
 }
 
 } // namespace
@@ -48,13 +83,13 @@ QString timeLabel(qint64 seconds, const QDateTime &now) {
 std::vector<HistoryGroup> groupHistory(const std::vector<git::CommitInfo> &commits,
                                        const QDateTime &now) {
     std::vector<HistoryGroup> groups;
-    for (const git::CommitInfo &commit : commits) {
-        if (groups.empty() || !samePush(groups.back().commits.front(), commit))
+    for (HistoryEntry &entry : collapseSaves(commits)) {
+        if (groups.empty() || !samePush(groups.back().entries.front().commit, entry.commit))
             groups.push_back({{}, {}});
-        groups.back().commits.push_back(commit);
+        groups.back().entries.push_back(std::move(entry));
     }
     for (HistoryGroup &group : groups)
-        group.title = titleOf(group.commits, now);
+        group.title = titleOf(group.entries, now);
     return groups;
 }
 

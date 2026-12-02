@@ -30,6 +30,7 @@ Rectangle {
         visible: side.panel === "files"
         currentFile: side.currentFile
         onFileChosen: path => side.fileChosen(path, undefined)
+        onNothingChanged: side.editor.showToast("No changes in the folder")
     }
     readonly property alias outlinePanel: outline // for the app's tests
     OutlinePanel {

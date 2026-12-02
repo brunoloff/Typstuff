@@ -11,7 +11,7 @@ On Arch Linux or Manjaro:
 
 ```sh
 sudo pacman -S --needed base-devel cmake ninja git pkgconf meson python rustup glib2 openssl \
-  gnutls nettle argon2 fmt gtest
+  gnutls nettle argon2 fmt gtest hunspell hunspell-en_us
 ```
 
 On Ubuntu 24.04:
@@ -19,8 +19,15 @@ On Ubuntu 24.04:
 ```sh
 sudo apt-get install build-essential cmake ninja-build git pkg-config meson python3-venv \
   libglib2.0-dev libssl-dev libgnutls28-dev nettle-dev libargon2-dev libfmt-dev libgtest-dev \
-  libgmock-dev libgl1-mesa-dev libegl1 libxkbcommon-dev libvulkan-dev libfontconfig1 libfreetype6
+  libgmock-dev libgl1-mesa-dev libegl1 libxkbcommon-dev libvulkan-dev libfontconfig1 libfreetype6 \
+  libhunspell-dev hunspell-en-us
 ```
+
+Hunspell (found with pkg-config) is optional: without it the app builds the same and spell
+checking is off (`-DPEERTYPE_SPELLING=OFF` leaves it out even when installed). The app looks for
+dictionaries (`xx_YY.aff` and `.dic`) beside itself in `../share/hunspell` (the AppImage carries
+en_US there) and in `/usr/share/hunspell` and `/usr/share/myspell`; install others (such as
+`hunspell-de` or `hunspell-fr`) for documents in those languages.
 
 ## Linux
 

@@ -15,7 +15,7 @@ AppCase {
     }
     function initTestCase() {
         openProject({ "main.typ": "#include \"b.typ\"\n#include \"c.typ\"\n" + lines("Main"),
-                      "b.typ": lines("Bee"), "c.typ": lines("Sea") }, "main.typ")
+                      "b.typ": lines("Bee"), "c.typ": lines("Sea"), "d.typ": lines("Dee") }, "main.typ")
     }
     function init() {
         failOnWarning(/TypeError|ReferenceError/)
@@ -74,7 +74,9 @@ AppCase {
         openFile("c.typ")
         const where = at("Sea line 60")
         place(where)
-        editor.ensureCursorVisible()
+        // Lines around the cursor, as coming back keeps them (tst_switching): a scroll with its
+        // line flush with an edge is not kept as it is.
+        editor.ensureCursorVisible(5)
         settle()
         const scrolled = editor.flick.contentY
         verify(scrolled > 100, "scrolled down: " + scrolled)
@@ -86,6 +88,21 @@ AppCase {
                   "scrolled as it was: " + editor.flick.contentY + " vs " + scrolled)
         openFile("b.typ")
         tryCompare(editor, "cursorPosition", at("Bee line 3"), 3000)
+    }
+    // A file opened for the first time shows its top, the cursor there (not at its end, where
+    // loading its text leaves it); one visited before keeps its place.
+    function test_a_file_seen_first_opens_at_its_top() {
+        openFile("main.typ")
+        place(at("Main line 70"))
+        editor.ensureCursorVisible()
+        settle(300)
+        openFile("d.typ")
+        settle(300)
+        compare(cursor(), 0)
+        compare(editor.flick.contentY, 0)
+        place(at("Dee line 50"))
+        openFile("main.typ")
+        tryCompare(editor, "cursorPosition", at("Main line 70"), 3000, "a visited file keeps its place")
     }
     // It opens under the cursor, or above it when there is no room below.
     function openAt(position) {

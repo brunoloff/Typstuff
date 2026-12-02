@@ -1,11 +1,14 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import PeerType
 
-// One commit in the history: its author's dot (or a merge icon), what it did, and its hash.
+// One commit in the history: its author's dot (or a merge icon), what it did, and its hash; or
+// several saves in a row with one message, counted. Hovering shows the title in full.
 Rectangle {
     id: row
     required property var modelData
+    objectName: "commitRow"
     readonly property bool selected: Workspace.history.selected.hash === modelData.hash
     implicitHeight: content.implicitHeight + 10
     radius: Theme.rowRadius
@@ -43,6 +46,7 @@ Rectangle {
                 font.pixelSize: Theme.caption
                 color: row.selected ? Theme.accentText : Theme.faint
                 text: row.modelData.short + " · "
+                      + (row.modelData.repeats > 1 ? row.modelData.repeats + " saves · " : "")
                       + (row.modelData.merge ? "scribe " + row.modelData.committer
                          : !row.modelData.byScribe ? "pushed with git"
                          : "+" + row.modelData.added + " −" + row.modelData.removed)
@@ -50,6 +54,13 @@ Rectangle {
         }
     }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+    ToolTip {
+        objectName: "commitTip"
+        visible: hover.hovered
+        delay: 500
+        text: row.modelData.subject + (row.modelData.repeats > 1 ? "\n" + row.modelData.repeats
+                                       + " saves in a row with this message, shown together" : "")
+    }
     TapHandler {
         onTapped: {
             Workspace.history.select(row.modelData.hash)

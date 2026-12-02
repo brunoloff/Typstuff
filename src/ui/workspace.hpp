@@ -11,6 +11,7 @@
 #include "ui/page_carets.hpp"
 #include "ui/page_images.hpp"
 #include "ui/page_model.hpp"
+#include "ui/spell_check.hpp"
 #include "ui/updater.hpp"
 
 #include <QObject>
@@ -59,6 +60,7 @@ class Workspace : public QObject {
     Q_PROPERTY(peertype::update::Updater *updater READ updater CONSTANT)
     Q_PROPERTY(peertype::ui::AiAssistant *ai READ ai CONSTANT)
     Q_PROPERTY(peertype::ui::AppSettings *settings READ settings CONSTANT)
+    Q_PROPERTY(peertype::ui::SpellCheck *spelling READ spelling CONSTANT)
     Q_PROPERTY(QString branch READ branch NOTIFY opened)
     Q_PROPERTY(QString repositoryName READ repositoryName NOTIFY opened)
     Q_PROPERTY(QVariantList outline READ outline NOTIFY outlineChanged)
@@ -103,6 +105,7 @@ class Workspace : public QObject {
     [[nodiscard]] update::Updater *updater() { return updater_.get(); }
     [[nodiscard]] AiAssistant *ai() { return ai_.get(); }
     [[nodiscard]] AppSettings *settings() { return settings_.get(); }
+    [[nodiscard]] SpellCheck *spelling() { return spelling_.get(); }
     [[nodiscard]] QString branch() const;
     [[nodiscard]] QString repositoryName() const;
     [[nodiscard]] QVariantList outline() const { return outline_; }
@@ -123,7 +126,8 @@ class Workspace : public QObject {
     // leaving its session: back to the welcome screen.
     Q_INVOKABLE void closeProject();
     // The Files panel's tree, without the contents of the folders in collapsed:
-    // [{path, name, depth, folder, open}], folders first.
+    // [{path, name, depth, folder, open, submodule, outside}], folders first; outside: a file
+    // that is not part of the project (not shared: an exported PDF).
     Q_INVOKABLE QVariantList fileTree(const QStringList &collapsed) const;
     // Whether the latest compile read the file at path (true when there is no compile to ask:
     // nothing is known against it).
@@ -141,8 +145,8 @@ class Workspace : public QObject {
     Q_INVOKABLE QString importImage(const QUrl &file);
     Q_INVOKABLE bool removeFile(const QString &path);
     // The Files panel's refresh: the folder read again for files other programs added,
-    // changed or removed.
-    Q_INVOKABLE void rescanFolder() { project_->rescan(); }
+    // changed or removed. Returns whether it found any.
+    Q_INVOKABLE bool rescanFolder() { return project_->rescan(); }
     Q_INVOKABLE bool save();
     // Ctrl+S: saves to the folder, and has the scribe commit and push.
     Q_INVOKABLE void saveAndPush();
@@ -225,8 +229,8 @@ class Workspace : public QObject {
     Q_INVOKABLE QString startupJoinCode() const;
 
   signals:
-    // A PDF was written there (Export PDF), for saying so.
-    void pdfExported(const QString &path);
+    // A PDF of so many pages was written there (Export PDF), for saying so.
+    void pdfExported(const QString &path, int pages);
     // Another project is about to replace the open one, or it is about to close.
     void aboutToOpen();
     void opened();
@@ -271,6 +275,7 @@ class Workspace : public QObject {
     std::unique_ptr<PageCarets> carets_;
     std::unique_ptr<update::Updater> updater_;
     std::unique_ptr<AiAssistant> ai_;
+    std::unique_ptr<SpellCheck> spelling_;
     std::unique_ptr<typst::Compiler> pastCompiler_; // the preview of a past commit
     QTimer outlineTimer_;
     int outlineRequest_{0};

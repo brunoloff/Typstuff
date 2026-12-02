@@ -55,8 +55,10 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PR-23 | Compile the file at hand | Ctrl+Enter from a Typst file the compiled document does not use (not main, not included, imported or read) | That file becomes the compiled one, with a notice; the pages show it and the cursor on them |
 | PR-24 | Git submodules | A project folder with a submodule (a shared template at `common/`) | Its files compile, show in the tree (marked "submodule") and are edited and shared live like the others; unchanged, they are nobody's edits. Save and push commits their changes in the submodule's own repository (one commit per author) and pushes it, then moves the project's pointer (gitlink); the project's own commits never hold the submodule's files. A submodule that moved on its remote stops the push with a message. When the submodule's origin is a working folder with the branch checked out (as the meditation books' `common`), git will not move it: the commit stays in the project's copy, and the save popover says so (pull it there to bring it over). Cloning (and joining) fetches submodules, relative URLs too; one not checked out is reported, and such a peer is kept out of sessions with those that have it |
 | PR-25 | Back where you left off | Close a project (or open another), reopen it | The same file opens with the cursor where it was, the pages scroll there once compiled, and the side that was active (source or pages) is active again; kept per project in the data folder |
-| PR-26 | Close project | File → Close project | Saved (and pushed first, as on quitting, if settings say so), its place kept, the session left; back to the welcome screen |
-| PR-27 | Refresh the files | Files panel's refresh button | The folder is read again: files other programs added (an exported PDF, a picture, a `.typ`) join the project, those removed leave it (a text changed in PeerType since stays, and saving writes it back), changed texts are merged in |
+| PR-26 | Close project | File → Close project (by Quit) | Saved (and pushed first, as on quitting, if settings say so), its place kept, the session left; back to the welcome screen. When it would leave edits uncommitted (not pushing on quitting, or conflicts or a failed push in the way) it asks first |
+| PR-27 | Refresh the files | Files panel's refresh button | The folder is read again: files other programs added (an exported PDF, a picture, a `.typ`) join the project, those removed leave it (a text changed in PeerType since stays, and saving writes it back), changed texts are merged in; "No changes in the folder" when it found nothing |
+| PR-29 | Refresh on coming back | Switch to another program and back | The folder is read again, as by the refresh button, a moment after the window is active again (not again within five seconds) |
+| PR-30 | Files not part of the project | A file in the folder that is not text and not in the commit opened (an exported PDF) | Listed greyer in Files, "not part of the project", with a tip: it is neither shared in a session nor committed |
 | PR-28 | The main file's dot | Hover the dot by a file in Files | A tip: the main file is the one compiled into the pages, and another `.typ` file's right-click menu can make it the one compiled |
 | PR-12 | Default main file | Open a project for the first time | `main.typ` if present, else a sensible first file |
 | PR-13 | Edits reach the disk | Type, wait for autosave | The files in the folder are rewritten with the session's text |
@@ -65,7 +67,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PR-16 | Size limits | Very large or non-UTF-8 text files | Text over 4 MB or not UTF-8 is treated as binary |
 | PR-17 | Hidden files | `.git` and dot-folders | Never read into the project |
 | PR-18 | Import an image | Toolbar → figure, pick an image anywhere | Copied into `images/` and inserted as a figure |
-| PR-19 | Export PDF | Ctrl+E, File → Export PDF… | Writes the compiled document as PDF; the dialog starts in the project's folder, at the file last exported to, else named after the main file (main.pdf); "Exported name.pdf" said under the source |
+| PR-19 | Export PDF | Ctrl+E, File → Export PDF… | Writes the compiled document as PDF; the dialog starts in the project's folder, at the file last exported to, else named after the main file (main.pdf); "Exported name.pdf (31 pages)" said under the source, with Open and Show in folder |
 | PR-20 | Quit | File → Quit | Saves; pushes first if set (see ST-08) |
 
 ## 2. Source editor
@@ -90,7 +92,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ED-16 | Blinking cursor | — | Blinks only while the source is the active side |
 | ED-17 | My name by the cursor | Switching sides, with others in the session | Shown for 2 seconds by the cursor (not when alone: it would only cover the text) |
 | ED-18 | Switch between recent files | Ctrl+Tab, Ctrl+Shift+Tab | A list of the files last open in the editor, current first, the previous one chosen; Ctrl+Tab goes down, Ctrl+Shift+Tab up, letting go of Ctrl opens the chosen file, Esc keeps the current one |
-| ED-19 | Each file keeps its place | Go back to a file | Its cursor and scroll are as they were left (while the project is open) |
+| ED-19 | Each file keeps its place | Go back to a file | Its cursor and scroll are as they were left (while the project is open); a file not visited yet opens at its top |
 | ED-20 | Go to definition | F12, or Ctrl+click on what Ctrl-hover underlines | Your functions and variables (in any project file), imported names, labels from `@references`, the files of `#include` and `#import`; the line flashes and a note says where you came from; Typst's own functions say so (their parameters show in their parentheses); Ctrl+click elsewhere still switches to the pages |
 | ED-21 | Back and forward | Alt+Left / Alt+Right, the arrows by the file's name | Through the places jumps went (files, search results, definitions, references), as in a browser; holding Alt shows them, the arrows step, letting go of Alt goes there |
 | ED-22 | A label's references | Cursor on a `<label>` or an `@reference` | A strip lists the label and every reference to it in the project (its own file first); F8 / Shift+F8 or a click go through them |
@@ -100,6 +102,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ED-26 | Insert a citation or reference | Insert → Citation, Reference to a label | `#cite(<` with the bibliography's keys to complete (choosing one closes it); `@` with the labels and keys |
 | ED-27 | New bibliography entry | Insert → New bibliography entry… | Type, key, author, title, year written as BibTeX at the end of the .bib file `#bibliography` reads (else one named in the form, made if new, and `#bibliography(...)` added at the end of the main file), then `@key` at the cursor; a key in use or not a key is refused with a message |
 | ED-28 | Speaker note | Insert → Speaker note | `// NOTE: ` on a line of its own (the cursor's line when empty, else the next) |
+| ED-29 | Spell checking | Type prose; Settings → Editor → Spelling | Misspelt words of the prose (not code, math, raw text, labels, references, links, comments) get a wavy line in the source and on the pages, a moment after typing; the dictionary is the language's of `#set text(lang: …)` (the file's, else the main file's) when Hunspell has it, else en_US. Right-click one: corrections, and "Add to the dictionary" (kept in the data folder's `words.txt`). Off without Hunspell or a dictionary |
 
 ## 3. Syntax colouring and completion
 
@@ -324,6 +327,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | CM-09 | No push access | Can't push | Editing still works; someone who can commits for you |
 | CM-10 | Push on quit | Settings → When quitting | Up to 15 s to push first |
 | CM-11 | Pending edits | Crash or offline | Kept in the folder; counted as yours on reopening |
+| CM-12 | What a save did | The first Ctrl+S (or File → Save and push) in a project | Once done, a toast: "Saved and pushed to origin", "Saved and committed" (no remote), "Saved" (no git), or that the push or commit failed or waits for conflicts |
 
 ## 15. Changes from outside and conflicts
 
@@ -354,6 +358,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | HI-06 | Preview at a commit | Select a commit | The pages show the document as it was ("Showing …", Back to now) |
 | HI-07 | Compare with now | Button | Diff from that commit to the current text |
 | HI-08 | Restore | Button (with confirmation) | The session's text becomes the commit's, as your edit |
+| HI-09 | Rows and groups | History panel | A commit's title in full on hover; a push named by its authors (as its rows are); saves in a row by one author with one message shown as one row ("3 saves"), showing what they changed together |
 
 ## 18. Settings, environment and launch
 

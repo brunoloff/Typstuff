@@ -8,9 +8,24 @@ target_compile_options(peertype_doc PRIVATE
 
 # Reading texts: line diffs, conflict blocks, outlines and search.
 add_library(peertype_text STATIC text/line_diff.cpp text/edit_map.cpp text/ai_calls.cpp text/unknown_names.cpp text/conflicts.cpp text/outline.cpp text/search.cpp text/article.cpp
-    text/bibtex.cpp text/labels.cpp text/drawings.cpp text/stray_dollar.cpp)
+    text/bibtex.cpp text/labels.cpp text/drawings.cpp text/stray_dollar.cpp text/spelling.cpp
+    text/speller.cpp)
 target_include_directories(peertype_text PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(peertype_text PUBLIC Qt6::Core)
+# Spell checking with Hunspell when pkg-config finds it; without it the app builds the same and
+# spell checking is off.
+option(PEERTYPE_SPELLING "Spell checking with Hunspell, when it is installed" ON)
+find_package(PkgConfig)
+if(PEERTYPE_SPELLING AND PkgConfig_FOUND)
+    pkg_check_modules(HUNSPELL IMPORTED_TARGET GLOBAL hunspell)
+endif()
+if(HUNSPELL_FOUND)
+    target_link_libraries(peertype_text PRIVATE PkgConfig::HUNSPELL)
+    target_compile_definitions(peertype_text PRIVATE PEERTYPE_HAVE_HUNSPELL)
+    message(STATUS "Spell checking with Hunspell ${HUNSPELL_VERSION}")
+else()
+    message(STATUS "Hunspell not found: spell checking is off")
+endif()
 target_compile_options(peertype_text PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
 

@@ -4,6 +4,9 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+#include <utility>
+#include <vector>
+
 namespace peertype::typst {
 
 // What a UTF-16 position of a Typst text is in, for the preview's cards: the calls around it
@@ -18,5 +21,8 @@ namespace peertype::typst {
 // The link a position is strictly inside, in the text as it is (pt_inspect_link's shape):
 // {start, end, targetStart, targetEnd, bodyStart, bodyEnd, hasBody}, or an empty map.
 [[nodiscard]] QVariantMap linkIn(const QString &text, qsizetype position);
+// The text's prose, for spell checking: [start, end) UTF-16 ranges of its markup's words, in
+// order (not code, math, raw text, labels, references, links or comments).
+[[nodiscard]] std::vector<std::pair<qsizetype, qsizetype>> proseOf(const QString &text);
 
 } // namespace peertype::typst

@@ -1,0 +1,86 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import PeerType
+
+// Misspelt words in the source (Workspace.spelling, when the settings check spelling and a
+// dictionary is installed): a wavy line under each in view, the text checked again a moment
+// after it changes. The same words are marked on the pages (pageAreas) and offered corrections
+// on a right click (wordAt).
+Item {
+    id: spelling
+    required property var area      // the source's text area (this item fills it)
+    required property string path   // the file it shows
+    required property Flickable flick
+    readonly property bool on: Workspace.settings.spellCheck && Workspace.spelling.available
+    property var words: []          // [{start, end}], in order
+    property var pageAreas: []      // where they show on the pages: [{page, x, y, width, height}]
+    property string checkedText: ""
+    readonly property int mostOnPages: 300
+
+    // The misspelt word at a position: {start, end, word}, or null.
+    function wordAt(position) {
+        const w = words.find(w => w.start <= position && position <= w.end)
+        return w ? { start: w.start, end: w.end, word: area.getText(w.start, w.end) } : null
+    }
+    function recheck() {
+        if (!on || path === "") {
+            words = []
+            placeOnPages()
+            return
+        }
+        checkedText = area.text
+        Workspace.spelling.check(path, checkedText)
+    }
+    function placeOnPages() {
+        const areas = []
+        for (const w of words.slice(0, mostOnPages))
+            for (const a of Workspace.carets.areasOf(path, w.start, w.end))
+                areas.push(a)
+        pageAreas = areas
+    }
+    // The words between the view's top and bottom (those under a wavy line).
+    readonly property var shown: inView()
+    function inView() {
+        const top = flick.contentY - area.y
+        const first = area.positionAt(0, top)
+        const last = area.positionAt(area.width, top + flick.height)
+        return words.filter(w => w.end >= first && w.start <= last)
+    }
+
+    onOnChanged: recheck()
+    Component.onCompleted: later.restart()
+    onPathChanged: { words = []; checkedText = ""; later.restart() }
+    Timer { id: later; interval: 500; onTriggered: if (spelling.area.text !== spelling.checkedText) spelling.recheck() }
+    Connections {
+        target: spelling.area
+        function onTextChanged() { later.restart() }
+    }
+    Connections {
+        target: Workspace.spelling
+        function onChecked(path, misspelt) {
+            if (path !== spelling.path || spelling.area.text !== spelling.checkedText)
+                return // another file's, or a text since changed (its own check follows)
+            spelling.words = misspelt
+            spelling.placeOnPages()
+        }
+        function onWordsChanged() { spelling.recheck() }
+    }
+    Connections {
+        target: Workspace
+        function onCompiled() { if (spelling.words.length > 0) spelling.placeOnPages() }
+    }
+
+    Repeater {
+        model: spelling.shown
+        delegate: Wave {
+            required property var modelData
+            readonly property rect from: spelling.area.positionToRectangle(modelData.start)
+            readonly property rect to: spelling.area.positionToRectangle(modelData.end)
+            objectName: "spellingWave"
+            color: Qt.alpha(Theme.dangerText, 0.7)
+            x: from.x
+            y: from.y + from.height - 3
+            width: Math.max(4, to.y === from.y ? to.x - from.x : spelling.area.width - from.x)
+        }
+    }
+}

@@ -66,7 +66,9 @@ Origin Project::readOrigin() const {
         if (const auto found = contents.find(file.blob);
             !isHiddenPath(path) && found != contents.end())
             blobs[path] = found->second;
-    Origin origin{*head, classify(blobs).texts, submodulesIn(files), {}};
+    Origin origin{*head, classify(blobs).texts, submodulesIn(files), {}, {}};
+    for (const auto &[path, file] : files)
+        origin.committed.insert(path);
     // A submodule's files are part of the project's text (to compile, edit and share), as of
     // the commit the project points it at: unchanged, they are nobody's edits.
     origin.texts.merge(submoduleTexts(folder_, origin.submodules));

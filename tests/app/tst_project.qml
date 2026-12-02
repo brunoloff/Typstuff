@@ -73,7 +73,7 @@ AppCase {
         const out = AppTest.makeProject({})
         Workspace.exportPdf("file://" + out + "/doc.pdf")
         tryVerify(() => AppTest.exists(out, "doc.pdf"), 5000, "the PDF is written")
-        tryVerify(() => findChild(editor, "toast") && findChild(editor, "toast").text === "Exported doc.pdf", 3000, "and said so")
+        tryVerify(() => findChild(editor, "toast") && findChild(editor, "toast").text.startsWith("Exported doc.pdf ("), 3000, "and said so")
         compare(String(win.pdfDialogItem.selectedFile), "file://" + out + "/doc.pdf", "the next export suggests the same file")
         verify(AppTest.readFile(out, "doc.pdf").startsWith("%PDF"))
     }

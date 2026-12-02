@@ -99,10 +99,41 @@ TEST(History, GroupsPushesAndLabelsTimes) {
                           {}};
     const auto groups = groupHistory({suhail, ana, bruno}, now);
     ASSERT_EQ(groups.size(), 2U);
-    EXPECT_EQ(groups[0].commits.size(), 2U);
-    EXPECT_EQ(groups[0].title, QStringLiteral("Today, 14:02 · pushed by Ana"));
+    EXPECT_EQ(groups[0].entries.size(), 2U);
+    // Named by its authors, as its rows are, not by the scribe that committed for them.
+    EXPECT_EQ(groups[0].title, QStringLiteral("Today, 14:02 · Suhail, Ana"));
     EXPECT_EQ(groups[1].title, QStringLiteral("Today, 11:40 · committed with git"));
     EXPECT_EQ(timeLabel(at(60 * 24), now), QStringLiteral("Yesterday, 15:00"));
+}
+
+// Saves in a row by one author with one message are one row, counting them, its lines those of
+// them all and changed since the commit before the first; another message or author breaks it.
+TEST(History, CollapsesSavesInARow) {
+    const QDateTime now(QDate(2026, 11, 27), QTime(15, 0), QTimeZone::UTC);
+    const qint64 at = now.addSecs(-60).toSecsSinceEpoch();
+    const git::Signature tess{QStringLiteral("Tess"), QStringLiteral("t@x")};
+    const git::Signature scribe{QStringLiteral("bruno"), QStringLiteral("b@x")};
+    const auto save = [&](const char *hash, const char *parent, const char *subject,
+                          const git::Signature &author) {
+        return git::CommitInfo{hash, {parent}, author, scribe, at, at, QLatin1StringView(subject),
+                               2,    1,        {},     true};
+    };
+    const auto groups =
+        groupHistory({save("d", "c", "Edit main.typ", tess), save("c", "b", "Edit main.typ", tess),
+                      save("b", "a", "Edit main.typ", tess), save("a", "0", "Edit notes.typ", tess),
+                      save("0", "x", "Edit notes.typ", scribe)},
+                     now);
+    ASSERT_EQ(groups.size(), 1U);
+    const std::vector<HistoryEntry> &rows = groups[0].entries;
+    ASSERT_EQ(rows.size(), 3U);
+    EXPECT_EQ(rows[0].commit.hash, QByteArray("d"));
+    EXPECT_EQ(rows[0].repeats, 3);
+    EXPECT_EQ(rows[0].since, QByteArray("a"));
+    EXPECT_EQ(rows[0].commit.added, 6);
+    EXPECT_EQ(rows[1].repeats, 1);
+    EXPECT_EQ(rows[1].since, QByteArray("0"));
+    EXPECT_EQ(rows[2].commit.author.name, QStringLiteral("bruno"));
+    EXPECT_EQ(groups[0].title, QStringLiteral("Today, 14:59 · Tess, bruno"));
 }
 
 TEST(History, DiffsTextsPerFile) {
