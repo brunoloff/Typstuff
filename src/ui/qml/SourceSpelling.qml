@@ -31,12 +31,31 @@ Item {
         checkedText = area.text
         Workspace.spelling.check(path, checkedText)
     }
+    // Placing a word asks the pages where its text is (a while for each, on a long document):
+    // a few at a time between other events, so that typing does not wait for all of them after
+    // each compile. The pages show them once all are placed.
+    property var toPlace: []
+    property var placed: []
+    property int placedUpTo: 0
+    readonly property int placedAtOnce: 25
     function placeOnPages() {
-        const areas = []
-        for (const w of words.slice(0, mostOnPages))
+        toPlace = words.slice(0, mostOnPages)
+        placed = []
+        placedUpTo = 0
+        placeSome()
+    }
+    function placeSome() {
+        const areas = placed
+        const end = Math.min(toPlace.length, placedUpTo + placedAtOnce)
+        for (const w of toPlace.slice(placedUpTo, end))
             for (const a of Workspace.carets.areasOf(path, w.start, w.end))
                 areas.push(a)
-        pageAreas = areas
+        placed = areas
+        placedUpTo = end
+        if (end < toPlace.length)
+            placing.restart()
+        else
+            pageAreas = areas
     }
     // The words between the view's top and bottom (those under a wavy line).
     readonly property var shown: inView()
@@ -49,8 +68,9 @@ Item {
 
     onOnChanged: recheck()
     Component.onCompleted: later.restart()
-    onPathChanged: { words = []; checkedText = ""; later.restart() }
+    onPathChanged: { words = []; checkedText = ""; placing.stop(); later.restart() }
     Timer { id: later; interval: 500; onTriggered: if (spelling.area.text !== spelling.checkedText) spelling.recheck() }
+    Timer { id: placing; interval: 0; onTriggered: spelling.placeSome() }
     Connections {
         target: spelling.area
         function onTextChanged() { later.restart() }

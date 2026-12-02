@@ -197,21 +197,32 @@ AppCase {
         compare(editor.selectionStart, at("Head A"))
     }
     // A screen down that ends in the gap between two pages: the cursor goes to the next page.
+    // The view's height depends on the dock's (held from earlier tests), so the view is made as
+    // tall as puts a line of the table a screen (PgDown's 0.85 of it) above the gap's middle.
     function test_page_down_into_the_gap_between_pages() {
         const list = preview.pageList
         const first = list.itemAtIndex(0)
-        const gap = first.y + first.height + list.spacing / 2 - list.height * 0.85
-        let from = -1
-        for (let p = 0; p < text().length && from < 0; ++p) {
-            const c = caretOf(p)
-            if (c.page === 0 && c.exact && Math.abs(first.y + (c.top + c.height / 2) * first.pageScale - gap) < 3)
-                from = p
+        const from = at("Head A")
+        const c = caretOf(from)
+        compare(c.page, 0, "the table starts on the first page")
+        const line = first.y + (c.top + c.height / 2) * first.pageScale
+        const wanted = (first.y + first.height + list.spacing / 2 - line) / 0.85
+        const height = win.height
+        try {
+            place(from) // first: the dock's tool for the table takes its height
+            // The dock's tool is as tall as a share of the view allows: a few rounds settle it.
+            for (let i = 0; i < 4 && Math.abs(list.height - wanted) >= 1; ++i) {
+                win.height += wanted - list.height
+                settle(500)
+            }
+            verify(Math.abs(list.height - wanted) < 1, "the view's height: " + list.height + ", not " + wanted)
+            compare(cursor(), from)
+            press(Qt.Key_PageDown, Qt.ShiftModifier)
+            verify(editor.hasSelection, "the cursor moved, selecting")
+            compare(myCaret().page, 1, "onto the next page")
+        } finally {
+            win.height = height
         }
-        verify(from >= 0, "a place a screen above the gap")
-        place(from)
-        press(Qt.Key_PageDown, Qt.ShiftModifier)
-        verify(editor.hasSelection, "the cursor moved, selecting")
-        compare(myCaret().page, 1, "onto the next page")
     }
     // CU-09: the pages follow the cursor moving down past the view's edge.
     function test_pages_follow_the_cursor() {

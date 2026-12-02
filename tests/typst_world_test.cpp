@@ -80,6 +80,21 @@ TEST(World, DrawsSelectionsAndFindsPositionsOnThePages) {
     EXPECT_FALSE(result->positionAt(3, 0, 0));
 }
 
+// More areas than the first call has room for (one or more on each of twelve pages): all come.
+TEST(World, DrawsASelectionOverManyPages) {
+    World world(offline());
+    QString text;
+    for (int page = 0; page < 12; ++page)
+        text += QStringLiteral("Page text\n\nmore text\n#pagebreak()\n");
+    world.setText(QStringLiteral("main.typ"), text);
+    const auto result = world.compile();
+    const std::vector<Area> areas = result->selection(QStringLiteral("main.typ"), 0, text.size());
+    ASSERT_GE(areas.size(), 12U);
+    EXPECT_EQ(areas.front().page, 0U);
+    EXPECT_EQ(areas.back().page, 11U);
+    EXPECT_TRUE(result->selection(QStringLiteral("main.typ"), 5, 2).empty());
+}
+
 TEST(Formatting, ReportsStylesAndMakesEdits) {
     const QString text = QStringLiteral("é *bold* word");
     EXPECT_TRUE(stylesAt(text, 4).bold);

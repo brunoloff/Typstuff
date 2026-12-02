@@ -142,10 +142,14 @@ function headingSlides(t, starts) {
     })
 }
 
-// The slides of a text, in order.
+// The slides of a text, in order. A text with no slide call nor touying deck has none: found
+// at once, without reading it character by character (a long document is not a deck).
 function slides(t) {
+    const touying = /#import\s+"@preview\/touying:/.test(t)
+    if (!touying && !/#[\w-]*slide[(\[]/.test(t))
+        return []
     const found = marks(t)
-    if (found.calls.length > 0 || !/#import\s+"@preview\/touying:/.test(t))
+    if (found.calls.length > 0 || !touying)
         return found.calls
     return headingSlides(t, found.headings)
 }

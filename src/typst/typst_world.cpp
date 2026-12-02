@@ -113,10 +113,17 @@ std::vector<Area> Result::selection(const QString &path, qsizetype from, qsizety
     const QByteArray file = path.toUtf8();
     const auto [start, end] =
         std::pair(static_cast<std::size_t>(from), static_cast<std::size_t>(to));
-    std::vector<PtArea> found(
-        pt_result_selection(result_, file.constData(), start, end, nullptr, 0));
-    found.resize(std::min(found.size(), pt_result_selection(result_, file.constData(), start, end,
-                                                            found.data(), found.size())));
+    // Room for a short range's areas (at most three a page), so that the usual call reads the
+    // pages once; a longer one is asked again with room for all.
+    std::vector<PtArea> found(8);
+    std::size_t total =
+        pt_result_selection(result_, file.constData(), start, end, found.data(), found.size());
+    if (total > found.size()) {
+        found.resize(total);
+        total =
+            pt_result_selection(result_, file.constData(), start, end, found.data(), found.size());
+    }
+    found.resize(std::min(found.size(), total));
     std::vector<Area> areas;
     for (const PtArea &a : found)
         areas.push_back({a.page, a.x, a.y, a.width, a.height});

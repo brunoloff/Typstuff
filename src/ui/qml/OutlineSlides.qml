@@ -12,12 +12,25 @@ PMenu {
     signal placeChosen(string path, int position)
     readonly property SlideCommands commands: SlideCommands { editor: menu.editor }
     property var entry: null // the outline entry the menu is for
+    // The open file's slides, read again when the outline or the file changes (not on each
+    // keystroke: every row asks, and reading a long file takes a while).
+    property var slides: []
+    function readSlides() { slides = commands.slides() }
+    readonly property Connections outline: Connections {
+        target: Workspace
+        function onOutlineChanged() { menu.readSlides() }
+    }
+    readonly property Connections file: Connections {
+        target: menu.editor
+        function onPathChanged() { menu.readSlides() }
+    }
+    Component.onCompleted: readSlides()
 
     // Whether an outline entry is a slide (a slide's call, or a heading of a touying deck).
     function isSlide(entry) {
         if (!entry || entry.kind !== "heading")
             return false
-        return entry.slide || entry.path === editor.path && SlideText.slideAt(commands.slides(), entry.position) >= 0
+        return entry.slide || entry.path === editor.path && SlideText.slideAt(slides, entry.position) >= 0
     }
     // Runs an action on the entry's slide, its file open.
     function runOn(entry, action) {

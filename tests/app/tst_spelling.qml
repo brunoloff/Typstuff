@@ -76,6 +76,20 @@ AppCase {
         tryVerify(() => spelling().words.length === 0, 5000, JSON.stringify(misspelt()))
         verify(AppTest.readFile(AppTest.dataFolder(), "words.txt").indexOf("Zorblax") >= 0)
     }
+    // Many words are placed on the pages a few at a time (not all in one go after a compile):
+    // all of them come, and none once checking is off.
+    function test_many_words_on_the_pages() {
+        const many = 60
+        let t = "= Notes\n\n"
+        for (let i = 0; i < many; ++i)
+            t += "Wrod" + String.fromCharCode(97 + i % 26) + String.fromCharCode(97 + Math.floor(i / 26)) + "x is here.\n\n"
+        setText(t)
+        tryVerify(() => spelling().words.length === many, 5000, JSON.stringify(misspelt()))
+        tryVerify(() => spelling().pageAreas.length >= many, 5000, "placed: " + spelling().pageAreas.length)
+        Workspace.settings.spellCheck = false
+        tryVerify(() => spelling().pageAreas.length === 0, 2000, "taken off the pages")
+        Workspace.settings.spellCheck = true
+    }
     // Off in the settings: nothing is underlined.
     function test_off_in_the_settings() {
         setText(start)

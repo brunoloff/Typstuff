@@ -112,7 +112,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-26 | `tst_insert` test_citation_completes_bib_keys, test_reference_completions_say_what_they_read |
 | ED-27 | `tst_insert` test_new_bibliography_entry; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked |
 | ED-28 | `tst_insert` test_speaker_note; `tests/qml/tst_inserts.qml` test_a_speaker_note_on_a_line_of_its_own |
-| ED-29 | `tst_spelling` (skipped without Hunspell or en_US), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed |
+| ED-29 | `tst_spelling` (skipped without Hunspell or en_US; test_many_words_on_the_pages: placed on the pages a few at a time), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed |
 
 ### 3. Syntax colouring and completion
 
@@ -319,7 +319,7 @@ over a local DHT node.
 | WG-11 | `tst_page_cards` test_marks_open_their_cards, test_plain_text_has_no_mark |
 | WG-12, WG-13 | `tst_page_cards` test_table_tools_are_grouped_icons_with_tips_above, test_a_markers_tip_is_beside_it |
 | WG-14, WG-15 | `tst_hints` test_the_style_panel_says_which_rule_applies, test_a_deck_says_where_its_text_size_is, `tests/qml/tst_style_scopes.qml` |
-| PF-01…PF-04, PF-06 | `tst_performance` (bounds several times the measured times) |
+| PF-01…PF-04, PF-06 | `tst_performance` (bounds several times the measured times); `tests/qml/tst_slides.qml` test_a_long_document_without_slides; `typst_world_test` World.DrawsASelectionOverManyPages |
 | PF-05 | By design (`docs/design.md`): colours, styles, history and past commits are read on other threads; `tst_performance` fails if typing in a 330 KB file stalls |
 
 ### 22. Slide decks

@@ -40,6 +40,17 @@ TestCase {
         verify(text.slice(last.start, last.end).endsWith("=== Not a slide"))
         compare(SlideText.slides(text.replace("touying", "other")).length, 0, "headings make slides only in touying")
     }
+    // A long document that is not a deck has no slides, found without reading it all; a slide
+    // call at its end is still found.
+    function test_a_long_document_without_slides() {
+        let text = "= Notes\n\n"
+        while (text.length < 300000)
+            text += "A paragraph with [brackets], $x$ and #emph[a call] in it.\n\n"
+        const t0 = Date.now()
+        compare(SlideText.slides(text).length, 0)
+        verify(Date.now() - t0 < 50, "took " + (Date.now() - t0) + " ms")
+        compare(titles(text + "#slide[last]\n"), ["#slide[last]"])
+    }
     function test_slide_at_a_position() {
         const list = SlideText.slides(deck)
         compare(SlideText.slideAt(list, deck.indexOf("- B")), 2)

@@ -422,7 +422,7 @@ Measured on a 330 KB, 91-page document; regressions here are bugs.
 | ID | Guarantee | Expected |
 |---|---|---|
 | PF-01 | Keystroke to page | About 90 ms (compile ~50 ms, page render ~8 ms) |
-| PF-02 | Typing never stalls | No per-keystroke work over the whole document on the interface thread |
+| PF-02 | Typing never stalls | No per-keystroke work over the whole document on the interface thread: a document with no slide call is not read for slides, the outline's slides are read once per compile, and misspelt words are placed on the pages a few at a time |
 | PF-03 | Caret placement | A few ms (searches only the pages showing the text) |
 | PF-04 | Selection on the pages | ~30 ms for a selection across pages |
 | PF-05 | Background work | Colours, toolbar styles, history and past-commit files are read off the interface thread |
