@@ -23,6 +23,10 @@ class FileUndo {
     // Loads `current` into `text` with the steps kept for `path`, if `current` is what they lead
     // to; else loads it with no steps (the file changed meanwhile). True if the steps came back.
     bool load(const QString &path, QTextDocument *text, const QString &current);
+    // An edit made to `path` while another file is shown (a replace across the project): one
+    // more step, so that Ctrl+Z undoes it once the file is shown. The steps kept before go if
+    // they do not lead to `before` (the file changed meanwhile).
+    void record(const QString &path, const QString &before, const QString &after);
     void clear() { files_.clear(); }
 
     static constexpr std::size_t maxSteps = 200;

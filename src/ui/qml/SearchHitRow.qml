@@ -1,0 +1,62 @@
+import QtQuick
+import PeerType
+
+// One match in the search panel: its line number and the line around it, the match in bold.
+// While replacing, a box to leave it out and the match struck through, its replacement after.
+Rectangle {
+    id: row
+    required property var hit // {path, position, line, preview, matchStart, matchLength}
+    property bool current: false
+    property bool replacing: false
+    property string replacement: ""
+    property bool ticked: true
+    signal chosen()
+    signal tickToggled()
+
+    height: 26
+    radius: 5
+    color: current ? Theme.neutral : hover.hovered ? Theme.hover : "transparent"
+
+    function escaped(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
+    readonly property string p: hit.preview
+    readonly property int a: hit.matchStart
+    readonly property int b: hit.matchStart + hit.matchLength
+    readonly property string match: replacing
+        ? "<s>" + escaped(p.substring(a, b)) + "</s><b>" + escaped(replacement) + "</b>"
+        : "<b>" + escaped(p.substring(a, b)) + "</b>"
+
+    PCheckBox {
+        id: tick
+        objectName: "searchTick"
+        visible: row.replacing
+        x: 4
+        width: 18
+        anchors.verticalCenter: parent.verticalCenter
+        checked: row.ticked
+        focusPolicy: Qt.NoFocus
+        onToggled: row.tickToggled()
+    }
+    UiText {
+        id: lineNumber
+        x: row.replacing ? 24 : 6
+        width: 24
+        anchors.verticalCenter: parent.verticalCenter
+        font.family: Theme.monoFont
+        font.pixelSize: Theme.small
+        color: Theme.faint
+        text: row.hit.line
+    }
+    UiText {
+        anchors.left: lineNumber.right
+        anchors.right: parent.right
+        anchors.rightMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        font.family: Theme.monoFont
+        font.pixelSize: Theme.small
+        textFormat: Text.StyledText
+        opacity: row.replacing && !row.ticked ? 0.45 : 1
+        text: row.escaped(row.p.substring(0, row.a)) + row.match + row.escaped(row.p.substring(row.b))
+    }
+    HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+    TapHandler { onTapped: row.chosen() }
+}

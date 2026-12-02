@@ -1,0 +1,92 @@
+#include "text/search.hpp"
+
+#include <gtest/gtest.h>
+
+using namespace peertype::text;
+
+TEST(Search, MatchCaseAndWholeWord) {
+    const QString text = QStringLiteral("Phi phi alphi phi_2 (phi)");
+    EXPECT_EQ(matchesIn(text, QStringLiteral("phi")), (std::vector<qsizetype>{0, 4, 10, 14, 21}));
+    EXPECT_EQ(matchesIn(text, QStringLiteral("phi"), {.matchCase = true}),
+              (std::vector<qsizetype>{4, 10, 14, 21}));
+    EXPECT_EQ(matchesIn(text, QStringLiteral("phi"), {.wholeWord = true}),
+              (std::vector<qsizetype>{0, 4, 21}))
+        << "not in alphi nor phi_2";
+    EXPECT_EQ(matchesIn(text, QStringLiteral("phi"), {}, 2).size(), 2U) << "the limit";
+    EXPECT_TRUE(matchesIn(text, QString()).empty());
+    EXPECT_TRUE(matchesIn(QString(), QStringLiteral("phi")).empty());
+}
+
+// Overlapping matches count once, from the left.
+TEST(Search, MatchesDoNotOverlap) {
+    EXPECT_EQ(matchesIn(QStringLiteral("aaaa"), QStringLiteral("aa")),
+              (std::vector<qsizetype>{0, 2}));
+}
+
+// Every match, for replacing: two on one line are two hits; the options apply.
+TEST(Search, EveryMatchAndOptions) {
+    const std::map<QString, QString> texts{{QStringLiteral("a.typ"), QStringLiteral("x X\nx")}};
+    EXPECT_EQ(search(texts, QStringLiteral("x")).size(), 2U) << "one per line";
+    const auto every = search(texts, QStringLiteral("x"), 200, {}, {}, true);
+    ASSERT_EQ(every.size(), 3U);
+    EXPECT_EQ(every[1].position, 2);
+    EXPECT_EQ(every[1].line, 1);
+    EXPECT_EQ(every[2].line, 2);
+    EXPECT_EQ(search(texts, QStringLiteral("x"), 200, {}, {.matchCase = true}, true).size(), 2U);
+}
+
+// The preview is cut at words: before the match (not inside "look") and after it.
+TEST(Search, PreviewsAreCutAtWords) {
+    const QString longLine = QStringLiteral("a long line before the word we look for: tensor ") +
+                             QString(20, QLatin1Char('w')) +
+                             QStringLiteral(" and then a great many more words after it here");
+    const auto hits = search({{QStringLiteral("a.typ"), longLine}}, QStringLiteral("tensor"));
+    ASSERT_EQ(hits.size(), 1U);
+    EXPECT_TRUE(hits[0].preview.startsWith(QStringLiteral("…for: tensor")))
+        << hits[0].preview.toStdString();
+    EXPECT_TRUE(hits[0].preview.endsWith(QStringLiteral(" after…")))
+        << hits[0].preview.toStdString();
+    EXPECT_EQ(hits[0].preview.mid(hits[0].matchStart, 6), QStringLiteral("tensor"));
+    // A word running into the match: cut at the match itself.
+    const auto glued = search({{QStringLiteral("b.typ"), QStringLiteral("abcdefghijklmnoptensor")}},
+                              QStringLiteral("tensor"));
+    ASSERT_EQ(glued.size(), 1U);
+    EXPECT_EQ(glued[0].preview, QStringLiteral("…tensor"));
+    EXPECT_EQ(glued[0].matchStart, 1);
+}
+
+TEST(Search, CountsPerFile) {
+    const std::map<QString, QString> texts{{QStringLiteral("a.typ"), QStringLiteral("x x\nx")},
+                                           {QStringLiteral("b.typ"), QStringLiteral("y")},
+                                           {QStringLiteral("c.typ"), QStringLiteral("X")}};
+    const auto counts = matchCounts(texts, QStringLiteral("x"));
+    EXPECT_EQ(counts,
+              (std::map<QString, int>{{QStringLiteral("a.typ"), 3}, {QStringLiteral("c.typ"), 1}}));
+    EXPECT_TRUE(matchCounts(texts, QStringLiteral(" ")).empty());
+}
+
+TEST(Search, ReplacementEditsLastFirst) {
+    const QString text = QStringLiteral("phi and phi and Phi");
+    const auto edits =
+        replacementEdits(text, {0, 16, 8}, QStringLiteral("phi"), QStringLiteral("psi"));
+    ASSERT_EQ(edits.size(), 3U);
+    EXPECT_EQ(edits[0], (TextEdit{16, 19, QStringLiteral("psi")}));
+    EXPECT_EQ(edits[2].start, 0);
+    // Match case: "Phi" is not one of them.
+    EXPECT_EQ(replacementEdits(text, {0, 16}, QStringLiteral("phi"), QStringLiteral("psi"),
+                               {.matchCase = true})
+                  .size(),
+              1U);
+}
+
+// Positions where the text no longer matches (it changed since the search), repeated or
+// overlapping ones, are left alone.
+TEST(Search, ReplacementEditsSkipStaleMatches) {
+    const QString text = QStringLiteral("aaaa phi");
+    const auto edits =
+        replacementEdits(text, {5, 5, 2, 0, 1, 100, -1}, QStringLiteral("aa"), QStringLiteral("b"));
+    ASSERT_EQ(edits.size(), 2U);
+    EXPECT_EQ(edits[0].start, 2);
+    EXPECT_EQ(edits[1].start, 0);
+    EXPECT_TRUE(replacementEdits(text, {5}, QString(), QStringLiteral("b")).empty());
+}

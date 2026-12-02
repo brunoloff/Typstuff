@@ -16,5 +16,7 @@ PMenu {
     PMenuItem { text: "Parameters of the call"; iconName: "adjustmentsHorizontal"; shortcutText: "Ctrl+Space"; onTriggered: menu.action("parameters") }
     PMenuSeparator {}
     PMenuItem { text: "Find"; iconName: "search"; shortcutText: "Ctrl+F"; onTriggered: menu.action("find") }
+    PMenuItem { text: "Replace"; iconName: "pencil"; shortcutText: "Ctrl+H"; onTriggered: menu.action("replace") }
+    PMenuItem { text: "Search the project"; iconName: "files"; shortcutText: "Ctrl+Shift+F"; onTriggered: menu.action("search") }
     PMenuItem { text: "Go to…"; iconName: "keyboard"; shortcutText: "Ctrl+K"; onTriggered: menu.action("palette") }
 }

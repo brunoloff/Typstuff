@@ -1,25 +1,58 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import PeerType
 
-// Searching every text file of the project, the file being edited first.
+// Searching every text file of the project, the file being edited first, and replacing: every
+// match listed with what it becomes, each one ticked to be replaced or not, then one Replace.
 Item {
     id: panel
     property bool active: false
     property string currentFile
+    required property var editor // EditorPane: replacements go through its file's text
     property var hits: []
+    property var counts: ({}) // matches per file
     onHitsChanged: current = -1
     // The match Enter went to last (-1: none yet).
     property int current: -1
-    // A match chosen: by a click, or by Enter or Shift+Enter (keepKeys: the field keeps the
-    // keyboard, so that Enter goes on to the next one rather than into the text).
+    property bool replacing: false
+    // The matches left out of the replace, as "path:position".
+    property var skipped: ({})
+    readonly property var options: ({ matchCase: caseToggle.checked, wholeWord: wordToggle.checked, everyMatch: replacing })
+    onOptionsChanged: { skipped = ({}); searchTimer.restart() }
+    // A match chosen: by a click, by Enter or Shift+Enter, or by F3 and Shift+F3 (keepKeys: the
+    // field keeps the keyboard, so that Enter goes on to the next one rather than into the text).
     signal matchChosen(string path, int position, int length, bool keepKeys)
-    function step(direction) {
+    function step(direction, keepKeys) {
+        if (searchTimer.running)
+            searchNow()
         if (hits.length === 0)
             return
         current = current < 0 ? (direction > 0 ? 0 : hits.length - 1) : (current + direction + hits.length) % hits.length
         const hit = hits[current]
-        matchChosen(hit.path, hit.position, hit.matchLength, true)
+        matchChosen(hit.path, hit.position, hit.matchLength, keepKeys !== false)
+    }
+    function searchNow() {
+        searchTimer.stop()
+        hits = Workspace.search(field.text, currentFile, options)
+        counts = Workspace.searchCounts(field.text, options)
+    }
+    function keyOf(hit) { return hit.path + ":" + hit.position }
+    function toggle(hit) {
+        const s = Object.assign({}, skipped)
+        if (s[keyOf(hit)])
+            delete s[keyOf(hit)]
+        else
+            s[keyOf(hit)] = true
+        skipped = s
+    }
+    readonly property var ticked: hits.filter(h => !skipped[keyOf(h)])
+    // The ticked matches replaced, as edits that go to everyone (and can be undone in each file).
+    function replaceTicked() {
+        const count = editor.source.replaceMatches(ticked, field.text, replaceWith.text, options)
+        skipped = ({})
+        searchNow()
+        editor.showToast(count === 1 ? "Replaced 1 match" : "Replaced " + count + " matches")
     }
     // The text changed (anyone's typing, an undo): the matches as they are now.
     readonly property Connections compiles: Connections {
@@ -30,36 +63,52 @@ Item {
     signal dismissed()
     onActiveChanged: if (active) field.forceActiveFocus()
     onCurrentFileChanged: if (field.text.length > 0) searchTimer.restart()
-    // Ctrl+F: into the field, with its text selected to type over; a query replaces it.
+    // Ctrl+Shift+F: into the field, with its text selected to type over; a query replaces it.
     function find(query) {
         if (query !== undefined && query !== "")
             field.text = query
         field.forceActiveFocus()
         Qt.callLater(field.selectAll) // after the focus change, which places the cursor
     }
+    readonly property alias replaceField: replaceWith // for the app's tests
+    Timer { id: searchTimer; interval: 150; onTriggered: panel.searchNow() }
 
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 10
         spacing: 8
-        UiText { text: "Search"; font.weight: Font.Medium }
+        RowLayout {
+            UiText { text: "Search"; font.weight: Font.Medium; Layout.fillWidth: true }
+            OptionToggle { id: caseToggle; text: "Aa"; tip: "Match case" }
+            OptionToggle { id: wordToggle; text: "ab"; underlined: true; tip: "Whole word" }
+            OptionToggle { id: replaceToggle; objectName: "replaceToggle"; text: "→"; tip: "Replace"; checked: panel.replacing; onToggled: panel.replacing = checked }
+        }
         PTextField {
             id: field
             Layout.fillWidth: true
             implicitHeight: 28
             placeholderText: "Search the project"
-            onTextChanged: searchTimer.restart()
-            function next(event) {
-                if (searchTimer.running) {
-                    searchTimer.stop()
-                    panel.hits = Workspace.search(field.text, panel.currentFile)
-                }
-                panel.step((event.modifiers & Qt.ShiftModifier) ? -1 : 1)
-            }
-            Keys.onReturnPressed: event => next(event)
-            Keys.onEnterPressed: event => next(event)
+            onTextChanged: { panel.skipped = ({}); searchTimer.restart() }
+            Keys.onReturnPressed: event => panel.step((event.modifiers & Qt.ShiftModifier) ? -1 : 1)
+            Keys.onEnterPressed: event => panel.step((event.modifiers & Qt.ShiftModifier) ? -1 : 1)
             Keys.onEscapePressed: panel.dismissed()
-            Timer { id: searchTimer; interval: 150; onTriggered: panel.hits = Workspace.search(field.text, panel.currentFile) }
+        }
+        RowLayout {
+            visible: panel.replacing
+            PTextField {
+                id: replaceWith
+                Layout.fillWidth: true
+                implicitHeight: 28
+                placeholderText: "Replace with"
+                Keys.onEscapePressed: panel.dismissed()
+            }
+            PButton {
+                objectName: "replaceTicked"
+                text: "Replace " + panel.ticked.length
+                implicitHeight: 28
+                enabled: panel.ticked.length > 0 && field.text !== ""
+                onClicked: panel.replaceTicked()
+            }
         }
         UiText {
             visible: field.text.length === 0
@@ -79,50 +128,26 @@ Item {
             section.property: "path"
             section.delegate: UiText {
                 required property string section
-                text: section === panel.currentFile ? section + "  ·  this file" : section
+                readonly property int count: panel.counts[section] ?? 0
+                text: section + " (" + count + ")" + (section === panel.currentFile ? "  ·  this file" : "")
                 font.pixelSize: Theme.small
                 color: Theme.muted
                 topPadding: 8
                 bottomPadding: 2
             }
-            delegate: Rectangle {
-                id: hit
+            delegate: SearchHitRow {
                 required property var modelData
-                width: ListView.view.width
-                height: 26
-                radius: 5
                 required property int index
-                color: hit.index === panel.current ? Theme.neutral : hover.hovered ? Theme.hover : "transparent"
-                UiText {
-                    id: lineNumber
-                    x: 6
-                    width: 24
-                    anchors.verticalCenter: parent.verticalCenter
-                    font.family: Theme.monoFont
-                    font.pixelSize: Theme.small
-                    color: Theme.faint
-                    text: hit.modelData.line
-                }
-                UiText {
-                    anchors.left: lineNumber.right
-                    anchors.right: parent.right
-                    anchors.rightMargin: 6
-                    anchors.verticalCenter: parent.verticalCenter
-                    font.family: Theme.monoFont
-                    font.pixelSize: Theme.small
-                    textFormat: Text.StyledText
-                    readonly property string p: hit.modelData.preview
-                    readonly property int a: hit.modelData.matchStart
-                    readonly property int b: hit.modelData.matchStart + hit.modelData.matchLength
-                    function escaped(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
-                    text: escaped(p.substring(0, a)) + "<b>" + escaped(p.substring(a, b)) + "</b>" + escaped(p.substring(b))
-                }
-                HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                TapHandler {
-                    onTapped: {
-                        panel.current = hit.index
-                        panel.matchChosen(hit.modelData.path, hit.modelData.position, hit.modelData.matchLength, false)
-                    }
+                width: ListView.view.width
+                hit: modelData
+                current: index === panel.current
+                replacing: panel.replacing
+                replacement: replaceWith.text
+                ticked: !panel.skipped[panel.keyOf(modelData)]
+                onTickToggled: panel.toggle(modelData)
+                onChosen: {
+                    panel.current = index
+                    panel.matchChosen(modelData.path, modelData.position, modelData.matchLength, false)
                 }
             }
         }

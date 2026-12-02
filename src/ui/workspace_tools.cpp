@@ -1,4 +1,4 @@
-// Workspace: settings, outline and search, recent projects, cloning and joining, and the
+// Workspace: settings, outline, recent projects, cloning and joining, and the
 // preview of past commits.
 #include "project/async.hpp"
 #include "project/file_tree.hpp"
@@ -122,18 +122,6 @@ void Workspace::showOutline(const std::vector<text::OutlineEntry> &entries) {
                         {QStringLiteral("people"), people[i]},
                         {QStringLiteral("errors"), errors[i]}});
     emit outlineChanged();
-}
-
-QVariantList Workspace::search(const QString &query, const QString &first) const {
-    QVariantList hits;
-    for (const text::SearchHit &hit : text::search(project_->doc().texts(), query, 200, first))
-        hits.append(QVariantMap{{QStringLiteral("path"), hit.path},
-                                {QStringLiteral("position"), static_cast<int>(hit.position)},
-                                {QStringLiteral("line"), hit.line},
-                                {QStringLiteral("preview"), hit.preview},
-                                {QStringLiteral("matchStart"), static_cast<int>(hit.matchStart)},
-                                {QStringLiteral("matchLength"), static_cast<int>(query.size())}});
-    return hits;
 }
 
 QVariantList Workspace::recents() const {

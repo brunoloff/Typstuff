@@ -4,6 +4,7 @@
 #include "session/live_session.hpp"
 #include "session/scribe.hpp"
 #include "text/outline.hpp"
+#include "text/search.hpp"
 #include "ui/ai_assistant.hpp"
 #include "ui/app_settings.hpp"
 #include "ui/history_model.hpp"
@@ -28,6 +29,8 @@ namespace peertype::ui {
 // The Typst engine's options from the settings: fonts, and packages cached in the data folder.
 [[nodiscard]] typst::WorldOptions worldOptions(const QString &dataFolder,
                                                const project::Settings &settings);
+// A search's options from QML: {matchCase, wholeWord} (each false when missing).
+[[nodiscard]] text::SearchOptions searchOptions(const QVariantMap &options);
 
 // The open project, for the interface: its files, the preview's pages, the diagnostics, and
 // what can be done with them. One per application (Workspace in QML).
@@ -164,8 +167,14 @@ class Workspace : public QObject {
     Q_INVOKABLE void dismissMessage();
     Q_INVOKABLE void copyToClipboard(const QString &text);
     // Project-wide search: [{path, position, line, preview, matchStart, matchLength}], the
-    // matches in the file `first` (the one being edited) first.
-    Q_INVOKABLE QVariantList search(const QString &query, const QString &first = {}) const;
+    // matches in the file `first` (the one being edited) first. Options: {matchCase,
+    // wholeWord, everyMatch} (one per line unless everyMatch, which lists up to 1000, for
+    // replacing).
+    Q_INVOKABLE QVariantList search(const QString &query, const QString &first = {},
+                                    const QVariantMap &options = {}) const;
+    // How many matches each file has: {path: count}, for the files with some.
+    Q_INVOKABLE QVariantMap searchCounts(const QString &query,
+                                         const QVariantMap &options = {}) const;
     // Clones a repository into folder and opens it; with an invite code, joins its session.
     Q_INVOKABLE void cloneAndOpen(const QString &url, const QString &folder,
                                   const QString &code = {});

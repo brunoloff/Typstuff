@@ -30,6 +30,22 @@ void FileUndo::keep(const QString &path, QTextDocument *text) {
     files_[path] = std::move(history);
 }
 
+void FileUndo::record(const QString &path, const QString &before, const QString &after) {
+    if (before == after)
+        return;
+    auto found = files_.find(path);
+    if (found == files_.end() || found->second.latest != before)
+        found = files_.insert_or_assign(path, History{before, {}, before}).first;
+    History &history = found->second;
+    history.steps.push_back(doc::textDifference(path, before, after));
+    history.latest = after;
+    if (history.steps.size() > maxSteps) { // the oldest step becomes part of the oldest text
+        const doc::FileChange &oldest = history.steps.front();
+        history.oldest.replace(oldest.position, oldest.removed, oldest.inserted);
+        history.steps.erase(history.steps.begin());
+    }
+}
+
 bool FileUndo::load(const QString &path, QTextDocument *text, const QString &current) {
     const auto found = files_.find(path);
     const bool replay = found != files_.end() && found->second.latest == current;

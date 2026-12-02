@@ -7,7 +7,7 @@ PMenu {
     property bool sidebarOpen: true
     PMenuItem { text: "Files"; iconName: "files"; onTriggered: menu.action("files") }
     PMenuItem { text: "Outline"; iconName: "listTree"; onTriggered: menu.action("outline") }
-    PMenuItem { text: "Search"; iconName: "search"; shortcutText: "Ctrl+F"; onTriggered: menu.action("search") }
+    PMenuItem { text: "Search"; iconName: "search"; shortcutText: "Ctrl+Shift+F"; onTriggered: menu.action("search") }
     PMenuItem { text: "History"; iconName: "history"; shortcutText: "Ctrl+Shift+H"; onTriggered: menu.action("history") }
     PMenuItem { text: menu.sidebarOpen ? "Hide side panel" : "Show side panel"; iconName: "menu2"; onTriggered: menu.action("sidebar") }
     PMenuSeparator {}

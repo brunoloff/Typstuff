@@ -59,10 +59,10 @@ AppCase {
         compare(Workspace.search("TENSOR", "main.typ").length, 3, "case aside")
         compare(Workspace.search("nothing like it", "main.typ").length, 0)
     }
-    function test_ctrl_f_takes_the_selection() {
+    function test_ctrl_shift_f_takes_the_selection() {
         editor.select(at("tensor"), after("tensor"))
         settle(50)
-        press(Qt.Key_F, Qt.ControlModifier)
+        press(Qt.Key_F, Qt.ControlModifier | Qt.ShiftModifier)
         compare(win.panel, "search")
         const panel = win.sidePanelItem.searchPanelItem
         tryVerify(() => panel.hits.length === 3, 2000, "the selection is the query")
@@ -85,7 +85,7 @@ AppCase {
         win.showPanel("files")
     }
     function test_search_escape_goes_back() {
-        press(Qt.Key_F, Qt.ControlModifier)
+        press(Qt.Key_F, Qt.ControlModifier | Qt.ShiftModifier)
         settle(100)
         keyClick(Qt.Key_Escape)
         settle(100)

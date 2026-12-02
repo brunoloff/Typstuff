@@ -182,7 +182,7 @@ ApplicationWindow {
         else
             showPanel(name)
     }
-    // Ctrl+F: the search pane, its field ready; a selection on one line becomes the query.
+    // Ctrl+Shift+F: the search pane, its field ready; a selection on one line becomes the query.
     function find(query) {
         showPanel("search")
         const selected = editor.selectedText
@@ -296,7 +296,7 @@ ApplicationWindow {
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+K"; enabled: Workspace.isOpen; onActivated: palette.open() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+E"; enabled: Workspace.isOpen; onActivated: pdfDialog.open() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+,"; onActivated: settingsDialog.open() }
-    Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.Find, "Ctrl+Shift+F"]; enabled: Workspace.isOpen; onActivated: window.find() }
+    FindKeys { findBar: editor.findBar; searchPanel: sidePanel.searchPanelItem; active: Workspace.isOpen; onAction: name => window.menuAction(name) }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+\\"; enabled: Workspace.isOpen; onActivated: window.menuAction("next-layout") }
     Shortcut { context: Qt.ApplicationShortcut; sequences: ["Ctrl+Return", "Ctrl+Enter"]; enabled: Workspace.isOpen; onActivated: window.toggleCursorSide() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+Shift+H"; enabled: Workspace.isOpen; onActivated: window.showPanel("history") }
@@ -566,7 +566,7 @@ ApplicationWindow {
         case "cut": editor.cut(); break
         case "copy": editor.copy(); break
         case "paste": editor.paste(); break
-        case "find": window.find(); break
+        case "find": case "replace": window.setCursorSide("source"); editor.findBar.open(action === "replace"); break
         case "move-up": editor.sourceText.moveLines(-1, window.cursorSide === "page"); break
         case "move-down": editor.sourceText.moveLines(1, window.cursorSide === "page"); break
         case "parameters": if (window.cursorSide === "source") editor.paramCard.toggle(); break

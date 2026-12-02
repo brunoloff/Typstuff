@@ -63,6 +63,14 @@ class TypstEditor : public QObject {
     // The link a position is strictly inside, in the editor's text now (typst::linkIn), so
     // that the link card never works from a compile that is a keystroke behind.
     Q_INVOKABLE QVariantMap linkAt(int position) const;
+    // The find bar's matches of query in the editor's text now: [{start, end}], at most 1000.
+    // Options as Workspace.search's: {matchCase, wholeWord}.
+    Q_INVOKABLE QVariantList find(const QString &query, const QVariantMap &options) const;
+    // Replaces the matches of query at [{path, position}] with replacement, as edits that go to
+    // everyone: those in this file as one step to undo, those in another file as a step it
+    // brings back when shown. A match the text no longer has is left. Returns how many were.
+    Q_INVOKABLE int replaceMatches(const QVariantList &matches, const QString &query,
+                                   const QString &replacement, const QVariantMap &options);
     // Line and column (from 1) of a position: {line, column}.
     Q_INVOKABLE QVariantMap lineColumn(int position) const;
 

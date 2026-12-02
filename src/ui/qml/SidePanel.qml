@@ -32,6 +32,7 @@ Rectangle {
         visible: side.panel === "search"
         active: visible
         currentFile: side.currentFile
+        editor: side.editor
         onMatchChosen: (path, position, length, keepKeys) => side.matchChosen(path, position, length, keepKeys)
         onDismissed: side.searchDismissed()
     }

@@ -591,6 +591,8 @@ Rectangle {
         }
     }
     readonly property Flickable flick: scroll.contentItem as Flickable
+    // Find in the file, and replace (Ctrl+F, Ctrl+H), over the text's top right corner.
+    readonly property FindBar findBar: FindBar { editor: pane }
     // Each file's cursor and scroll, for going back to it.
     readonly property FilePlaces places: FilePlaces { area: area; flick: pane.flick; path: binding.path; source: binding }
 

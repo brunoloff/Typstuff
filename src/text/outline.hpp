@@ -32,17 +32,4 @@ struct OutlineEntry {
 [[nodiscard]] int sectionAt(const std::vector<OutlineEntry> &entries, const QString &path,
                             qsizetype position);
 
-struct SearchHit {
-    QString path;
-    qsizetype position{0};
-    int line{0};
-    QString preview;         // the line, from a little before the match ("…" if cut)
-    qsizetype matchStart{0}; // where the match is in the preview
-};
-// Case-insensitive matches of query in the texts, one per line, at most `limit`: those in the
-// file `first` (the one being edited) first, then the others by path.
-[[nodiscard]] std::vector<SearchHit> search(const std::map<QString, QString> &texts,
-                                            const QString &query, int limit = 200,
-                                            const QString &first = {});
-
 } // namespace peertype::text

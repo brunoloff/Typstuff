@@ -238,11 +238,16 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | NV-02 | Outline jump | Click an entry | Source and pages go there |
 | NV-03 | Who is where | Live session | The outline shows who is in which section |
 | NV-04 | Errors by section | Errors | The outline marks the sections with errors |
-| NV-05 | Search | Ctrl+F, Ctrl+Shift+F, Edit → Find | Searches all files, the current file's matches first; a one-line selection becomes the query; Enter goes to the first, Esc back |
+| NV-05 | Search | Ctrl+Shift+F, Edit → Search the project, View → Search | Searches all files, the current file's matches first; a one-line selection becomes the query; Enter goes to the first, Esc back |
 | NV-06 | Search jump | Click a result | Source and pages go there |
 | NV-07 | Command palette | Ctrl+K, Edit → Go to… | Headings, labels, files and commands as you type (text visible); arrows, Enter |
 | NV-08 | Problems | Click the error count | Errors and warnings with hints; click to jump |
 | NV-09 | Line and column | Status strip | "Ln N, Col M" |
+| NV-10 | Find in the file | Ctrl+F, Edit → Find | A bar over the source's top right; a one-line selection becomes the query; typing finds the first match after the cursor; "N of M"; Enter / Shift+Enter and F3 / Shift+F3 step, round the ends; the matches marked in the source and on the pages, the current one stronger; Esc closes it, back to the text |
+| NV-11 | Find options | Aa and ab by the find field (both searches) | Match case; whole word (not inside a longer run of letters, digits and _) |
+| NV-12 | Replace in the file | Ctrl+H, Edit → Replace | Enter in the replace field (or Replace) replaces the current match and goes on; All replaces every one in one step to undo |
+| NV-13 | Search counts and snippets | Search panel | Each file's heading says how many matches it has; each line is cut at words around the match |
+| NV-14 | Replace across the project | Search panel → the → toggle | Every match listed with what it becomes, ticked; untick to leave one; Replace N applies them as edits that go to everyone, each file's undoable there (Ctrl+Z once it is shown); F3 / Shift+F3 step through the project's matches from the text |
 
 ## 12. Live sessions
 

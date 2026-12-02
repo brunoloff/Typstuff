@@ -1,0 +1,184 @@
+import QtQuick
+import QtTest
+import PeerType
+
+// NV-10…NV-14: find in the file and replace (Ctrl+F, Ctrl+H, F3), the project search on
+// Ctrl+Shift+F with its options, counts and replace.
+AppCase {
+    name: "Find"
+
+    readonly property string mainText: "= Intro\n\nAlpha tensor words.\n\nA Tensor, tensors.\n\n"
+        + "#include \"part.typ\"\n\nThe tensor end.\n"
+    readonly property string partText: "= Part\n\nA tensor in the part.\n"
+    readonly property var bar: editor ? editor.findBar : null
+    readonly property var finder: bar ? bar.finder : null
+    readonly property var search: win ? win.sidePanelItem.searchPanelItem : null
+
+    function initTestCase() { openProject({ "main.typ": mainText, "part.typ": partText }) }
+    function init() {
+        if (bar.opened)
+            bar.close()
+        bar.findField.text = ""
+        bar.replaceField.text = ""
+        if (editor.path !== "main.typ")
+            openFile("main.typ")
+        setText(mainText, 0)
+        toSource()
+        win.showPanel("files")
+    }
+    function findOpen(query) {
+        press(Qt.Key_F, Qt.ControlModifier)
+        tryVerify(() => bar.opened && bar.findField.activeFocus, 2000, "the find bar has the keyboard")
+        if (query !== undefined) {
+            bar.findField.text = query
+            settle(50)
+        }
+    }
+
+    // NV-10: Ctrl+F finds in the file, from the selection; Enter, Shift+Enter, F3, Shift+F3 step.
+    function test_ctrl_f_finds_in_the_file() {
+        editor.select(at("tensor words"), after("tensor"))
+        findOpen()
+        compare(bar.findField.text, "tensor", "the selection is the query")
+        compare(win.panel, "files", "not the project search")
+        compare(finder.matches.length, 4, "case aside, inside tensors too")
+        compare(finder.current, 0, "the selection is the first")
+        const starts = finder.matches.map(m => m.start)
+        const before = text()
+        keyClick(Qt.Key_Return)
+        compare(editor.selectionStart, starts[1], "Enter: the next")
+        compare(editor.selectedText, "Tensor")
+        keyClick(Qt.Key_Return, Qt.ShiftModifier)
+        compare(editor.selectionStart, starts[0], "Shift+Enter: back")
+        keyClick(Qt.Key_F3)
+        compare(editor.selectionStart, starts[1], "F3: the next")
+        keyClick(Qt.Key_F3, Qt.ShiftModifier)
+        keyClick(Qt.Key_F3, Qt.ShiftModifier)
+        compare(editor.selectionStart, starts[3], "Shift+F3 round the start: the last")
+        verify(bar.findField.activeFocus, "the field keeps the keyboard")
+        compare(text(), before, "the keys never reached the text")
+        keyClick(Qt.Key_Escape)
+        verify(!bar.opened, "Esc closes it")
+        verify(editor.editorFocused, "back to the text")
+        compare(editor.selectionStart, starts[3], "the match it was on stays selected")
+    }
+    // NV-10: typing finds the first match after the cursor; none says so.
+    function test_typing_finds_from_the_cursor() {
+        editor.setCursor(at("The tensor end"))
+        findOpen("tensor")
+        compare(editor.selectionStart, at("tensor end"), "the first after the cursor")
+        bar.findField.text = "nothing like it"
+        compare(finder.matches.length, 0)
+        compare(finder.current, -1)
+        keyClick(Qt.Key_Return) // nothing to go to
+        verify(bar.opened)
+    }
+    // NV-11: match case and whole word.
+    function test_find_options() {
+        findOpen("tensor")
+        compare(finder.matches.length, 4)
+        finder.matchCase = true
+        compare(finder.matches.length, 3, "not Tensor")
+        finder.wholeWord = true
+        compare(finder.matches.length, 2, "not tensors")
+        finder.matchCase = false
+        compare(finder.matches.length, 3)
+        finder.wholeWord = false
+    }
+    // NV-10: the matches marked in the source and on the pages, found again after an edit.
+    function test_matches_marked_in_source_and_pages() {
+        findOpen("tensor")
+        const marks = findChild(area, "sourceFindMarks")
+        verify(marks !== null)
+        compare(marks.shown.length, 4, "all in view")
+        tryVerify(() => finder.pageAreas.length >= 4, 3000, "on the pages: " + JSON.stringify(finder.pageAreas))
+        verify(finder.pageAreas.some(a => a.current), "the current one stands out")
+        editor.replaceRange(at("Alpha"), at("Alpha"), "tensor ")
+        tryVerify(() => finder.matches.length === 5, 2000, "found again after an edit")
+        bar.close()
+        compare(finder.pageAreas.length, 0, "closed: no marks")
+        compare(finder.matches.length, 0)
+    }
+    // NV-12: Ctrl+H replaces one at a time (Enter in the replace field) or all, each undoable.
+    function test_replace_in_the_file() {
+        editor.select(at("tensor words"), after("tensor"))
+        press(Qt.Key_H, Qt.ControlModifier)
+        tryVerify(() => bar.opened && bar.replaceShown && bar.replaceField.activeFocus, 2000, "Ctrl+H: the replace field")
+        bar.replaceField.text = "matrix"
+        keyClick(Qt.Key_Return)
+        verify(text().indexOf("Alpha matrix words") >= 0, "the first replaced")
+        compare(finder.matches.length, 3)
+        compare(editor.selectedText, "Tensor", "on to the next")
+        bar.replaceAll()
+        compare(text().toLowerCase().indexOf("tensor"), -1, "all replaced: " + text())
+        verify(text().indexOf("A matrix, matrixs.") >= 0)
+        compare(Workspace.search("matrix", "main.typ").length, 3, "the edits went to the project")
+        win.menuAction("undo")
+        compare(text().toLowerCase().split("tensor").length - 1, 3, "one undo for Replace all")
+        win.menuAction("undo")
+        compare(text(), mainText, "and one for the first")
+    }
+    // NV-12: nothing to replace: the buttons do nothing, the text stays.
+    function test_replace_with_no_match() {
+        press(Qt.Key_H, Qt.ControlModifier)
+        tryVerify(() => bar.opened && bar.findField.activeFocus, 2000, "no query: the find field first")
+        bar.findField.text = "nothing like it"
+        bar.replaceField.text = "x"
+        bar.replaceOne()
+        bar.replaceAll()
+        compare(text(), mainText)
+        // A match the text no longer has is left alone.
+        compare(editor.source.replaceMatches([{ path: "main.typ", position: 0 }], "tensor", "x", {}), 0)
+        compare(text(), mainText)
+    }
+    // NV-13: Ctrl+Shift+F searches the project, with match case, whole word and a count per file.
+    function test_project_search_options_and_counts() {
+        editor.select(at("tensor words"), after("tensor"))
+        press(Qt.Key_F, Qt.ControlModifier | Qt.ShiftModifier)
+        compare(win.panel, "search")
+        verify(!bar.opened)
+        tryVerify(() => search.hits.length === 4, 2000, "one per line: " + search.hits.length)
+        compare(JSON.stringify(search.counts), JSON.stringify({ "main.typ": 4, "part.typ": 1 }))
+        compare(Workspace.search("tensor", "main.typ", { matchCase: true, wholeWord: true }).length, 3)
+        compare(Workspace.searchCounts("Tensor", { matchCase: true })["main.typ"], 1)
+        compare(Object.keys(Workspace.searchCounts("  ")).length, 0)
+    }
+    // NV-14: F3 from the text steps through the project search's matches.
+    function test_f3_steps_the_project_search() {
+        press(Qt.Key_F, Qt.ControlModifier | Qt.ShiftModifier)
+        search.find("tensor")
+        tryVerify(() => search.hits.length === 4, 2000)
+        editor.forceEditorFocus()
+        keyClick(Qt.Key_F3)
+        settle(100)
+        compare(editor.selectionStart, search.hits[0].position, "F3: the first")
+        keyClick(Qt.Key_F3)
+        settle(100)
+        compare(editor.selectionStart, search.hits[1].position, "F3: the next")
+        keyClick(Qt.Key_F3, Qt.ShiftModifier)
+        settle(100)
+        compare(editor.selectionStart, search.hits[0].position, "Shift+F3: back")
+        verify(!bar.opened, "not the find bar")
+    }
+    // NV-14: replace across the project, every match listed, an unticked one left; the other
+    // file's replacement undone there.
+    function test_project_replace() {
+        press(Qt.Key_F, Qt.ControlModifier | Qt.ShiftModifier)
+        search.replacing = true
+        search.find("tensor")
+        search.replaceField.text = "psi"
+        tryVerify(() => search.hits.length === 5, 2000, "every match: " + search.hits.length)
+        const kept = search.hits.find(h => h.path === "main.typ" && h.position === at("tensors"))
+        search.toggle(kept)
+        compare(search.ticked.length, 4)
+        search.replaceTicked()
+        verify(text().indexOf("Alpha psi words") >= 0 && text().indexOf("A psi, tensors.") >= 0, text())
+        tryVerify(() => search.hits.length === 1, 2000, "the one left out")
+        openFile("part.typ")
+        compare(text(), "= Part\n\nA psi in the part.\n")
+        win.menuAction("undo")
+        compare(text(), partText, "undone in the other file")
+        search.replacing = false
+        setText(partText, 0)
+    }
+}

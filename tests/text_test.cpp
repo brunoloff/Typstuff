@@ -3,6 +3,7 @@
 #include "text/edit_map.hpp"
 #include "text/line_diff.hpp"
 #include "text/outline.hpp"
+#include "text/search.hpp"
 #include "text/unknown_names.hpp"
 
 #include <gtest/gtest.h>

@@ -221,9 +221,13 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | NV-01, NV-02 | `tst_navigation` test_outline_*, `text_test` Outline.* |
 | NV-03 | Manual (two devices): the outline shows a dot in each person's colour by their section |
 | NV-04, NV-08 | `tst_navigation` test_problems |
-| NV-05, NV-06 | `tst_navigation` test_search, test_ctrl_f_takes_the_selection, test_search_escape_goes_back |
+| NV-05, NV-06 | `tst_navigation` test_search, test_ctrl_shift_f_takes_the_selection, test_search_escape_goes_back |
 | NV-07 | `tst_navigation` test_palette, test_palette_files_and_commands |
 | NV-09 | `tst_source_editor` test_line_and_column |
+| NV-10, NV-11 | `tst_find` test_ctrl_f_finds_in_the_file, test_typing_finds_from_the_cursor, test_find_options, test_matches_marked_in_source_and_pages; `search_test` Search.MatchCaseAndWholeWord, MatchesDoNotOverlap |
+| NV-12 | `tst_find` test_replace_in_the_file, test_replace_with_no_match; `search_test` Search.ReplacementEdits* |
+| NV-13 | `tst_find` test_project_search_options_and_counts; `search_test` Search.PreviewsAreCutAtWords, CountsPerFile, EveryMatchAndOptions |
+| NV-14 | `tst_find` test_f3_steps_the_project_search, test_project_replace; `file_undo_test` FileUndo.ARecordedEdit*, RecordedStepsAreCapped |
 
 ### 12–15. Sessions, cursors, committing, conflicts
 

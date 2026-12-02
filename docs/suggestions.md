@@ -18,11 +18,12 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 ## Finding and moving around
 
-- **High – Find in the file, and replace.** Ctrl+F opens the project-wide search panel. There is
-  no find bar in the editor and no replace (Ctrl+H).
-  - Proposal: Ctrl+F opens an in-file find bar over the source, with replace, Enter and
-    Shift+Enter to step, and matches highlighted on the pages too. The project search moves to
-    Ctrl+Shift+F.
+- **Done – Find in the file, and replace.** Ctrl+F opens a find bar over the source (Enter,
+  Shift+Enter, F3 and Shift+F3 step, "N of M", the matches marked in the source and on the pages,
+  Esc back to the text); Ctrl+H shows its replace field (Replace, All, each one step to undo). The
+  project search moved to Ctrl+Shift+F and replaces too: every match listed with what it
+  becomes, ticked or not, then one Replace whose edits go to everyone and can be undone in each
+  file (Edit, View and the palette say so).
   - Raised by: A, the designer and round 16 (who renamed `phi` to `psi` by ten rounds of click and
     retype; a project-wide replace, with a preview of each change, would have been one step).
 - **Done – Text in the command palette.** Ctrl+K now ends its list with "Search the project for
@@ -201,10 +202,11 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   end (where loading the text leaves the cursor). Proposal: its top; the place kept for each file
   has to be put back after any jump into it, which makes the order of the two delicate.
   Raised by: round 16.
-- **Low – F3 in search.** Enter and Shift+Enter step through the matches; F3 and Shift+F3 could
-  too, from the text. Raised by: round 16.
-- **Low – Search options.** Proposal: whole word and match case toggles, a count per file, and
-  snippets cut at word boundaries. Raised by: round 15 (designer).
+- **Done – F3 in search.** F3 and Shift+F3 step through the matches from the text too: the find
+  bar's while it is open, else the project search's. Raised by: round 16.
+- **Done – Search options.** Match case (Aa) and whole word (ab) by the find bar's field and the
+  search panel's; each file's heading in the panel gives its count, and the lines are cut at
+  words around the match. Raised by: round 15 (designer).
 
 - **Medium – One width for the side panels.** Files and Outline are narrower than Style and
   History, so switching panels moves the source. Proposal: one width, kept when the person

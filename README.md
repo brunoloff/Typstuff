@@ -75,8 +75,10 @@ The highlights are below; [the feature list](docs/features.md) has everything, f
   apply fade. Shortcuts: Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Shift+X (strikethrough), Ctrl+Shift+C
   (code), Ctrl+M and Ctrl+Shift+M (math), Ctrl+Shift+K (link), Ctrl+Alt+F (footnote),
   Ctrl+Shift+8 and Ctrl+Shift+7 (lists), Ctrl+Alt+0 to Ctrl+Alt+3 (body text, headings).
-- **Ctrl+F** searches the project, matches in the file you're editing first (a selection on one
-  line becomes the query; Enter goes to the first match, Esc back to the text).
+- **Ctrl+F** finds in the file, in a bar over the source (Enter, Shift+Enter, F3 and Shift+F3 step;
+  the matches are marked in the source and on the pages); **Ctrl+H** replaces, one at a time or
+  all. **Ctrl+Shift+F** searches the project, matches in the file you're editing first, with match
+  case and whole word, and replaces across it from a list of every change to tick.
 - **Ctrl+K** goes to a heading, label, file or command; the Outline panel shows the document's
   structure, who is in which section and where the errors are.
 - **Settings** (Ctrl+,): your name and email, the editor, autosave and push timings, servers.
