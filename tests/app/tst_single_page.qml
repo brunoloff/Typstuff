@@ -46,6 +46,27 @@ AppCase {
         press(Qt.Key_PageUp)
         tryCompare(preview, "shownPage", 1, 2000)
     }
+    // A click on the page counter makes it a field: the number typed and Enter go to that page,
+    // the text untouched; Esc leaves the page as it is.
+    function test_typing_a_page_number() {
+        const before = text()
+        const counter = findChild(win, "pageCounter")
+        mouseClick(counter.parent)
+        const field = findChild(win, "pageField")
+        tryVerify(() => field.visible && field.activeFocus, 2000, "a field to type in")
+        keyClick(Qt.Key_3)
+        keyClick(Qt.Key_Return)
+        tryCompare(preview, "shownPage", 2, 2000)
+        verify(!field.visible)
+        compare(text(), before, "the digit went to the field, not the text")
+        mouseClick(counter.parent)
+        tryVerify(() => field.activeFocus, 2000)
+        keyClick(Qt.Key_1)
+        keyClick(Qt.Key_Escape)
+        settle(200)
+        compare(preview.shownPage, 2, "Esc: the page stays")
+        verify(!field.visible)
+    }
     function test_the_cursor_moving_to_another_page_shows_it() {
         editor.setCursor(at("Third slide"))
         tryCompare(preview, "shownPage", 2, 3000)

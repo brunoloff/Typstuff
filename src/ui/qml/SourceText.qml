@@ -101,6 +101,18 @@ QtObject {
         area.remove(at - run, at)
         return true
     }
+    // Backspace on the pages after a symbol Typst draws from several characters (`--` as –,
+    // `...` as …): the whole symbol goes, as it shows as one. (Math is edited in its own field.)
+    readonly property var textShorthands: ["---", "--", "...", "-?"]
+    function shorthandBackspace() {
+        const at = area.cursorPosition
+        const before = area.getText(Math.max(0, at - 3), at)
+        const found = textShorthands.find(s => before.endsWith(s))
+        if (!found)
+            return false
+        area.remove(at - found.length, at)
+        return true
+    }
     // Backspace on the pages at the start of a list item's text: the item's marker goes, as a
     // word processor takes a bullet away (not just the space after it, which would leave "-x");
     // an item with no text goes whole, the cursor to the end of the line before (an empty line
@@ -140,7 +152,7 @@ QtObject {
             return shift ? breakLine() : listEnter()
         if (side === "page" && markup && event.key === Qt.Key_Backspace && event.modifiers === Qt.NoModifier
                 && area.selectionStart === area.selectionEnd)
-            return markerBackspace() || pageBackspace()
+            return markerBackspace() || shorthandBackspace() || pageBackspace()
         if (event.key === Qt.Key_Escape && area.selectionStart !== area.selectionEnd) {
             area.cursorPosition = area.cursorPosition
             return true

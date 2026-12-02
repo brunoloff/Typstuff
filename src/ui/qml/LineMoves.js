@@ -3,7 +3,8 @@
 // Alt+Up and Alt+Down: lines moved past their neighbours, as text, apart from the editor.
 // A whole paragraph (blank lines, or the text's ends, on both sides) moving across a blank line
 // trades places with the whole paragraph beyond it, the blank lines staying between the two:
-// paragraphs never merge. Part of a paragraph moves a line at a time. On the pages the block is
+// paragraphs never merge; never with a paragraph holding a call's own line (`#slide(...)[`),
+// which it passes a line at a time. Part of a paragraph moves a line at a time. On the pages the block is
 // the cursor's whole paragraph (or list item), and it stays in the call or block it is in: a
 // line that opens or closes one (`#slide(...)[`, `]`) neither moves nor is passed there.
 
@@ -64,8 +65,12 @@ function neighbour(lines, i, j, direction) {
         return { gap: [], other: [near, near] }
     let far = g
     while (inside(far + direction) && !blank(lines[far + direction])) far += direction
+    const other = direction > 0 ? [g, far] : [far, g]
+    for (let k = other[0]; k <= other[1]; ++k)
+        if (depth(lines[k]) !== 0) // a call's or block's own line (`#slide(...)[`): a line at a time
+            return { gap: [], other: [near, near], structure: true }
     const gap = direction > 0 ? [near, g - 1] : [g + 1, near]
-    return { gap: gap, other: direction > 0 ? [g, far] : [far, g] }
+    return { gap: gap, other: other }
 }
 
 // The edit moving the selection's lines (from, to: the selection) one step: { from, to, text }
@@ -78,7 +83,7 @@ function move(text, from, to, direction, paragraph) {
     if (paragraph && i === j)
         [i, j] = paragraphOf(lines, i)
     const n = neighbour(lines, i, j, direction)
-    if (!n || paragraph && !(balanced(lines, [i, j]) && balanced(lines, n.other)))
+    if (!n || paragraph && (n.structure || !(balanced(lines, [i, j]) && balanced(lines, n.other))))
         return null // on the pages, out of a slide or a block: not a move but a break
     const part = r => r.length === 0 ? [] : lines.slice(r[0], r[1] + 1)
     const block = lines.slice(i, j + 1)

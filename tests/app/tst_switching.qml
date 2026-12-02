@@ -91,6 +91,11 @@ AppCase {
             settle(300)
             type("#slide(title: [New])[\n- New point")
             tryVerify(() => Workspace.errorsShownAsCode, 3000, "the rest shown as code")
+            settle(300)
+            const item = l.itemAtIndex(preview.shownPage)
+            verify(item !== null && item.y + item.height > l.contentY && item.y < l.contentY + l.height,
+                   "meanwhile the page counted is the one in view: page " + preview.shownPage + " of " + l.count
+                   + (item ? " at " + item.y + ", the view at " + l.contentY : ""))
             type("\n]\n")
             tryVerify(() => !Workspace.errorsShownAsCode && l.count === 9, 3000)
             tryCompare(preview, "shownPage", 6, 3000) // the same slide, one added before it

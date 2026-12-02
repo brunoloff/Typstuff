@@ -27,14 +27,51 @@ Row {
         onClicked: bar.preview.showPage(bar.preview.shownPage - 1) // looking: the cursor stays
         Accessible.name: "Previous page"
     }
-    UiText {
-        objectName: "pageCounter"
+    // The page shown; a click turns it into a field to type the page to go to.
+    Item {
         visible: bar.preview.single
         width: 56
-        horizontalAlignment: Text.AlignHCenter
+        height: 24
         anchors.verticalCenter: parent.verticalCenter
-        text: (bar.preview.shownPage + 1) + " / " + bar.preview.pageList.count
-        color: Theme.muted
+        UiText {
+            objectName: "pageCounter"
+            anchors.fill: parent
+            visible: !field.visible
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            text: (bar.preview.shownPage + 1) + " / " + bar.preview.pageList.count
+            color: Theme.muted
+        }
+        HoverHandler { id: counterHover; cursorShape: Qt.IBeamCursor }
+        TapHandler { onTapped: field.begin() }
+        ToolTip.visible: counterHover.hovered && !field.visible
+        ToolTip.delay: 500
+        ToolTip.text: "Go to a page: click and type its number"
+        PTextField {
+            id: field
+            objectName: "pageField"
+            anchors.fill: parent
+            visible: false
+            horizontalAlignment: Text.AlignHCenter
+            placeholderText: String(bar.preview.shownPage + 1)
+            validator: IntValidator { bottom: 1 }
+            function begin() {
+                text = ""
+                visible = true
+                forceActiveFocus()
+            }
+            // Enter goes to the page typed; Esc does not; either way the keyboard goes back.
+            function finish(go) {
+                if (go && text !== "")
+                    bar.preview.showPage(parseInt(text) - 1) // looking: the cursor stays
+                visible = false
+                bar.preview.keysBack()
+            }
+            Keys.onReturnPressed: finish(true)
+            Keys.onEnterPressed: finish(true)
+            Keys.onEscapePressed: finish(false)
+            onActiveFocusChanged: if (!activeFocus) visible = false
+        }
     }
     PButton {
         visible: bar.preview.single

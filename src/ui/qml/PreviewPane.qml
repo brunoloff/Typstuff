@@ -65,6 +65,16 @@ Rectangle {
         const c = shownCaret && shownCaret.page === shownPage ? shownCaret : null
         singleView.place(item, shownFromEnd, c ? c.top * item.pageScale : undefined) // qmllint disable missing-property
     }
+    // The keyboard back to the text, on the side it was (after the page field, say).
+    function keysBack() { editor.forceEditorFocus() }
+    // The pages changed in number (an error shows the rest as code, a slide was added): the page
+    // counted stays the one in view, the last if there are fewer now.
+    function keepShownPage() {
+        if (!single || pages.count === 0)
+            return
+        shownPage = Math.min(shownPage, pages.count - 1)
+        Qt.callLater(centreShownPage)
+    }
     // PgDn / PgUp one page at a time: a page on, or back, with the cursor on its first text (the
     // wheel and the arrows under the pages only show another page; typing shows the cursor's).
     function stepPage(direction) {
@@ -371,7 +381,7 @@ Rectangle {
         }
         onContentYChanged: reportShown()
         onHeightChanged: reportShown()
-        onCountChanged: reportShown()
+        onCountChanged: { reportShown(); preview.keepShownPage() }
 
         delegate: Item {
             id: page

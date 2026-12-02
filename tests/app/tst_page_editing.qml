@@ -7,7 +7,7 @@ AppCase {
     name: "PageEditing"
 
     readonly property string doc: "= Title\n\nOne two three.\n\n- first\n- second\n\n"
-        + "+ alpha\n+ beta\n\nWide  gap.\n\nLast.\n"
+        + "+ alpha\n+ beta\n\nWide  gap.\n\nSo $a <= b$ and pages 1--2.\n\nLast.\n"
 
     function initTestCase() { openProject({ "main.typ": doc }) }
     function init() {
@@ -158,6 +158,17 @@ AppCase {
         place(at("gap"))
         press(Qt.Key_Backspace)
         verify(text().indexOf("Widegap.") >= 0, "the run of two spaces went in one keystroke: " + JSON.stringify(text()))
+    }
+    // A symbol drawn from several characters (– from --) goes whole; in the code fonts each
+    // character is drawn as itself (no ligature shows <= as one symbol).
+    function test_backspace_over_a_symbol() {
+        place(after("1--"))
+        press(Qt.Key_Backspace)
+        verify(text().indexOf("pages 12.") >= 0, "– went whole: " + JSON.stringify(text().slice(-30)))
+        place(after("pages 1"))
+        press(Qt.Key_Backspace)
+        verify(text().indexOf("pages 2.") >= 0, "a digit alone: " + JSON.stringify(text().slice(-30)))
+        compare(editor.textArea.font.features["calt"], 0, "no ligatures in the source")
     }
     function test_backspace_over_a_paragraph_break() {
         place(at("One"))

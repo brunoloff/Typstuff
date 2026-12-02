@@ -66,6 +66,9 @@ QtObject {
     // Type.
     readonly property string sansFont: "Inter Variable"
     readonly property string monoFont: "JetBrains Mono"
+    // Where code is edited, each character drawn as itself: no ligatures (`<=` would show as one
+    // symbol ≤ and take two Backspaces, `--` as one dash).
+    readonly property var codeFeatures: ({ "calt": 0, "liga": 0 })
     readonly property string iconFont: "tabler-icons"
     readonly property int caption: 11
     readonly property int small: 12

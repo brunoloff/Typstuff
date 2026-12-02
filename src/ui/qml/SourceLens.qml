@@ -102,6 +102,7 @@ Item {
                     width: parent.width - lineLabel.width - 8
                     font.family: Theme.monoFont
                     font.pixelSize: Workspace.settings.editorFontSize - 1
+                    font.features: Theme.codeFeatures
                     color: Theme.ink
                     selectionColor: Theme.accentBg
                     selectedTextColor: Theme.ink

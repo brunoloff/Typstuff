@@ -369,6 +369,7 @@ Rectangle {
                     enabled: binding.path !== ""
                     font.family: Theme.monoFont
                     font.pixelSize: Workspace.settings.editorFontSize
+                    font.features: Theme.codeFeatures
                     color: Theme.ink
                     selectionColor: Theme.accentBg
                     selectedTextColor: Theme.ink

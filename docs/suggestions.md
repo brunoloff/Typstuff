@@ -38,10 +38,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   - Proposal: `@` completions listing the .bib keys (with titles) and the labels; a "New
     bibliography entry" form (type, key, author, title, year) that writes the BibTeX.
   - Raised by: round 12.
-- **Medium – Go to a slide.** On the pages there is no quick way to a given slide.
-  - Proposal: a "Go to slide N" box (Ctrl+G on the pages), and a strip of slide thumbnails in
-    single-page view.
-  - Raised by: B.
+- **Medium – Go to a slide.** The page counter under the pages now takes a number (click it,
+  type, Enter). Proposal, still open: Ctrl+G on the pages for it, and a strip of slide
+  thumbnails in single-page view.
+  - Raised by: B and round 14.
 - **Low – Left and Right in menus.** In an open menu, Left and Right do not move to the
   neighbouring menu, as they do in most applications.
   - Raised by: the designer.
@@ -50,6 +50,13 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   slow for 44 pages. Proposal: Shift+wheel turns five. Raised by: round 13 (designer).
 
 ## Slides, steps and the outline
+
+- **High – Slide commands.** Deleting a slide meant selecting about 28 lines with Shift+Down;
+  new slides were typed by hand. Proposal: with the cursor in a `#slide`, commands Select slide,
+  Delete slide, Duplicate slide, Move slide up/down (palette and the dock); New slide, New slide
+  with a list revealed step by step, New slide with a formula. Raised by: round 14 (and C).
+- **Low – Speaker notes.** Proposal: an Insert speaker note command (a `// NOTE:` comment) drawn in
+  a colour of its own in the source. Raised by: round 14.
 
 - **High – Reorder, duplicate and delete slides from the outline.** Restructuring a deck means
   selecting about 30 lines and cutting and pasting them, guessing where a slide ends.
@@ -129,6 +136,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 ## Saving and history
 
+- **Low – Say when an export is done.** After Export PDF nothing shows that the file was
+  written. Proposal: a toast "Exported main.pdf (31 pages)" with Open and Show in folder.
+  Raised by: round 14.
 - **Medium – Say what Ctrl+S does.** The File menu calls it "Save and push", and History says
   "pushed by …". A new user did not expect a push.
   - Proposal: a short toast after the first save, "Saved and pushed to origin". When no

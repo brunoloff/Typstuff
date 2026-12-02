@@ -64,6 +64,17 @@ TestCase {
         verify(LineMoves.move("#f(\n\"(\"\n)", 0, 0, 1, false) !== null, "in the source anything moves")
         compare(LineMoves.depth("#text(\")\")[x] // (["), 0, "strings and comments left out")
     }
+    // A paragraph above that opens a slide is passed a line at a time, not jumped over.
+    function test_a_slide_opening_is_not_jumped() {
+        const t = "#slide(title: [T])[\n\n#pause\n\nIt is a game.\n\n]\n"
+        const at = t.indexOf("It is")
+        const once = moved(t, at, at, -1, false)
+        compare(once.text, "#slide(title: [T])[\n\nIt is a game.\n\n#pause\n\n]\n", "past #pause, a paragraph")
+        const twice = moved(once.text, once.text.indexOf("It is"), once.text.indexOf("It is"), -1, false)
+        compare(twice.text, "#slide(title: [T])[\nIt is a game.\n\n\n#pause\n\n]\n", "then a line: into the blank line")
+        const p = once.text.indexOf("It is")
+        compare(LineMoves.move(once.text, p, p, -1, true), null, "on the pages it stays in the slide")
+    }
     function test_blank_lines_only_swap_with_a_line() {
         compare(moved("a\n\nb", 2, 2, 1, false).text, "a\nb\n", "a blank line passes one line")
     }
