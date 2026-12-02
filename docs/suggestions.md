@@ -47,6 +47,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   neighbouring menu, as they do in most applications.
   - Raised by: the designer.
 
+- **Low – Wrapped lines indented.** A wrapped line's continuation starts at the left edge.
+  Proposal: a hanging indent to the line's own indentation. Raised by: round 17 (designer).
+- **Low – The dock's table tools.** Twelve text buttons in two rows, and tooltips that cover the
+  next buttons. Proposal: grouped icon buttons, tooltips above. Raised by: round 17 (designer).
 - **Low – Faster through long decks.** The wheel turns one page per notch in single-page view,
   slow for 44 pages. Proposal: Shift+wheel turns five. Raised by: round 13 (designer).
 
@@ -94,6 +98,14 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 ## Editing on the pages
 
+- **Medium – Reveal steps from the dock.** On a bullet in a slide, nothing offers "reveal from
+  step N": the author writes `#uncover("2-")[...]` by hand. Proposal: a "Reveal from step" field
+  in the dock for a bullet or paragraph in a slide, writing or editing the `uncover`/`only` around
+  it. Raised by: round 17 (designer).
+- **Low – The math field opening by itself.** Moving the cursor through a formula with the arrows
+  opens the math field in the dock, which takes room. Proposal: open it on a click or Enter, and
+  close it on the next arrow out. Raised by: round 17 (designer).
+
 - **Done – The same structural keys on both sides.** Alt+Up and Alt+Down move the paragraph (or
   list item) on the pages and the line in the source; a whole paragraph passes the next one with
   the blank line kept. The dock's steps moved to Alt+Shift+Up and Alt+Shift+Down.
@@ -128,12 +140,13 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   - Proposal: insert with `height` set to fit the space left on the page, or ask for "small /
     medium / full".
   - Raised by: C.
-- **Low – Clicking a drawing.** A click on a `cetz` drawing goes to the text drawn with it in
-  `figures.typ`, as Typst's own preview does. Typst does not record which call in
+- **Medium – Clicking a drawing.** A click on text drawn by a `cetz` function (a square's row
+  label) goes to that text in `figures.typ`, as Typst's own preview does: the file changes
+  without warning, and Page Down then walks `figures.typ`. Typst does not record which call in
   `main.typ` drew the shapes.
-  - Proposal: on a drawing, also offer "Go to the call that drew this" when a single call in
-    the current file encloses the drawing on the page.
-  - Raised by: round 8.
+  - Proposal: on a drawing, stay in the file being edited at the call that encloses the drawing
+    on the page, and offer "Go to the definition in figures.typ" in the dock.
+  - Raised by: round 8 and round 17.
 
 ## Saving and history
 
