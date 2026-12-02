@@ -86,6 +86,13 @@ AppCase {
 
     // Undo and redo in the lens are the document's: the source's undo afterwards goes on from
     // there (the lens's own undo came back as a new edit, which undo then took back).
+    // A letter selected with Shift+Right is replaced by what is typed.
+    function test_typing_over_a_selection_in_the_lens() {
+        openInline(1) // before "a"
+        keyClick(Qt.Key_Right, Qt.ShiftModifier)
+        keyClick("X")
+        tryVerify(() => text().indexOf("$X + b$") >= 0, 2000, JSON.stringify(text().slice(0, 40)))
+    }
     function test_undo_in_the_lens_is_the_documents() {
         openInline(6)
         typeRaw("+q")

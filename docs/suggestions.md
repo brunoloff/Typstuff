@@ -34,6 +34,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
     equation (with a label), Citation and Reference; completions of functions insert a snippet
     with the parentheses and brackets, the cursor in the first.
   - Raised by: round 12.
+- **Medium – What a reference will read.** The `@` completions show the label and a preview;
+  they could also show what the reference will read ("Equation 15", "Table 1"), to check it
+  points to the right place. Raised by: round 20.
 - **Medium – Citations and bibliography entries.** Adding a reference meant opening refs.bib and
   typing BibTeX.
   - Proposal: `@` completions listing the .bib keys (with titles) and the labels; a "New
@@ -128,6 +131,11 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   in a call and covered the code being read. It now shows on Ctrl+Space in a call's parentheses
   (Ctrl+Space again, Esc or leaving the calls puts it away).
   - Raised by: C, round 10 and the user.
+- **Low – The math field keeps its dollars.** Deleting the closing `$` in the dock's math field
+  turns the rest of the paragraph into math (an error until it is typed again). Proposal: the
+  field edits what is between the delimiters, which stay. Raised by: round 20.
+- **Low – Long footnotes in the dock.** The footnote field cuts long text off at the right
+  instead of wrapping. Raised by: round 20.
 - **Low – Fit-to-width and fit-to-page zoom.** Above 100% a slide is wider than the pane, and
   the sideways scroll bar shows only while scrolling.
   - Proposal: "Fit width" and "Fit page" in the zoom menu, and a visible horizontal scroll
