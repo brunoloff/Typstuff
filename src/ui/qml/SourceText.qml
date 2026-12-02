@@ -1,5 +1,6 @@
 import QtQuick
 import "LineMoves.js" as LineMoves
+import "Brackets.js" as Brackets
 
 // Editing helpers on the editor's text: words and lines for double and triple clicks, paragraphs
 // for Ctrl+Up and Ctrl+Down, and Enter as a word processor's while the pages are active.
@@ -7,6 +8,7 @@ QtObject {
     id: helper
     required property TextEdit area
     required property var replaceRange // (from, to, text): one edit, one step to undo
+    property bool closeBrackets: true  // brackets and quotes typed in pairs in the source
 
     // Where a double click selects a word and a triple click a line, as the same clicks do here:
     // a word is a run of letters, digits and underscores (anything else is a word of one
@@ -135,6 +137,8 @@ QtObject {
     // breaks the line there too). Backspace on the pages takes a whitespace run whole; Esc
     // clears a selection.
     function editKey(event, side, markup) {
+        if (bracketKey(event, side))
+            return true
         const enter = (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                       && !(event.modifiers & Qt.ControlModifier)
         const shift = (event.modifiers & Qt.ShiftModifier) !== 0
@@ -159,6 +163,31 @@ QtObject {
         }
         return false
     }
+    // Brackets and quotes in pairs in the source (Brackets.js), unless the settings say not:
+    // true when the key was taken.
+    function bracketKey(event, side) {
+        if (side !== "source" || !closeBrackets || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier)))
+            return false
+        if (event.key === Qt.Key_Backspace) {
+            const both = area.selectionStart === area.selectionEnd ? Brackets.backspaced(area.text, area.cursorPosition) : null
+            if (both)
+                replaceRange(both.from, both.to, "")
+            return both !== null
+        }
+        const edit = event.text.length === 1 ? Brackets.typed(area.text, area.selectionStart, area.selectionEnd, event.text) : null
+        if (!edit)
+            return false
+        if (edit.text !== "" || edit.to !== edit.from)
+            replaceRange(edit.from, edit.to, edit.text)
+        if (edit.selectFrom !== undefined)
+            area.select(edit.selectFrom, edit.selectTo)
+        else
+            area.cursorPosition = edit.cursor
+        return true
+    }
+    // Whether the cursor is in a string on its line (after an odd number of quotes): there
+    // Ctrl+Space completes (fonts, paths) even in a call, whose closers are typed already.
+    function inString() { return Brackets.closesOnLine(area.text, area.cursorPosition, "\"") }
     // Alt+Up and Alt+Down: the cursor's line, or the selected lines (on the pages its paragraph
     // or list item), moved past the line above or below, or past the paragraph beyond a blank
     // line (LineMoves.js); the selection moves with them, one step to undo.

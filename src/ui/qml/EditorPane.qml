@@ -128,7 +128,7 @@ Rectangle {
         return true
     }
     readonly property TextEdit textArea: area
-    readonly property SourceText sourceText: SourceText { area: pane.textArea; replaceRange: pane.replaceRange }
+    readonly property SourceText sourceText: SourceText { area: pane.textArea; replaceRange: pane.replaceRange; closeBrackets: Workspace.settings.closeBrackets }
     readonly property PageKeys pageKeys: PageKeys { editor: pane }
     function unitBounds(position, unit) { return sourceText.unitBounds(position, unit) }
     function paragraphMove(direction, select) { sourceText.paragraphFrom(direction, select) }
@@ -407,7 +407,7 @@ Rectangle {
                             return
                         }
                         if (completions.visible) {
-                            event.accepted = pane.completionKey(event.key)
+                            event.accepted = pane.completionKey(event.key) || pane.sourceText.bracketKey(event, pane.side)
                         } else if (event.key === Qt.Key_Escape && params.opened) {
                             params.dismiss()
                             event.accepted = true
@@ -426,7 +426,7 @@ Rectangle {
                         } else if (pane.moveKey(event)) {
                             event.accepted = true
                         } else if (event.key === Qt.Key_Space && (event.modifiers & Qt.ControlModifier)) {
-                            if (pane.side !== "source" || !params.toggle()) // in a call: its parameters
+                            if (pane.side !== "source" || pane.sourceText.inString() || !params.toggle()) // in a call: its parameters, but in its string (a font, a path) completions
                                 Workspace.complete(binding.path, cursorPosition, true)
                             event.accepted = true
                         }

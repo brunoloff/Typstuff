@@ -215,6 +215,43 @@ AppCase {
         place(at("#g"))
         tryCompare(m, "pair", [], 2000, "none by the cursor")
     }
+    // ED-24: brackets and quotes typed in pairs: the closer stepped over, Backspace takes both,
+    // a selection wrapped; not before a word; off in the settings, as typed.
+    function test_closing_brackets() {
+        setText("Words.\n", 0)
+        place(after("Words."))
+        type(" #f(")
+        compare(text(), "Words. #f()\n")
+        type("a, [b")
+        compare(text(), "Words. #f(a, [b])\n")
+        typeRaw("])")
+        compare(text(), "Words. #f(a, [b])\n", "the closers typed over")
+        cursorIs(after("[b])"), "after them")
+        type(" (")
+        press(Qt.Key_Backspace)
+        compare(text(), "Words. #f(a, [b]) \n", "Backspace took the pair")
+        editor.select(at("Words"), after("Words"))
+        typeRaw("$")
+        compare(text(), "$Words$. #f(a, [b]) \n", "the selection in math")
+        place(at("Words"))
+        typeRaw("(")
+        compare(text(), "$(Words$. #f(a, [b]) \n", "not before a word")
+        Workspace.settings.closeBrackets = false
+        place(text().length - 1)
+        typeRaw("[")
+        compare(text(), "$(Words$. #f(a, [b]) [\n", "off: as typed")
+        Workspace.settings.closeBrackets = true
+    }
+    // ED-24: with completions open, ( still types its closer (a call's parentheses).
+    function test_closing_bracket_after_a_completion_list() {
+        setText("Text.\n", 0)
+        place(after("Text."))
+        type("\n#hea")
+        tryVerify(() => editor.completionPopup.visible, 5000, "completions for #hea")
+        typeRaw("(")
+        verify(text().indexOf("#hea()") > 0, JSON.stringify(text()))
+        tryVerify(() => !editor.completionPopup.visible, 2000, "the list closed")
+    }
     // ED-10
     function test_page_down_and_up() {
         place(at("Line 1 "))

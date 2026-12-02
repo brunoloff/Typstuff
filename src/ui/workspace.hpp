@@ -198,6 +198,22 @@ class Workspace : public QObject {
     // when a name cannot be a label.
     Q_INVOKABLE QVariantList renameLabel(const QString &from, const QString &to,
                                          const QString &editorPath);
+    // The labels of the latest compile, worked out off the interface thread; they arrive
+    // through labelsReady: [{name, reading ("Table 3"; "" when not numbered), text (a
+    // caption, a heading's title)}], in the document's order.
+    Q_INVOKABLE void requestLabels();
+    // What an article's inserts need to know of the project: {theorems: the names of theorem
+    // functions it defines ("theorem", "lemma", ...), equationNumbering: whether equations are
+    // numbered, bibliography: the .bib file a #bibliography reads ("" for none), bibFiles}.
+    Q_INVOKABLE QVariantMap articleSetup() const;
+    // A new entry ({type, key, author, title, year}) appended to the bibliography file (the
+    // one #bibliography reads, else `file`, made when new; then #bibliography is added at the
+    // end of the main file). Returns {path: the .bib file, edits: [{start, end, text}]}: the
+    // edits to the file the editor shows (editorPath), for the editor to make; the others are
+    // made here. Empty, with a message, when the entry cannot be added (a key that cannot be
+    // one or is in use, no .bib file).
+    Q_INVOKABLE QVariantMap addBibEntry(const QVariantMap &entry, const QString &file,
+                                        const QString &editorPath);
     // Which screen to show first, for screenshots (PEERTYPE_SCREEN).
     Q_INVOKABLE QString startupScreen() const;
     // A session code to join at startup, for trying (PEERTYPE_JOIN).
@@ -218,6 +234,7 @@ class Workspace : public QObject {
     // when the click was on text, not beside it (the nearest place, or what drew a shape).
     void clickedTo(const QString &path, int position, bool onText);
     void completionsReady(const QString &path, int position, int from, const QVariantList &items);
+    void labelsReady(const QVariantList &labels);
     void definitionFound(const QString &path, int position, const QVariantMap &definition);
     void outlineChanged();
     void recentsChanged();
@@ -232,6 +249,14 @@ class Workspace : public QObject {
     void setBusy(const QString &message);
     void takeResult(const std::shared_ptr<typst::Result> &result, qint64 milliseconds);
     [[nodiscard]] QVariantMap describe(const typst::Diagnostic &diagnostic) const;
+    // Whether completions include labels; then completionItems gives each label's reading
+    // ("Equation 2", or "Citation" for a key of the project's .bib files).
+    [[nodiscard]] static bool offersLabels(const typst::Completions &completions);
+    [[nodiscard]] QVariantList completionItems(const typst::Completions &completions,
+                                               const std::vector<typst::LabelReading> &readings) const;
+    // An edit of a file: made here, or returned (as {start, end, text}) for the editor's file.
+    void editOrReturn(const QString &path, qsizetype at, const QString &text,
+                      const QString &editorPath, QVariantList &returned);
 
     std::unique_ptr<project::Project> project_;
     std::unique_ptr<session::LiveSession> session_;

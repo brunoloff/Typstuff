@@ -366,6 +366,7 @@ ApplicationWindow {
             onForwardRequested: places.step(1, 1, window.here())
         }
         FormatBar {
+            id: formatBar
             Layout.fillWidth: true
             // Kept (greyed) while History shows, so that nothing below it moves under the mouse.
             visible: Workspace.isOpen && window.currentFile !== ""
@@ -572,6 +573,7 @@ ApplicationWindow {
         case "parameters": if (window.cursorSide === "source") editor.paramCard.toggle(); break
         case "close": Workspace.closeProject(); break
         case "quit": Qt.quit(); break
+        default: formatBar.inserts.run(action) // Insert's actions
         }
     }
 

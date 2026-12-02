@@ -7,6 +7,7 @@ use typst::syntax::Tag;
 use super::{PtResult, PtWorld, c_string, catch, free, into_raw, path_arg, query, text_arg};
 use crate::highlight::{self, Highlight};
 use crate::ide::{self, Completion, Defined, Kind};
+use crate::label_reading::label_readings;
 
 /// A completion with its strings ready for C.
 struct CCompletion {
@@ -228,6 +229,32 @@ fn tag_code(tag: Tag) -> Option<c_int> {
         .iter()
         .position(|&listed| listed == tag)
         .and_then(|i| c_int::try_from(i).ok())
+}
+
+/// # Safety
+/// Pointers are null or valid, as in peertype_typst.h.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_world_labels(
+    world: *mut PtWorld,
+    result: *const PtResult,
+) -> *mut c_char {
+    // SAFETY: passed on from the caller.
+    let found = unsafe {
+        PtWorld::with(world, |world| {
+            let document = result.as_ref().and_then(|result| result.document.as_ref());
+            Ok(document.map(|document| label_readings(&world.project, document)))
+        })
+    };
+    let Ok(Some(labels)) = found else {
+        return std::ptr::null_mut();
+    };
+    let json: Vec<_> = labels
+        .into_iter()
+        .map(|label| {
+            serde_json::json!({"name": label.name, "reading": label.reading, "text": label.text})
+        })
+        .collect();
+    c_string(&serde_json::Value::from(json).to_string()).into_raw()
 }
 
 #[cfg(test)]

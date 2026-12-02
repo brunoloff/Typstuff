@@ -3,7 +3,8 @@ import QtQuick.Templates as T
 import PeerType
 
 // Typst's completions at the cursor: the label in mono and a short description (its first
-// line); a font's with a line set in it.
+// line), for a label first what a reference to it reads ("Equation 15", or "Citation" for a
+// bibliography's key); a font's with a line set in it.
 T.Popup {
     id: popup
     property int from: 0
@@ -86,7 +87,7 @@ T.Popup {
                 anchors.rightMargin: 8
                 anchors.verticalCenter: label.verticalCenter
                 // One line: some packages' descriptions run on for several.
-                text: (row.modelData.detail || "").split("\n")[0]
+                text: [row.modelData.reading, (row.modelData.detail || "").split("\n")[0]].filter(t => t).join(" · ")
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 wrapMode: Text.NoWrap

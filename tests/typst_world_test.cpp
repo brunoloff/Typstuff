@@ -96,6 +96,23 @@ TEST(Formatting, ReportsStylesAndMakesEdits) {
     EXPECT_FALSE(formatEdit(QStringLiteral("#let x = 1"), 6, 6, FormatCommand::Bold));
 }
 
+TEST(World, SaysWhatReferencesToLabelsRead) {
+    World world(offline());
+    world.setText(QStringLiteral("main.typ"),
+                  QStringLiteral("#set math.equation(numbering: \"(1)\")\n= Intro <intro>\n"
+                                 "$ a $ <ünï>\n#figure(table[x], caption: [Gaps]) <tab>\n"));
+    const auto result = world.compile();
+    const std::vector<LabelReading> labels = world.labels(result.get());
+    ASSERT_EQ(labels.size(), 3U);
+    EXPECT_EQ(labels[0].name, QStringLiteral("intro"));
+    EXPECT_EQ(labels[0].reading, QString()); // headings are not numbered here
+    EXPECT_EQ(labels[1].name, QStringLiteral("ünï"));
+    EXPECT_EQ(labels[1].reading, QStringLiteral("Equation 1"));
+    EXPECT_EQ(labels[2].reading, QStringLiteral("Table 1"));
+    EXPECT_EQ(labels[2].text, QStringLiteral("Gaps"));
+    EXPECT_TRUE(world.labels(nullptr).empty());
+}
+
 TEST(World, RefusesBadPaths) {
     World world(offline());
     EXPECT_THROW(world.setText(QStringLiteral("../x.typ"), {}), EngineError);

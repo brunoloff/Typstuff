@@ -21,4 +21,13 @@ struct BibEntry {
 // not an entry. A reading for searching, not a full BibTeX parser.
 [[nodiscard]] std::vector<BibEntry> bibEntries(const QString &text);
 
+// Whether a key can be a BibTeX key that Typst can cite: as a label's name (letters, digits,
+// `_`, `-`, `.` and `:`), which leaves out spaces, commas and braces.
+[[nodiscard]] bool isBibKey(const QString &key);
+
+// An entry written as BibTeX: `@type{key,` then the author, title and year that are not empty,
+// one per line, each value in braces (braces of its own dropped, so that it stays one value),
+// then `}` and a newline. The type is lowercased; "misc" when empty.
+[[nodiscard]] QString bibtexOf(const BibEntry &entry);
+
 } // namespace peertype::text

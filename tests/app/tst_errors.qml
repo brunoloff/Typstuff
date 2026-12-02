@@ -127,11 +127,14 @@ AppCase {
         editor.replaceRange(at(" #out"), after(" #out"), "")
         tryCompare(Workspace, "errorCount", 0, 5000)
     }
-    // A bracket left open (a call being typed) counts as one error, not one for everything after it.
+    // A bracket left open (a call being typed, closers not typed for you) counts as one error, not
+    // one for everything after it.
     function test_an_unclosed_bracket_is_one_error() {
         toSource()
+        Workspace.settings.closeBrackets = false
         place(after("First paragraph here."))
         typeRaw(" #figure(")
+        Workspace.settings.closeBrackets = true
         tryVerify(() => Workspace.errorCount > 0, 5000)
         settle(300)
         compare(Workspace.errorCount, 1, JSON.stringify(Workspace.diagnostics.map(d => d.message)))

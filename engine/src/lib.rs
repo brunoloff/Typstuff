@@ -20,6 +20,7 @@ pub mod hit;
 pub mod ide;
 pub mod inspect;
 pub mod label_place;
+pub mod label_reading;
 pub mod line_caret;
 pub mod link;
 pub mod math_caret;

@@ -302,18 +302,19 @@ void Workspace::jumpFromClick(int page, double x, double y) {
 }
 
 void Workspace::complete(const QString &path, int position, bool explicitRequest) {
+    using Found = std::pair<typst::Completions, std::vector<typst::LabelReading>>;
     project_->compiler().withWorld(
         [path, position, explicitRequest](typst::World &world, const typst::Result *latest) {
-            return world.complete(latest, path, position, explicitRequest);
+            typst::Completions completions =
+                world.complete(latest, path, position, explicitRequest);
+            // Labels among them: what a reference to each would read, from the same compile.
+            auto readings = offersLabels(completions) ? world.labels(latest)
+                                                      : std::vector<typst::LabelReading>();
+            return Found{std::move(completions), std::move(readings)};
         },
-        [this, path, position](const typst::Completions &completions) {
-            QVariantList items;
-            for (const typst::Completion &item : completions.items)
-                items.append(QVariantMap{{QStringLiteral("label"), item.label},
-                                         {QStringLiteral("apply"), item.apply},
-                                         {QStringLiteral("detail"), item.detail},
-                                         {QStringLiteral("kind"), item.kind}});
-            emit completionsReady(path, position, static_cast<int>(completions.from), items);
+        [this, path, position](const Found &found) {
+            emit completionsReady(path, position, static_cast<int>(found.first.from),
+                                  completionItems(found.first, found.second));
         });
 }
 

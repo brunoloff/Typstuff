@@ -274,6 +274,26 @@ std::optional<Definition> World::definition(const Result *result, const QString 
                       found.value(QStringLiteral("name")).toString()};
 }
 
+std::vector<LabelReading> World::labels(const Result *result) {
+    if (result == nullptr)
+        return {};
+    const std::unique_lock<std::mutex> lock = result->lock();
+    char *json = pt_world_labels(world_, result->native());
+    if (json == nullptr)
+        return {};
+    const QJsonArray found = QJsonDocument::fromJson(QByteArray(json)).array();
+    pt_string_free(json);
+    std::vector<LabelReading> labels;
+    labels.reserve(static_cast<std::size_t>(found.size()));
+    for (const QJsonValue &value : found) {
+        const QJsonObject label = value.toObject();
+        labels.push_back({label.value(QStringLiteral("name")).toString(),
+                          label.value(QStringLiteral("reading")).toString(),
+                          label.value(QStringLiteral("text")).toString()});
+    }
+    return labels;
+}
+
 std::vector<Highlight> World::highlight(const QString &text) {
     const QByteArray utf8 = text.toUtf8();
     PtHighlights *found = pt_highlight(utf8.constData(), static_cast<std::size_t>(utf8.size()));

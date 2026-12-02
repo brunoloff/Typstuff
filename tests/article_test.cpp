@@ -1,0 +1,57 @@
+#include "text/article.hpp"
+
+#include <gtest/gtest.h>
+
+using namespace peertype::text;
+
+TEST(ArticleSetup, APlainArticleHasNothing) {
+    const ArticleSetup setup = articleSetup({{QStringLiteral("main.typ"), QStringLiteral(
+        "= Intro\nText, and a theorem written out: *Theorem.* Let x.\n")}});
+    EXPECT_EQ(setup, ArticleSetup{});
+}
+
+TEST(ArticleSetup, FindsTheoremsDefinedOrImportedByName) {
+    const ArticleSetup setup = articleSetup(
+        {{QStringLiteral("main.typ"),
+          QStringLiteral("#import \"@preview/ctheorems:1.1.3\": *\n"
+                         "#let theorem = thmbox(\"theorem\", \"Theorem\")\n"
+                         "#let proof(body) = block[_Proof._ #body]\n"
+                         "#let (lemma, rules: thm-rules) = default-theorems(\"g\")\n"
+                         "#let theorems = 3\n")},
+         {QStringLiteral("other.typ"),
+          QStringLiteral("#import \"defs.typ\": corollary, definition as def\n")}});
+    EXPECT_EQ(setup.theorems,
+              (QStringList{QStringLiteral("theorem"), QStringLiteral("proof"),
+                           QStringLiteral("lemma"), QStringLiteral("corollary"),
+                           QStringLiteral("definition")}));
+}
+
+TEST(ArticleSetup, TheorionImportedWholeHasThemAll) {
+    const ArticleSetup setup = articleSetup(
+        {{QStringLiteral("main.typ"),
+          QStringLiteral("#import \"@preview/theorion:0.3.3\": *\n#show: show-theorion\n")}});
+    EXPECT_EQ(setup.theorems.size(), 5);
+    EXPECT_TRUE(setup.theorems.contains(QStringLiteral("proof")));
+}
+
+TEST(ArticleSetup, EquationNumberingAndTheBibliographyFile) {
+    const ArticleSetup setup = articleSetup(
+        {{QStringLiteral("chapters/end.typ"), QStringLiteral("#bibliography(\"../refs.bib\")\n")},
+         {QStringLiteral("main.typ"),
+          QStringLiteral("#set math.equation(numbering: \"(1)\")\n#include \"chapters/end.typ\"\n")},
+         {QStringLiteral("refs.bib"), QStringLiteral("@book{a, title={A}}\n")},
+         {QStringLiteral("old.bib"), QString()}});
+    EXPECT_TRUE(setup.equationNumbering);
+    EXPECT_EQ(setup.bibliography, QStringLiteral("refs.bib"));
+    EXPECT_EQ(setup.bibFiles, (QStringList{QStringLiteral("old.bib"), QStringLiteral("refs.bib")}));
+}
+
+TEST(ArticleSetup, ABibliographyFromTheRootAndNoneWithoutTheCall) {
+    const auto rooted = articleSetup(
+        {{QStringLiteral("a/b.typ"), QStringLiteral("#bibliography(\"/lit/x.bib\", style: \"apa\")")}});
+    EXPECT_EQ(rooted.bibliography, QStringLiteral("lit/x.bib"));
+    const auto none = articleSetup({{QStringLiteral("refs.bib"), QString()},
+                                    {QStringLiteral("main.typ"), QStringLiteral("@key\n")}});
+    EXPECT_EQ(none.bibliography, QString());
+    EXPECT_FALSE(none.equationNumbering);
+}

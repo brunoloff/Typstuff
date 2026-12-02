@@ -3,7 +3,7 @@ import QtQuick.Templates as T
 import PeerType
 
 // The formatting toolbar under the top bar: the paragraph's style, then text styles, lists,
-// math and what can be inserted. Each button shows whether its style is on where the cursor
+// math and what can be inserted (and the Insert menu, an article's parts: Inserts.qml). Each button shows whether its style is on where the cursor
 // is, and fades where it does not apply (in code, say, or in math, where only math's own
 // buttons work). It edits the source, whichever side is active.
 Rectangle {
@@ -11,6 +11,7 @@ Rectangle {
     objectName: "formatBar"
     required property var editor // EditorPane
     signal figureRequested()
+    readonly property Inserts inserts: Inserts { editor: bar.editor; bibDialog: bibDialog }
 
     readonly property var s: editor.styles
     readonly property string mode: s.mode !== undefined ? s.mode : "markup"
@@ -94,6 +95,33 @@ Rectangle {
         FormatButton { iconName: "at"; enabled: bar.markup; tip: "Reference to a label (@)"; onClicked: bar.editor.insertReference() }
         FormatButton { iconName: "photo"; enabled: bar.markup; tip: "Figure with an image…"; onClicked: bar.figureRequested() }
         FormatButton { iconName: "table"; enabled: bar.markup; tip: "Table"; onClicked: bar.editor.insertTable() }
+        Separator {}
+        T.AbstractButton {
+            id: insertButton
+            objectName: "insertButton"
+            width: insertLabel.implicitWidth + 36
+            height: 28
+            enabled: bar.markup
+            focusPolicy: Qt.NoFocus
+            hoverEnabled: true
+            opacity: enabled ? 1 : 0.32
+            onClicked: insertMenu.popup(insertButton, 0, height + 4)
+            background: Rectangle {
+                radius: 6
+                color: insertMenu.visible || insertButton.down ? Theme.neutral : insertButton.hovered ? Theme.hover : "transparent"
+            }
+            contentItem: Item {
+                UiText { id: insertLabel; x: 10; anchors.verticalCenter: parent.verticalCenter; text: "Insert" }
+                Icon { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; name: "chevronDown"; size: 14; color: Theme.muted }
+            }
+        }
+    }
+
+    BibEntryDialog { id: bibDialog; editor: bar.editor }
+    InsertMenu {
+        id: insertMenu
+        onAction: name => bar.inserts.run(name)
+        onClosed: if (!bar.inserts.bibDialog.visible) bar.editor.forceEditorFocus()
     }
 
     PMenu {

@@ -24,6 +24,29 @@ TEST(BibTeX, ReadsKeysTitlesAuthorsAndYears) {
     EXPECT_TRUE(bibEntries(QString()).empty());
 }
 
+TEST(BibTeX, WritesAnEntryThatReadsBack) {
+    const BibEntry entry{QStringLiteral("loff26"), QStringLiteral("Article"),
+                         QStringLiteral("Gaps in {S}pectra"), QStringLiteral("Bruno  Loff and A. B."),
+                         QStringLiteral("2026")};
+    const QString text = bibtexOf(entry);
+    EXPECT_EQ(text, QStringLiteral("@article{loff26,\n  author = {Bruno Loff and A. B.},\n"
+                                   "  title = {Gaps in Spectra},\n  year = {2026},\n}\n"));
+    const std::vector<BibEntry> back = bibEntries(QStringLiteral("@book{x, title={X}}\n") + text);
+    ASSERT_EQ(back.size(), 2U);
+    EXPECT_EQ(back[1], (BibEntry{QStringLiteral("loff26"), QStringLiteral("article"),
+                                 QStringLiteral("Gaps in Spectra"),
+                                 QStringLiteral("Bruno Loff and A. B."), QStringLiteral("2026")}));
+}
+
+TEST(BibTeX, EmptyFieldsAreLeftOutAndKeysChecked) {
+    EXPECT_EQ(bibtexOf({QStringLiteral("k"), QString(), QString(), QString(), QString()}),
+              QStringLiteral("@misc{k,\n}\n"));
+    EXPECT_TRUE(isBibKey(QStringLiteral("knuth:84-a")));
+    EXPECT_FALSE(isBibKey(QStringLiteral("two words")));
+    EXPECT_FALSE(isBibKey(QStringLiteral("a,b")));
+    EXPECT_FALSE(isBibKey(QString()));
+}
+
 TEST(Labels, NamesThatCanBeLabels) {
     EXPECT_TRUE(isLabelName(QStringLiteral("fig:plot-2")));
     EXPECT_TRUE(isLabelName(QStringLiteral("x")));

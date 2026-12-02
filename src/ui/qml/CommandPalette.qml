@@ -2,8 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
 import PeerType
+import "InsertTexts.js" as InsertTexts
 
-// Ctrl+K: headings, labels, files and commands, found by typing.
+// Ctrl+K: headings, labels (each with what it marks: "Table 3: Spectral gaps"), files, what
+// can be inserted and commands, found by typing.
 T.Popup {
     id: commandPalette
     signal fileChosen(string path, int position)
@@ -56,22 +58,41 @@ T.Popup {
     ]
     property var results: []
     property int current: 0
+    // What each label marks, from the latest compile ({name: "Table 3: Spectral gaps"}); asked
+    // for each time the palette opens.
+    property var labelNotes: ({})
+    Connections {
+        target: Workspace
+        function onLabelsReady(labels) {
+            const notes = {}
+            for (const l of labels)
+                notes[l.name] = [l.reading, l.text].filter(t => t).join(": ")
+            commandPalette.labelNotes = notes
+            if (commandPalette.opened)
+                commandPalette.refresh()
+        }
+    }
 
     function refresh() {
         const q = query.text.trim().toLowerCase()
         const matches = s => q === "" || s.toLowerCase().indexOf(q) >= 0
         const out = []
-        for (const e of Workspace.outline)
-            if (e.kind !== "figure" && matches(e.text) && q !== "")
+        for (const e of Workspace.outline) {
+            const note = e.kind === "label" ? labelNotes[e.text] ?? "" : ""
+            if (e.kind !== "figure" && (matches(e.text) || note !== "" && matches(note)) && q !== "")
                 out.push({ group: e.kind === "heading" ? "Headings" : "Labels", text: e.kind === "label" ? "<" + e.text + ">" : e.text,
-                           icon: e.kind === "heading" ? "hash" : "tag", detail: e.path + ":" + e.line, path: e.path, position: e.position })
+                           note: note, icon: e.kind === "heading" ? "hash" : "tag", detail: e.path + ":" + e.line, path: e.path, position: e.position })
+        }
         for (const f of Workspace.files)
             if (matches(f) && q !== "")
                 out.push({ group: "Files", text: f, icon: "fileText", detail: "", path: f, position: 0 })
+        for (const c of InsertTexts.items)
+            if (matches(c.text) || matches("Insert " + c.text))
+                out.push({ group: "Insert", text: c.text, icon: c.icon, detail: "", action: c.action })
         for (const c of commands)
             if (matches(c.text))
                 out.push({ group: "Commands", text: c.text, icon: c.icon, detail: c.keys ?? "", action: c.action })
-        results = out.slice(0, 39).concat(q === "" ? [] : [{ group: "Search", text: "Search the project for “" + query.text.trim() + "”",
+        results = out.slice(0, 59).concat(q === "" ? [] : [{ group: "Search", text: "Search the project for “" + query.text.trim() + "”",
                                                              icon: "search", detail: "Ctrl+Shift+F", search: query.text.trim() }])
         current = 0
     }
@@ -84,7 +105,7 @@ T.Popup {
         else
             fileChosen(item.path, item.position)
     }
-    onOpened: { query.text = ""; refresh(); query.forceActiveFocus() }
+    onOpened: { query.text = ""; refresh(); query.forceActiveFocus(); Workspace.requestLabels() }
 
     contentItem: ColumnLayout {
         spacing: 0
@@ -153,7 +174,14 @@ T.Popup {
                     anchors.rightMargin: 8
                     spacing: 8
                     Icon { name: row.modelData.icon; size: 15; color: Theme.muted }
-                    UiText { text: row.modelData.text; Layout.fillWidth: true }
+                    UiText { text: row.modelData.text; Layout.fillWidth: !row.modelData.note }
+                    UiText {
+                        visible: !!row.modelData.note
+                        text: row.modelData.note ?? ""
+                        color: Theme.muted
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
                     UiText { text: row.modelData.detail; color: Theme.faint; font.pixelSize: Theme.small }
                 }
                 HoverHandler { onHoveredChanged: if (hovered) commandPalette.current = row.index }

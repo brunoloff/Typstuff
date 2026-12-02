@@ -109,7 +109,9 @@ AppCase {
     function test_errors_keep_the_pages() {
         const count = preview.pageList.count
         place(after("Main text"))
+        Workspace.settings.closeBrackets = false // a call left open, as typed
         type(" #broken(")
+        Workspace.settings.closeBrackets = true
         tryVerify(() => Workspace.errorCount > 0, 3000)
         compare(preview.pageList.count, count, "the last good pages stay")
         editor.replaceRange(at(" #broken("), after(" #broken("), "")

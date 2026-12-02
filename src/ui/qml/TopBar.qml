@@ -39,6 +39,7 @@ Rectangle {
         MenuButton { id: fileButton; text: "File"; onKeysLeft: bar.keysLeft(); menu: FileMenu { onAction: a => bar.menuAction(a) } }
         MenuButton { text: "Edit"; onKeysLeft: bar.keysLeft(); menu: EditMenu { onAction: a => bar.menuAction(a) } }
         MenuButton { text: "View"; onKeysLeft: bar.keysLeft(); menu: ViewMenu { sidebarOpen: bar.sidebarOpen; onAction: a => bar.menuAction(a) } }
+        MenuButton { text: "Insert"; onKeysLeft: bar.keysLeft(); menu: InsertMenu { onAction: a => bar.menuAction(a) } }
         MenuButton { text: "Session"; onKeysLeft: bar.keysLeft(); menu: SessionMenu { onAction: a => bar.menuAction(a) } }
         MenuButton { text: "Help"; onKeysLeft: bar.keysLeft(); menu: HelpMenu { onAction: a => bar.menuAction(a) } }
 

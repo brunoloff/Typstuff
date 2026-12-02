@@ -62,7 +62,19 @@ QTextCharFormat formatFor(int tag) {
     }
 }
 
+// A speaker note (a comment starting `// NOTE:`) in a colour of its own, as on a sticky note:
+// it is read aloud, not code left aside.
+QTextCharFormat formatFor(int tag, QStringView shown) {
+    if (tag != PT_TAG_COMMENT || !isSpeakerNote(shown))
+        return formatFor(tag);
+    QTextCharFormat note = format("#854F0B");
+    note.setBackground(QColor(QStringLiteral("#FAEEDA")));
+    return note;
+}
+
 } // namespace
+
+bool isSpeakerNote(QStringView comment) { return comment.startsWith(u"// NOTE:"); }
 
 TypstHighlighter::TypstHighlighter(QTextDocument *document)
     : QObject(document), document_(document) {
@@ -161,8 +173,8 @@ void TypstHighlighter::recolour(qsizetype from, qsizetype to) {
             const qsizetype a = std::max(h->start, blockStart);
             const qsizetype b = std::min(h->end, blockEnd);
             if (b > a)
-                formats.append(
-                    {static_cast<int>(a - blockStart), static_cast<int>(b - a), formatFor(h->tag)});
+                formats.append({static_cast<int>(a - blockStart), static_cast<int>(b - a),
+                                formatFor(h->tag, QStringView(block.text()).mid(a - blockStart))});
         }
         block.layout()->setFormats(formats);
         end = block.position() + block.length();

@@ -244,8 +244,9 @@ AppCase {
         const first = editor.completionPopup.items[0].label
         press(Qt.Key_Return)
         settle()
-        verify(text().indexOf("#text(font: " + first + "\n") >= 0, "applied once, quotes and all: " + JSON.stringify(text().slice(30, 100)))
-        editor.replaceRange(at(" #text(font: "), after(" #text(font: " + first), "")
+        // The call's ) was typed with its (.
+        verify(text().indexOf("#text(font: " + first + ")\n") >= 0, "applied once, quotes and all: " + JSON.stringify(text().slice(30, 100)))
+        editor.replaceRange(at(" #text(font: "), after(" #text(font: " + first + ")"), "")
         settle()
     }
     // Keys typed faster than the app takes them come in one go: a "(" closes the list before the

@@ -29,19 +29,25 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Done – Text in the command palette.** Ctrl+K now ends its list with "Search the project for
   '…'", so text that names no command still leads somewhere.
   - Raised by: round 10 and round 12.
-- **High – Insert commands for an article.** A LaTeX user looked in Ctrl+K and the toolbar for
-  Theorem, Proof, Lemma and Numbered equation and found nothing; `#theo` completed to a bare name.
-  - Proposal: an Insert section in the palette (and a toolbar menu) with Theorem, Proof, Numbered
-    equation (with a label), Citation and Reference; completions of functions insert a snippet
-    with the parentheses and brackets, the cursor in the first.
+- **Done – Insert commands for an article.** An Insert menu (top bar, and Insert ▾ at the end of
+  the toolbar) and an Insert section in Ctrl+K: Theorem, Lemma, Corollary, Definition, Proof,
+  Numbered equation with a label (`eq-1`, …), Citation, Reference, New bibliography entry, Speaker
+  note. They call the project's own `theorem`, `proof`, … when it defines or imports them (ctheorems,
+  lemmify, theorion), else write a numbered figure of that kind (a reference reads "Theorem 1")
+  and a proof ending in a square, with no package; a selection goes inside. Completions of
+  functions already inserted Typst's snippet with the cursor in the first placeholder; a name
+  the project does not define (`#theo` in a plain article) still completes bare, as Typst knows no
+  such function.
   - Raised by: round 12.
-- **Medium – What a reference will read.** The `@` completions show the label and a preview;
-  they could also show what the reference will read ("Equation 15", "Table 1"), to check it
-  points to the right place. Raised by: round 20.
-- **Medium – Citations and bibliography entries.** Adding a reference meant opening refs.bib and
-  typing BibTeX.
-  - Proposal: `@` completions listing the .bib keys (with titles) and the labels; a "New
-    bibliography entry" form (type, key, author, title, year) that writes the BibTeX.
+- **Done – What a reference will read.** The `@` completions show beside each label what a
+  reference to it reads ("Equation 15", "Table 1"), worked out from the latest compile as Typst's
+  own reference is (counters set by the document included). Raised by: round 20.
+- **Done – Citations and bibliography entries.** The `@` completions list the .bib keys with their
+  titles beside the labels (Typst gave them once a `#bibliography` is compiled), each marked
+  "Citation"; Insert → Citation offers the keys alone. Insert → New bibliography entry… asks type,
+  key, author, title and year, appends the BibTeX to the file `#bibliography` reads (else to a
+  .bib named in the form, made when new, adding `#bibliography` at the end of the main file) and
+  cites it at the cursor; a key in use is refused.
   - Raised by: round 12.
 - **Medium – Go to a slide.** The page counter under the pages now takes a number (click it,
   type, Enter). Proposal, still open: Ctrl+G on the pages for it, and a strip of slide
@@ -70,8 +76,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Medium – Steps you can see.** A `#pause` before a line, or a step of `uncover`, shows nothing
   on the pages, so it is easy to delete by accident. Proposal: a small step marker in the margin
   of the pages where a step starts, with its number. Raised by: round 18.
-- **Low – Speaker notes.** Proposal: an Insert speaker note command (a `// NOTE:` comment) drawn in
-  a colour of its own in the source. Raised by: round 14.
+- **Done – Speaker notes.** Insert → Speaker note puts `// NOTE: ` on a line of its own, and the
+  source draws such comments in amber on a pale ground, apart from other comments. They stay
+  comments: nothing shows them in a presenter view. Raised by: round 14.
 
 - **High – Reorder, duplicate and delete slides from the outline.** Restructuring a deck means
   selecting about 30 lines and cutting and pasting them, guessing where a slide ends.
@@ -99,10 +106,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 ## Editing in the source
 
-- **Medium – Closing brackets typed for you.** Typing `#slide(title: [Summary` leaves `(` and
-  `[` open until the closers are typed, which also makes the rest of the deck an error meanwhile.
-  Proposal: type the closer with the opener (skipped over when typed), as code editors do.
-  Raised by: round 13 (designer).
+- **Done – Closing brackets typed for you.** In the source, `(` `[` `{` `"` and `$` type their
+  closer too; typing the closer right before it steps over it, Backspace right after the opener
+  takes both, a selection goes between them; not before a word. Settings → Editor → Brackets turns
+  it off. Raised by: round 13 (designer).
 - **Low – The parameter card beside the code.** Below the cursor it covers the next lines.
   Proposal: to the right of the line when there is room. Raised by: round 13 (designer).
 
@@ -196,8 +203,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Medium – Where the cursor is, in a multi-file document.** Proposal: the section the cursor
   is in beside the file name in the title bar, and the pages following on every file change.
   Raised by: round 15 (designer).
-- **Medium – Labels in the palette say what they label.** `<tab:mixing>` with "p6" says little.
-  Proposal: "Table 3: Spectral gaps" beside the label. Raised by: round 15 (designer).
+- **Done – Labels in the palette say what they label.** Ctrl+K shows "Table 3: Spectral gaps"
+  beside `<tab:mixing>` (what a reference reads, and the caption or title), from the latest
+  compile, and typing the caption finds the label. Raised by: round 15 (designer).
 - **Low – A file seen for the first time at its top.** Opening a file not yet visited shows its
   end (where loading the text leaves the cursor). Proposal: its top; the place kept for each file
   has to be put back after any jump into it, which makes the order of the two delicate.

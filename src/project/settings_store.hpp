@@ -15,6 +15,7 @@ struct Settings {
     QString email; // empty: git's user.email
     int editorFontSize{14};
     bool wrapLines{true};
+    bool closeBrackets{true}; // typing an opening bracket or quote types its closer too
     bool authorMargin{true};
     bool cursorNames{true};
     bool cursorsInPages{true}; // editor cursors drawn on the preview's pages

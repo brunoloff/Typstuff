@@ -103,6 +103,11 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-17 | `tst_page_mouse` test_ctrl_enter_switches_sides (name shown, then hidden after 2 s) |
 | ED-18, ED-19 | `tst_file_switcher` |
 | ED-20, ED-21, ED-22 | `tst_go_to`, `ffi.rs` definitions_of_names_files_labels_and_typst_s_own_functions |
+| ED-24 | `tst_source_editor` test_closing_brackets, test_closing_bracket_after_a_completion_list; `tests/qml/tst_brackets.qml`; `authorship_test` Settings.RoundTripAndClamp |
+| ED-25 | `tst_insert` test_inserts_without_packages, test_the_projects_own_theorem_function, test_palette_insert_with_a_selection; `tests/qml/tst_inserts.qml`; `article_test` ArticleSetup.* |
+| ED-26 | `tst_insert` test_citation_completes_bib_keys, test_reference_completions_say_what_they_read |
+| ED-27 | `tst_insert` test_new_bibliography_entry; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked |
+| ED-28 | `tst_insert` test_speaker_note; `tests/qml/tst_inserts.qml` test_a_speaker_note_on_a_line_of_its_own |
 
 ### 3. Syntax colouring and completion
 
@@ -113,6 +118,8 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | SY-04, SY-05 | `tst_formatting` test_completion_on_hash, test_completion_matching, test_completion_narrows_and_closes, test_undo_after_a_completion |
 | SY-07 | `tst_param_card`, `inspect.rs` documentation_comes_as_plain_text |
 | SY-06 | `tst_formatting` test_reference_offers_labels |
+| SY-08 | `tst_insert` test_reference_completions_say_what_they_read; `label_reading.rs`; `typst_world_test` World.SaysWhatReferencesToLabelsRead |
+| SY-09 | `typst_highlighter_test` SpeakerNotesHaveAColourOfTheirOwn |
 
 ### 4. Compiling and the preview
 
@@ -228,6 +235,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | NV-12 | `tst_find` test_replace_in_the_file, test_replace_with_no_match; `search_test` Search.ReplacementEdits* |
 | NV-13 | `tst_find` test_project_search_options_and_counts; `search_test` Search.PreviewsAreCutAtWords, CountsPerFile, EveryMatchAndOptions |
 | NV-14 | `tst_find` test_f3_steps_the_project_search, test_project_replace; `file_undo_test` FileUndo.ARecordedEdit*, RecordedStepsAreCapped |
+| NV-15 | `tst_insert` test_palette_labels_say_what_they_mark; `label_reading.rs` |
 
 ### 12–15. Sessions, cursors, committing, conflicts
 

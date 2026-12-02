@@ -42,6 +42,9 @@ class TypstHighlighter : public QObject {
     bool recolouring_{false};
 };
 
+// Whether a comment, from its start, is a speaker note: `// NOTE: ...`.
+[[nodiscard]] bool isSpeakerNote(QStringView comment);
+
 // Makes a Qt Quick text item draw its document anew, colours included; for the item that owns
 // a QQuickTextDocument (its parent).
 void redrawText(QQuickTextDocument *document);

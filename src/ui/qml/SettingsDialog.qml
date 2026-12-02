@@ -130,6 +130,8 @@ T.Popup {
                 }
                 Field { text: "Long lines" }
                 PCheckBox { Layout.fillWidth: true; text: "Wrap them to the editor's width"; checked: dialog.s.wrapLines; onToggled: dialog.s.wrapLines = checked }
+                Field { text: "Brackets" }
+                PCheckBox { Layout.fillWidth: true; text: "Type the closing bracket or quote with the opening one"; checked: dialog.s.closeBrackets; onToggled: dialog.s.closeBrackets = checked }
                 Field { text: "In the margin" }
                 PCheckBox { Layout.fillWidth: true; text: "Colour lines by who wrote them"; checked: dialog.s.authorMargin; onToggled: dialog.s.authorMargin = checked }
             }

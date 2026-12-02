@@ -15,6 +15,7 @@ AppCase {
     function initTestCase() { openProject({ "main.typ": doc, "other.typ": "Other text.\n" + slides(30) }, "main.typ") }
     function init() {
         failOnWarning(/TypeError|ReferenceError/)
+        Workspace.settings.closeBrackets = true // some tests type with it off
         setText(doc, 0)
         toSource()
     }
@@ -63,8 +64,10 @@ AppCase {
             { tag: "typing elsewhere", typeAt: "Point 2.\n]\n", shown: 5, back: 6 },
         ]
     }
+    // The slide is typed with its closers left for later (not typed for you), as an error.
     function test_the_view_comes_back_after_an_error(data) {
         const l = preview.pageList
+        Workspace.settings.closeBrackets = false
         setText(doc.slice(0, doc.indexOf("#slide(")) + slides(8), 0)
         tryVerify(() => l.count === 8, 5000)
         place(after(data.typeAt))
@@ -84,6 +87,7 @@ AppCase {
         setText(doc.slice(0, doc.indexOf("#slide(")) + slides(8), 0)
         tryVerify(() => l.count === 8, 5000)
         Workspace.settings.singlePage = true
+        Workspace.settings.closeBrackets = false
         try {
             place(after("Point 2.\n]\n")) // the cursor on slide 2, the pages looking at slide 6
             settle(300)

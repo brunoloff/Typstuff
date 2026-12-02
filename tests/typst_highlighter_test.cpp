@@ -71,6 +71,25 @@ TEST(TypstHighlighter, SaysWhenItHasColouredAParse) {
     EXPECT_TRUE(coloured(document.firstBlock()));
 }
 
+TEST(TypstHighlighter, SpeakerNotesHaveAColourOfTheirOwn) {
+    QTextDocument document;
+    document.setPlainText(QStringLiteral("// NOTE: say hello\n// a plain comment\nText // NOTE: too"));
+    new ui::TypstHighlighter(&document);
+    ASSERT_TRUE(waitFor([&] { return coloured(document.lastBlock()); }));
+    const auto look = [](const QTextBlock &block) {
+        return block.layout()->formats().constLast().format;
+    };
+    const QTextBlock note = document.firstBlock();
+    const QTextBlock comment = note.next();
+    EXPECT_NE(look(note).foreground(), look(comment).foreground());
+    EXPECT_FALSE(look(note).fontItalic());
+    EXPECT_TRUE(look(comment).fontItalic());
+    EXPECT_EQ(look(document.lastBlock()).foreground(), look(note).foreground()); // after text too
+    EXPECT_TRUE(ui::isSpeakerNote(u"// NOTE: x"));
+    EXPECT_FALSE(ui::isSpeakerNote(u"// note: x"));
+    EXPECT_FALSE(ui::isSpeakerNote(u"/* NOTE: x */"));
+}
+
 namespace {
 QStringList warnings;
 void keepWarnings(QtMsgType type, const QMessageLogContext &, const QString &message) {

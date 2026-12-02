@@ -1,0 +1,58 @@
+import QtQuick
+import PeerType
+import "InsertTexts.js" as InsertTexts
+
+// The Insert menu's and the palette's inserts (InsertTexts.js says what each writes), made at the
+// editor's cursor in one edit, the selection (if any) going inside. They work from either side:
+// the source and the pages share the cursor.
+QtObject {
+    id: inserts
+    required property var editor // EditorPane
+
+    required property BibEntryDialog bibDialog // an item's, which a window shows
+
+    // Runs an "insert-..." action; false for any other.
+    function run(action) {
+        if (!action.startsWith("insert-") || editor.path === "")
+            return false
+        const name = action.slice("insert-".length)
+        const setup = Workspace.articleSetup()
+        const selected = editor.hasSelection ? editor.selectedText.replace(/\u2029/g, "\n") : ""
+        if (name === "proof")
+            block(InsertTexts.proof(setup, selected))
+        else if (name === "equation")
+            block(InsertTexts.equation(setup, labels(), selected))
+        else if (name === "citation")
+            citation()
+        else if (name === "reference")
+            editor.insertReference()
+        else if (name === "bib-entry")
+            bibDialog.open()
+        else if (name === "note")
+            note()
+        else
+            block(InsertTexts.theorem(name, setup, selected))
+        return true
+    }
+    function block(insert) { editor.insertBlock(insert.text, insert.cursor) }
+    // The labels the project has, for a new one that is not among them.
+    function labels() { return Workspace.outline.filter(e => e.kind === "label").map(e => e.text) }
+    // #cite(< at the cursor, the bibliography's keys offered to complete it.
+    function citation() {
+        const insert = InsertTexts.citation(editor.textRange(editor.selectionStart - 1, editor.selectionStart))
+        editor.insertAt(insert.text, insert.cursor)
+        Workspace.complete(editor.path, editor.cursorPosition, true)
+    }
+    // A speaker note on a line of its own: the cursor's line when it is empty, else after it.
+    function note() {
+        const at = editor.selectionEnd
+        const lineStart = editor.textRange(0, at).lastIndexOf("\n") + 1
+        const rest = editor.textRange(at, editor.length)
+        const lineEnd = at + (rest.indexOf("\n") < 0 ? rest.length : rest.indexOf("\n"))
+        const insert = InsertTexts.speakerNote(editor.textRange(lineStart, lineEnd))
+        const from = insert.replaceLine ? lineStart : lineEnd
+        editor.replaceRange(from, lineEnd, insert.text)
+        editor.setCursor(from + insert.cursor)
+        editor.forceEditorFocus()
+    }
+}

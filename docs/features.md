@@ -93,6 +93,11 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ED-21 | Back and forward | Alt+Left / Alt+Right, the arrows by the file's name | Through the places jumps went (files, search results, definitions, references), as in a browser; holding Alt shows them, the arrows step, letting go of Alt goes there |
 | ED-22 | A label's references | Cursor on a `<label>` or an `@reference` | A strip lists the label and every reference to it in the project (its own file first); F8 / Shift+F8 or a click go through them |
 | ED-23 | Move lines and paragraphs | Alt+Up / Alt+Down | In the source the cursor's line (or the selected lines) passes the line above or below; a whole paragraph passes the next paragraph, the blank line kept between. On the pages the cursor's paragraph or list item moves. One step to undo |
+| ED-24 | Closing brackets | Type `(` `[` `{` `"` `$` in the source; Settings → Editor → Brackets | The closer is typed too, the cursor between; typing the closer right before it steps over it; Backspace right after the opener takes both; a selection goes between them; not before a word, nor (quotes and `$`) after a word, an escape or an open one on the line |
+| ED-25 | Insert an article's parts | Insert menu (top bar, and Insert ▾ in the toolbar), palette's Insert section | Theorem, Lemma, Corollary, Definition, Proof, Numbered equation with a label (`eq-1`, `eq-2`, … not yet used); the project's own `theorem`, `proof`, … functions when it defines or imports them, else a numbered figure of that kind (a reference reads "Theorem 1") and a proof ending in a square, needing no package; equations numbered by a set rule kept to the one when the project numbers none; a selection goes inside |
+| ED-26 | Insert a citation or reference | Insert → Citation, Reference to a label | `#cite(<` with the bibliography's keys to complete (choosing one closes it); `@` with the labels and keys |
+| ED-27 | New bibliography entry | Insert → New bibliography entry… | Type, key, author, title, year written as BibTeX at the end of the .bib file `#bibliography` reads (else one named in the form, made if new, and `#bibliography(...)` added at the end of the main file), then `@key` at the cursor; a key in use or not a key is refused with a message |
+| ED-28 | Speaker note | Insert → Speaker note | `// NOTE: ` on a line of its own (the cursor's line when empty, else the next) |
 
 ## 3. Syntax colouring and completion
 
@@ -101,9 +106,11 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | SY-01 | Typst colouring | Open a `.typ` file | Headings, strong, emphasis, links, labels, references, raw, keywords, functions, strings, numbers, math, comments, escapes, errors coloured (Typst's own parser) |
 | SY-02 | Colours follow edits | Type | Edited lines recoloured at once; the whole file re-read in the background shortly after |
 | SY-03 | Colours after opening | Open a project or switch files | Text always coloured (regression: sometimes stayed plain) |
-| SY-04 | Completion | Ctrl+Space (outside a call's parentheses, where it shows the parameter card, SY-07), or typing `#` | A list of completions (functions, variables, labels, fonts…) from Typst, alphabetical, each described in a line; typing narrows it (those starting with it first, then those containing it, then those with its letters in order: "ntsm" finds Noto Sans Mono), a name while it is a name and a string (a font, a path) up to its quote; anything else or moving away closes it; a font shows a line set in it; arrows, Enter or Tab to apply, Esc to close |
+| SY-04 | Completion | Ctrl+Space (outside a call's parentheses, where it shows the parameter card, SY-07, unless in a string there), or typing `#` | A list of completions (functions, variables, labels, fonts…) from Typst, alphabetical, each described in a line; typing narrows it (those starting with it first, then those containing it, then those with its letters in order: "ntsm" finds Noto Sans Mono), a name while it is a name and a string (a font, a path) up to its quote; anything else or moving away closes it; a font shows a line set in it; arrows, Enter or Tab to apply, Esc to close |
 | SY-05 | Completion placeholders | Apply a snippet completion | Cursor goes to the first placeholder |
 | SY-06 | Label completion | `@` (toolbar reference button) | Lists the project's labels |
+| SY-08 | What a reference reads | `@` completions | Each label also says what a reference to it reads ("Equation 15", "Table 1"; nothing when the element is not numbered), from the latest compile; a .bib key says "Citation" with its title |
+| SY-09 | Speaker notes coloured | `// NOTE: …` comments | Drawn in amber on a pale amber ground, apart from other comments |
 | SY-07 | Parameter card | Ctrl+Space in a call's parentheses (Typst's own functions), source side; Ctrl+Space again, Esc, or leaving every call puts it away | Under the cursor: the parameter it is on (positional or named, required or its default, the types and values it takes, what it does from Typst's docs), or the function's summary between arguments; every parameter's name below, those in the call green; hovering a name shows it; it follows the cursor from call to call; hidden while completions are open |
 
 ## 4. Compiling and the preview
@@ -248,6 +255,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | NV-12 | Replace in the file | Ctrl+H, Edit → Replace | Enter in the replace field (or Replace) replaces the current match and goes on; All replaces every one in one step to undo |
 | NV-13 | Search counts and snippets | Search panel | Each file's heading says how many matches it has; each line is cut at words around the match |
 | NV-14 | Replace across the project | Search panel → the → toggle | Every match listed with what it becomes, ticked; untick to leave one; Replace N applies them as edits that go to everyone, each file's undoable there (Ctrl+Z once it is shown); F3 / Shift+F3 step through the project's matches from the text |
+| NV-15 | Labels say what they mark | Ctrl+K, a label | Beside `<tab:gaps>`, what it marks from the latest compile: "Table 3: Spectral gaps" (its reference and caption or title); typing the caption finds it |
 
 ## 12. Live sessions
 

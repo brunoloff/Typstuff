@@ -90,6 +90,14 @@ struct Definition {
     QString name;
 };
 
+// A label of a compiled document: what a reference to it reads ("Table 1"; empty when the
+// element has no number) and the element's own text (a figure's caption, a heading's title).
+struct LabelReading {
+    QString name;
+    QString reading;
+    QString text;
+};
+
 // The source position nearest a point on a page; exact when the point is on the text itself.
 struct PagePosition {
     QString path;
@@ -204,6 +212,8 @@ class World {
     // a reference or a path, or is defined outside the project.
     [[nodiscard]] std::optional<Definition> definition(const Result *result, const QString &path,
                                                        qsizetype position);
+    // The labels of a compile's document, once each in its order; none without a document.
+    [[nodiscard]] std::vector<LabelReading> labels(const Result *result);
 
     [[nodiscard]] static std::vector<Highlight> highlight(const QString &text);
 

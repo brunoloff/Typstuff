@@ -1,5 +1,7 @@
 #include "text/bibtex.hpp"
 
+#include "text/labels.hpp"
+
 #include <QRegularExpression>
 
 namespace peertype::text {
@@ -86,6 +88,23 @@ std::vector<BibEntry> bibEntries(const QString &text) {
         entries.push_back(entry);
     }
     return entries;
+}
+
+bool isBibKey(const QString &key) { return isLabelName(key); }
+
+QString bibtexOf(const BibEntry &entry) {
+    const QString type = entry.type.trimmed().isEmpty() ? QStringLiteral("misc")
+                                                        : entry.type.trimmed().toLower();
+    QString text = QStringLiteral("@%1{%2,\n").arg(type, entry.key.trimmed());
+    const std::pair<const char *, QString> fields[] = {
+        {"author", entry.author}, {"title", entry.title}, {"year", entry.year}};
+    for (const auto &[name, value] : fields) {
+        QString shown = value.simplified();
+        shown.remove(QLatin1Char('{')).remove(QLatin1Char('}'));
+        if (!shown.isEmpty())
+            text += QStringLiteral("  %1 = {%2},\n").arg(QLatin1StringView(name), shown);
+    }
+    return text + QStringLiteral("}\n");
 }
 
 } // namespace peertype::text

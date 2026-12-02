@@ -85,6 +85,11 @@ void pt_result_free(PtResult *result);
  * needed for references to labels. Free the string with pt_string_free. */
 char *pt_world_definition(PtWorld *world, const PtResult *result, const char *path,
                           size_t position);
+/* The labels of a compile's document, once each in the document's order, as JSON:
+ * [{"name", "reading" (what @name shows: "Table 1"; "" when it has no number), "text" (a
+ * figure's caption, else the element's body)}]; NULL when the result has no document. Free the
+ * string with pt_string_free. */
+char *pt_world_labels(PtWorld *world, const PtResult *result);
 
 /* For a document whose errors are shown as code (the project did not compile): JSON
  * {"path": [[at, length], ...]}, the UTF-16 insertions (position in the real text, length) that
