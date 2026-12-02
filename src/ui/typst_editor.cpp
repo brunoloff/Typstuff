@@ -74,8 +74,7 @@ void TypstEditor::setDocument(QQuickTextDocument *document) {
     document_ = document;
     if (QTextDocument *text = textDocument()) {
         highlighter_ = new TypstHighlighter(text);
-        connect(highlighter_, &TypstHighlighter::recoloured, this,
-                [this] { redrawText(document_); });
+        connect(highlighter_, &TypstHighlighter::recoloured, this, &TypstEditor::redraw);
         contents_ = connect(text, &QTextDocument::contentsChanged, this, &TypstEditor::typed);
     }
     load();
@@ -104,9 +103,31 @@ void TypstEditor::load() {
     applying_ = true;
     undo_.load(path_, text, shadow_); // with its undo steps from before, if it is as it was
     observeViewport();
+    loaded_ = true;               // for the colours' redraw, which comes after
+    redrawAll();                  // in case its colours are the last file's: no recolouring then
     revision_ = text->revision(); // the loaded text is the project's already
     applying_ = false;
     refreshMarks();
+}
+
+// The text drawn again with its colours. After a file is loaded, all of what Qt's text item drew
+// is dropped (once: it lays the whole text out again): it redraws a changed text from the first
+// piece it drew before, which after a long file seen from its middle is that far into the text,
+// and the new file's lines before it stayed blank (their numbers shown). The colours come a
+// moment after the text, and their ordinary redraw would replace this one, so it is asked then.
+void TypstEditor::redraw() {
+    if (!loaded_) {
+        redrawText(document_);
+        return;
+    }
+    loaded_ = false;
+    redrawAll();
+}
+
+void TypstEditor::redrawAll() {
+    QObject *item = document_ ? document_->parent() : nullptr;
+    if (item != nullptr && !QMetaObject::invokeMethod(item, "q_invalidate")) // as images arrive
+        qWarning("PeerType: the text item could not be asked to draw the new file whole");
 }
 
 // A long text is drawn only where it shows, as Qt's text item does for text set through its

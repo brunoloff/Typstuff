@@ -82,6 +82,8 @@ class TypstEditor : public QObject {
     void remoteChange(const QString &path, const peertype::doc::FileChange &change);
     [[nodiscard]] QString editorText() const;
     void observeViewport();
+    void redraw();
+    void redrawAll();
     [[nodiscard]] QTextDocument *textDocument() const;
     void refreshMarks();
 
@@ -91,6 +93,7 @@ class TypstEditor : public QObject {
     QString path_;
     QString shadow_; // the text as the project last had it
     bool applying_{false};
+    bool loaded_{false}; // a file came in: the next redraw drops all that was drawn
     TypstHighlighter *highlighter_{nullptr};
     QMetaObject::Connection contents_;
     QVariantList lineColors_;

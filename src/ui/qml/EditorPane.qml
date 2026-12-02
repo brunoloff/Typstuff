@@ -638,8 +638,11 @@ Rectangle {
         id: completions
         parent: pane.completionsDocked ? pane.completionsDock : pane
         x: pane.completionsDocked ? 0 : area.cursorRectangle.x + area.leftPadding + gutter.width
-        y: pane.completionsDocked ? 0 : area.cursorRectangle.y + area.cursorRectangle.height + area.topPadding - flick.contentY
-           + (binding.conflicts.length > 0 ? 36 : 0)
+        // Under the cursor's line; above it when there is no room below (the line at the foot).
+        readonly property real lineTop: area.cursorRectangle.y + area.topPadding - flick.contentY
+                                        + (binding.conflicts.length > 0 ? 36 : 0)
+        readonly property real below: lineTop + area.cursorRectangle.height
+        y: pane.completionsDocked ? 0 : below + height <= pane.height - 8 ? below : Math.max(4, lineTop - height)
         width: pane.completionsDocked ? pane.completionsDock.width : 380
         maxHeight: pane.completionsDocked ? 166 : 264
         onApplied: (from, apply) => {

@@ -118,6 +118,19 @@ AppCase {
         press(Qt.Key_Up, Qt.AltModifier)
         compare(text(), before, "the first line has nowhere to go")
     }
+    // Completions on a line at the foot of the view open above it, wholly in the editor.
+    function test_completions_at_the_foot_of_the_view() {
+        place(after("Line 30 of the long text."))
+        const r = editor.textArea.positionToRectangle(cursor())
+        editor.flick.contentY = r.y + r.height - editor.flick.height + 4 // the line at the foot
+        settle(100)
+        type("\n#hea")
+        const popup = editor.completionPopup
+        tryVerify(() => popup.visible && popup.height > 20, 5000, "completions for #hea: " + popup.visible + " " + popup.height)
+        verify(popup.y >= 0 && popup.y + popup.height <= editor.height,
+               "inside the editor: " + popup.y + " + " + popup.height + " in " + editor.height)
+        keyClick(Qt.Key_Escape)
+    }
     // The Edit menu's Move up does as Alt+Up.
     function test_move_up_from_the_menu() {
         place(at("- two", 3))

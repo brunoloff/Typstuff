@@ -47,6 +47,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   neighbouring menu, as they do in most applications.
   - Raised by: the designer.
 
+- **Low – Tight lists from the toolbar.** The bullet button on paragraphs separated by blank lines
+  keeps the blank lines (a loose list in Typst, spaced more); removing an item leaves its blank
+  line. Proposal: the button makes a tight list of consecutive paragraphs. Raised by: round 18.
 - **Low – Wrapped lines indented.** A wrapped line's continuation starts at the left edge.
   Proposal: a hanging indent to the line's own indentation. Raised by: round 17 (designer).
 - **Low – The dock's table tools.** Twelve text buttons in two rows, and tooltips that cover the
@@ -60,6 +63,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   new slides were typed by hand. Proposal: with the cursor in a `#slide`, commands Select slide,
   Delete slide, Duplicate slide, Move slide up/down (palette and the dock); New slide, New slide
   with a list revealed step by step, New slide with a formula. Raised by: round 14 (and C).
+- **Medium – Steps you can see.** A `#pause` before a line, or a step of `uncover`, shows nothing
+  on the pages, so it is easy to delete by accident. Proposal: a small step marker in the margin
+  of the pages where a step starts, with its number. Raised by: round 18.
 - **Low – Speaker notes.** Proposal: an Insert speaker note command (a `// NOTE:` comment) drawn in
   a colour of its own in the source. Raised by: round 14.
 

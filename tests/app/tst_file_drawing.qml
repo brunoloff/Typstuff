@@ -3,8 +3,9 @@ import QtTest
 import PeerType
 
 // ED-19: the source is drawn to the foot of its view, and a file opened after a long one is drawn
-// whole. A bottom padding of the text area left the last lines of the view blank (their numbers
-// shown, their text not): Qt clips a scrolled text area's text to the view less its paddings.
+// whole (their numbers shown, their text not, before): a bottom padding of the text area left the
+// last lines of the view blank, as Qt clips a scrolled text area's text to the view less its
+// paddings; and the text area kept the clip of where the view was before a switch.
 AppCase {
     name: "FileDrawing"
 
@@ -23,22 +24,6 @@ AppCase {
     function initTestCase() {
         openProject({ "main.typ": longText(), "short.typ": shortText() })
         toSource()
-    }
-
-    // How many dark pixels (text) the source shows in its top rows.
-    function inkAtTop() {
-        const area = editor.textArea
-        const image = grabImage(editor)
-        const top = area.mapToItem(editor, 0, 0)
-        const origin = editor.flick.mapToItem(editor, 0, 0)
-        let ink = 0
-        for (let y = Math.max(origin.y, 0) + 4; y < origin.y + 120; y += 2)
-            for (let x = top.x + 60; x < Math.min(top.x + 400, image.width); x += 2) {
-                const c = image.pixel(x, y)
-                if (c.r + c.g + c.b < 1.2)
-                    ++ink
-            }
-        return ink
     }
 
     // How many dark pixels the source shows in the band of rows [top, bottom) of its view, as
@@ -78,7 +63,7 @@ AppCase {
         tryCompare(editor, "path", "short.typ")
         editor.flick.contentY = 0
         settle(300)
-        verify(inkAtTop() > 50, "the top of short.typ shows its text: " + inkAtTop() + " dark pixels")
+        verify(inkIn(4, 120) > 50, "the top of short.typ shows its text: " + inkIn(4, 120) + " dark pixels")
     }
     // As from the outline: the short file opened at a place in its middle, then scrolled up.
     function test_opened_at_a_place_then_scrolled_up() {
@@ -90,6 +75,6 @@ AppCase {
         settle(300)
         editor.flick.contentY = 0
         settle(300)
-        verify(inkAtTop() > 50, "the top of short.typ shows its text: " + inkAtTop() + " dark pixels")
+        verify(inkIn(4, 120) > 50, "the top of short.typ shows its text: " + inkIn(4, 120) + " dark pixels")
     }
 }
