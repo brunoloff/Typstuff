@@ -383,7 +383,10 @@ Rectangle {
                     leftPadding: 8
                     rightPadding: 16
                     topPadding: 12
-                    bottomPadding: 40
+                    // None at the bottom: in a scroll view the text area does not draw its text within
+                    // its paddings of the view (Qt clips to the view less them), so a bottom
+                    // padding left the lines at the foot of the view blank.
+                    bottomPadding: 0
                     background: null
                     placeholderText: binding.path === "" ? "Choose a file on the left." : ""
                     placeholderTextColor: Theme.faint

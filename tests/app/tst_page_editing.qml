@@ -131,6 +131,28 @@ AppCase {
         verify(text().indexOf(data.result.replace("\n- \n", "\n- new\n").replace("\n+ \n", "\n+ new\n")) >= 0,
                JSON.stringify(text()))
     }
+    // A numbered list right before a line of code (`#bibliography(...)`): Enter twice ends it,
+    // and what is typed then is plain text; the line after is untouched.
+    function test_enter_twice_before_a_line_of_code_data() {
+        return [{ tag: "pages", side: "page" }, { tag: "source", side: "source" }]
+    }
+    function test_enter_twice_before_a_line_of_code(data) {
+        setText(doc + "\n+ one\n#strong[After]\n", 0)
+        if (data.side === "page")
+            toPage()
+        else
+            toSource()
+        place(after("+ one"))
+        press(Qt.Key_Return)
+        type("two")
+        press(Qt.Key_Return)
+        press(Qt.Key_Return)
+        type("Plain")
+        verify(text().indexOf("+ one\n+ two\n") >= 0, JSON.stringify(text().slice(-50)))
+        verify(text().indexOf("\n+ \n") < 0 && text().indexOf("+ #strong") < 0 && text().indexOf("+ Plain") < 0,
+               "no stray marker: " + JSON.stringify(text().slice(-50)))
+        verify(text().indexOf("#strong[After]") >= 0, JSON.stringify(text().slice(-50)))
+    }
     function test_enter_on_empty_item_ends_the_list() {
         place(after("second"))
         press(Qt.Key_Return)

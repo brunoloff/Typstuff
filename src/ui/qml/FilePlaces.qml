@@ -30,8 +30,8 @@ QtObject {
         saved[path] = place
     }
     // The scroll, once the file's text is laid out (its cursor is put back at once); the cursor
-    // in view whatever the scroll was (a file not seen yet has none: the last file's stays),
-    // with lines around it.
+    // in view whatever the scroll was, with lines around it. A file not seen yet opens at its
+    // top (a jump into it moves the cursor after this).
     function restoreScroll() {
         const place = saved[path]
         const highest = Math.max(0, flick.contentHeight - flick.height)
@@ -47,8 +47,8 @@ QtObject {
     onPathChanged: {
         current = path
         const place = saved[path]
-        if (place) // the file's text is in already
-            area.cursorPosition = Math.max(0, Math.min(place.cursor, area.length))
+        // The file's text is in already (loading it left the cursor at its end).
+        area.cursorPosition = place ? Math.max(0, Math.min(place.cursor, area.length)) : 0
         restoring = true
         Qt.callLater(restoreScroll)
     }

@@ -23,7 +23,8 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   - Proposal: Ctrl+F opens an in-file find bar over the source, with replace, Enter and
     Shift+Enter to step, and matches highlighted on the pages too. The project search moves to
     Ctrl+Shift+F.
-  - Raised by: A and the designer.
+  - Raised by: A, the designer and round 16 (who renamed `phi` to `psi` by ten rounds of click and
+    retype; a project-wide replace, with a preview of each change, would have been one step).
 - **Done – Text in the command palette.** Ctrl+K now ends its list with "Search the project for
   '…'", so text that names no command still leads somewhere.
   - Raised by: round 10 and round 12.
@@ -166,6 +167,8 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   Raised by: round 15 (designer).
 - **Medium – Labels in the palette say what they label.** `<tab:mixing>` with "p6" says little.
   Proposal: "Table 3: Spectral gaps" beside the label. Raised by: round 15 (designer).
+- **Low – F3 in search.** Enter and Shift+Enter step through the matches; F3 and Shift+F3 could
+  too, from the text. Raised by: round 16.
 - **Low – Search options.** Proposal: whole word and match case toggles, a count per file, and
   snippets cut at word boundaries. Raised by: round 15 (designer).
 
