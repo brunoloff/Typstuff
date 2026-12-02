@@ -41,7 +41,7 @@ QtObject {
             block(InsertTexts.theorem(name, setup, selected))
         return true
     }
-    function block(insert) { editor.insertBlock(insert.text, insert.cursor) }
+    function block(insert) { editor.insertBlock(insert.text, insert.cursor, insert.stops) }
     // The labels the project has, for a new one that is not among them.
     function labels() { return Workspace.outline.filter(e => e.kind === "label").map(e => e.text) }
     // #cite(< at the cursor, the bibliography's keys offered to complete it.

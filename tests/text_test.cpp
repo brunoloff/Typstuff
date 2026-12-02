@@ -213,8 +213,20 @@ TEST(Outline, SlidesMadeByCalls) {
     EXPECT_EQ(entries[2].level, 2);
     EXPECT_EQ(entries[2].text, QStringLiteral("What is a ACZ bound?"));
     EXPECT_EQ(entries[2].line, 6);
-    EXPECT_EQ(entries[3].text, QStringLiteral("Slide"));
+    EXPECT_EQ(entries[3].text, QStringLiteral("Untitled slide"));
     EXPECT_TRUE(entries[2].detail.isEmpty()) << "a title of its own needs no words";
+}
+
+// A slide whose title is empty (as a new slide's is) is named, not an empty row.
+TEST(Outline, EmptySlideTitleIsUntitled) {
+    const auto entries = outlineOf(QStringLiteral("main.typ"),
+                                   QStringLiteral("#slide(title: [])[\n- point\n]\n"
+                                                  "#slide(title: [ _ ])[b]\n#slide(title: [Named])[c]\n"));
+    ASSERT_EQ(entries.size(), 3U);
+    EXPECT_EQ(entries[0].text, QStringLiteral("Untitled slide (1/2)"));
+    EXPECT_EQ(entries[1].text, QStringLiteral("Untitled slide (2/2)"));
+    EXPECT_EQ(entries[1].detail, QStringLiteral("b"));
+    EXPECT_EQ(entries[2].text, QStringLiteral("Named"));
 }
 
 // Repeated titles keep the first words of each body, code and markup taken away; a heading

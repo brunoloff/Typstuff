@@ -201,6 +201,26 @@ AppCase {
     }
 
     // LY-06, LY-07
+    // The marks over the source (here the bracket pair and the find matches) follow the text
+    // when its lines wrap anew: a side panel made wider narrows the editor.
+    function test_source_marks_follow_a_new_wrap() {
+        win.showPanel("files")
+        setText("= Layouts\n\n" + "word ".repeat(40) + "(inside) end.\n", 0)
+        toSource()
+        place(after("(inside)"))
+        const match = findChild(editor, "bracketMatch")
+        tryVerify(() => match.pair.length === 2, 2000, "the pair marked")
+        const boxes = () => match.children.filter(c => c.here !== undefined)
+        const where = () => area.positionToRectangle(match.pair[0])
+        const width = Workspace.settings.sidePanelWidth
+        const before = where()
+        Workspace.settings.sidePanelWidth = width + 200
+        tryVerify(() => where().y !== before.y || where().x !== before.x, 3000, "the line wrapped anew")
+        tryVerify(() => boxes().length === 2 && boxes()[0].x === where().x - 1 && boxes()[0].y === where().y, 2000,
+                  "the box on the bracket: " + JSON.stringify(boxes().map(b => [b.x, b.y])) + " " + JSON.stringify(where()))
+        Workspace.settings.sidePanelWidth = width
+        tryVerify(() => boxes()[0].x === before.x - 1 && boxes()[0].y === before.y, 2000, "and back")
+    }
     function test_side_panels() {
         for (const name of ["outline", "search", "history", "files"]) {
             win.railChosen(name)

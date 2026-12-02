@@ -198,3 +198,25 @@ function animatedAt(t, position) {
     const i = slideAt(list, position)
     return i >= 0 && steps(t, list[i]).length > 0
 }
+
+// The steps' markers of a page or pages ([{page, x, y, number}], y in points): those on one page
+// less than `near` points apart in height made one, so that they do not cover each other. Each
+// has its steps' numbers (in order, once each) and a label: "3", "2,4", or "2–5" for more.
+function mergedMarks(places, near) {
+    const sorted = places.slice().sort((a, b) => a.page - b.page || a.y - b.y)
+    const out = []
+    for (const p of sorted) {
+        const last = out[out.length - 1]
+        if (last && last.page === p.page && p.y - last.y < near) {
+            if (last.numbers.indexOf(p.number) < 0)
+                last.numbers.push(p.number)
+            continue
+        }
+        out.push({ page: p.page, x: p.x, y: p.y, number: p.number, numbers: [p.number] })
+    }
+    for (const m of out) {
+        const n = m.numbers.sort((a, b) => a - b)
+        m.label = n.length === 1 ? String(n[0]) : n.length === 2 ? n.join(",") : n[0] + "–" + n[n.length - 1]
+    }
+    return out
+}

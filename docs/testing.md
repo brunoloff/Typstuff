@@ -108,11 +108,11 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-18, ED-19 | `tst_file_switcher` (test_a_file_seen_first_opens_at_its_top) |
 | ED-20, ED-21, ED-22 | `tst_go_to`, `ffi.rs` definitions_of_names_files_labels_and_typst_s_own_functions |
 | ED-24 | `tst_source_editor` test_closing_brackets, test_closing_bracket_after_a_completion_list; `tests/qml/tst_brackets.qml`; `authorship_test` Settings.RoundTripAndClamp |
-| ED-25 | `tst_insert` test_inserts_without_packages, test_the_projects_own_theorem_function, test_palette_insert_with_a_selection; `tests/qml/tst_inserts.qml`; `article_test` ArticleSetup.* |
+| ED-25 | `tst_insert` test_inserts_without_packages, test_the_projects_own_theorem_function, test_palette_insert_with_a_selection; `tests/qml/tst_inserts.qml`; `article_test` ArticleSetup.*; `tst_insert` test_insert_menu_puts_the_articles_parts_first, `tst_slides` test_insert_menu_puts_the_slides_first, `tests/qml/tst_inserts.qml` test_menu_order_for_a_deck_and_an_article |
 | ED-26 | `tst_insert` test_citation_completes_bib_keys, test_reference_completions_say_what_they_read |
 | ED-27 | `tst_insert` test_new_bibliography_entry; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked |
 | ED-28 | `tst_insert` test_speaker_note; `tests/qml/tst_inserts.qml` test_a_speaker_note_on_a_line_of_its_own |
-| ED-29 | `tst_spelling` (skipped without Hunspell or en_US; test_many_words_on_the_pages: placed on the pages a few at a time), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed |
+| ED-29 | `tst_spelling` (skipped without Hunspell or en_US; test_many_words_on_the_pages: placed on the pages a few at a time), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed; `tst_spelling` test_wavy_line_follows_a_new_wrap, `tst_layouts` test_source_marks_follow_a_new_wrap |
 
 ### 3. Syntax colouring and completion
 
@@ -143,7 +143,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | CP-11 | Manual (needs the network): `#import "@preview/…"` downloads once into the data folder's `packages` |
 | CP-12 | `tst_project` test_bibliography_and_include_compile |
 | CP-13 | `tst_project`, `tst_page_motion_hard`, `caret_positions.rs`, `relayout_positions.rs` |
-| CP-14, CP-15 | `tst_errors`, `shown_errors.rs`, `page_carets_test` APointOnOldPagesIsAPlaceInTheTextNow, `text_test` EditMap (insertions too) |
+| CP-14, CP-15 | `tst_errors`, `shown_errors.rs`, `page_carets_test` APointOnOldPagesIsAPlaceInTheTextNow, `text_test` EditMap (insertions too); `tst_errors` test_the_card_stays_inside_the_view |
 | CP-16 | `tst_page_mouse` test_fit_width_and_fit_page, test_the_sideways_bar_shows_while_wider |
 | CP-17 | `tst_errors` test_a_badge_while_the_pages_are_behind (the state where even marked code does not compile is set on a badge of its own: no document reliably reaches it) |
 | CP-18 | `tst_reach` test_the_status_bar_names_the_first_error_and_f8_goes_through_them, `tests/qml/tst_error_steps.qml` |
@@ -189,7 +189,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PG-15 | `tst_page_mouse` test_drag_across_files_selects_nothing |
 | PG-16 | `tst_page_editing` test_backspace_* |
 | PG-17 | `tst_page_menu` test_alt_click_selects_a_sentence, test_help_says_what_the_mouse_does; `tests/qml/tst_block_moves.qml` test_sentences |
-| PG-18 | `tst_page_menu` test_drag_a_paragraph_down, test_drag_an_item_up_and_a_paragraph_to_the_end, test_dropped_on_itself_nothing_moves; `tests/qml/tst_block_moves.qml` |
+| PG-18 | `tst_page_menu` test_drag_a_paragraph_down, test_drag_an_item_up_and_a_paragraph_to_the_end, test_dropped_on_itself_nothing_moves; `tests/qml/tst_block_moves.qml`; `tst_slides` test_step_marks_clear_of_the_handle |
 | PG-20 | `tst_drawing_click`, `drawings_test` (the function around a place, the call in a range) |
 
 ### 7. Math lens, 8. Link card
@@ -236,7 +236,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser |
 | LY-15 | `tst_single_page` |
 | LY-16 | `tst_single_page` test_a_page_sits_in_the_middle |
-| LY-17…LY-19 | `tst_single_page_long` test_the_page_strip, test_ctrl_g_goes_to_a_page, test_shift_wheel_turns_five_pages; `authorship_test` Settings.RoundTripAndClamp (the strip remembered) |
+| LY-17…LY-19 | `tst_slides` test_ctrl_g_takes_the_cursor_to_the_slide, test_typing_a_number_goes_to_that_slide (the hint); `tst_single_page_long` test_the_page_strip, test_ctrl_g_goes_to_a_page, test_shift_wheel_turns_five_pages; `authorship_test` Settings.RoundTripAndClamp (the strip remembered) |
 | LY-20…LY-22 | `tst_reach` test_f6_goes_round_the_areas, test_alt_letters_open_the_menus; manual: Tab from the rail to the toolbar shows the ring |
 | LY-23 | `tst_reach` test_one_width_for_the_side_panels, `authorship_test` Settings.RoundTripAndClamp |
 | AI-01…AI-05 | `tst_ai` (a stand-in agent, `tests/app/data/fake_agent.py`, through the relay and the MCP server), `ai_test` (the commands, the MCP answers), `ai_library.rs`, `text_test` AiCalls; manual: with Claude Code installed, `#ai[…]`, Send |
@@ -254,9 +254,9 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | NV-07 | `tst_navigation` test_palette, test_palette_files_and_commands |
 | NV-09 | `tst_source_editor` test_line_and_column |
 | NV-10, NV-11 | `tst_find` test_ctrl_f_finds_in_the_file, test_typing_finds_from_the_cursor, test_find_options, test_matches_marked_in_source_and_pages; `search_test` Search.MatchCaseAndWholeWord, MatchesDoNotOverlap |
-| NV-12 | `tst_find` test_replace_in_the_file, test_replace_with_no_match; `search_test` Search.ReplacementEdits* |
+| NV-12 | `tst_find` test_replace_in_the_file, test_replace_with_no_match; `search_test` Search.ReplacementEdits*; `tst_find` test_undo_of_replace_all_goes_to_the_change |
 | NV-13 | `tst_find` test_project_search_options_and_counts; `search_test` Search.PreviewsAreCutAtWords, CountsPerFile, EveryMatchAndOptions |
-| NV-14 | `tst_find` test_f3_steps_the_project_search, test_project_replace; `file_undo_test` FileUndo.ARecordedEdit*, RecordedStepsAreCapped |
+| NV-14 | `tst_find` test_f3_steps_the_project_search, test_project_replace; `file_undo_test` FileUndo.ARecordedEdit*, RecordedStepsAreCapped; `tst_find` test_project_replace_undo_and_other_files, test_replace_toggle_focuses_its_field |
 | NV-15 | `tst_insert` test_palette_labels_say_what_they_mark; `label_reading.rs` |
 | NV-16, NV-17 | `tst_reach` test_the_top_bar_names_the_cursors_section, test_the_pages_follow_a_file_change |
 
@@ -316,6 +316,7 @@ over a local DHT node.
 | WG-01…WG-10 | `tst_page_cards` (which card opens where, placement, an edit through each card), `tests/qml/tst_cards.qml`, `tst_tables.qml`, `inspect_positions.rs`, `inspect_test`, `labels_test` |
 | WG-07 | Also manual: the figure card's Replace… file dialog |
 | WG-08 | Also `tst_page_cards` test_footnote_field_wraps |
+| WG-09 | Also `tst_page_cards` test_style_panel_size_fields_show_their_number |
 | WG-11 | `tst_page_cards` test_marks_open_their_cards, test_plain_text_has_no_mark |
 | WG-12, WG-13 | `tst_page_cards` test_table_tools_are_grouped_icons_with_tips_above, test_a_markers_tip_is_beside_it |
 | WG-14, WG-15 | `tst_hints` test_the_style_panel_says_which_rule_applies, test_a_deck_says_where_its_text_size_is, `tests/qml/tst_style_scopes.qml` |
@@ -326,12 +327,12 @@ over a local DHT node.
 
 | ID | Tests |
 |---|---|
-| SL-01 | `tst_slides` test_move_duplicate_and_delete_are_one_step_each, test_select_a_slide, test_outside_a_slide_nothing_changes, test_palette_lists_the_slide_commands; `tests/qml/tst_slides.qml` (slides read from the source, delete, duplicate, move) |
-| SL-02 | `tst_slides` test_new_slide_with_steps_goes_after_the_slide; `tests/qml/tst_slides.qml` test_new_slides |
+| SL-01 | `tst_slides` test_move_duplicate_and_delete_are_one_step_each, test_select_a_slide, test_outside_a_slide_nothing_changes, test_palette_lists_the_slide_commands; `tests/qml/tst_slides.qml` (slides read from the source, delete, duplicate, move); `tst_slides` test_dock_delete_stays_in_place, test_escape_after_a_page_menu |
+| SL-02 | `tst_slides` test_new_slide_with_steps_goes_after_the_slide; `tests/qml/tst_slides.qml` test_new_slides; `tst_slides` test_tab_goes_through_a_new_slides_places, test_tab_after_leaving_a_new_slide_is_tab; `snippet_stops_test` SnippetStops.* |
 | SL-03 | `tst_slides` test_outline_menu_moves_a_slide, test_outline_drag_moves_a_slide; `tests/qml/tst_slides.qml` test_move_to_the_end |
-| SL-04 | `tst_slides` test_counter_shows_slide_and_step, test_next_slide_skips_the_steps, test_typing_a_number_goes_to_that_slide |
-| SL-05 | `text_test` Outline.SlidesMadeByCalls, Outline.RepeatedSlidesShowTheirFirstWords |
-| SL-06 | `tst_slides` test_steps_are_marked_on_the_pages; `tests/qml/tst_slides.qml` test_steps_of_a_slide |
+| SL-04 | `tst_slides` test_counter_shows_slide_and_step, test_next_slide_skips_the_steps, test_typing_a_number_goes_to_that_slide, test_ctrl_g_takes_the_cursor_to_the_slide |
+| SL-05 | `text_test` Outline.SlidesMadeByCalls, Outline.RepeatedSlidesShowTheirFirstWords, Outline.EmptySlideTitleIsUntitled; `tst_slides` test_outline_tooltip_and_untitled_slide; `tst_feedback` (the commit tip under its row) |
+| SL-06 | `tst_slides` test_steps_are_marked_on_the_pages; `tests/qml/tst_slides.qml` test_steps_of_a_slide, test_step_marks_clear_of_the_handle; `tests/qml/tst_slides.qml` test_step_marks_at_one_height_merge |
 | SL-07 | `tst_slides` test_reveal_from_step_in_the_dock, test_reveal_has_nothing_to_do_on_a_slides_own_line; `tests/qml/tst_slides.qml` test_reveal_* |
 | SL-08 | `tst_slides` test_footnote_hint_on_animated_slides; `tests/qml/tst_slides.qml` test_animated_slides; manual: the footnote button's tip |
 

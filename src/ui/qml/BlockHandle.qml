@@ -78,11 +78,18 @@ Item {
         host.list.contentX
         return block ? host.viewPoint(block.page, block.x, block.top) ?? Qt.point(-100, -100) : Qt.point(-100, -100)
     }
+    // The page's left edge, in the same coordinates.
+    readonly property real edge: {
+        host.list.contentX // moves with the pages
+        const p = block ? host.viewPoint(block.page, 0, block.top) : null
+        return p ? p.x : 0
+    }
     Rectangle {
         id: grip
         objectName: "blockHandle"
         visible: handle.shown
-        x: Math.max(2, handle.at.x - width - 8)
+        // Inside the page, never over the steps' marks just outside its edge.
+        x: Math.max(2, handle.edge + 2, handle.at.x - width - 8)
         y: handle.at.y + (handle.block ? handle.block.height * handle.host.scaleOf(handle.block.page) / 2 : 0) - height / 2
         width: 16
         height: 22

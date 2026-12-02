@@ -132,10 +132,16 @@ Item {
                     }
                 }
                 HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                // The whole title when it is cut short.
-                ToolTip.visible: hover.hovered && title.truncated
-                ToolTip.delay: 500
-                ToolTip.text: row.modelData.text + ((row.modelData.detail ?? "") !== "" ? " — " + row.modelData.detail : "")
+                // The whole title when it is cut short: under the row from its title's start
+                // (centred over the row, a long one ran off the window's left edge).
+                ToolTip {
+                    objectName: "outlineTip"
+                    visible: hover.hovered && title.truncated
+                    delay: 500
+                    x: 12
+                    y: row.height + 2
+                    text: row.modelData.text + ((row.modelData.detail ?? "") !== "" ? " — " + row.modelData.detail : "")
+                }
                 TapHandler { onTapped: panel.placeChosen(row.modelData.path, row.modelData.position) }
                 TapHandler {
                     acceptedButtons: Qt.RightButton

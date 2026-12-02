@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import PeerType
+import "TextPlaces.js" as TextPlaces
 
 // Misspelt words in the source (Workspace.spelling, when the settings check spelling and a
 // dictionary is installed): a wavy line under each in view, the text checked again a moment
@@ -94,8 +95,8 @@ Item {
         model: spelling.shown
         delegate: Wave {
             required property var modelData
-            readonly property rect from: spelling.area.positionToRectangle(modelData.start)
-            readonly property rect to: spelling.area.positionToRectangle(modelData.end)
+            readonly property rect from: TextPlaces.rectOf(spelling.area, modelData.start)
+            readonly property rect to: TextPlaces.rectOf(spelling.area, modelData.end)
             objectName: "spellingWave"
             color: Qt.alpha(Theme.dangerText, 0.7)
             x: from.x

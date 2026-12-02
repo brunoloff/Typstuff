@@ -46,6 +46,8 @@ RowLayout {
     }
     Loader {
         Layout.fillWidth: true
+        // A length's number and unit keep room for a few digits: the name gives way first.
+        Layout.minimumWidth: sourceComponent === lengthControl ? 120 : 48
         sourceComponent: {
             switch (row.control) {
             case "bool": return boolControl
@@ -97,7 +99,9 @@ RowLayout {
             spacing: 4
             Field {
                 id: number
+                objectName: "lengthNumber"
                 Layout.fillWidth: true
+                Layout.minimumWidth: 52 // "22.5" and the field's padding
                 mono: true
                 text: parent.parsed ? String(parent.parsed.number) : ""
                 placeholderText: Cards.unquote(row.defaultText)
@@ -107,6 +111,7 @@ RowLayout {
             PComboBox {
                 id: unit
                 implicitWidth: 64
+                Layout.minimumWidth: 64
                 implicitHeight: 26
                 model: parent.units
                 currentIndex: Math.max(0, parent.units.indexOf(parent.parsed ? parent.parsed.unit : row.valueText === "auto" ? "auto" : "pt"))

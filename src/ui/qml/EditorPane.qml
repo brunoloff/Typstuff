@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import PeerType
 import "ParamPlace.js" as ParamPlace
+import "Snippets.js" as Snippets
 
 // The editor for one file: the margin with line numbers and authors, the text with others'
 // cursors and any merge conflicts, completions, and the status strip under it. The cursor is
@@ -167,22 +168,24 @@ Rectangle {
         area.forceActiveFocus()
         refreshStyles()
     }
-    // Inserts text at the cursor (over the selection), with the cursor `cursor` characters in.
-    function insertAt(text, cursor) {
+    // Inserts text at the cursor (over the selection), with the cursor `cursor` characters in
+    // and Tab's further stops (Snippets.js, in the text), if any.
+    function insertAt(text, cursor, stops) {
         const at = area.selectionStart
         binding.replaceRange(at, area.selectionEnd, text)
         area.cursorPosition = at + cursor
+        sourceText.setStops(stops, at, text.length)
         area.forceActiveFocus()
     }
     // On a paragraph of its own: a blank line before (unless at a paragraph's start) and after.
-    function insertBlock(text, cursor) {
+    function insertBlock(text, cursor, stops) {
         const t = area.text
         const at = area.selectionStart
         const before = at === 0 || t.substring(at - 2, at) === "\n\n" ? "" : t[at - 1] === "\n" ? "\n" : "\n\n"
         // As many newlines after as make a blank line with what follows (none more).
         const end = area.selectionEnd
         const after = end >= t.length || t.substring(end, end + 2) === "\n\n" ? "" : t[end] === "\n" ? "\n" : "\n\n"
-        insertAt(before + text + after, before.length + cursor)
+        insertAt(before + text + after, before.length + cursor, Snippets.shifted(stops, before.length))
     }
     function insertReference() {
         // At a heading's or list item's start, after its marker ("@== Title" is no heading).
@@ -248,7 +251,7 @@ Rectangle {
     TypstEditor {
         id: binding
         document: area.textDocument
-        onPathChanged: pane.reportCursor()
+        onPathChanged: { pane.reportCursor(); pane.sourceText.setStops(null) }
         onStylesFound: found => pane.styles = found
     }
 
@@ -513,6 +516,7 @@ Rectangle {
                         id: errorMarks
                         anchors.fill: parent
                         area: area
+                        view: pane.flick
                         path: binding.path
                         active: pane.side === "source" && area.activeFocus
                         mouse: nav.mouse

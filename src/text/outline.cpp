@@ -110,7 +110,8 @@ QString slideWords(const QString &text, qsizetype bracket) {
 }
 
 // A slide's words for the outline: the title among its arguments, else the words in its
-// brackets on the call's line, else the call's name; markup and code marks taken away.
+// brackets on the call's line, else "Untitled slide" (an empty title too: never an empty row);
+// markup and code marks taken away.
 QString slideText(const QString &text, qsizetype from, const QRegularExpressionMatch &slide,
                   const QString &line) {
     const qsizetype bracket = from + slide.capturedEnd() - 1;
@@ -119,14 +120,16 @@ QString slideText(const QString &text, qsizetype from, const QRegularExpressionM
     auto found = slideTitlePattern.match(arguments);
     if (!found.hasMatch())
         found = slideBodyPattern.match(line.mid(slide.capturedEnd() - 1));
+    const QString untitled = QStringLiteral("Untitled slide");
     if (!found.hasMatch())
-        return QStringLiteral("Slide");
+        return untitled;
     QString words = found.captured(1);
     words.replace(QLatin1Char('\\'), QLatin1Char(' '));
     for (const QChar mark :
          {QLatin1Char('#'), QLatin1Char('"'), QLatin1Char('_'), QLatin1Char('*')})
         words.remove(mark);
-    return words.simplified();
+    words = words.simplified();
+    return words.isEmpty() ? untitled : words;
 }
 
 // Where in a file an entry is read: its text and the line's place.

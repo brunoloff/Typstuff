@@ -1,5 +1,6 @@
 import QtQuick
 import PeerType
+import "TextPlaces.js" as TextPlaces
 
 // Other people's cursors and selections in this file, in their colour, with their names.
 Item {
@@ -16,11 +17,11 @@ Item {
             readonly property int length: cursorLayer.editor.length
             readonly property int position: Math.min(modelData.position, length)
             readonly property int anchor: Math.min(modelData.anchor, length)
-            readonly property rect place: cursorLayer.editor.positionToRectangle(position)
+            readonly property rect place: TextPlaces.rectOf(cursorLayer.editor, position)
             // The selection's ends, first to last; a selection over several lines is drawn as
             // the rest of its first line, the lines between, and the start of its last line.
-            readonly property rect from: cursorLayer.editor.positionToRectangle(Math.min(position, anchor))
-            readonly property rect to: cursorLayer.editor.positionToRectangle(Math.max(position, anchor))
+            readonly property rect from: TextPlaces.rectOf(cursorLayer.editor, Math.min(position, anchor))
+            readonly property rect to: TextPlaces.rectOf(cursorLayer.editor, Math.max(position, anchor))
             readonly property bool oneLine: from.y === to.y
             readonly property real rightEdge: cursorLayer.width - cursorLayer.editor.rightPadding
             readonly property real leftEdge: cursorLayer.editor.leftPadding

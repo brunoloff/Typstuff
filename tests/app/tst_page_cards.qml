@@ -269,6 +269,22 @@ AppCase {
         compare(panel.rules.length, 2)
         win.showPanel("files")
     }
+    // WG-09: a size's number shows whole in the panel at its narrowest, the name giving way.
+    function test_style_panel_size_fields_show_their_number() {
+        const width = Workspace.settings.sidePanelWidth
+        Workspace.settings.sidePanelWidth = 200
+        editor.replaceRange(0, 0, "#set text(size: 22.5pt)\n")
+        win.showPanel("style")
+        const panel = win.sidePanelItem.stylePanel
+        tryVerify(() => panel.rules.some(r => r.name === "text"), 2000)
+        let field = null
+        tryVerify(() => (field = findChild(panel, "lengthNumber")) !== null && field.visible && field.width > 0, 3000, "the size's field")
+        verify(field.contentWidth <= field.width - field.leftPadding - field.rightPadding,
+               "22.5 fits: " + field.contentWidth + " in " + field.width)
+        compare(field.text, "22.5")
+        win.showPanel("files")
+        Workspace.settings.sidePanelWidth = width
+    }
     // WG-10: Ctrl+Enter from generated text goes to the source.
     function test_generated_card_to_source() {
         place(at("Generated words", 2))

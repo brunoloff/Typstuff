@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import PeerType
+import "TextPlaces.js" as TextPlaces
 
 // The find bar's matches marked in the source text, the current one stronger. Only those in
 // view are drawn, so that a thousand matches in a long file cost nothing out of sight.
@@ -21,8 +22,8 @@ Item {
         model: marks.finder.active ? marks.shown : []
         delegate: Rectangle {
             required property var modelData
-            readonly property rect here: marks.area.positionToRectangle(modelData.start)
-            readonly property rect there: marks.area.positionToRectangle(modelData.end)
+            readonly property rect here: TextPlaces.rectOf(marks.area, modelData.start)
+            readonly property rect there: TextPlaces.rectOf(marks.area, modelData.end)
             readonly property bool current: modelData.index === marks.finder.current
             x: here.x
             y: here.y

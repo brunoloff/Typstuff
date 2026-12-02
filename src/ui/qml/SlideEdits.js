@@ -1,17 +1,19 @@
 .pragma library
 .import "SlideText.js" as SlideText
+.import "Snippets.js" as Snippets
 
 // The edits of whole slides (SlideText.js finds them): deleted, duplicated, moved before another,
 // and new ones. Each is one replacement, {from, to, text, cursor}: replace [from, to) with text
 // and put the cursor at cursor (a position in the new text), so that it is one step to undo.
 
 // The new slides: a call as the deck's slides are made (typslides' #slide by default), or a
-// heading in a deck of headings; "${}" is where the cursor goes.
+// heading in a deck of headings; "${}" is where the cursor goes, the title, and Tab goes on to
+// the body's places (Snippets.js).
 const kinds = {
-    plain: { body: "\n", heading: "\n" },
-    steps: { body: "- First point\n#pause\n- Second point\n#pause\n- Third point\n",
-             heading: "- First point\n#pause\n- Second point\n#pause\n- Third point" },
-    formula: { body: "$ a^2 + b^2 = c^2 $\n", heading: "$ a^2 + b^2 = c^2 $" }
+    plain: { body: "${}\n", heading: "${}\n" },
+    steps: { body: "- ${First point}\n#pause\n- ${Second point}\n#pause\n- ${Third point}\n",
+             heading: "- ${First point}\n#pause\n- ${Second point}\n#pause\n- ${Third point}" },
+    formula: { body: "$ ${a^2 + b^2 = c^2} $\n", heading: "$ ${a^2 + b^2 = c^2} $" }
 }
 
 // The palette's commands on the slide at the cursor, and to go from slide to slide past their
@@ -92,16 +94,15 @@ function move(t, list, i, direction, cursor) {
 }
 
 // A new slide of a kind (as in kinds): written as the deck's are, after the slide the cursor is
-// in, else at the cursor (at) as a paragraph of its own.
+// in, else at the cursor (at) as a paragraph of its own. Its Tab stops are in the text written.
 function newSlide(t, list, at, kind) {
     const k = kinds[kind] || kinds.plain
     const headings = list.length > 0 && list[0].heading
-    const written = headings ? "== ${}\n\n" + k.heading : "#slide(title: [${}])[\n" + k.body + "]"
-    const cursor = written.indexOf("${}")
-    const text = written.replace("${}", "")
+    const written = Snippets.parse(headings ? "== ${}\n\n" + k.heading : "#slide(title: [${}])[\n" + k.body + "]")
     const i = SlideText.slideAt(list, at)
     if (i < 0)
-        return { block: true, text: text, cursor: cursor }
+        return { block: true, text: written.text, cursor: written.cursor, stops: written.stops }
     const end = list[i].end
-    return { from: end, to: end, text: "\n\n" + text, cursor: end + 2 + cursor }
+    return { from: end, to: end, text: "\n\n" + written.text, cursor: end + 2 + written.cursor,
+             stops: Snippets.shifted(written.stops, 2) }
 }

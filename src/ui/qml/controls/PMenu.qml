@@ -10,8 +10,8 @@ T.Menu {
     // (a label or shortcut that depends on a setting) while it is closed.
     function widest() {
         let widest = 240 - leftPadding - rightPadding
-        for (let i = 0; i < count; ++i)
-            widest = Math.max(widest, itemAt(i).implicitWidth)
+        for (let i = 0; i < count; ++i) // a row may be on its way out (a menu made again)
+            widest = Math.max(widest, itemAt(i)?.implicitWidth ?? 0)
         return widest + leftPadding + rightPadding
     }
     implicitWidth: widest()

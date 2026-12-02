@@ -64,10 +64,11 @@ Rectangle {
     }
     // PgDn / PgUp one page at a time: a page on, or back, with the cursor on its first text (the
     // wheel and the arrows under the pages only show another page; typing shows the cursor's).
-    function stepPage(direction) {
+    // Going to a page typed (always) takes the cursor there even if that page is the one shown.
+    function stepPage(direction, always) {
         const before = shownPage
         showPage(shownPage + direction)
-        if (shownPage === before)
+        if (shownPage === before && always !== true)
             return
         const found = Workspace.carets.positionAt(shownPage, 0, 0)
         if (found.path === editor.path)

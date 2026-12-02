@@ -32,6 +32,8 @@ TestCase {
     function test_a_numbered_equation_with_a_free_label() {
         compare(InsertTexts.equation(ctheorems, ["eq-1", "fig"], "").text, "$  $ <eq-2>")
         compare(InsertTexts.equation(ctheorems, [], "").cursor, 2)
+        compare(InsertTexts.equation(ctheorems, [], "").stops, [{ start: 6, end: 10 }], "Tab: the label")
+        compare(InsertTexts.theorem("theorem", ctheorems, "").stops, undefined, "one place: no Tab stops")
         const scoped = InsertTexts.equation(plain, [], "x = 1")
         compare(scoped.text, "#[#set math.equation(numbering: \"(1)\"); $ x = 1 $ <eq-1>]",
                 "numbered by a set rule kept to it when the project numbers no equations")
@@ -64,5 +66,18 @@ TestCase {
         compare(InsertTexts.link("  ", "text"), null, "no address: nothing")
         const l = InsertTexts.link("x.org", "t")
         compare(l.cursor, l.text.length)
+    }
+    // In a deck its new slides (and the speaker note) come first, an article's parts after a line.
+    function test_menu_order_for_a_deck_and_an_article() {
+        const deck = InsertTexts.ordered(true)
+        compare(deck[0].action, "slide-new")
+        const line = deck.findIndex(i => i.separator)
+        verify(deck.slice(0, line).every(i => InsertTexts.forDecks(i)), "the deck's first")
+        compare(deck[line + 1].action, "insert-theorem")
+        const article = InsertTexts.ordered(false)
+        compare(article[0].action, "insert-theorem")
+        compare(article.filter(i => i.separator).length, 1, "one line between the two")
+        compare(article.length, InsertTexts.items.length + 1, "every insert, in either order")
+        compare(article[article.length - 1].action, "slide-new-formula")
     }
 }

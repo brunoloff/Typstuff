@@ -1,5 +1,6 @@
 import QtQuick
 import PeerType
+import "TextPlaces.js" as TextPlaces
 
 // The bracket by the cursor ((, [ or {, and their closing ones) and the one it pairs with,
 // marked as code editors do (a light fill and an outline): the one just before the cursor, else
@@ -49,8 +50,8 @@ Item {
         delegate: Rectangle {
             id: box
             required property int modelData
-            readonly property rect here: match.area.positionToRectangle(modelData)
-            readonly property rect next: match.area.positionToRectangle(modelData + 1)
+            readonly property rect here: TextPlaces.rectOf(match.area, modelData)
+            readonly property rect next: TextPlaces.rectOf(match.area, modelData + 1)
             x: here.x - 1
             y: here.y
             width: (next.y === here.y ? next.x - here.x : 8) + 2

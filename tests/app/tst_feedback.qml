@@ -210,6 +210,9 @@ AppCase {
         mouseMove(row, 10, 5)
         tryVerify(() => tip.visible, 3000, "the title on hover")
         verify(tip.text.indexOf(first.subject) === 0, tip.text)
+        const place = tip.contentItem.mapToItem(null, 0, 0)
+        verify(place.x >= row.mapToItem(null, 0, 0).x && place.y >= row.mapToItem(null, 0, row.height).y,
+               "under the row, not off the window's edge: " + JSON.stringify(place))
         mouseMove(win.contentItem, 10, win.height - 10)
         win.showPanel("files")
     }

@@ -30,6 +30,12 @@ AppCase {
         return labelSpy.signalArguments[0][0]
     }
 
+    // ED-25: in an article, Insert lists its parts first, the deck's (new slides) after a line.
+    function test_insert_menu_puts_the_articles_parts_first() {
+        const menu = findChild(win, "insertMenu")
+        compare(menu.itemAt(0).text, "Theorem")
+        compare(menu.itemAt(menu.count - 1).text, "New slide with a formula")
+    }
     // ED-25: theorems, a proof and a numbered equation without any package: they compile, and
     // references to the theorem and the equation read "Theorem 1" and "Equation 1".
     function test_inserts_without_packages() {

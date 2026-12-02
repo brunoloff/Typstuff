@@ -16,6 +16,9 @@ void replaceInDocument(QTextDocument *document, const std::vector<text::TextEdit
     if (edits.empty())
         return;
     QTextCursor cursor(document);
+    // Undoing an edit block puts the editor's cursor where this cursor was when the block began:
+    // at the first change, not at the start of the text.
+    cursor.setPosition(static_cast<int>(edits.back().start));
     document->setModified(false); // a step of its own (see applyCompletion)
     cursor.beginEditBlock();
     for (const text::TextEdit &edit : edits) {

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import PeerType
+import "TextPlaces.js" as TextPlaces
 
 // A conflict drawn over its block in the editor: the session's version and the remote's, each
 // under a header that names where it came from, and the ways to settle it. "Edit by hand"
@@ -13,8 +14,8 @@ Rectangle {
     signal resolve(int index, string choice)
     property bool editing: false
 
-    readonly property rect startRect: editor.positionToRectangle(modelData.start)
-    readonly property rect endRect: editor.positionToRectangle(Math.min(modelData.end, editor.length))
+    readonly property rect startRect: TextPlaces.rectOf(editor, modelData.start)
+    readonly property rect endRect: TextPlaces.rectOf(editor, Math.min(modelData.end, editor.length))
     readonly property real lineHeight: startRect.height
     visible: !editing
     x: editor.leftPadding

@@ -36,12 +36,31 @@ QtObject {
         if (action === "slide-select")
             editor.select(s.start, s.end)
         else if (action === "slide-delete")
-            apply(SlideEdits.remove(t, s))
+            removeSlide(t, list, i)
         else if (action === "slide-duplicate")
             apply(SlideEdits.duplicate(t, s, cursor))
         else if (action === "slide-up" || action === "slide-down")
             apply(SlideEdits.move(t, list, i, action === "slide-up" ? -1 : 1, cursor))
         editor.forceEditorFocus()
+    }
+    // Slide i deleted, the cursor on the first text the pages show of the slide that takes its
+    // place (the next, else the one before): the pages stay there, the cursor shown on them.
+    function removeSlide(t, list, i) {
+        const edit = SlideEdits.remove(t, list[i])
+        const neighbour = i + 1 < list.length ? list[i + 1] : i > 0 ? list[i - 1] : null
+        if (neighbour) {
+            const shown = firstShown(neighbour)
+            edit.cursor = shown > list[i].start ? shown - (edit.to - edit.from - edit.text.length) : shown
+        }
+        apply(edit)
+    }
+    // Where the pages (as last compiled) first show a slide's text: its first page's first text;
+    // its start when they do not show it.
+    function firstShown(slide) {
+        const pages = Workspace.carets.areasOf(editor.path, slide.start, slide.end).map(a => a.page)
+        const found = pages.length > 0 ? Workspace.carets.positionAt(Math.min(...pages), 0, 0) : null
+        return found && found.path === editor.path && found.position >= slide.start && found.position <= slide.end
+               ? found.position : slide.start
     }
     // The slide at position moved to before slide `before` (after the last: their number).
     function moveSlide(position, before) {
@@ -50,10 +69,12 @@ QtObject {
     }
     function newSlide(kind) {
         const edit = SlideEdits.newSlide(text(), slides(), editor.cursorPosition, kind)
-        if (edit.block)
-            editor.insertBlock(edit.text, edit.cursor)
-        else
+        if (edit.block) {
+            editor.insertBlock(edit.text, edit.cursor, edit.stops)
+        } else {
             apply(edit)
+            editor.sourceText.setStops(edit.stops, edit.from, edit.text.length)
+        }
     }
     function apply(edit) {
         if (!edit)

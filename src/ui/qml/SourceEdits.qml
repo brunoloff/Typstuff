@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Templates as T
 import PeerType
+import "TextPlaces.js" as TextPlaces
 
 // The AI assistant's proposed edits in the source (docs/ai.md, "The conversation"), as tracked
 // changes: the text an edit would replace tinted in the assistant's purple, and while the cursor
@@ -31,8 +32,8 @@ Item {
         delegate: Item {
             id: mark
             required property var modelData
-            readonly property rect from: marks.area.positionToRectangle(modelData.start)
-            readonly property rect to: marks.area.positionToRectangle(modelData.end)
+            readonly property rect from: TextPlaces.rectOf(marks.area, modelData.start)
+            readonly property rect to: TextPlaces.rectOf(marks.area, modelData.end)
             readonly property bool oneLine: from.y === to.y
             readonly property real leftEdge: marks.area.leftPadding
             readonly property real rightEdge: marks.area.width - marks.area.rightPadding
@@ -70,8 +71,8 @@ Item {
         id: card
         objectName: "aiEditCard"
         visible: marks.current !== undefined
-        readonly property rect line: marks.current ? marks.area.positionToRectangle(marks.current.end) : Qt.rect(0, 0, 0, 0)
-        x: Math.max(0, Math.min(marks.area.positionToRectangle(marks.current ? marks.current.start : 0).x - 12,
+        readonly property rect line: marks.current ? TextPlaces.rectOf(marks.area, marks.current.end) : Qt.rect(0, 0, 0, 0)
+        x: Math.max(0, Math.min(TextPlaces.rectOf(marks.area, marks.current ? marks.current.start : 0).x - 12,
                                 marks.area.width - width - 8))
         y: line.y + line.height + 4
         width: Math.min(420, marks.area.width - 16)

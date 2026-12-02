@@ -48,11 +48,15 @@ Item {
     }
     readonly property var ticked: hits.filter(h => !skipped[keyOf(h)])
     // The ticked matches replaced, as edits that go to everyone (and can be undone in each file).
+    // Ctrl+Z here undoes only this file's part: the toast says where the rest is undone.
     function replaceTicked() {
+        const others = [...new Set(ticked.map(h => h.path).filter(p => p !== editor.path))]
         const count = editor.source.replaceMatches(ticked, field.text, replaceWith.text, options)
         skipped = ({})
         searchNow()
-        editor.showToast(count === 1 ? "Replaced 1 match" : "Replaced " + count + " matches")
+        editor.showToast((count === 1 ? "Replaced 1 match" : "Replaced " + count + " matches")
+                         + (others.length === 0 ? "" : ". Those in " + others.join(", ")
+                            + " are undone in " + (others.length === 1 ? "that file" : "each file") + ": open it, then Ctrl+Z"))
     }
     // The text changed (anyone's typing, an undo): the matches as they are now.
     readonly property Connections compiles: Connections {
@@ -71,6 +75,7 @@ Item {
         Qt.callLater(field.selectAll) // after the focus change, which places the cursor
     }
     readonly property alias replaceField: replaceWith // for the app's tests
+    readonly property alias searchField: field
     Timer { id: searchTimer; interval: 150; onTriggered: panel.searchNow() }
 
     ColumnLayout {
@@ -81,7 +86,14 @@ Item {
             UiText { text: "Search"; font.weight: Font.Medium; Layout.fillWidth: true }
             OptionToggle { id: caseToggle; text: "Aa"; tip: "Match case" }
             OptionToggle { id: wordToggle; text: "ab"; underlined: true; tip: "Whole word" }
-            OptionToggle { id: replaceToggle; objectName: "replaceToggle"; text: "→"; tip: "Replace"; checked: panel.replacing; onToggled: panel.replacing = checked }
+            OptionToggle {
+                id: replaceToggle; objectName: "replaceToggle"; text: "→"; tip: "Replace"; checked: panel.replacing
+                onToggled: {
+                    panel.replacing = checked
+                    const next = checked ? replaceWith : field // the next thing to type
+                    next.forceActiveFocus()
+                }
+            }
         }
         PTextField {
             id: field

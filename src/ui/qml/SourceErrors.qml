@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import PeerType
 import "ErrorHelp.js" as ErrorHelp
+import "TextPlaces.js" as TextPlaces
 
 // The compile's errors and warnings in the source, laid over its text: a wavy line under each
 // (red, or amber for a warning; one that runs on to the end of the file only to the end of its
@@ -19,6 +20,7 @@ Item {
     property int gutterLine: -1
     property bool quiet: true            // not typing, no completions: the cursor's card may show
     property bool completionsOpen: false // then no card at all
+    property Flickable view: null        // what shows the text: the card stays inside it
     readonly property int hoveredLine: gutterLine > 0 ? gutterLine : mouse.x >= 0 ? lineAt(mouse.y) : -1
 
     readonly property var here: Workspace.diagnostics.filter(d => d.path === path)
@@ -35,6 +37,13 @@ Item {
         return hoveredLine > 0 ? here.filter(d => d.line === hoveredLine) : []
     }
 
+    // Whether a height in this item is within the view as it is scrolled now.
+    function inView(y) {
+        if (!view)
+            return true
+        const shown = mapToItem(view, 0, y).y + 0 * view.contentY // the scroll read: followed
+        return shown >= 0 && shown <= view.height
+    }
     function lineAt(y) {
         const position = area.positionAt(0, y)
         return area.text.slice(0, position).split("\n").length // (getText separates lines otherwise)
@@ -55,8 +64,8 @@ Item {
             id: wave
             required property var modelData
             readonly property var range: errors.stretch(modelData)
-            readonly property rect from: errors.area.positionToRectangle(range.start)
-            readonly property rect to: errors.area.positionToRectangle(range.end)
+            readonly property rect from: TextPlaces.rectOf(errors.area, range.start)
+            readonly property rect to: TextPlaces.rectOf(errors.area, range.end)
             readonly property bool point: range.end <= range.start
             objectName: "wave"
             x: point ? from.x - 3 : from.x
@@ -82,10 +91,13 @@ Item {
         objectName: "errorCard"
         visible: errors.shown.length > 0
         readonly property var first: errors.shown.length > 0 ? errors.shown[0] : null
-        readonly property rect line: first ? errors.area.positionToRectangle(Math.min(first.start, errors.area.length))
+        readonly property rect line: first ? TextPlaces.rectOf(errors.area, Math.min(first.start, errors.area.length))
                                            : Qt.rect(0, 0, 0, 0)
         x: Math.max(0, Math.min(line.x - 12, errors.area.width - width - 8))
-        y: line.y + line.height + 4
+        // Under the line, or over it when the view has no room for it under (the last lines).
+        readonly property real under: line.y + line.height + 4
+        readonly property real over: line.y - height - 4
+        y: errors.inView(under + height) || !errors.inView(over) ? under : over
         width: Math.min(460, errors.area.width - 16)
         implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
         padding: 10

@@ -31,10 +31,11 @@ Row {
         enabled: bar.preview.side === "page" && bar.preview.pageList.count > 0
         onActivated: field.begin()
     }
-    // A page by its index: shown alone (one page at a time), else scrolled to the top of the view.
+    // A page by its index: shown alone with the cursor on its first text (one page at a time, as
+    // Ctrl+PgDown goes), else scrolled to the top of the view.
     function goTo(index) {
         if (bar.preview.single)
-            bar.preview.showPage(index)
+            bar.preview.stepPage(index - bar.preview.shownPage, true)
         else
             bar.preview.pageList.positionViewAtIndex(Math.max(0, Math.min(index, bar.preview.pageList.count - 1)), ListView.Beginning)
     }
@@ -64,7 +65,7 @@ Row {
         // Typing a page: shown with continuous pages too (Ctrl+G).
         property bool typing: false
         visible: bar.preview.single || typing
-        width: Math.max(56, counter.implicitWidth + 12)
+        width: Math.max(typing ? 88 : 56, counter.implicitWidth + 12)
         height: 24
         anchors.verticalCenter: parent.verticalCenter
         UiText {
@@ -91,7 +92,8 @@ Row {
             anchors.fill: parent
             visible: false
             horizontalAlignment: Text.AlignHCenter
-            placeholderText: !bar.preview.single ? "Page" : String(bar.place ? bar.place.slide : bar.preview.shownPage + 1)
+            // What to type, and the numbers there are.
+            placeholderText: bar.place ? "Slide 1–" + bar.place.slides : "Page 1–" + bar.preview.pageList.count
             validator: IntValidator { bottom: 1 }
             function begin() {
                 text = ""
@@ -103,7 +105,7 @@ Row {
             function finish(go) {
                 const slide = bar.place && text !== "" ? bar.slides.firstPage(parseInt(text)) : -1
                 if (go && text !== "")
-                    bar.goTo(slide >= 0 ? slide : parseInt(text) - 1) // looking: the cursor stays
+                    bar.goTo(slide >= 0 ? slide : parseInt(text) - 1)
                 visible = false
                 counterBox.typing = false
                 bar.preview.keysBack()

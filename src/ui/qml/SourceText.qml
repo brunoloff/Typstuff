@@ -1,4 +1,5 @@
 import QtQuick
+import PeerType
 import "LineMoves.js" as LineMoves
 import "Brackets.js" as Brackets
 import "Sentences.js" as Sentences
@@ -140,6 +141,8 @@ QtObject {
     // breaks the line there too). Backspace on the pages takes a whitespace run whole; Esc
     // clears a selection.
     function editKey(event, side, markup) {
+        if (event.key === Qt.Key_Tab && event.modifiers === Qt.NoModifier && nextStop())
+            return true
         if (bracketKey(event, side))
             return true
         const enter = (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
@@ -165,6 +168,22 @@ QtObject {
             return true
         }
         return false
+    }
+    // The places still to fill in an insert just made ([{start, end}] from `at`, which `length`
+    // characters were inserted at; none: null), for Tab to go to the next, its words selected.
+    readonly property SnippetStops stops: SnippetStops { document: helper.area.textDocument }
+    function setStops(places, at, length) {
+        if (places && places.length > 0)
+            stops.set(places.map(p => ({ start: at + p.start, end: at + p.end })), at, at + length)
+        else
+            stops.clear()
+    }
+    function nextStop() {
+        const place = stops.next(area.cursorPosition)
+        if (place.start === undefined)
+            return false
+        area.select(place.start, place.end)
+        return true
     }
     // Brackets and quotes in pairs in the source (Brackets.js), unless the settings say not:
     // true when the key was taken.

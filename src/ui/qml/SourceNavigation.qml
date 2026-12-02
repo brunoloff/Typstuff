@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import PeerType
 import "NavHelp.js" as NavHelp
+import "TextPlaces.js" as TextPlaces
 
 // Getting around the source, laid over its text: with Ctrl held, what has a definition is
 // underlined (and says where it is), and a click there or F12 goes to it; on a label or a
@@ -99,8 +100,8 @@ Item {
     Rectangle {
         id: underline
         visible: nav.link !== null
-        readonly property rect from: nav.link ? nav.area.positionToRectangle(nav.link.start) : Qt.rect(0, 0, 0, 0)
-        readonly property rect to: nav.link ? nav.area.positionToRectangle(nav.link.end) : Qt.rect(0, 0, 0, 0)
+        readonly property rect from: nav.link ? TextPlaces.rectOf(nav.area, nav.link.start) : Qt.rect(0, 0, 0, 0)
+        readonly property rect to: nav.link ? TextPlaces.rectOf(nav.area, nav.link.end) : Qt.rect(0, 0, 0, 0)
         x: from.x
         y: from.y + from.height - 2
         width: to.y === from.y ? Math.max(4, to.x - from.x) : 40

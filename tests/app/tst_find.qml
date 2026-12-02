@@ -181,4 +181,63 @@ AppCase {
         search.replacing = false
         setText(partText, 0)
     }
+    // NV-12: undoing Replace all puts the cursor on the first change, not at the top of the file.
+    function test_undo_of_replace_all_goes_to_the_change() {
+        const first = at("tensor words")
+        editor.setCursor(at("The tensor end"))
+        findOpen("tensor")
+        bar.replaceField.text = "matrix"
+        bar.replaceAll()
+        win.menuAction("undo")
+        compare(text(), mainText)
+        cursorIs(first, "the first match replaced")
+        // Only matches far down: the cursor goes there, still not to the top.
+        bar.findField.text = "end"
+        settle(50)
+        bar.replaceAll()
+        editor.setCursor(0)
+        win.menuAction("undo")
+        verify(cursor() >= at("end.") && cursor() <= after("end"), "at the one change: " + cursor())
+    }
+    // NV-14: a project replace undone in the file shown goes back to its first change, and the
+    // toast says the other files' replacements are undone in those files.
+    function test_project_replace_undo_and_other_files() {
+        press(Qt.Key_F, Qt.ControlModifier | Qt.ShiftModifier)
+        search.replacing = true
+        search.find("tensor")
+        search.replaceField.text = "psi"
+        tryVerify(() => search.hits.length === 5, 2000, "every match: " + search.hits.length)
+        search.toggle(search.hits.find(h => h.path === "main.typ" && h.position === at("tensor words")))
+        const second = at("Tensor,")
+        search.replaceTicked()
+        const toast = findChild(editor, "toast")
+        verify(toast.text.indexOf("part.typ") >= 0 && toast.text.indexOf("undo") >= 0, toast.text)
+        editor.setCursor(0)
+        win.menuAction("undo")
+        compare(text(), mainText)
+        cursorIs(second, "the first match replaced (the first one was left out)")
+        openFile("part.typ")
+        win.menuAction("undo")
+        compare(text(), partText, "undone in the other file")
+        // Replacing in this file alone: nothing about other files.
+        openFile("main.typ")
+        search.find("Alpha")
+        search.replaceField.text = "Beta"
+        search.searchNow()
+        compare(search.hits.length, 1)
+        search.replaceTicked()
+        compare(toast.text, "Replaced 1 match")
+        search.replacing = false
+    }
+    // NV-14: turning Replace on gives the keyboard to "Replace with"; off, back to the query.
+    function test_replace_toggle_focuses_its_field() {
+        press(Qt.Key_F, Qt.ControlModifier | Qt.ShiftModifier)
+        search.find("tensor")
+        const toggle = findChild(search, "replaceToggle")
+        mouseClick(toggle)
+        tryVerify(() => search.replaceField.activeFocus, 2000, "Replace on: its field")
+        mouseClick(toggle)
+        verify(!search.replacing)
+        tryVerify(() => search.searchField.activeFocus, 2000, "Replace off: the query")
+    }
 }

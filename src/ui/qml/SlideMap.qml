@@ -12,8 +12,10 @@ QtObject {
     required property var preview // PreviewPane
     // [{start, end, pages}] the slides that show, each with its pages in order.
     property var slides: []
-    // [{page, x, y, number}] in points: where each step starts showing.
+    // [{page, x, y, number, numbers, label}] in points: where steps start showing, those at
+    // one height made one marker (SlideText.mergedMarks).
     property var stepPlaces: []
+    readonly property real nearPt: 9 // closer than a line of text
 
     function refresh() {
         const path = editor.path
@@ -33,7 +35,7 @@ QtObject {
             }
         }
         slides = found
-        stepPlaces = places
+        stepPlaces = SlideText.mergedMarks(places, nearPt)
     }
     // Where a page is in the deck: {slide, slides, step, steps} counted from 1, or null.
     function placeOf(page) {

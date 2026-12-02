@@ -9,7 +9,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         typst_highlighter.hpp editor_gutter.cpp editor_gutter.hpp history_model.cpp
         history_model.hpp page_carets.cpp page_carets.hpp app_settings.cpp app_settings.hpp workspace_tools.cpp workspace_navigation.cpp ai_server.cpp ai_server.hpp ai_runner.cpp ai_runner.hpp ai_history.cpp ai_history.hpp ai_assistant.cpp ai_assistant.hpp ai_tools.cpp ai_chat.cpp ai_chat.hpp updater.cpp updater.hpp
         workspace_cards.cpp workspace_search.cpp typst_editor_search.cpp workspace_labels.cpp
-        spell_check.cpp spell_check.hpp
+        spell_check.cpp spell_check.hpp snippet_stops.cpp snippet_stops.hpp
     QML_FILES qml/AboutDialog.qml qml/CloneDialog.qml qml/CommandPalette.qml
         qml/CommitDetail.qml qml/CommitRow.qml qml/CompletionPopup.qml qml/EditContextMenu.qml
         qml/ConflictBanner.qml qml/ConflictCard.qml qml/DiffRow.qml qml/EditMenu.qml qml/FormatBar.qml qml/FormatShortcuts.qml
@@ -26,7 +26,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         qml/SpacerMarkers.qml qml/SpacerMarker.qml qml/NoPages.qml qml/ZoomBar.qml qml/SinglePageView.qml qml/ViewThroughErrors.qml qml/BracketMatch.qml qml/LineMoves.js qml/Cards.js qml/Tables.js qml/SaveState.js qml/SaveTrack.qml qml/FilePlaces.qml qml/FileSwitcher.qml qml/ParamCard.qml qml/ParamHelp.js qml/NavHelp.js qml/PlaceHistory.qml qml/HistoryPopup.qml qml/SourceNavigation.qml qml/ReferenceStrip.qml qml/SourceErrors.qml qml/ErrorHelp.js qml/PageErrors.qml qml/AiCard.qml qml/AiPopover.qml qml/PageDock.qml qml/AiPanel.qml qml/AiThreadEntry.qml qml/AiEditCard.qml qml/AiAskBox.qml qml/AiRequestRow.qml qml/AiWorking.qml qml/SourceEdits.qml
         qml/FindBar.qml qml/FindMatches.qml qml/FindKeys.qml qml/SourceFindMarks.qml qml/PageFindMarks.qml qml/OptionToggle.qml qml/SearchHitRow.qml
         qml/Inserts.qml qml/InsertTexts.js qml/InsertMenu.qml qml/BibEntryDialog.qml qml/Brackets.js
-        qml/SlideText.js qml/SlideEdits.js qml/RevealEdits.js qml/SlideCommands.qml qml/SlideMap.qml qml/SlideBar.qml
+        qml/SlideText.js qml/SlideEdits.js qml/Snippets.js qml/TextPlaces.js qml/RevealEdits.js qml/SlideCommands.qml qml/SlideMap.qml qml/SlideBar.qml
         qml/StepMark.qml qml/PageMarks.qml qml/OutlineSlides.qml
         qml/PageContextMenu.qml qml/BlockMoves.js qml/Sentences.js qml/PageHover.qml qml/CardMarks.qml qml/BlockHandle.qml
         qml/ListHint.qml qml/LinkPopover.qml qml/TableGrid.qml

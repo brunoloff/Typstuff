@@ -59,7 +59,7 @@ Rectangle {
         MenuButton { id: fileButton; text: "File"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: FileMenu { onAction: a => bar.menuAction(a) } }
         MenuButton { id: editButton; text: "Edit"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: EditMenu { onAction: a => bar.menuAction(a) } }
         MenuButton { id: viewButton; text: "View"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: ViewMenu { sidebarOpen: bar.sidebarOpen; onAction: a => bar.menuAction(a) } }
-        MenuButton { id: insertButton; text: "Insert"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: InsertMenu { onAction: a => bar.menuAction(a) } }
+        MenuButton { id: insertButton; text: "Insert"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: InsertMenu { objectName: "insertMenu"; onAction: a => bar.menuAction(a) } }
         MenuButton { id: sessionButton; text: "Session"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: SessionMenu { onAction: a => bar.menuAction(a) } }
         MenuButton { id: helpButton; text: "Help"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: HelpMenu { onAction: a => bar.menuAction(a) } }
 

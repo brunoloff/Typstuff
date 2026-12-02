@@ -124,9 +124,12 @@ TestCase {
         compare(titles(after).length, 4)
         compare(after.slice(edit.cursor - "#slide(title: [".length, edit.cursor + 2), "#slide(title: [])")
         compare(SlideText.steps(after, SlideText.slides(after)[3]).length, 2)
+        compare(edit.stops.map(p => edit.text.slice(p.start, p.end)), ["First point", "Second point", "Third point"],
+                "Tab's places, in the text written")
         const outside = SlideEdits.newSlide(deck, list, deck.indexOf("= Part"), "formula")
         verify(outside.block, "outside a slide, a paragraph at the cursor")
         verify(outside.text.indexOf("$ a^2") >= 0)
+        compare(outside.stops.map(p => outside.text.slice(p.start, p.end)), ["a^2 + b^2 = c^2"])
         const headings = "#import \"@preview/touying:0.6.1\": *\n\n== First\n\nText.\n"
         const h = SlideEdits.newSlide(headings, SlideText.slides(headings), headings.indexOf("Text"), "plain")
         compare(applied(headings, h).slice(h.cursor - 3, h.cursor), "== ")
@@ -159,5 +162,17 @@ TestCase {
         compare(RevealEdits.reveal(deck, list[2], list[2].start + 3, "2"), null)
         compare(RevealEdits.reveal(deck, list[2], deck.indexOf("#pause") + 2, "2"), null, "a pause's line")
         compare(RevealEdits.reveal(deck, list[2], deck.indexOf("- B"), ""), null, "nothing to clear")
+    }
+    // Marks at one height (within `near` points) on one page are one, numbered once each.
+    function test_step_marks_at_one_height_merge() {
+        const merged = SlideText.mergedMarks([
+            { page: 0, x: 2, y: 50, number: 8 }, { page: 0, x: 2, y: 52, number: 8 },
+            { page: 0, x: 2, y: 30, number: 2 }, { page: 0, x: 2, y: 51, number: 9 },
+            { page: 1, x: 2, y: 50, number: 8 }], 9)
+        compare(merged.map(m => [m.page, m.y, m.label]), [[0, 30, "2"], [0, 50, "8,9"], [1, 50, "8"]])
+        const many = SlideText.mergedMarks([2, 5, 3].map(n => ({ page: 0, x: 2, y: 10, number: n })), 9)
+        compare(many[0].label, "2–5")
+        compare(many[0].numbers, [2, 3, 5])
+        compare(SlideText.mergedMarks([], 9), [])
     }
 }

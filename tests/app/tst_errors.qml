@@ -144,6 +144,26 @@ AppCase {
     }
     // CP-17: a "Not up to date" badge over the pages while they are the last good compile's:
     // not while the errors show as code (the pages are the text now), nor without errors.
+    // CP-14: on the last lines of the view the card goes over the line, inside the editor; at
+    // the top, under it.
+    function test_the_card_stays_inside_the_view() {
+        toSource()
+        setText(doc + "\nFiller.\n".repeat(80) + "\nLast words", 0)
+        place(after("Last words"))
+        type(" <oops")
+        tryVerify(() => sourceCard().visible, 5000, "the cursor is on it: the card")
+        editor.ensureCursorVisible()
+        const card = sourceCard()
+        const flick = editor.flick
+        tryVerify(() => card.y < card.line.y, 2000, "over the line: " + card.y + " vs " + card.line.y)
+        const bottom = card.parent.mapToItem(flick, 0, card.y + card.height).y
+        verify(bottom <= flick.height, "inside the view: " + bottom + " of " + flick.height)
+        setText(doc, 0)
+        place(after("First paragraph"))
+        type(" <oops")
+        tryVerify(() => card.visible, 5000)
+        tryVerify(() => card.y > card.line.y, 2000, "room under the line: under it")
+    }
     function test_a_badge_while_the_pages_are_behind() {
         const badge = findChild(preview, "staleBadge")
         verify(!badge.visible, "no error: no badge")

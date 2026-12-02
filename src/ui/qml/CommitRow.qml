@@ -58,6 +58,8 @@ Rectangle {
         objectName: "commitTip"
         visible: hover.hovered
         delay: 500
+        x: 12 // under the row from its start, in the window (centred, it ran off its left edge)
+        y: row.height + 2
         text: row.modelData.subject + (row.modelData.repeats > 1 ? "\n" + row.modelData.repeats
                                        + " saves in a row with this message, shown together" : "")
     }

@@ -32,6 +32,22 @@ AppCase {
         tryVerify(() => findChild(preview, "pageSpellingWave") !== null, 3000)
         compare(Workspace.spelling.language, "en_US")
     }
+    // The wavy line follows its word when the lines wrap anew (a wider side panel).
+    function test_wavy_line_follows_a_new_wrap() {
+        win.showPanel("files")
+        setText("= Notes\n\n" + "Some words ".repeat(20) + "and a sentense here.\n")
+        tryVerify(() => misspelt().indexOf("sentense") >= 0, 5000, JSON.stringify(misspelt()))
+        const where = () => area.positionToRectangle(at("sentense"))
+        const wave = () => findChild(editor, "spellingWave")
+        tryVerify(() => wave() !== null, 2000)
+        const width = Workspace.settings.sidePanelWidth
+        const before = where()
+        Workspace.settings.sidePanelWidth = width + 200
+        tryVerify(() => where().y !== before.y || where().x !== before.x, 3000, "the line wrapped anew")
+        tryVerify(() => wave().x === where().x && wave().y === where().y + where().height - 3, 2000,
+                  "under the word: " + wave().x + "," + wave().y + " " + JSON.stringify(where()))
+        Workspace.settings.sidePanelWidth = width
+    }
     // A corrected word goes; a new one comes, a moment after typing.
     function test_checked_again_after_typing() {
         setText(start)

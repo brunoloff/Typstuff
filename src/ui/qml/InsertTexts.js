@@ -1,4 +1,5 @@
 .pragma library
+.import "Snippets.js" as Snippets
 
 // What the Insert menu and the palette's Insert section put in an article, as Typst that works
 // in the project as it is: its own theorem functions when it defines them (ctheorems, lemmify,
@@ -23,6 +24,19 @@ const items = [
     { text: "New slide with a formula", icon: "mathFunction", action: "slide-new-formula" }
 ]
 
+// Whether an insert is a deck's (new slides, a speaker note) rather than an article's.
+function forDecks(item) { return item.action.startsWith("slide-") || item.action === "insert-note" }
+
+// The inserts in the Insert menu's order, a {separator: true} between an article's and a deck's:
+// in a deck its own come first, new slides before the speaker note.
+function ordered(deck) {
+    const decks = items.filter(forDecks)
+    if (deck)
+        decks.sort((a, b) => b.action.startsWith("slide-") - a.action.startsWith("slide-"))
+    const articles = items.filter(i => !forDecks(i))
+    return deck ? decks.concat([{ separator: true }], articles) : articles.concat([{ separator: true }], decks)
+}
+
 // The theorem-like parts: their function's name, the word shown, and whether the statement is
 // set in italics (as LaTeX's plain style; definitions are upright).
 const theorems = {
@@ -32,11 +46,8 @@ const theorems = {
     definition: { word: "Definition", italic: false }
 }
 
-// text with its first "${}" taken out as the cursor's place; the others go too.
-function placed(text) {
-    const cursor = text.indexOf("${}")
-    return { text: text.split("${}").join(""), cursor: cursor < 0 ? text.length : cursor }
-}
+// text with its first "${}" taken out as the cursor's place, the others as Tab's (Snippets.js).
+function placed(text) { return Snippets.parse(text) }
 
 // A theorem-like part (name as in `theorems`), the selection (if any) as its statement.
 function theorem(name, setup, selected) {
@@ -68,7 +79,7 @@ function freeLabel(prefix, labels) {
 // A display equation with a label, numbered: as all the project's are, or by a set rule kept to
 // this one when the project numbers none.
 function equation(setup, labels, selected) {
-    const label = " <" + freeLabel("eq-", labels) + ">"
+    const label = " <${" + freeLabel("eq-", labels) + "}>" // Tab: the label, to name it
     const math = "$ " + (selected || "${}") + " $" + label
     if (setup.equationNumbering)
         return placed(math)
