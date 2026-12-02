@@ -133,6 +133,8 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | CP-13 | Include other files | `#include "notes.typ"` | Compiled, and their positions map to that file |
 | CP-14 | Errors in the source | A compile error or warning | A red (amber) mark behind the line number, a wavy line under it (to its line's end for one that runs on); a card with Typst's message and hints, and PeerType's for common slips (a `<` or `@` meant as text), while the cursor is on it or the mouse over its line or mark |
 | CP-15 | Errors on the pages | Type so that the document does not compile | The pages still show the text as it is now: each error's text set as marked code (a tinted box, in a monospace font, nothing in it read as markup or code; a call or equation with an error in it whole), the rest laid out as usual; the cursor, clicks and typing work in the marked code too; the project's text is never changed. A wavy line under each error; while the cursor rests in one (not while typing), the error in the dock under the pages (PD-06), and its card while the mouse is over it. The status says "Errors shown as code on the pages"; PDF export refuses until they are fixed. When even that does not compile, the last good pages stay, with what was typed since drawn where it goes |
+| CP-16 | Fit width, fit page | A click on the zoom bar's percentage: Actual size, Fit width, Fit page | Fit width: the page as wide as the view (100% with continuous pages); Fit page: all of the page in view. While the pages are wider than the view, the sideways scroll bar stays shown |
+| CP-17 | Pages behind an error | An error that even marked code cannot compile | A small "Not up to date" badge at the top right of the pages while they are the last good compile's (none while the errors show as code) |
 
 ## 5. The shared cursor and the active side
 
@@ -174,6 +176,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PG-15 | Drag across files | Drag from one file's text into another's | Selects nothing |
 | PG-17 | Select a sentence | Alt+click on the pages (Ctrl+click goes to the source) | The sentence there (to its . ! or ?, within its paragraph or list item, without the item's marker); dragging on extends by sentences. Help → Mouse on the pages lists the clicks |
 | PG-18 | Drag a paragraph | The handle in the pages' left margin beside the paragraph or list item under the mouse | A line shows where it goes; dropped on another block, it goes after it (down) or before it (up), by Alt+Up / Alt+Down's steps (never out of its slide), one step to undo |
+| PG-20 | Clicking a drawing | A click on text drawn by a function defined in another file (a cetz drawing's labels made in `figures.typ`) | The cursor stays in the file being edited, in the call that draws it (found between this file's text above and below the click); the dock offers "Go to the definition in figures.typ" while the cursor stays there. Text of an included file still opens that file, and Ctrl+click still goes where Typst says |
 
 ## 7. Math lens
 
@@ -218,7 +221,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | FM-10 | Link | Ctrl+Shift+K; the link button | The shortcut wraps in `#link("https://")[…]` with the address selected (a selected address links itself); the button opens a popover with Address and Text (the selection), Tab between them, Enter writing `#link("…")[…]` (https:// added; a `<label>` stays one); in a link, the button takes it off |
 | FM-11 | Footnote | Ctrl+Alt+F | Wraps in `#footnote[…]` |
 | FM-12 | Reference | @ button | Inserts `@` and offers labels (after a heading's or item's marker at a line's start; spaced from a word before or after it) |
-| FM-13 | Figure | Image button | Pick an image; copied into the project, figure inserted |
+| FM-13 | Figure | Image button | Pick an image; copied into the project; then how wide: Small (30%), Medium (60%, Enter) or Full width (Esc: nothing inserted); the figure inserted with `image("…", width: …)` |
 | FM-14 | Table | Table button | A size grid (up to 8 × 8; the mouse or the arrows pick, a click or Enter inserts) makes an empty table of that size, the cursor in its first cell |
 | FM-15 | Both windows | Separate-windows layout | Both windows' toolbars and shortcuts work |
 | FM-16 | List hint | The list button (or the style menu) first making a list of a paragraph | A note under the button: Enter splits an item, an empty item's Enter ends the list, Tab indents; shown once (kept in the settings) |
@@ -237,11 +240,15 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | LY-07 | Hide the side panel | Click the open panel's tab; View → Hide side panel | Panel hidden, editor wider; any tab brings it back |
 | LY-08 | Zoom the active side | Ctrl+plus/minus/0, View menu | Font size or page zoom, whichever side is active |
 | LY-09 | Window icon | Desktop | PeerType's icon at every size |
-| LY-10 | Menus | File, Edit, View, Session, Help | Every item works; shortcuts shown |
+| LY-10 | Menus | File, Edit, View, Insert, Session, Help | Every item works; shortcuts shown; in an open menu Left and Right open the menu beside it (round from Help to File; Right on a submenu's row opens the submenu) |
 | LY-11 | Keyboard shortcuts help | Help → Keyboard shortcuts | Lists them |
 | LY-12 | About | Help → About PeerType | Version and licenses |
 | LY-13 | Typst documentation | Help menu | Opens the docs in the browser |
 | LY-15 | Single page | View → Continuous pages / Single page | The pages one at a time (for slides), each fitted to the view and centred; PgDn / PgUp on the page side step a page, the cursor with it; the wheel (a page a notch) and the arrows by the page counter show another page and leave the cursor where it is; the cursor going to another page (typing, arrows, search, the outline) shows that page; remembered |
+| LY-16 | Single page centred | One page at a time | A page that fits is centred in the view above the dock's bar; a dock tool, opening, goes over its foot rather than moving it |
+| LY-17 | Page thumbnails | One page at a time; View → Show / Hide page thumbnails | A strip of the pages' thumbnails above the page, the page shown outlined; a click shows that page (the cursor stays); thumbnails drawn small, only for those in the strip's view; remembered |
+| LY-18 | Go to a page | Ctrl+G on the page side, or a click on the page counter | A field to type the page (in a deck, the slide) to go to; Enter goes there, Esc does not; in continuous pages too (the page at the top of the view) |
+| LY-19 | Faster through decks | Shift+wheel, one page at a time | Five pages a notch (sideways wheel events as well), stopping at the ends |
 
 ## 11. Navigation: outline, search, palette, problems
 
@@ -384,6 +391,7 @@ Along the bottom of the pages: the path to the cursor and the tool for one of it
 | PD-05 | Completions | Page side, type `#` | The list in the dock, as tall as its entries, in every layout; Enter, Tab, arrows and Esc as in the source |
 | PD-06 | Errors | Page side, cursor in an error, typing paused | The message, hints and what the pages show meanwhile; Make it a plain < (or @, $, *, _, [, ( ) for a character that was not meant as markup |
 | PD-07 | Steady | Move along text with links, references, tables | The dock grows at once but shrinks only once the cursor rests, so the pages do not bounce; my cursor kept in view above it; one page at a time, the page keeps its size and place whatever the dock shows |
+| PD-08 | Steady across sides | Switch to the source and back | The dock keeps its height while the source is active (its tool gone), so the pages do not resize; back on the pages it follows the tool again |
 
 ## 20. Performance guarantees
 

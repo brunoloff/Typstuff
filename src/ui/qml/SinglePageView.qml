@@ -1,14 +1,14 @@
 import QtQuick
 
 // One page at a time (View → Single page): where the list stands to show a page. A page that
-// fits the view is centred in it, clear of the dock's tools; one taller than the view (zoomed
-// in) shows from its top, or from its bottom when coming back to it, and scrolls within itself,
-// down to the dock, before the next is shown.
+// fits the view is centred in it (a dock's tool, opening, goes over its foot); one taller than
+// the view (zoomed in) shows from its top, or from its bottom when coming back to it, and
+// scrolls within itself, down to the dock, before the next is shown.
 QtObject {
     id: view
     required property ListView list
-    // The height a page fits in: the list's, less the room kept for the dock's tools, so that
-    // a page stays where it is as the dock grows.
+    // The height a page fits in: the list's with only the dock's bar under it, so that a page
+    // stays where it is as the dock grows.
     required property real height
     readonly property real margin: 16
 

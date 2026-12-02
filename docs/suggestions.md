@@ -49,12 +49,13 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   .bib named in the form, made when new, adding `#bibliography` at the end of the main file) and
   cites it at the cursor; a key in use is refused.
   - Raised by: round 12.
-- **Medium – Go to a slide.** The page counter under the pages now takes a number (click it,
-  type, Enter). Proposal, still open: Ctrl+G on the pages for it, and a strip of slide
-  thumbnails in single-page view.
+- **Done – Go to a slide.** The page counter under the pages takes a number (click it, or Ctrl+G
+  on the pages, in continuous pages too; type, Enter). One page at a time, a strip of the pages'
+  thumbnails runs above them (View → Hide / Show page thumbnails), the page shown outlined, a
+  click showing another; they are drawn small, only as the strip comes to them.
   - Raised by: B and round 14.
-- **Low – Left and Right in menus.** In an open menu, Left and Right do not move to the
-  neighbouring menu, as they do in most applications.
+- **Done – Left and Right in menus.** In an open menu of the top bar, Left and Right open the
+  menu beside it (round from Help to File); Right on a submenu's row opens the submenu.
   - Raised by: the designer.
 
 - **Done – Tight lists from the toolbar.** The bullet and numbered buttons (and Ctrl+Shift+8 /
@@ -65,8 +66,8 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   Proposal: a hanging indent to the line's own indentation. Raised by: round 17 (designer).
 - **Low – The dock's table tools.** Twelve text buttons in two rows, and tooltips that cover the
   next buttons. Proposal: grouped icon buttons, tooltips above. Raised by: round 17 (designer).
-- **Low – Faster through long decks.** The wheel turns one page per notch in single-page view,
-  slow for 44 pages. Proposal: Shift+wheel turns five. Raised by: round 13 (designer).
+- **Done – Faster through long decks.** One page at a time, Shift+wheel turns five pages a notch
+  (stopping at the ends). Raised by: round 13 (designer).
 
 ## Slides, steps and the outline
 
@@ -143,10 +144,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   takes the formula away. Raised by: round 20.
 - **Done – Long footnotes in the dock.** The footnote field wraps, growing to four lines, then
   scrolls (Enter still applies, Esc leaves). Raised by: round 20.
-- **Low – Fit-to-width and fit-to-page zoom.** Above 100% a slide is wider than the pane, and
-  the sideways scroll bar shows only while scrolling.
-  - Proposal: "Fit width" and "Fit page" in the zoom menu, and a visible horizontal scroll
-    bar while the page is wider than the pane.
+- **Done – Fit-to-width and fit-to-page zoom.** A click on the zoom bar's percentage opens Actual
+  size, Fit width and Fit page; while the pages are wider than the pane the sideways scroll bar
+  stays shown.
   - Raised by: C and the designer.
 - **Low – Spell checking.** Proposed by B. Wavy underlines on misspelt words, on the pages
   and in the source.
@@ -157,17 +157,17 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 ## Images and figures
 
-- **Medium – A sensible size for inserted images.** An image inserted into a slide fills it
-  edge to edge.
-  - Proposal: insert with `height` set to fit the space left on the page, or ask for "small /
-    medium / full".
+- **Done – A sensible size for inserted images.** After the image is chosen, "How wide?" offers
+  Small (30%), Medium (60%, Enter) and Full width, written as `image("…", width: …)`; Esc inserts
+  nothing. A height worked out from the room left on the page was not done: the layout of the
+  slide around the cursor is not known to the editor.
   - Raised by: C.
-- **Medium – Clicking a drawing.** A click on text drawn by a `cetz` function (a square's row
-  label) goes to that text in `figures.typ`, as Typst's own preview does: the file changes
-  without warning, and Page Down then walks `figures.typ`. Typst does not record which call in
-  `main.typ` drew the shapes.
-  - Proposal: on a drawing, stay in the file being edited at the call that encloses the drawing
-    on the page, and offer "Go to the definition in figures.typ" in the dock.
+- **Done – Clicking a drawing.** A click on text drawn by a function defined in another file (a
+  `cetz` drawing's labels made in `figures.typ`) leaves the cursor in the file being edited, in
+  the call that draws it (looked for between that file's text above and below the click, the
+  function's own name first), and the dock offers "Go to the definition in figures.typ" while
+  the cursor stays there. An included file's text still opens that file; Ctrl+click still goes
+  where Typst says.
   - Raised by: round 8 and round 17.
 
 ## Saving and history
@@ -222,24 +222,21 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Medium – Which style rule applies.** The Style panel lists rules (three alike `set par
   justify`) without saying where each applies or which wins. Proposal: group them by file and
   scope, and mark those overridden. Raised by: round 13 (designer).
-- **Low – Pages behind an error.** While the document has an error the pages keep the last good
-  version, and the counter can disagree with them. Proposal: a small "not up to date" badge on
-  the pages. Raised by: round 13 (designer).
+- **Done – Pages behind an error.** While the pages are the last good compile's (an error even
+  marked code cannot compile), a small "Not up to date" badge shows at their top right, its
+  tooltip saying why. Raised by: round 13 (designer).
 - **Low – Why the toolbar is greyed.** In code (`#v(0.1cm)`) the formatting buttons grey out, one
   character after the `)` they come back, and nothing says why. Proposal: a tooltip "Formatting
   is for text; the cursor is in code". Raised by: round 13 (designer).
-- **Low – Single page sits high.** A page that fits is centred in the room kept for the dock's
-  tools, so with no tool open it sits above the middle. Proposal: centre it in the visible area
-  and let a tool cover its foot. Raised by: round 13 (designer).
+- **Done – Single page sits high.** A page that fits is centred in the view above the dock's bar;
+  a tool, opening, goes over its foot. Raised by: round 13 (designer).
 - **Low – Feedback from Refresh.** The Files panel's refresh says nothing when nothing changed.
   Proposal: a short "No changes" toast, and a refresh when the window gets the focus again.
   Raised by: round 13 (designer).
 
-- **Medium – A steady dock.** Switching between the source and the pages adds or removes the
-  dock's tool, which resizes the pages. The bar at its bottom (path, page arrows, zoom) now
-  stays put.
-  - Proposal: also keep the tool area's height while the pages are active, or collapse it to
-    the bar instead of removing it.
+- **Done – A steady dock.** The bar at the dock's bottom (path, page arrows, zoom) stays put, and
+  switching to the source keeps the dock's height (its tool gone), so the pages do not resize;
+  back on the pages it follows the tool again, shrinking once the cursor rests.
   - Raised by: the designer.
 - **Medium – Keyboard reach.** No key moves between the rail, the panels, the source and the
   pages; Alt+F and Alt+E do not open the menus; focus is not shown on the rail and toolbar.

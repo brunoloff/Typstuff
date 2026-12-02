@@ -1,4 +1,6 @@
-// Workspace: going to where things are defined, and finding the references to a label.
+// Workspace: going to where things are defined, finding the references to a label, and the
+// call that draws what a click on the pages hit.
+#include "text/drawings.hpp"
 #include "text/labels.hpp"
 #include "ui/workspace.hpp"
 
@@ -26,6 +28,19 @@ void Workspace::findDefinition(const QString &path, int position) {
 
 namespace {
 
+// The text of a file nearest a point on a page, looking straight up (step < 0) or down from
+// it: its position as compiled, or none when that file shows nothing that way.
+std::optional<qsizetype> nearestOf(const typst::Result &result, const QString &path,
+                                   std::size_t page, double x, double y, double step) {
+    const double height = result.pages()[page].height;
+    for (double at = y + step; at >= 0 && at <= height; at += step) {
+        const auto found = result.positionAt(page, x, at);
+        if (found && found->path == path && !found->aside)
+            return found->position;
+    }
+    return std::nullopt;
+}
+
 // The line (from 1) a position is on, and that line's text, trimmed.
 std::pair<int, QString> lineAround(const QString &text, qsizetype position) {
     const qsizetype start = text.lastIndexOf(QLatin1Char('\n'), position - 1) + 1;
@@ -37,6 +52,38 @@ std::pair<int, QString> lineAround(const QString &text, qsizetype position) {
 }
 
 } // namespace
+
+QVariantMap Workspace::drawingAt(int page, double x, double y, const QString &editorPath) const {
+    const std::shared_ptr<typst::Result> result = latest_;
+    if (!result || page < 0 || static_cast<std::size_t>(page) >= result->pages().size())
+        return {};
+    const auto at = static_cast<std::size_t>(page);
+    const auto clicked = result->positionAt(at, x, y);
+    if (!clicked || !clicked->exact || clicked->path == editorPath)
+        return {};
+    const std::optional<QString> drawnIn = result->sourceText(clicked->path);
+    const auto definition = drawnIn ? text::functionAround(*drawnIn, clicked->position) : std::nullopt;
+    const std::optional<QString> here = project_->doc().text(editorPath);
+    if (!definition || !here)
+        return {};
+    const auto above = nearestOf(*result, editorPath, at, x, y, -4);
+    const auto below = nearestOf(*result, editorPath, at, x, y, 4);
+    if (!above && !below) // the file does not show there: a plain jump to the other file
+        return {};
+    const auto now = [this](const QString &path, qsizetype position) {
+        return carets_->currentPosition(path, static_cast<int>(position));
+    };
+    const int from = above ? now(editorPath, *above) : 0;
+    const int to = below ? now(editorPath, *below) : static_cast<int>(here->size());
+    const auto call = text::callIn(*here, definition->name, from, std::max(from, to), !above);
+    // In the call, just after its `#` (the dock then shows its card); no call between (a
+    // wrapper drew it): the text next to the drawing.
+    const int position = call ? static_cast<int>(*call) + 1 : above ? from : to;
+    return {{QStringLiteral("position"), position},
+            {QStringLiteral("name"), definition->name},
+            {QStringLiteral("definitionPath"), clicked->path},
+            {QStringLiteral("definitionPosition"), now(clicked->path, definition->start)}};
+}
 
 int Workspace::lineOf(const QString &path, int position) const {
     const std::optional<QString> text = project_->doc().text(path);

@@ -340,8 +340,34 @@ AppCase {
         place(after("Second line."))
         editor.insertFigure("pic.png")
         settle()
-        verify(text().indexOf("#figure(\n  image(\"pic.png\"),\n  caption: [],\n)") >= 0, JSON.stringify(text().slice(30, 120)))
+        verify(text().indexOf("#figure(\n  image(\"pic.png\", width: 60%),\n  caption: [],\n)") >= 0, JSON.stringify(text().slice(30, 120)))
         compare(text().slice(cursor() - 10, cursor()), "caption: [")
+    }
+    // FM-13: after the image, how wide: Enter takes Medium (60%), a click Small or Full width;
+    // Esc inserts nothing.
+    function test_image_size_choice() {
+        verify(AppTest.copyData("pixel.png", folder, "pic.png"))
+        const importer = findChild(win.contentItem, "imageImport")
+        const sizes = importer.sizeDialog
+        const ask = () => {
+            place(after("Second line."))
+            importer.ask("pic.png")
+            tryVerify(() => sizes.opened, 2000, "the sizes offered")
+        }
+        ask()
+        keyClick(Qt.Key_Return)
+        tryVerify(() => text().indexOf("image(\"pic.png\", width: 60%)") >= 0, 2000, "Enter: medium")
+        ask()
+        mouseClick(findChild(sizes.contentItem, "imageSmall"))
+        tryVerify(() => text().indexOf("image(\"pic.png\", width: 30%)") >= 0, 2000, "small")
+        ask()
+        mouseClick(findChild(sizes.contentItem, "imageFull"))
+        tryVerify(() => text().indexOf("image(\"pic.png\", width: 100%)") >= 0, 2000, "full width")
+        const before = text()
+        ask()
+        keyClick(Qt.Key_Escape)
+        tryVerify(() => !sizes.visible, 2000)
+        compare(text(), before, "Esc: nothing inserted")
     }
     // PR-18: an image from outside the folder is copied into images/.
     function test_import_image() {

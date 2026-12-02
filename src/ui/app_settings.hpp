@@ -35,6 +35,7 @@ class AppSettings : public QObject {
     PEERTYPE_SETTING(bool, cursorsInPages)
     PEERTYPE_SETTING(bool, oneSide)
     PEERTYPE_SETTING(bool, singlePage)
+    PEERTYPE_SETTING(bool, pageStrip)
     PEERTYPE_SETTING(bool, pagesWindow)
     PEERTYPE_SETTING(int, autosaveSeconds)
     PEERTYPE_SETTING(int, quietSeconds)

@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import PeerType
 
-// PD-01…PD-07: the dock along the bottom of the pages. It shows the path to the cursor (section ›
+// PD-01…PD-08: the dock along the bottom of the pages. It shows the path to the cursor (section ›
 // calls › …) and the tool for one step: by default the innermost; a step clicked or reached with
 // Alt+Shift+Up / Alt+Shift+Down while the cursor stays in it. Double-clicking a step selects its text. The
 // dock folds away.
@@ -192,5 +192,20 @@ AppCase {
         verify(editor.completionsDocked)
         keyClick(Qt.Key_Escape)
         tryCompare(editor, "completionsOpen", false, 3000)
+    }
+    // PD-08: switching to the source keeps the dock's height, so that the pages do not resize;
+    // back on the pages in plain text, it goes back to the bar once the cursor rests.
+    function test_12_switching_sides_keeps_the_dock() {
+        inTable()
+        tryVerify(() => dock.height > 60 && dock.height === dock.wantedHeight, 3000)
+        const tall = dock.height
+        const pagesHeight = preview.pageList.height
+        toSource()
+        settle(600)
+        compare(dock.height, tall, "the source active: as tall")
+        compare(preview.pageList.height, pagesHeight, "the pages not resized")
+        place(at("Plain words", 2))
+        toPage()
+        tryVerify(() => dock.height <= 40, 3000, "back on the pages in plain text: the bar only")
     }
 }

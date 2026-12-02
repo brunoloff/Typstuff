@@ -3,7 +3,9 @@ import QtQuick.Controls
 import PeerType
 
 // Under the pages: back to the cursor, the page shown (in a deck, its slide and step), and the
-// zoom. Ctrl+PgDown and Ctrl+PgUp on the pages go to the next or the previous slide, past steps.
+// zoom (a click on the percentage: Actual size, Fit width, Fit page). Ctrl+PgDown and Ctrl+PgUp
+// on the pages go to the next or the previous slide, past steps; Ctrl+G opens the field to type
+// the page (the slide) to go to, in continuous pages too.
 Row {
     id: bar
     required property var preview // PreviewPane
@@ -22,6 +24,19 @@ Row {
         sequence: "Ctrl+PgUp"
         enabled: bar.slides.slides.length > 0 && bar.preview.side === "page"
         onActivated: bar.slides.go(-1)
+    }
+    Shortcut {
+        context: Qt.ApplicationShortcut
+        sequence: "Ctrl+G"
+        enabled: bar.preview.side === "page" && bar.preview.pageList.count > 0
+        onActivated: field.begin()
+    }
+    // A page by its index: shown alone (one page at a time), else scrolled to the top of the view.
+    function goTo(index) {
+        if (bar.preview.single)
+            bar.preview.showPage(index)
+        else
+            bar.preview.pageList.positionViewAtIndex(Math.max(0, Math.min(index, bar.preview.pageList.count - 1)), ListView.Beginning)
     }
     PButton {
         variant: "ghost"
@@ -45,7 +60,10 @@ Row {
     }
     // The page shown; a click turns it into a field to type the page (in a deck, the slide) to go to.
     Item {
-        visible: bar.preview.single
+        id: counterBox
+        // Typing a page: shown with continuous pages too (Ctrl+G).
+        property bool typing: false
+        visible: bar.preview.single || typing
         width: Math.max(56, counter.implicitWidth + 12)
         height: 24
         anchors.verticalCenter: parent.verticalCenter
@@ -73,10 +91,11 @@ Row {
             anchors.fill: parent
             visible: false
             horizontalAlignment: Text.AlignHCenter
-            placeholderText: String(bar.place ? bar.place.slide : bar.preview.shownPage + 1)
+            placeholderText: !bar.preview.single ? "Page" : String(bar.place ? bar.place.slide : bar.preview.shownPage + 1)
             validator: IntValidator { bottom: 1 }
             function begin() {
                 text = ""
+                counterBox.typing = true
                 visible = true
                 forceActiveFocus()
             }
@@ -84,14 +103,15 @@ Row {
             function finish(go) {
                 const slide = bar.place && text !== "" ? bar.slides.firstPage(parseInt(text)) : -1
                 if (go && text !== "")
-                    bar.preview.showPage(slide >= 0 ? slide : parseInt(text) - 1) // looking: the cursor stays
+                    bar.goTo(slide >= 0 ? slide : parseInt(text) - 1) // looking: the cursor stays
                 visible = false
+                counterBox.typing = false
                 bar.preview.keysBack()
             }
             Keys.onReturnPressed: finish(true)
             Keys.onEnterPressed: finish(true)
             Keys.onEscapePressed: finish(false)
-            onActiveFocusChanged: if (!activeFocus) visible = false
+            onActiveFocusChanged: if (!activeFocus) { visible = false; counterBox.typing = false }
         }
     }
     PButton {
@@ -104,12 +124,23 @@ Row {
     Rectangle { width: 1; height: 16; color: Theme.border; anchors.verticalCenter: parent.verticalCenter }
     PButton { variant: "ghost"; iconName: "minus"; implicitWidth: 28; onClicked: bar.preview.zoomBy(-1); Accessible.name: "Zoom out" }
     UiText {
+        id: percent
+        objectName: "zoomPercent"
         width: 48
         horizontalAlignment: Text.AlignHCenter
         anchors.verticalCenter: parent.verticalCenter
         text: Math.round(bar.preview.zoom * 100) + "%"
         color: Theme.muted
-        TapHandler { onTapped: bar.preview.zoom = 1 }
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: zoomMenu.popup(percent, 0, -zoomMenu.implicitHeight - 4) }
+        PMenu {
+            id: zoomMenu
+            objectName: "zoomMenu"
+            PMenuItem { text: "Actual size"; shortcutText: "Ctrl+0"; onTriggered: bar.preview.zoom = 1 }
+            PMenuItem { objectName: "fitWidth"; text: "Fit width"; onTriggered: bar.preview.zoomer.fit("width") }
+            PMenuItem { objectName: "fitPage"; text: "Fit page"; onTriggered: bar.preview.zoomer.fit("page") }
+            onClosed: bar.preview.keysBack()
+        }
     }
     PButton { variant: "ghost"; iconName: "plus"; implicitWidth: 28; onClicked: bar.preview.zoomBy(1); Accessible.name: "Zoom in" }
 }

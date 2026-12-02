@@ -129,6 +129,7 @@ TEST(Settings, RoundTripAndClamp) {
     settings.closeBrackets = false;
     settings.listHintShown = true;
     settings.pagesWindow = true;
+    settings.pageStrip = false;
     saveSettings(folder.path(), settings);
     EXPECT_EQ(loadSettings(folder.path()), settings);
     EXPECT_EQ(loadSettings(folder.filePath(QStringLiteral("none"))), Settings());

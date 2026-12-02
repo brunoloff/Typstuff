@@ -238,17 +238,7 @@ ApplicationWindow {
         title: "Open a project folder"
         onAccepted: Workspace.openFolder(selectedFolder.toString())
     }
-    FileDialog {
-        id: imageDialog
-        title: "Choose an image for the figure"
-        currentFolder: Workspace.folder !== "" ? "file://" + Workspace.folder : ""
-        nameFilters: ["Images (*.png *.jpg *.jpeg *.gif *.svg *.webp)"]
-        onAccepted: {
-            const path = Workspace.importImage(selectedFile)
-            if (path !== "")
-                editor.insertFigure(path)
-        }
-    }
+    ImageImport { id: imageDialog; onChosen: (path, width) => editor.insertFigure(path, width) }
     FileDialog {
         id: pdfDialog
         title: "Export as PDF"

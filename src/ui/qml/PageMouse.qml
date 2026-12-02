@@ -23,7 +23,8 @@ MouseArea {
     signal zoomed(real steps)
     // One page at a time: the wheel steps a page (a notch, or a touchpad's swipe of 100 px),
     // once it has scrolled through a page taller than the view (scrollInPage(dy), false at its
-    // end or when it fits).
+    // end or when it fits); Shift+wheel steps five. pageStep's direction is the pages to go on
+    // (back when negative).
     property bool single: false
     property var scrollInPage: dy => false
     signal pageStep(int direction)
@@ -54,6 +55,12 @@ MouseArea {
         // it is, sideways too when the pages are wider than the view.
         const dy = wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y : wheel.angleDelta.y / 120 * 120
         const dx = wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : wheel.angleDelta.x / 120 * 120
+        // One page at a time, Shift+wheel turns five pages a notch (some systems send it sideways).
+        const fast = single && (wheel.modifiers & Qt.ShiftModifier)
+        if (fast) {
+            turn(dy !== 0 ? dy / 120 : dx / 120, 5)
+            return
+        }
         if (dx !== 0 && list.contentWidth > list.width)
             list.contentX = Math.max(list.originX, Math.min(list.contentX - dx, list.originX + list.contentWidth - list.width))
         if (single && scrollInPage(-dy)) {
@@ -61,18 +68,22 @@ MouseArea {
             return
         }
         if (single) {
-            // In notches (a touchpad's 100 px is one): notches that come as one event (a quick
-            // turn of the wheel) are each a page.
-            wheelRest += wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y / 100 : wheel.angleDelta.y / 120
-            const notches = Math.trunc(wheelRest)
-            wheelRest -= notches
-            for (let i = 0; i < Math.abs(notches); ++i)
-                pageStep(notches > 0 ? -1 : 1)
+            turn(wheel.pixelDelta.y !== 0 ? wheel.pixelDelta.y / 100 : wheel.angleDelta.y / 120, 1)
             return
         }
         const highestY = list.originY + list.contentHeight + list.bottomMargin - list.height
         const lowestY = list.originY - list.topMargin
         list.contentY = Math.max(lowestY, Math.min(list.contentY - dy, Math.max(lowestY, highestY)))
+    }
+
+    // In notches (a touchpad's 100 px is one): notches that come as one event (a quick turn of
+    // the wheel) are each a step of `pages` pages.
+    function turn(notchesTurned, pages) {
+        wheelRest += notchesTurned
+        const notches = Math.trunc(wheelRest)
+        wheelRest -= notches
+        for (let i = 0; i < Math.abs(notches); ++i)
+            pageStep(notches > 0 ? -pages : pages)
     }
 
     // The page under (mx, my) and the point on it in points; a point between pages or past

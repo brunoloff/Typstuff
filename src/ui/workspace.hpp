@@ -153,6 +153,11 @@ class Workspace : public QObject {
     Q_INVOKABLE void exportPdf(const QUrl &file);
     // A click on a page, in points from its top left: the editor is asked to show the source.
     Q_INVOKABLE void jumpFromClick(int page, double x, double y);
+    // A click on text that a function defined in another file draws (a cetz drawing's label
+    // made in figures.typ), while editorPath is edited and shows on that page: the call in
+    // editorPath that draws it, found between editorPath's text above and below the click,
+    // {position (in the call), name, definitionPath, definitionPosition}; else an empty map.
+    Q_INVOKABLE QVariantMap drawingAt(int page, double x, double y, const QString &editorPath) const;
     // Asks for completions; they arrive through completionsReady.
     Q_INVOKABLE void complete(const QString &path, int position, bool explicitRequest);
     // Asks where the item at a position is defined; the answer arrives through

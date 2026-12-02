@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import PeerType
 
-// LY-15: View → Single page: the pages one at a time (slides), each fitted to the view; PgDn and
+// LY-15, LY-16: View → Single page: the pages one at a time (slides), each fitted to the view; PgDn and
 // PgUp (and the wheel, and the arrows under the pages) step a page, the cursor with it; the
 // cursor going to another page shows that one.
 AppCase {
@@ -33,6 +33,17 @@ AppCase {
         const top = item.y - preview.pageList.contentY
         verify(top >= 0 && top + item.height <= preview.pageList.height, "in view, at " + top)
         compare(findChild(win, "pageCounter").text, "1 / 3")
+    }
+    // LY-16: a page that fits is centred in the visible area, above the dock's bar (a tool, when
+    // one opens, goes over its foot), not in the room left for the tools.
+    function test_a_page_sits_in_the_middle() {
+        const list = preview.pageList
+        const dock = preview.pageDock
+        const item = shownItem()
+        const top = item.y - list.contentY
+        const below = list.height + dock.height - dock.barHeight - top - item.height
+        fuzzyCompare(top, below, 1.5, "as much room above as below: " + top + ", " + below)
+        verify(preview.singleView.height >= list.height, "not less than the list's view")
     }
     function test_page_down_and_up_step_a_slide_with_the_cursor() {
         press(Qt.Key_PageDown)

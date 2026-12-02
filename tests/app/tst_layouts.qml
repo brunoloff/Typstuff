@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import PeerType
 
-// LY-01…LY-08, LY-14, FM-15, CU-05: the three layouts, and the page side working in each.
+// LY-01…LY-08, LY-10, LY-14, FM-15, CU-05: the three layouts, and the page side working in each.
 AppCase {
     name: "Layouts"
 
@@ -79,6 +79,35 @@ AppCase {
             Workspace.settings.singlePage = false
             setText(before, 0)
         }
+    }
+    // LY-10: in an open menu, Left and Right open the menu beside it (round from Help to File);
+    // Right on a row with a submenu opens that instead; Esc leaves the keys with the text.
+    function test_left_and_right_walk_the_menus() {
+        const menuOf = name => findChild(win, "menu:" + name).menu
+        mouseClick(findChild(win, "menu:View"))
+        tryVerify(() => menuOf("View").opened, 2000, "the View menu open")
+        keyClick(Qt.Key_Right)
+        tryVerify(() => menuOf("Insert").opened && !menuOf("View").visible, 2000, "Right: Insert")
+        keyClick(Qt.Key_Left)
+        keyClick(Qt.Key_Left)
+        tryVerify(() => menuOf("Edit").opened && !menuOf("Insert").visible, 2000, "Left twice: Edit")
+        keyClick(Qt.Key_Left)
+        keyClick(Qt.Key_Left)
+        tryVerify(() => menuOf("Help").opened, 2000, "past File: round to Help")
+        keyClick(Qt.Key_Right)
+        tryVerify(() => menuOf("File").opened, 2000, "past Help: File")
+        // File's third row opens "Open recent": Right there is the submenu's.
+        const file = menuOf("File")
+        file.currentIndex = 2
+        keyClick(Qt.Key_Right)
+        settle(200)
+        verify(file.visible && !menuOf("Edit").visible, "Right on a submenu's row stays in File")
+        keyClick(Qt.Key_Escape)
+        keyClick(Qt.Key_Escape)
+        tryVerify(() => !file.visible, 2000)
+        const before = text()
+        typeRaw("W")
+        compare(text().length, before.length + 1, "the keys back with the text")
     }
     function test_side_by_side_shows_both() {
         verify(editor.visible && preview.visible)

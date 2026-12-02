@@ -21,6 +21,7 @@ struct Settings {
     bool cursorsInPages{true}; // editor cursors drawn on the preview's pages
     bool oneSide{false};       // show only the side where the cursor is active
     bool singlePage{false};    // the pages one at a time, each fitted to the view (for slides)
+    bool pageStrip{true};      // one page at a time: a strip of the pages' thumbnails above
     bool pagesWindow{false};   // the pages in a window of their own
     int autosaveSeconds{30};
     int quietSeconds{60};

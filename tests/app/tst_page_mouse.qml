@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtTest
 import PeerType
 
@@ -245,6 +246,39 @@ AppCase {
             preview.zoom = 1
         }
         tryCompare(list, "contentWidth", list.width, 2000)
+    }
+    // CP-16: wider than the view, the sideways scroll bar stays shown; fitting, it does not.
+    function test_the_sideways_bar_shows_while_wider() {
+        const bar = findChild(preview.pageList, "pagesScrollX")
+        verify(bar.policy !== ScrollBar.AlwaysOn, "the pages fit: no bar kept")
+        preview.zoom = 2
+        try {
+            tryCompare(bar, "policy", ScrollBar.AlwaysOn, 2000)
+        } finally {
+            preview.zoom = 1
+        }
+        tryVerify(() => bar.policy !== ScrollBar.AlwaysOn, 2000)
+    }
+    // CP-16: the zoom menu (a click on the percentage): Fit page shows all of a page in the
+    // view, Fit width makes it as wide as the view (100% with continuous pages).
+    function test_fit_width_and_fit_page() {
+        preview.zoom = 3
+        const percent = findChild(win, "zoomPercent")
+        mouseClick(percent)
+        const menu = findChild(win, "zoomMenu")
+        tryVerify(() => menu.visible, 2000, "the zoom menu opens")
+        mouseClick(findChild(win, "fitPage"))
+        tryVerify(() => !menu.visible, 2000)
+        const list = preview.pageList
+        const page = () => list.itemAtIndex(Math.max(0, list.indexAt(list.width / 2, list.contentY + list.height / 2)))
+        tryVerify(() => preview.zoom <= 1 && page().height <= list.height - 31, 2000,
+                  "the whole page in view: " + preview.zoom + ", " + page().height + " in " + list.height)
+        preview.zoomer.fit("width")
+        compare(preview.zoom, 1, "as wide as the view")
+        preview.zoom = 0.5
+        preview.zoomer.fit("page")
+        verify(preview.zoom > 0.5, "from zoomed out too: " + preview.zoom)
+        preview.zoom = 1
     }
     function test_zoom_limits() {
         preview.zoomBy(100)

@@ -31,7 +31,11 @@ Rectangle {
     property real heldHeight: 0
     implicitHeight: heldHeight
     Behavior on implicitHeight { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+    // While the source is active the dock keeps its height (its tool gone), so that switching
+    // sides does not resize the pages; back on the pages it follows the tool again.
     function hold() {
+        if (!active)
+            return
         if (wantedHeight >= heldHeight) {
             shrink.stop()
             heldHeight = wantedHeight
@@ -44,15 +48,14 @@ Rectangle {
     Component.onCompleted: heldHeight = wantedHeight
     Timer { id: shrink; interval: 450; onTriggered: dock.heldHeight = dock.wantedHeight }
     readonly property real maxToolHeight: preview.height * 0.4
-    // One page at a time, the page keeps its size and place: the dock has this much room under
-    // it whatever it shows (a taller tool goes over the page's bottom).
-    readonly property real steadyHeight: header.height + Math.min(160, maxToolHeight)
+    // The bar along the bottom (the path, the page arrows, the zoom), which always shows.
+    readonly property real barHeight: header.height
 
     // What the cursor is in, asked of the text as it is now (the calls around it, innermost
     // first, and a reference); kept apart from the cards', which follow the step shown.
     property var found: ({})
     function inspect() { found = active && editor && editor.path !== "" ? editor.source.inspect(editor.cursorPosition) : {} }
-    onActiveChanged: inspect()
+    onActiveChanged: { inspect(); hold() }
 
     // The path to the cursor, outermost first: [{kind, label, start, end, call}].
     readonly property var crumbs: {
@@ -235,6 +238,15 @@ Rectangle {
                     GradientStop { position: 1; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0) }
                 }
             }
+        }
+        // After a click on a drawing made in another file: that file's definition of it.
+        PButton {
+            objectName: "drawingDefinition"
+            readonly property var offer: dock.preview.drawing.offer
+            visible: offer !== null
+            variant: "ghost"
+            text: offer ? "Go to the definition in " + offer.definitionPath.replace(/^.*\//, "") : ""
+            onClicked: dock.preview.drawing.goToDefinition()
         }
         ZoomBar { preview: dock.preview; slides: dock.slideMap }
         PButton {

@@ -37,7 +37,8 @@ PMenu {
         onTriggered: menu.action("next-layout")
     }
     PMenuSeparator {}
-    // How the pages are laid out: one after another, or one at a time (slides).
+    // How the pages are laid out: one after another, or one at a time (slides), then with a
+    // strip of thumbnails or not.
     PMenuItem {
         text: "Continuous pages"
         radio: true
@@ -50,6 +51,13 @@ PMenu {
         radio: true
         checked: Workspace.settings.singlePage
         onTriggered: Workspace.settings.singlePage = true
+    }
+    PMenuItem {
+        objectName: "pageStripItem"
+        text: Workspace.settings.pageStrip ? "Hide page thumbnails" : "Show page thumbnails"
+        iconName: "stack2"
+        enabled: Workspace.settings.singlePage
+        onTriggered: Workspace.settings.pageStrip = !Workspace.settings.pageStrip
     }
     PMenuSeparator {}
     PMenuItem { text: "Switch sides: type on the pages or in the source"; iconName: "currentLocation"; shortcutText: "Ctrl+Enter"; onTriggered: menu.action("reveal") }

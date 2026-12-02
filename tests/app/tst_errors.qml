@@ -142,4 +142,25 @@ AppCase {
         editor.replaceRange(at(" #figure("), after(" #figure("), "")
         tryCompare(Workspace, "errorCount", 0, 5000)
     }
+    // CP-17: a "Not up to date" badge over the pages while they are the last good compile's:
+    // not while the errors show as code (the pages are the text now), nor without errors.
+    function test_a_badge_while_the_pages_are_behind() {
+        const badge = findChild(preview, "staleBadge")
+        verify(!badge.visible, "no error: no badge")
+        toSource()
+        place(after("First paragraph"))
+        type(" <oops")
+        tryVerify(() => Workspace.errorsShownAsCode, 5000)
+        verify(!badge.visible, "errors shown as code: no badge")
+        setText(doc, 0)
+        tryCompare(Workspace, "errorCount", 0, 5000)
+        verify(!badge.visible, "fixed: no badge")
+        // The pages behind (an error even marked code cannot compile; the status says "Pages
+        // from the last compile without errors"): the badge. Not over a past commit.
+        const behind = createTemporaryObject(badgeMaker, preview, { errors: 1, shownAsCode: false, pastCommit: false })
+        verify(behind.visible, "the pages behind: the badge")
+        behind.pastCommit = true
+        verify(!behind.visible, "a past commit shown: its banner, no badge")
+    }
+    Component { id: badgeMaker; StaleBadge {} }
 }

@@ -138,6 +138,8 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | CP-12 | `tst_project` test_bibliography_and_include_compile |
 | CP-13 | `tst_project`, `tst_page_motion_hard`, `caret_positions.rs`, `relayout_positions.rs` |
 | CP-14, CP-15 | `tst_errors`, `shown_errors.rs`, `page_carets_test` APointOnOldPagesIsAPlaceInTheTextNow, `text_test` EditMap (insertions too) |
+| CP-16 | `tst_page_mouse` test_fit_width_and_fit_page, test_the_sideways_bar_shows_while_wider |
+| CP-17 | `tst_errors` test_a_badge_while_the_pages_are_behind (the state where even marked code does not compile is set on a badge of its own: no document reliably reaches it) |
 
 ### 5. The shared cursor and the active side
 
@@ -178,12 +180,14 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PG-16 | `tst_page_editing` test_backspace_* |
 | PG-17 | `tst_page_menu` test_alt_click_selects_a_sentence, test_help_says_what_the_mouse_does; `tests/qml/tst_block_moves.qml` test_sentences |
 | PG-18 | `tst_page_menu` test_drag_a_paragraph_down, test_drag_an_item_up_and_a_paragraph_to_the_end, test_dropped_on_itself_nothing_moves; `tests/qml/tst_block_moves.qml` |
+| PG-20 | `tst_drawing_click`, `drawings_test` (the function around a place, the call in a range) |
 
 ### 7. Math lens, 8. Link card
 
 | ID | Tests |
 |---|---|
 | ML-01…ML-10 | `tst_math_lens` (one or more tests each, named by ID in comments; ML-09 test_the_dollars_stay, ML-10 test_arrows_do_not_open_the_field), `tst_page_motion` test_lens_opens_on_enter_and_closes_with_arrows, `math_positions.rs` |
+| PD-01…PD-08 | `tst_page_dock` (PD-08: test_12_switching_sides_keeps_the_dock), `tst_errors` (PD-06) |
 | LK-01, LK-02 | `tst_link_card` test_opens_on_links, test_field_shows_destination, test_edit_destination_then_come_back, test_field_follows_source_edits, test_edit_label_destination, test_escape_restores; `inspect_test` FindsTheLinkAround…; `link_positions.rs` |
 | LK-03 | Manual: the Open button opens the address in the browser |
 | LK-04 | `tst_link_card` test_remove_link |
@@ -203,7 +207,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | FM-10 | `tst_formatting` test_link, test_link_on_an_address, `tst_toolbar_tools` test_link_popover, test_link_needs_an_address, `tests/qml/tst_inserts.qml` test_a_link_from_address_and_text |
 | FM-11 | `tst_formatting` test_inline_shortcuts (footnote) |
 | FM-12 | `tst_formatting` test_reference_offers_labels |
-| FM-13 | `tst_formatting` test_figure; manual: the image file dialog |
+| FM-13 | `tst_formatting` test_figure, test_image_size_choice; manual: the image file dialog |
 | FM-14 | `tst_formatting` test_table, `tst_toolbar_tools` test_table_grid, test_table_grid_stays_in_bounds, `tests/qml/tst_inserts.qml` test_a_table_of_any_size |
 | FM-15 | `tst_layouts` test_format_shortcut_in_every_layout |
 | FM-16 | `tst_toolbar_tools` test_the_list_hint_shows_once, test_no_hint_in_a_list_already; `authorship_test` Settings.RoundTripAndClamp |
@@ -216,10 +220,12 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-06, LY-07 | `tst_layouts` test_side_panels |
 | LY-08 | `tst_layouts` test_zoom_in_every_layout, `tst_page_mouse` test_zoom_shortcuts… |
 | LY-09 | Manual: the window and the task bar show PeerType's icon at small and large sizes |
-| LY-10 | `tst_app_misc` test_edit_menu_actions, test_dialogs_open; manual: each menu opens and shows its shortcuts |
+| LY-10 | `tst_app_misc` test_edit_menu_actions, test_dialogs_open, `tst_layouts` test_left_and_right_walk_the_menus; manual: each menu opens and shows its shortcuts |
 | LY-11, LY-12 | `tst_app_misc` test_dialogs_open; manual: read them |
 | LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser |
 | LY-15 | `tst_single_page` |
+| LY-16 | `tst_single_page` test_a_page_sits_in_the_middle |
+| LY-17…LY-19 | `tst_single_page_long` test_the_page_strip, test_ctrl_g_goes_to_a_page, test_shift_wheel_turns_five_pages; `authorship_test` Settings.RoundTripAndClamp (the strip remembered) |
 | AI-01…AI-05 | `tst_ai` (a stand-in agent, `tests/app/data/fake_agent.py`, through the relay and the MCP server), `ai_test` (the commands, the MCP answers), `ai_library.rs`, `text_test` AiCalls; manual: with Claude Code installed, `#ai[…]`, Send |
 | AI-06…AI-08 | `tst_ai` test_7…test_9c (the thread, the box and its context, Accept then Ctrl+Z, Reject, the refusal of an `old_text` that occurs twice), `ai_test` AiEdit.OldTextOccursOnce; manual: with Claude Code installed, ask for a change in the AI panel |
 | AI-09…AI-11 | `tst_ai` test_9d (marks and the source's card, Accept all), test_9z (edits kept across a reopening, Reject all), test_9f (Stop), test_9g (Ctrl+Shift+A with the selection, the right button's Improve the writing, Ask AI to fix on an error's card); manual: the Problems list's sparkles |

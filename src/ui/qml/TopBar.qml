@@ -27,6 +27,11 @@ Rectangle {
 
     implicitHeight: 44
     function openMenu(name) { if (name === "file") fileButton.clicked() }
+    // Left and Right in an open menu: the menu beside it, round from Help to File.
+    function walk(from, direction) {
+        const buttons = [fileButton, editButton, viewButton, insertButton, sessionButton, helpButton]
+        from.walkTo(buttons[(buttons.indexOf(from) + direction + buttons.length) % buttons.length])
+    }
     color: Theme.surface
 
     RowLayout {
@@ -36,12 +41,12 @@ Rectangle {
         spacing: 2
 
         UiText { text: "PeerType"; font.weight: Font.Medium; Layout.rightMargin: 10 }
-        MenuButton { id: fileButton; text: "File"; onKeysLeft: bar.keysLeft(); menu: FileMenu { onAction: a => bar.menuAction(a) } }
-        MenuButton { text: "Edit"; onKeysLeft: bar.keysLeft(); menu: EditMenu { onAction: a => bar.menuAction(a) } }
-        MenuButton { text: "View"; onKeysLeft: bar.keysLeft(); menu: ViewMenu { sidebarOpen: bar.sidebarOpen; onAction: a => bar.menuAction(a) } }
-        MenuButton { text: "Insert"; onKeysLeft: bar.keysLeft(); menu: InsertMenu { onAction: a => bar.menuAction(a) } }
-        MenuButton { text: "Session"; onKeysLeft: bar.keysLeft(); menu: SessionMenu { onAction: a => bar.menuAction(a) } }
-        MenuButton { text: "Help"; onKeysLeft: bar.keysLeft(); menu: HelpMenu { onAction: a => bar.menuAction(a) } }
+        MenuButton { id: fileButton; text: "File"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: FileMenu { onAction: a => bar.menuAction(a) } }
+        MenuButton { id: editButton; text: "Edit"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: EditMenu { onAction: a => bar.menuAction(a) } }
+        MenuButton { id: viewButton; text: "View"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: ViewMenu { sidebarOpen: bar.sidebarOpen; onAction: a => bar.menuAction(a) } }
+        MenuButton { id: insertButton; text: "Insert"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: InsertMenu { onAction: a => bar.menuAction(a) } }
+        MenuButton { id: sessionButton; text: "Session"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: SessionMenu { onAction: a => bar.menuAction(a) } }
+        MenuButton { id: helpButton; text: "Help"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: HelpMenu { onAction: a => bar.menuAction(a) } }
 
         Item { Layout.fillWidth: true }
 

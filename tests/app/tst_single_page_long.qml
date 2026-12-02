@@ -4,7 +4,8 @@ import PeerType
 
 // LY-15 with a long document (A4 pages, the way an article is): going into one page at a time
 // far down shows that page, every page can be reached, the wheel steps one page per notch, and
-// going back to continuous pages shows them.
+// going back to continuous pages shows them. LY-17 (the page strip), LY-18 (Ctrl+G), LY-19
+// (Shift+wheel).
 AppCase {
     name: "SinglePageLong"
 
@@ -82,4 +83,68 @@ AppCase {
         settle(300)
         tryVerify(() => pageInView() >= 8 && pageInView() <= 10, 3000, "a page in view, near the cursor's: " + pageInView())
     }
+    // Shift+wheel turns five pages a notch, and stops at the last.
+    function test_shift_wheel_turns_five_pages() {
+        Workspace.settings.singlePage = true
+        toPage()
+        place(at("Page 1 words"))
+        tryCompare(preview, "shownPage", 0, 3000)
+        const list = preview.pageList
+        const shiftWheel = dy => mouseWheel(list, list.width / 2, list.height / 2, 0, dy, Qt.NoButton, Qt.ShiftModifier)
+        shiftWheel(-120)
+        tryCompare(preview, "shownPage", 5, 2000)
+        shiftWheel(-120)
+        tryCompare(preview, "shownPage", 10, 2000)
+        shiftWheel(-120)
+        settle(200)
+        compare(preview.shownPage, 10, "past the end: the last page stays")
+        shiftWheel(120)
+        tryCompare(preview, "shownPage", 5, 2000)
+        // Sent sideways (as some systems turn Shift+wheel), it turns pages all the same.
+        mouseWheel(list, list.width / 2, list.height / 2, 120, 0, Qt.NoButton, Qt.ShiftModifier)
+        tryCompare(preview, "shownPage", 0, 2000)
+    }
+    // Ctrl+G on the pages opens the page counter's field, in continuous pages too: the page
+    // typed comes to the top of the view. From the source it does nothing.
+    function test_ctrl_g_goes_to_a_page() {
+        toPage()
+        place(at("Page 1 words"))
+        const field = findChild(win, "pageField")
+        keyClick(Qt.Key_G, Qt.ControlModifier)
+        tryVerify(() => field.visible && field.activeFocus, 2000, "the field to type in")
+        keyClick(Qt.Key_9)
+        keyClick(Qt.Key_Return)
+        tryVerify(() => pageInView() === 8, 3000, "page 9 shows: " + pageInView())
+        verify(!field.visible)
+        toSource()
+        keyClick(Qt.Key_G, Qt.ControlModifier)
+        settle(100)
+        verify(!field.visible, "not from the source")
+    }
+    // One page at a time, a strip of thumbnails above the page: the page shown outlined, a
+    // click shows another; View hides it (and continuous pages have none).
+    function test_the_page_strip() {
+        Workspace.settings.singlePage = true
+        Workspace.settings.pageStrip = true
+        toPage()
+        place(at("Page 3 words"))
+        tryCompare(preview, "shownPage", 2, 3000)
+        const strip = preview.pageStrip
+        tryVerify(() => strip.visible && strip.list.count === 11, 3000, "the strip shows the pages")
+        const third = findChild(strip.list, "thumb:2")
+        verify(third && third.current, "the page shown is outlined")
+        const where = cursor()
+        strip.list.positionViewAtIndex(7, ListView.Contain)
+        const eighth = findChild(strip.list, "thumb:7")
+        mouseClick(eighth)
+        tryCompare(preview, "shownPage", 7, 2000)
+        compare(cursor(), where, "looking: the cursor stays")
+        const tall = preview.pageList.height
+        Workspace.settings.pageStrip = false
+        tryVerify(() => !strip.visible && preview.pageList.height > tall, 3000, "hidden, the pages have its room")
+        Workspace.settings.pageStrip = true
+        Workspace.settings.singlePage = false
+        tryVerify(() => !strip.visible, 3000, "no strip with continuous pages")
+    }
+    function shownItem() { return preview.pageList.itemAtIndex(preview.shownPage) }
 }

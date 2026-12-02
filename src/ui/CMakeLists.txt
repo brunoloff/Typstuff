@@ -29,6 +29,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         qml/StepMark.qml qml/PageMarks.qml qml/OutlineSlides.qml
         qml/PageContextMenu.qml qml/BlockMoves.js qml/Sentences.js qml/PageHover.qml qml/CardMarks.qml qml/BlockHandle.qml
         qml/ListHint.qml qml/LinkPopover.qml qml/TableGrid.qml
+        qml/PageZoom.qml qml/PageStrip.qml qml/StaleBadge.qml qml/ImageImport.qml qml/DrawingClicks.qml
         qml/controls/Avatar.qml qml/controls/Badge.qml qml/controls/Card.qml qml/controls/FormatButton.qml
         qml/controls/Hairline.qml qml/controls/Icon.qml qml/controls/ListRow.qml
         qml/controls/PButton.qml qml/controls/PCheckBox.qml qml/controls/PComboBox.qml

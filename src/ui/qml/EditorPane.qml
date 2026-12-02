@@ -197,8 +197,8 @@ Rectangle {
         insertAt(space + "@" + after, space.length + 1)
         Workspace.complete(binding.path, area.cursorPosition, true) // the labels to choose from
     }
-    function insertFigure(image) {
-        const figure = "#figure(\n  image(\"" + image + "\"),\n  caption: [],\n)"
+    function insertFigure(image, width) { // width: a share of the text's, "60%" by default
+        const figure = "#figure(\n  image(\"" + image + "\", width: " + (width ?? "60%") + "),\n  caption: [],\n)"
         insertBlock(figure, figure.indexOf("caption: [") + "caption: [".length)
     }
     // Reading the styles parses the file: in a long one that is worth doing once typing pauses.

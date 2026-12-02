@@ -11,21 +11,8 @@ Rectangle {
     id: preview
     color: Theme.desk
     property real zoom: 1.0
-    // Ctrl+plus, Ctrl+minus and Ctrl+wheel with the pages active, and the buttons under them.
-    // Whole steps (the buttons, Ctrl+plus/minus, a mouse wheel's notch) go through these levels,
-    // the same each way; a touchpad's fractions of a step zoom smoothly.
-    readonly property var zoomLevels: [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4]
-    function zoomBy(steps) {
-        if (!Number.isInteger(steps)) {
-            zoom = Math.max(0.25, Math.min(4, zoom * Math.pow(1.1, steps)))
-            return
-        }
-        let z = zoom
-        for (let i = 0; i < Math.abs(steps); ++i)
-            z = steps > 0 ? (zoomLevels.find(l => l > z + 0.001) ?? 4)
-                          : (zoomLevels.slice().reverse().find(l => l < z - 0.001) ?? 0.25)
-        zoom = z
-    }
+    readonly property PageZoom zoomer: PageZoom { preview: preview }
+    function zoomBy(steps) { zoomer.by(steps) }
     readonly property real fitWidth: Math.max(100, pages.width - 48)
     // One page at a time (View → Single page, for slides): each fitted to the view, centred,
     // the wheel and PgUp/PgDn stepping a page, the cursor moving to another page showing it.
@@ -33,7 +20,7 @@ Rectangle {
     readonly property real fitHeight: Math.max(100, singleView.height - 32)
     readonly property SinglePageView singleView: SinglePageView {
         list: pages
-        height: pages.height + pageDock.height - pageDock.steadyHeight
+        height: pages.height + pageDock.height - pageDock.barHeight
     }
     property int shownPage: 0
     // A page zoomed taller than the view shows from its top, or its bottom (fromEnd, going back
@@ -278,8 +265,10 @@ Rectangle {
     readonly property alias pageDock: pageDock
     readonly property alias pageMenu: pageMenu
     readonly property alias pageHover: pageHover
+    readonly property alias pageStrip: strip
 
     // Moving the cursor while the pages are active (Left, Right, Up, Down, Home, End).
+    readonly property DrawingClicks drawing: DrawingClicks { editor: preview.editor }
     readonly property PageMotion motion: PageMotion {
         editor: preview.editor
         onCrossFile: (path, position) => preview.selectInSource(path, position, position)
@@ -341,10 +330,12 @@ Rectangle {
         }
     }
 
+    PageStrip { id: strip; anchors.top: pastBanner.bottom; width: parent.width; height: implicitHeight; z: 2; preview: preview }
+    StaleBadge { anchors.top: pages.top; anchors.right: pages.right; anchors.margins: 10; z: 2 }
     ListView {
         id: pages
         anchors.fill: parent
-        anchors.topMargin: pastBanner.height
+        anchors.topMargin: pastBanner.height + strip.height
         anchors.bottomMargin: pageDock.height
         clip: true
         // One page at a time: the others a screen away, out of sight (the dock's height left
@@ -363,7 +354,8 @@ Rectangle {
         flickableDirection: Flickable.AutoFlickDirection
         onContentWidthChanged: contentX = originX + Math.max(0, (contentWidth - width) / 2)
         ScrollBar.vertical: ScrollBar { policy: preview.single ? ScrollBar.AlwaysOff : ScrollBar.AsNeeded }
-        ScrollBar.horizontal: ScrollBar { policy: ScrollBar.AsNeeded }
+        // Wider than the view, the sideways bar stays shown (not only while scrolling).
+        ScrollBar.horizontal: ScrollBar { objectName: "pagesScrollX"; policy: pages.contentWidth > pages.width + 1 ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded }
 
         // Which pages are on screen, so that they are drawn before those kept around them.
         function pageAt(y, step) {
@@ -515,7 +507,8 @@ Rectangle {
     PageMouse {
         id: pageMouse
         anchors.fill: pages
-        anchors.rightMargin: 12 // the scroll bar
+        anchors.rightMargin: 12 // the scroll bars
+        anchors.bottomMargin: pages.contentWidth > pages.width + 1 ? 12 : 0
         list: pages
         enabled: Workspace.previewing === ""
         lens: lens.isOpen ? lens.lensItem : linkLens.isOpen ? linkLens.cardItem : cards.isOpen ? cards.cardItem : null
@@ -536,7 +529,8 @@ Rectangle {
             const marker = markers.hit(page, x, y)
             if (marker && !control) {
                 preview.editor.setCursor(marker.start + 1)
-            } else if (control || !pageHover.cards.open(page, x, y)) { // a mark's card, else the place
+            } else if ((control || !pageHover.cards.open(page, x, y)) // a mark's card, else the place
+                       && (control || !preview.drawing.take(page, x, y))) { // or a drawing's call here
                 preview.motion.clickedPage = page
                 Workspace.jumpFromClick(page, x, y)
             }
