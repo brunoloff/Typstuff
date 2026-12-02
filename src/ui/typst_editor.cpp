@@ -93,9 +93,7 @@ void TypstEditor::setPath(const QString &path) {
     emit pathChanged();
 }
 
-QString TypstEditor::editorText() const {
-    return plainText(textDocument());
-}
+QString TypstEditor::editorText() const { return plainText(textDocument()); }
 
 void TypstEditor::load() {
     project::Project *project = currentProject();

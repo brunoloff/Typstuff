@@ -1,11 +1,10 @@
 #pragma once
 
 #include "doc/project_doc.hpp"
+#include "ui/file_undo.hpp"
 
 #include <QObject>
 #include <QPointer>
-#include "ui/file_undo.hpp"
-
 #include <QQuickTextDocument>
 #include <QTimer>
 #include <QVariantList>
