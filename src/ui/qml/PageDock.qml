@@ -9,7 +9,8 @@ import "ErrorHelp.js" as ErrorHelp
 // the calls around it, a reference, an equation, an error), and the tool for one of them, so
 // that nothing covers the pages. By default the innermost one with a tool; a step clicked (or
 // Alt+Shift+Up / Alt+Shift+Down) is shown instead while the cursor stays in it; a step double-clicked
-// selects all of its text. On the right, the page counter (one page at a time) and the zoom.
+// selects all of its text. On the right, the page counter (one page at a time; a deck's slide
+// and step) and the zoom.
 Rectangle {
     id: dock
     required property var preview // PreviewPane
@@ -19,6 +20,8 @@ Rectangle {
     property bool folded: false
     property var chosen: null     // the step picked: {kind, start, end}
     readonly property alias toolArea: area
+    // The deck's slides on the pages: the counter's, the steps' markers and Ctrl+PgDown's.
+    readonly property SlideMap slideMap: SlideMap { editor: dock.editor; preview: dock.preview }
 
     color: Theme.surface
     // Its height: what the tool shown needs. It grows at once, but shrinks only once the cursor
@@ -233,7 +236,7 @@ Rectangle {
                 }
             }
         }
-        ZoomBar { preview: dock.preview }
+        ZoomBar { preview: dock.preview; slides: dock.slideMap }
         PButton {
             objectName: "dockFold"
             variant: "ghost"

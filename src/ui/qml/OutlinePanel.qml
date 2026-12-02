@@ -4,11 +4,19 @@ import QtQuick.Layouts
 import PeerType
 
 // The document's headings, figures and labels, who is in which section, and where the errors
-// are; with a project-wide search at the top.
+// are; with a project-wide search at the top. A deck's slides are rearranged here: dragged to
+// another place, or with a right click's Move up, Move down, Duplicate and Delete (OutlineSlides).
 Item {
     id: panel
+    required property var editor // EditorPane
     signal placeChosen(string path, int position)
     property string query: ""
+    readonly property alias slideMenu: slideMenu // for the app's tests
+    OutlineSlides {
+        id: slideMenu
+        editor: panel.editor
+        onPlaceChosen: (path, position) => panel.placeChosen(path, position)
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -36,6 +44,8 @@ Item {
             onAccepted: window.searchFor(text)
         }
         ListView {
+            id: rows
+            objectName: "outlineRows"
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -49,6 +59,20 @@ Item {
                         found = i
                 return found
             }
+            // A slide's row dragged: the row it would go before (count: past the last), or -1.
+            property int dropAt: -1
+            function rowAt(y) {
+                const i = indexAt(width / 2, y + contentY)
+                return i >= 0 ? i : y + contentY < 0 ? 0 : count
+            }
+            Rectangle { // where the dragged slide would go
+                visible: rows.dropAt >= 0
+                width: rows.width
+                height: 2
+                color: Theme.accent
+                y: (rows.dropAt < rows.count ? rows.dropAt * 27 : rows.contentHeight) - 1 // in the list's content
+                z: 2
+            }
             delegate: Rectangle {
                 id: row
                 required property var modelData
@@ -58,6 +82,7 @@ Item {
                 required property int index
                 readonly property bool here: index === ListView.view.hereIndex
                 color: here ? Theme.accentBg : hover.hovered ? Theme.hover : "transparent"
+                opacity: drag.active ? 0.5 : 1
                 Row {
                     x: 4 + (row.modelData.kind === "heading" ? (row.modelData.level - 1) * 12 : 12)
                     anchors.verticalCenter: parent.verticalCenter
@@ -72,11 +97,20 @@ Item {
                     UiText {
                         id: title
                         text: row.modelData.text
-                        // Cut in the middle: slides of one title keep their "· 2", "· 3".
+                        // Cut in the middle: slides of one title keep their "(2/3)".
                         elide: Text.ElideMiddle
                         color: row.here ? Theme.accentText
                              : row.modelData.kind === "heading" && row.modelData.level === 1 ? Theme.ink : Theme.muted
                         width: Math.min(implicitWidth, row.width - parent.x - trailing.width - 16)
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    // Slides of one title: the first words of each, to tell them apart.
+                    UiText {
+                        visible: (row.modelData.detail ?? "") !== ""
+                        text: row.modelData.detail ?? ""
+                        color: Theme.faint
+                        elide: Text.ElideRight
+                        width: Math.max(0, row.width - parent.x - title.width - trailing.width - 22)
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -101,8 +135,26 @@ Item {
                 // The whole title when it is cut short.
                 ToolTip.visible: hover.hovered && title.truncated
                 ToolTip.delay: 500
-                ToolTip.text: row.modelData.text
+                ToolTip.text: row.modelData.text + ((row.modelData.detail ?? "") !== "" ? " — " + row.modelData.detail : "")
                 TapHandler { onTapped: panel.placeChosen(row.modelData.path, row.modelData.position) }
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: point => slideMenu.openFor(row.modelData, row, point.position.x, point.position.y)
+                }
+                DragHandler {
+                    id: drag
+                    target: null
+                    xAxis.enabled: false
+                    enabled: slideMenu.isSlide(row.modelData)
+                    onCentroidChanged: if (active) rows.dropAt = rows.rowAt(row.mapToItem(rows, centroid.position).y)
+                    onActiveChanged: {
+                        if (active || rows.dropAt < 0)
+                            return
+                        const at = rows.dropAt
+                        rows.dropAt = -1
+                        slideMenu.drop(rows.model, row.index, at)
+                    }
+                }
             }
         }
         UiText {

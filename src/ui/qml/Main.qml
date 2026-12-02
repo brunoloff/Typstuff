@@ -542,6 +542,7 @@ ApplicationWindow {
         case "continuous-pages": Workspace.settings.singlePage = false; break
         case "dock-out": preview.pageDock.step(-1); break
         case "dock-in": preview.pageDock.step(1); break
+        case "slide-next": case "slide-previous": preview.pageDock.slideMap.go(action === "slide-next" ? 1 : -1); break
         // Zooming acts on the active side: the source's font, or the pages.
         case "zoom-in": window.cursorSide === "page" ? preview.zoomBy(1) : editor.zoomBy(1); break
         case "zoom-out": window.cursorSide === "page" ? preview.zoomBy(-1) : editor.zoomBy(-1); break
@@ -573,7 +574,7 @@ ApplicationWindow {
         case "parameters": if (window.cursorSide === "source") editor.paramCard.toggle(); break
         case "close": Workspace.closeProject(); break
         case "quit": Qt.quit(); break
-        default: formatBar.inserts.run(action) // Insert's actions
+        default: formatBar.inserts.run(action) // Insert's actions, and those on slides
         }
     }
 

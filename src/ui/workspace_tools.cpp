@@ -119,6 +119,8 @@ void Workspace::showOutline(const std::vector<text::OutlineEntry> &entries) {
                         {QStringLiteral("line"), entries[i].line},
                         {QStringLiteral("level"), entries[i].level},
                         {QStringLiteral("text"), entries[i].text},
+                        {QStringLiteral("slide"), entries[i].slide},
+                        {QStringLiteral("detail"), entries[i].detail},
                         {QStringLiteral("people"), people[i]},
                         {QStringLiteral("errors"), errors[i]}});
     emit outlineChanged();

@@ -16,6 +16,10 @@ struct OutlineEntry {
     int line{0};           // from 1
     int level{1};          // headings: the number of '=', or a #heading call's level
     QString text;
+    // A slide made by a call: its title's repeats read "Title (2/3)", each with the first words
+    // of its body as its detail.
+    bool slide{false};
+    QString detail{};
     bool operator==(const OutlineEntry &) const = default;
 };
 

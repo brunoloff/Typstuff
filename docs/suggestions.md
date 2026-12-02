@@ -69,40 +69,36 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 ## Slides, steps and the outline
 
-- **High – Slide commands.** Deleting a slide meant selecting about 28 lines with Shift+Down;
-  new slides were typed by hand. Proposal: with the cursor in a `#slide`, commands Select slide,
-  Delete slide, Duplicate slide, Move slide up/down (palette and the dock); New slide, New slide
-  with a list revealed step by step, New slide with a formula. Raised by: round 14 (and C).
-- **Medium – Steps you can see.** A `#pause` before a line, or a step of `uncover`, shows nothing
-  on the pages, so it is easy to delete by accident. Proposal: a small step marker in the margin
-  of the pages where a step starts, with its number. Raised by: round 18.
+- **Done – Slide commands.** With the cursor in a slide (a `#slide`-like call, or a touying
+  deck's heading), Ctrl+K "Slide: select it / duplicate it / delete it / move it up / move it
+  down", and the same buttons in the dock above the slide's properties; each is one edit of the
+  whole call, one step to undo. Insert (menu and palette) has New slide, New slide with a list
+  revealed step by step and New slide with a formula, after the cursor's slide. Raised by:
+  round 14 (and C).
+- **Done – Steps you can see.** A small numbered marker at the page's left edge where each step
+  starts (`#pause`, `#uncover`, `#only`), its number the step's. Raised by: round 18.
 - **Done – Speaker notes.** Insert → Speaker note puts `// NOTE: ` on a line of its own, and the
   source draws such comments in amber on a pale ground, apart from other comments. They stay
   comments: nothing shows them in a presenter view. Raised by: round 14.
 
-- **High – Reorder, duplicate and delete slides from the outline.** Restructuring a deck means
-  selecting about 30 lines and cutting and pasting them, guessing where a slide ends.
-  - Proposal: drag to reorder in the outline, plus a context menu with Move up, Move down,
-    Duplicate and Delete. Each is a single edit of the slide's whole `#slide(…)[…]` call.
-  - Raised by: C and the designer.
-- **Medium – Slides and steps in the counter.** The page counter counts pages, including every
-  animation step ("25 / 42"), while the slides number themselves ("5 / 7").
-  - Proposal: for slide decks, show "Slide 5 of 7 · step 2 of 4". A "next slide" command
-    would skip the steps.
-  - Raised by: B, C and the designer.
-- **Medium – Slides of one title in the outline.** These are now numbered "· 2" and "· 3",
-  with the full title on hover.
-  - Proposal: also show the first words of each slide's body, or its number.
-  - Raised by: A, B, C and the designer.
-- **Low – Footnotes on animated slides.** A footnote on a slide that repeats for its steps
-  gets a different number on each repeat. This comes from Typst and `typslides`, not
-  PeerType.
-  - Proposal: a hint by the footnote button when the cursor is in an animated slide.
-  - Raised by: B.
+- **Done – Reorder, duplicate and delete slides from the outline.** A slide's row is dragged to
+  another place (a line shows where; it goes before the first slide from that row on), and a
+  right click offers Move up, Move down, Duplicate and Delete, each one edit of the whole call.
+  Raised by: C and the designer.
+- **Done – Slides and steps in the counter.** One page at a time, a deck's counter reads
+  "Slide 5 of 7 · step 2 of 4" (from the pages each slide's text shows on), and a number typed
+  in it goes to that slide. Ctrl+PgDown / Ctrl+PgUp on the pages, and Ctrl+K "Next slide" /
+  "Previous slide", go to the next or previous slide past its steps. Only for a deck in the
+  file open in the editor. Raised by: B, C and the designer.
+- **Done – Slides of one title in the outline.** They read "Title (2/3)", with the first words
+  of each slide's body after the title (and on hover). Raised by: A, B, C and the designer.
+- **Done – Footnotes on animated slides.** On a slide with steps, the footnote card says the
+  note is numbered again on each step, and so does the footnote button's tip. Raised by: B.
 
-- **Low – Outline titles as shown.** A title written with a macro (`#ACZ`) shows the macro's
-  name; repeats read "· 2". Proposal: the title's text as typeset, and "(2/3)" for repeats.
-  Raised by: round 13 (designer).
+- **Low – Outline titles as shown.** Repeats now read "(2/3)" (above). Proposal, still open: a
+  title written with a macro (`#ACZ`) shows the macro's name without its `#`, not the typeset
+  text; the macro's glyphs come from its definition, so reading them needs the engine to
+  find what the compiled page shows for the title. Raised by: round 13 (designer).
 
 ## Editing in the source
 
@@ -115,10 +111,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 ## Editing on the pages
 
-- **Medium – Reveal steps from the dock.** On a bullet in a slide, nothing offers "reveal from
-  step N": the author writes `#uncover("2-")[...]` by hand. Proposal: a "Reveal from step" field
-  in the dock for a bullet or paragraph in a slide, writing or editing the `uncover`/`only` around
-  it. Raised by: round 17 (designer).
+- **Done – Reveal steps from the dock.** On a bullet or paragraph of a slide, the dock's
+  "Reveal from step" field (Enter) writes `#uncover("N-")[...]` around it, changes the step of the
+  `uncover`/`only` around the cursor, or, cleared, takes that wrapper away. Raised by: round 17
+  (designer).
 - **Low – The math field opening by itself.** Moving the cursor through a formula with the arrows
   opens the math field in the dock, which takes room. Proposal: open it on a click or Enter, and
   close it on the next arrow out. Raised by: round 17 (designer).

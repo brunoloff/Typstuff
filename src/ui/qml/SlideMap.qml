@@ -1,0 +1,78 @@
+import QtQuick
+import PeerType
+import "SlideText.js" as SlideText
+
+// What the pages show of the deck in the open file, as last compiled: on which pages each slide
+// shows (one per step: where its text is), and where its steps start (#pause, #uncover, #only).
+// For the counter ("Slide 5 of 7 · step 2 of 4"), for going from slide to slide past the steps
+// (Ctrl+PgDown, Ctrl+PgUp), and for the steps' markers in the pages' margin.
+QtObject {
+    id: map
+    required property var editor  // EditorPane
+    required property var preview // PreviewPane
+    // [{start, end, pages}] the slides that show, each with its pages in order.
+    property var slides: []
+    // [{page, x, y, number}] in points: where each step starts showing.
+    property var stepPlaces: []
+
+    function refresh() {
+        const path = editor.path
+        const t = path.endsWith(".typ") && Workspace.previewing === "" ? editor.textRange(0, editor.length) : ""
+        const found = [], places = []
+        for (const s of SlideText.slides(t)) {
+            const pages = []
+            for (const a of Workspace.carets.areasOf(path, s.start, s.end))
+                if (pages.indexOf(a.page) < 0)
+                    pages.push(a.page)
+            if (pages.length > 0)
+                found.push({ start: s.start, end: s.end, pages: pages.sort((a, b) => a - b) })
+            for (const step of SlideText.steps(t, s)) {
+                const caret = Workspace.carets.caretAt(path, step.shown)
+                if (caret.page !== undefined)
+                    places.push({ page: caret.page, x: 2, y: caret.top, number: step.number })
+            }
+        }
+        slides = found
+        stepPlaces = places
+    }
+    // Where a page is in the deck: {slide, slides, step, steps} counted from 1, or null.
+    function placeOf(page) {
+        const i = slides.findIndex(s => s.pages.indexOf(page) >= 0)
+        return i < 0 ? null : { slide: i + 1, slides: slides.length,
+                                step: slides[i].pages.indexOf(page) + 1, steps: slides[i].pages.length }
+    }
+    // The first page of slide number n (from 1), or -1.
+    function firstPage(n) { return n >= 1 && n <= slides.length ? slides[n - 1].pages[0] : -1 }
+    // The first page of the slide after (1) or before (-1) the one page is on, or -1.
+    function pageFrom(page, direction) {
+        const here = slides.findIndex(s => s.pages.indexOf(page) >= 0)
+        if (here >= 0)
+            return firstPage(here + 1 + direction)
+        const firsts = slides.map(s => s.pages[0]).filter(p => direction > 0 ? p > page : p < page)
+        return firsts.length === 0 ? -1 : direction > 0 ? firsts[0] : firsts[firsts.length - 1]
+    }
+    // The next (1) or the previous (-1) slide shown, past the steps of the one in view; one page
+    // at a time the cursor goes to its first text, as PgDown takes it to the next page's.
+    function go(direction) {
+        const list = preview.pageList
+        const page = preview.single ? preview.shownPage : list.indexAt(list.width / 2, list.contentY + list.height / 2)
+        const target = pageFrom(Math.max(0, page), direction)
+        if (target < 0)
+            return
+        if (preview.single)
+            preview.stepPage(target - preview.shownPage)
+        else
+            list.positionViewAtIndex(target, ListView.Beginning)
+    }
+
+    readonly property Connections compiles: Connections {
+        target: Workspace
+        function onCompiled() { map.timer.restart() }
+        function onPreviewingChanged() { map.timer.restart() }
+    }
+    readonly property Connections files: Connections {
+        target: map.editor
+        function onPathChanged() { map.timer.restart() }
+    }
+    readonly property Timer timer: Timer { interval: 150; onTriggered: map.refresh() }
+}

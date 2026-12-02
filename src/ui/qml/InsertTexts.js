@@ -16,7 +16,11 @@ const items = [
     { text: "Citation", icon: "book", action: "insert-citation" },
     { text: "Reference to a label", icon: "at", action: "insert-reference" },
     { text: "New bibliography entry…", icon: "plus", action: "insert-bib-entry" },
-    { text: "Speaker note", icon: "notes", action: "insert-note" }
+    { text: "Speaker note", icon: "notes", action: "insert-note" },
+    // A deck's (SlideCommands.qml): after the slide the cursor is in.
+    { text: "New slide", icon: "file", action: "slide-new" },
+    { text: "New slide with a list revealed step by step", icon: "list", action: "slide-new-steps" },
+    { text: "New slide with a formula", icon: "mathFunction", action: "slide-new-formula" }
 ]
 
 // The theorem-like parts: their function's name, the word shown, and whether the statement is

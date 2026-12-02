@@ -201,16 +201,36 @@ TEST(Outline, SlidesMadeByCalls) {
     EXPECT_EQ(entries[0].kind, OutlineEntry::Kind::Heading);
     EXPECT_EQ(entries[0].level, 1);
     EXPECT_EQ(entries[0].text, QStringLiteral("The Christology of ACZ"));
-    // The steps of an animation written out as slides of one title: numbered.
-    EXPECT_EQ(entries[4].text, QStringLiteral("Again here"));
-    EXPECT_EQ(entries[5].text, QStringLiteral("Again here · 2"));
-    EXPECT_EQ(entries[6].text, QStringLiteral("Again here · 3"));
+    // The steps of an animation written out as slides of one title: numbered, with their words.
+    EXPECT_EQ(entries[4].text, QStringLiteral("Again here (1/3)"));
+    EXPECT_EQ(entries[5].text, QStringLiteral("Again here (2/3)"));
+    EXPECT_EQ(entries[6].text, QStringLiteral("Again here (3/3)"));
+    EXPECT_EQ(entries[5].detail, QStringLiteral("b"));
+    EXPECT_TRUE(entries[5].slide);
     EXPECT_EQ(entries[1].level, 1);
     EXPECT_EQ(entries[1].text, QStringLiteral("Part 1 Before"));
     EXPECT_EQ(entries[2].level, 2);
     EXPECT_EQ(entries[2].text, QStringLiteral("What is a ACZ bound?"));
     EXPECT_EQ(entries[2].line, 6);
     EXPECT_EQ(entries[3].text, QStringLiteral("Slide"));
+    EXPECT_TRUE(entries[2].detail.isEmpty()) << "a title of its own needs no words";
+}
+
+// Repeated titles keep the first words of each body, code and markup taken away; a heading
+// between them starts another run.
+TEST(Outline, RepeatedSlidesShowTheirFirstWords) {
+    const QString text = QStringLiteral(
+        "#slide(title: [Steps])[\n- *One* point #pause\n- two $x$ three four five six\n]\n"
+        "#slide(title: [Steps])[\n#uncover(\"2-\")[Later] words\n]\n"
+        "= Steps\n#slide(title: [Steps])[c]\n");
+    const auto entries = outlineOf(QStringLiteral("main.typ"), text);
+    ASSERT_EQ(entries.size(), 4U);
+    EXPECT_EQ(entries[0].text, QStringLiteral("Steps (1/2)"));
+    EXPECT_EQ(entries[0].detail, QStringLiteral("One point two x three…"));
+    EXPECT_EQ(entries[1].detail, QStringLiteral("Later words"));
+    EXPECT_FALSE(entries[2].slide);
+    EXPECT_EQ(entries[3].text, QStringLiteral("Steps")) << "after a heading, a slide of its own";
+    EXPECT_TRUE(entries[3].detail.isEmpty());
 }
 
 // A file applying a template to itself is a document of its own: left out of the main

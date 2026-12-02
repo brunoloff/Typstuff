@@ -292,3 +292,17 @@ over a local DHT node.
 | WG-07 | Also manual: the figure card's Replace… file dialog |
 | PF-01…PF-04, PF-06 | `tst_performance` (bounds several times the measured times) |
 | PF-05 | By design (`docs/design.md`): colours, styles, history and past commits are read on other threads; `tst_performance` fails if typing in a 330 KB file stalls |
+
+### 22. Slide decks
+
+| ID | Tests |
+|---|---|
+| SL-01 | `tst_slides` test_move_duplicate_and_delete_are_one_step_each, test_select_a_slide, test_outside_a_slide_nothing_changes, test_palette_lists_the_slide_commands; `tests/qml/tst_slides.qml` (slides read from the source, delete, duplicate, move) |
+| SL-02 | `tst_slides` test_new_slide_with_steps_goes_after_the_slide; `tests/qml/tst_slides.qml` test_new_slides |
+| SL-03 | `tst_slides` test_outline_menu_moves_a_slide, test_outline_drag_moves_a_slide; `tests/qml/tst_slides.qml` test_move_to_the_end |
+| SL-04 | `tst_slides` test_counter_shows_slide_and_step, test_next_slide_skips_the_steps, test_typing_a_number_goes_to_that_slide |
+| SL-05 | `text_test` Outline.SlidesMadeByCalls, Outline.RepeatedSlidesShowTheirFirstWords |
+| SL-06 | `tst_slides` test_steps_are_marked_on_the_pages; `tests/qml/tst_slides.qml` test_steps_of_a_slide |
+| SL-07 | `tst_slides` test_reveal_from_step_in_the_dock, test_reveal_has_nothing_to_do_on_a_slides_own_line; `tests/qml/tst_slides.qml` test_reveal_* |
+| SL-08 | `tst_slides` test_footnote_hint_on_animated_slides; `tests/qml/tst_slides.qml` test_animated_slides; manual: the footnote button's tip |
+

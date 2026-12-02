@@ -7,7 +7,7 @@ Rectangle {
     id: side
     property string panel
     property string currentFile
-    required property var editor // EditorPane, for the style and AI panels
+    required property var editor // EditorPane, for the outline's, the style and AI panels
     signal fileChosen(string path, var position)
     signal searchDismissed()
     // A search match shown: its text selected; keepKeys when Enter in the field went to it.
@@ -20,9 +20,12 @@ Rectangle {
         currentFile: side.currentFile
         onFileChosen: path => side.fileChosen(path, undefined)
     }
+    readonly property alias outlinePanel: outline // for the app's tests
     OutlinePanel {
+        id: outline
         anchors.fill: parent
         visible: side.panel === "outline"
+        editor: side.editor
         onPlaceChosen: (path, position) => side.fileChosen(path, position)
     }
     function find(query) { searchPanel.find(query) }

@@ -2,11 +2,27 @@ import QtQuick
 import QtQuick.Controls
 import PeerType
 
-// Under the pages: back to the cursor, and the zoom.
+// Under the pages: back to the cursor, the page shown (in a deck, its slide and step), and the
+// zoom. Ctrl+PgDown and Ctrl+PgUp on the pages go to the next or the previous slide, past steps.
 Row {
     id: bar
     required property var preview // PreviewPane
+    required property SlideMap slides
+    // In a deck: the shown page's slide and step ({slide, slides, step, steps}), else null.
+    readonly property var place: slides.slides.length > 0 ? slides.placeOf(preview.shownPage) : null
     spacing: 4
+    Shortcut {
+        context: Qt.ApplicationShortcut
+        sequence: "Ctrl+PgDown"
+        enabled: bar.slides.slides.length > 0 && bar.preview.side === "page"
+        onActivated: bar.slides.go(1)
+    }
+    Shortcut {
+        context: Qt.ApplicationShortcut
+        sequence: "Ctrl+PgUp"
+        enabled: bar.slides.slides.length > 0 && bar.preview.side === "page"
+        onActivated: bar.slides.go(-1)
+    }
     PButton {
         variant: "ghost"
         iconName: "currentLocation"
@@ -27,43 +43,48 @@ Row {
         onClicked: bar.preview.showPage(bar.preview.shownPage - 1) // looking: the cursor stays
         Accessible.name: "Previous page"
     }
-    // The page shown; a click turns it into a field to type the page to go to.
+    // The page shown; a click turns it into a field to type the page (in a deck, the slide) to go to.
     Item {
         visible: bar.preview.single
-        width: 56
+        width: Math.max(56, counter.implicitWidth + 12)
         height: 24
         anchors.verticalCenter: parent.verticalCenter
         UiText {
+            id: counter
             objectName: "pageCounter"
             anchors.fill: parent
             visible: !field.visible
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            text: (bar.preview.shownPage + 1) + " / " + bar.preview.pageList.count
+            text: !bar.place ? (bar.preview.shownPage + 1) + " / " + bar.preview.pageList.count
+                  : "Slide " + bar.place.slide + " of " + bar.place.slides
+                    + (bar.place.steps > 1 ? " · step " + bar.place.step + " of " + bar.place.steps : "")
             color: Theme.muted
         }
         HoverHandler { id: counterHover; cursorShape: Qt.IBeamCursor }
         TapHandler { onTapped: field.begin() }
         ToolTip.visible: counterHover.hovered && !field.visible
         ToolTip.delay: 500
-        ToolTip.text: "Go to a page: click and type its number"
+        ToolTip.text: bar.place ? "Go to a slide: click and type its number (Ctrl+PgDown: the next slide)"
+                                : "Go to a page: click and type its number"
         PTextField {
             id: field
             objectName: "pageField"
             anchors.fill: parent
             visible: false
             horizontalAlignment: Text.AlignHCenter
-            placeholderText: String(bar.preview.shownPage + 1)
+            placeholderText: String(bar.place ? bar.place.slide : bar.preview.shownPage + 1)
             validator: IntValidator { bottom: 1 }
             function begin() {
                 text = ""
                 visible = true
                 forceActiveFocus()
             }
-            // Enter goes to the page typed; Esc does not; either way the keyboard goes back.
+            // Enter goes to the page (the slide) typed; Esc does not; either way the keyboard goes back.
             function finish(go) {
+                const slide = bar.place && text !== "" ? bar.slides.firstPage(parseInt(text)) : -1
                 if (go && text !== "")
-                    bar.preview.showPage(parseInt(text) - 1) // looking: the cursor stays
+                    bar.preview.showPage(slide >= 0 ? slide : parseInt(text) - 1) // looking: the cursor stays
                 visible = false
                 bar.preview.keysBack()
             }

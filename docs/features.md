@@ -31,6 +31,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 19. [Page-side editing widgets and the dock](#19-page-side-editing-widgets-and-the-dock)
 20. [Performance guarantees](#20-performance-guarantees)
 21. [AI assistant](#21-ai-assistant)
+22. [Slide decks](#22-slide-decks)
 
 ---
 
@@ -409,3 +410,20 @@ The design and what comes later: [ai.md](ai.md).
 | AI-10 | On a selection, from an error | Right button → AI assistant (Improve the writing, Shorten, Fix spelling and grammar, Translate…, Ask about the selection…; Ctrl+Shift+A); an error's card or the Problems list: Ask AI to fix | The selection (or the error's text, message and place) sent as a chat request; Translate and Ask open the box with a draft |
 | AI-11 | Stop | The panel while the tool runs: Working…, Stop | The run is ended, what was sent waits no more, no error is shown; the thread notes it |
 
+## 22. Slide decks
+
+A deck's slides are the calls at the start of a line whose name ends in `slide` (`#slide`,
+`#title-slide`, `#focus-slide`… as typslides, polylux and touying name them), from the line to
+the call's last bracket; in a touying deck without such calls, its `=` and `==` headings, each to
+the next. Steps are `#pause`, `#uncover(…)[…]` and `#only(…)[…]`.
+
+| ID | Feature | How | Expected |
+|---|---|---|---|
+| SL-01 | Commands on a slide | Cursor in a slide (either side): Ctrl+K "Slide: select it / duplicate it / delete it / move it up / move it down"; the same buttons in the dock above the slide's properties | Select selects the whole call; the others are one edit of the whole call (one step to undo), the cursor keeping its place in the slide: a copy after it (the cursor in the copy), gone with its blank lines, or before the previous slide / after the next (what lies between stays in order). Outside a slide: a message, nothing changes |
+| SL-02 | New slides | Insert menu, palette's Insert section: New slide, New slide with a list revealed step by step, New slide with a formula | `#slide(title: [])[…]` (a heading in a touying deck of headings) after the slide the cursor is in, else at the cursor as a paragraph; the cursor in its title |
+| SL-03 | Rearrange from the outline | Outline: drag a slide's row; right click → Move up, Move down, Duplicate, Delete | Dropped on a row, the slide goes before the first slide from that row on (a line shows where); the menu's are SL-01's commands, on that slide (its file opened first) |
+| SL-04 | Slides and steps in the counter | One page at a time, a deck in the open file | "Slide 5 of 7 · step 2 of 4" (the step part only for a slide of several pages), from the pages each slide's text shows on; a number typed in it goes to that slide. Ctrl+PgDown / Ctrl+PgUp on the page side, and Ctrl+K "Next slide" / "Previous slide" go to the next or previous slide's first page, past the steps (continuous pages too) |
+| SL-05 | Slides of one title in the outline | Slides in a row with one title | "Title (2/3)", with the first words of each slide's body after it (and on hover) |
+| SL-06 | Steps you can see | A slide with `#pause`, `#uncover`, `#only` | A small numbered marker at the page's left edge where each step starts (where its text first shows), its number the step's |
+| SL-07 | Reveal from step | Dock, cursor on a bullet or paragraph of a slide: the "Reveal from step" field, Enter | A number writes `#uncover("N-")[…]` around the bullet (or the paragraph's lines), or changes the step of the `uncover`/`only` around the cursor; cleared, that wrapper goes and its text stays. Disabled on a slide's own lines and on a `#pause` |
+| SL-08 | Footnotes on animated slides | Footnote button's tip, the footnote card, in a slide with steps | Says that the footnote is numbered again on each step's page (Typst's and the package's doing) |

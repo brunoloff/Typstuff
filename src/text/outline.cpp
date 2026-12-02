@@ -67,17 +67,46 @@ const QRegularExpression slidePattern(QStringLiteral("^\\s*#([\\w-]*slide)\\s*[(
 const QRegularExpression slideTitlePattern(QStringLiteral("title\\s*:\\s*\\[([^\\]]*)\\]"));
 const QRegularExpression slideBodyPattern(QStringLiteral("[)]?\\s*\\[([^\\]]*)\\]"));
 
-// A call's arguments, from its "(" to the matching ")" (on later lines too), or "".
-QString argumentsAt(const QString &text, qsizetype open) {
+// Where the bracket opened at open closes (on later lines too), or -1.
+qsizetype closeOf(const QString &text, qsizetype open) {
     int depth = 0;
     for (qsizetype i = open; i < text.size(); ++i) {
         const QChar c = text[i];
         if (c == QLatin1Char('(') || c == QLatin1Char('['))
             ++depth;
         else if ((c == QLatin1Char(')') || c == QLatin1Char(']')) && --depth == 0)
-            return text.mid(open + 1, i - open - 1);
+            return i;
     }
-    return {};
+    return -1;
+}
+
+// A call's arguments, from its "(" to the matching ")", or "".
+QString argumentsAt(const QString &text, qsizetype open) {
+    const qsizetype close = closeOf(text, open);
+    return close < 0 ? QString() : text.mid(open + 1, close - open - 1);
+}
+
+// Code in a slide's body that shows no words of its own (#pause, #uncover("2-")), list marks.
+const QRegularExpression bodyCodePattern(QStringLiteral("#[\\w.-]+(\\([^()]*\\))?"));
+const QRegularExpression listMarkPattern(QStringLiteral("(^|\\n)\\s*([-+]|\\d+\\.)\\s"));
+
+// The first words of a slide's body (its brackets after the arguments), markup taken away, or
+// "" when it has none. bracket: the call's first "(" or "[".
+QString slideWords(const QString &text, qsizetype bracket) {
+    qsizetype at = text[bracket] == QLatin1Char('(') ? closeOf(text, bracket) + 1 : bracket;
+    while (at > 0 && at < text.size() && text[at].isSpace())
+        ++at;
+    if (at <= 0 || at >= text.size() || text[at] != QLatin1Char('['))
+        return {};
+    QString body = argumentsAt(text, at).left(400);
+    body.replace(listMarkPattern, QStringLiteral(" ")).remove(bodyCodePattern);
+    for (const QChar mark : {QLatin1Char('['), QLatin1Char(']'), QLatin1Char('$'), QLatin1Char('*'),
+                             QLatin1Char('_'), QLatin1Char('"'), QLatin1Char('\\')})
+        body.replace(mark, QLatin1Char(' '));
+    constexpr qsizetype shown = 5;
+    const QStringList words = body.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    const QString first = words.mid(0, shown).join(QLatin1Char(' '));
+    return words.size() > shown ? first + QStringLiteral("…") : first;
 }
 
 // A slide's words for the outline: the title among its arguments, else the words in its
@@ -108,24 +137,44 @@ struct Reading {
     int number;
 };
 
-// A slide's entry: a title or front slide opens a part, the others are slides in it. A title
-// the slides just before had too (an animation's steps written out as slides) gets a number.
-OutlineEntry slideEntry(const std::vector<OutlineEntry> &entries, const Reading &at,
-                        const QRegularExpressionMatch &slide, const QString &line) {
+// A slide's entry: a title or front slide opens a part, the others are slides in it.
+OutlineEntry slideEntry(const Reading &at, const QRegularExpressionMatch &slide,
+                        const QString &line) {
     const QString name = slide.captured(1);
     const bool inPart = name == QStringLiteral("slide") || name == QStringLiteral("focus-slide");
-    const QString title = slideText(at.text, at.position, slide, line);
-    int repeats = 1;
-    for (auto it = entries.rbegin(); it != entries.rend(); ++it) {
-        if (it->kind != OutlineEntry::Kind::Heading)
+    return {OutlineEntry::Kind::Heading,
+            at.path,
+            at.position,
+            at.number,
+            inPart ? 2 : 1,
+            slideText(at.text, at.position, slide, line),
+            true,
+            slideWords(at.text, at.position + slide.capturedEnd() - 1)};
+}
+
+// Slides of one title in a row (an animation's steps written out as slides) read "Title (2/3)"
+// and keep the first words of their bodies to tell them apart; a slide of its own keeps neither.
+void numberRepeats(std::vector<OutlineEntry> &entries) {
+    std::vector<std::size_t> run; // the slides of one title so far, as indexes into entries
+    const auto close = [&entries, &run] {
+        for (std::size_t k = 0; k < run.size(); ++k) {
+            OutlineEntry &entry = entries[run[k]];
+            if (run.size() > 1)
+                entry.text += QStringLiteral(" (%1/%2)").arg(k + 1).arg(run.size());
+            else
+                entry.detail.clear();
+        }
+        run.clear();
+    };
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        if (entries[i].kind != OutlineEntry::Kind::Heading)
             continue;
-        if (it->text != title && !it->text.startsWith(title + QStringLiteral(" · ")))
-            break;
-        ++repeats;
+        if (!run.empty() && (!entries[i].slide || entries[i].text != entries[run.front()].text))
+            close();
+        if (entries[i].slide)
+            run.push_back(i);
     }
-    const QString text =
-        repeats > 1 ? title + QStringLiteral(" · ") + QString::number(repeats) : title;
-    return {OutlineEntry::Kind::Heading, at.path, at.position, at.number, inPart ? 2 : 1, text};
+    close();
 }
 
 // A file that applies a template to itself (a bare "#show:") is a document of its own, such
@@ -187,7 +236,7 @@ std::vector<OutlineEntry> outlineOf(const QString &path, const QString &text) {
                 entries.push_back({OutlineEntry::Kind::Heading, path, position, number, call->first,
                                    call->second});
             else if (const auto slide = slidePattern.match(line); slide.hasMatch())
-                entries.push_back(slideEntry(entries, {path, text, position, number}, slide, line));
+                entries.push_back(slideEntry({path, text, position, number}, slide, line));
             else if (const auto figure = figurePattern.match(line); figure.hasMatch())
                 entries.push_back({OutlineEntry::Kind::Figure, path, position, number, 0,
                                    figureText(text, position + figure.capturedStart())});
@@ -195,6 +244,7 @@ std::vector<OutlineEntry> outlineOf(const QString &path, const QString &text) {
         }
         position += line.size() + 1;
     }
+    numberRepeats(entries);
     return entries;
 }
 

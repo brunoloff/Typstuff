@@ -1,0 +1,53 @@
+import QtQuick
+import PeerType
+import "SlideText.js" as SlideText
+
+// The outline's slides as things to rearrange: a right click's menu (Move up, Move down,
+// Duplicate, Delete) and a row dropped on another (the slide moved to before that one), each
+// one edit of the slide's whole call (SlideCommands). In another file than the open one, the
+// file opens first.
+PMenu {
+    id: menu
+    required property var editor // EditorPane
+    signal placeChosen(string path, int position)
+    readonly property SlideCommands commands: SlideCommands { editor: menu.editor }
+    property var entry: null // the outline entry the menu is for
+
+    // Whether an outline entry is a slide (a slide's call, or a heading of a touying deck).
+    function isSlide(entry) {
+        if (!entry || entry.kind !== "heading")
+            return false
+        return entry.slide || entry.path === editor.path && SlideText.slideAt(commands.slides(), entry.position) >= 0
+    }
+    // Runs an action on the entry's slide, its file open.
+    function runOn(entry, action) {
+        if (entry.path === editor.path) {
+            commands.runAt(action, entry.position, entry.position)
+            return
+        }
+        placeChosen(entry.path, entry.position)
+        Qt.callLater(() => commands.runAt(action, entry.position, entry.position))
+    }
+    function openFor(entry, item, x, y) {
+        if (!isSlide(entry))
+            return
+        menu.entry = entry
+        popup(item, x, y)
+    }
+    // The slide of row `from` dropped on row `at` (the number of rows: past the last one):
+    // moved to before the first slide from that row on, in the open file.
+    function drop(rows, from, at) {
+        const entry = rows[from]
+        if (!isSlide(entry) || entry.path !== editor.path || at === from)
+            return
+        const list = commands.slides()
+        const next = rows.slice(at).find(e => e.path === editor.path && SlideText.slideAt(list, e.position) >= 0)
+        commands.moveSlide(entry.position, next ? SlideText.slideAt(list, next.position) : list.length)
+    }
+
+    PMenuItem { objectName: "outlineSlideUp"; text: "Move up"; iconName: "chevronUp"; onTriggered: menu.runOn(menu.entry, "slide-up") }
+    PMenuItem { objectName: "outlineSlideDown"; text: "Move down"; iconName: "chevronDown"; onTriggered: menu.runOn(menu.entry, "slide-down") }
+    PMenuItem { objectName: "outlineSlideDuplicate"; text: "Duplicate"; iconName: "copy"; onTriggered: menu.runOn(menu.entry, "slide-duplicate") }
+    PMenuSeparator {}
+    PMenuItem { objectName: "outlineSlideDelete"; text: "Delete"; iconName: "trash"; onTriggered: menu.runOn(menu.entry, "slide-delete") }
+}

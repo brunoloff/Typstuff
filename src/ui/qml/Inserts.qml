@@ -4,16 +4,23 @@ import "InsertTexts.js" as InsertTexts
 
 // The Insert menu's and the palette's inserts (InsertTexts.js says what each writes), made at the
 // editor's cursor in one edit, the selection (if any) going inside. They work from either side:
-// the source and the pages share the cursor.
+// the source and the pages share the cursor. New slides and the commands on slides ("slide-...")
+// are SlideCommands'.
 QtObject {
     id: inserts
     required property var editor // EditorPane
 
     required property BibEntryDialog bibDialog // an item's, which a window shows
 
-    // Runs an "insert-..." action; false for any other.
+    readonly property SlideCommands slides: SlideCommands { editor: inserts.editor }
+
+    // Runs an "insert-..." or a slide's action; false for any other.
     function run(action) {
-        if (!action.startsWith("insert-") || editor.path === "")
+        if (editor.path === "")
+            return false
+        if (action.startsWith("slide-"))
+            return slides.run(action)
+        if (!action.startsWith("insert-"))
             return false
         const name = action.slice("insert-".length)
         const setup = Workspace.articleSetup()

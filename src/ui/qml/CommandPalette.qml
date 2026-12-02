@@ -3,9 +3,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import PeerType
 import "InsertTexts.js" as InsertTexts
+import "SlideEdits.js" as SlideEdits
 
 // Ctrl+K: headings, labels (each with what it marks: "Table 3: Spectral gaps"), files, what
-// can be inserted and commands, found by typing.
+// can be inserted and commands (those on slides too), found by typing.
 T.Popup {
     id: commandPalette
     signal fileChosen(string path, int position)
@@ -89,7 +90,7 @@ T.Popup {
         for (const c of InsertTexts.items)
             if (matches(c.text) || matches("Insert " + c.text))
                 out.push({ group: "Insert", text: c.text, icon: c.icon, detail: "", action: c.action })
-        for (const c of commands)
+        for (const c of commands.concat(SlideEdits.commands))
             if (matches(c.text))
                 out.push({ group: "Commands", text: c.text, icon: c.icon, detail: c.keys ?? "", action: c.action })
         results = out.slice(0, 59).concat(q === "" ? [] : [{ group: "Search", text: "Search the project for “" + query.text.trim() + "”",

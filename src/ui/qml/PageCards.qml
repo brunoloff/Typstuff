@@ -5,10 +5,11 @@ import PeerType
 import "Cards.js" as Cards
 
 // The preview's cards at the cursor: while the pages are active, what the cursor is in (asked
-// of the editor's text as it is now) picks a card under the cursor's line: the call inspector,
-// the table strip, a reference, citation, figure, footnote or heading-label card, or one that
-// says the text is made by code. Typing still goes to the source; a card's own fields take the
-// keyboard only when clicked, and give it back when done (Enter or Esc).
+// of the editor's text as it is now) picks a card under the cursor's line: the call inspector
+// (in a slide, with its SlideBar), the table strip, a reference, citation, figure, footnote or
+// heading-label card, or one that says the text is made by code. Typing still goes to the
+// source; a card's own fields take the keyboard only when clicked, and give it back when done
+// (Enter or Esc).
 Item {
     id: controller
     required property ListView list
@@ -184,11 +185,17 @@ Item {
 
     Component {
         id: inspector
-        CallInspector {
-            host: controller
-            call: controller.call
-            // Unfolded at once for calls with nothing written on the page (#v, #pagebreak).
-            expanded: ["v", "h", "pagebreak", "colbreak"].includes(controller.call.name)
+        ColumnLayout {
+            spacing: 4
+            // In a slide: the commands on it, and the step what is at the cursor shows from.
+            SlideBar { Layout.fillWidth: true; host: controller }
+            CallInspector {
+                Layout.fillWidth: true
+                host: controller
+                call: controller.call
+                // Unfolded at once for calls with nothing written on the page (#v, #pagebreak).
+                expanded: ["v", "h", "pagebreak", "colbreak"].includes(controller.call.name)
+            }
         }
     }
     Component { id: table; TableStrip { host: controller; info: controller.info; cursor: controller.editor.cursorPosition } }

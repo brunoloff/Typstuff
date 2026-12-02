@@ -1,9 +1,13 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import PeerType
 import "Cards.js" as Cards
+import "SlideText.js" as SlideText
 
-// A footnote at its marker: its text, edited in place (Enter applies it, Esc leaves it).
+// A footnote at its marker: its text, edited in place (Enter applies it, Esc leaves it). On a
+// slide with steps, a hint that its number changes from step to step (Typst numbers each copy
+// of the slide's page; the deck's package, not PeerType, would have to keep it).
 RowLayout {
     id: card
     required property var host
@@ -34,5 +38,16 @@ RowLayout {
         Keys.onEscapePressed: { text = card.written; card.host.done() }
         // Shown from its start until clicked into (a long note would show only its end).
         onTextChanged: if (!activeFocus) cursorPosition = 0
+    }
+    UiText {
+        objectName: "footnoteStepsHint"
+        visible: SlideText.animatedAt(card.host.editor.textRange(0, card.host.editor.length), card.call.range.start)
+        text: "Numbered again on each step"
+        color: Theme.faint
+        font.pixelSize: Theme.small
+        ToolTip.visible: hintHover.hovered
+        ToolTip.delay: 300
+        ToolTip.text: "On a slide with steps, Typst numbers this footnote on each step's page anew."
+        HoverHandler { id: hintHover }
     }
 }

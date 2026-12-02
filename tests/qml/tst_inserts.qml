@@ -44,8 +44,9 @@ TestCase {
         compare(InsertTexts.speakerNote("  "), { text: "// NOTE: ", cursor: 9, replaceLine: true })
         compare(InsertTexts.speakerNote("#slide[x]"), { text: "\n// NOTE: ", cursor: 10, replaceLine: false })
     }
+    // Inserts.run takes "insert-..." and the new slides ("slide-new...", SlideCommands').
     function test_every_item_has_an_action() {
         for (const item of InsertTexts.items)
-            verify(item.action.startsWith("insert-") && item.text !== "" && item.icon !== "", JSON.stringify(item))
+            verify(/^(insert-|slide-new)/.test(item.action) && item.text !== "" && item.icon !== "", JSON.stringify(item))
     }
 }

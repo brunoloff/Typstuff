@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Templates as T
 import PeerType
+import "SlideText.js" as SlideText
 
 // The formatting toolbar under the top bar: the paragraph's style, then text styles, lists,
 // math and what can be inserted (and the Insert menu, an article's parts: Inserts.qml). Each button shows whether its style is on where the cursor
@@ -21,6 +22,9 @@ Rectangle {
                                            : s.list === 1 ? "Bullet list"
                                            : s.list === 2 ? "Numbered list"
                                            : s.quote ? "Quote" : "Body text"
+
+    // Whether the cursor is in a slide with steps (asked only for the footnote button's tip).
+    function animated() { return SlideText.animatedAt(editor.textRange(0, editor.length), editor.cursorPosition) }
 
     implicitHeight: 40
     color: Theme.surface
@@ -91,7 +95,7 @@ Rectangle {
         FormatButton { iconName: "mathFunction"; on: bar.s.displayMath === true; enabled: bar.markup || bar.s.displayMath === true; tip: "Display math (Ctrl+Shift+M)"; onClicked: bar.editor.format("displayMath") }
         Separator {}
         FormatButton { iconName: "link"; on: bar.s.link === true; enabled: bar.markup; tip: "Link (Ctrl+Shift+K)"; onClicked: bar.editor.format("link") }
-        FormatButton { iconName: "notes"; on: bar.s.footnote === true; enabled: bar.markup; tip: "Footnote (Ctrl+Alt+F)"; onClicked: bar.editor.format("footnote") }
+        FormatButton { iconName: "notes"; on: bar.s.footnote === true; enabled: bar.markup; tip: "Footnote (Ctrl+Alt+F)" + (hovered && bar.animated() ? ". On this slide with steps it is numbered again on each step" : ""); onClicked: bar.editor.format("footnote") }
         FormatButton { iconName: "at"; enabled: bar.markup; tip: "Reference to a label (@)"; onClicked: bar.editor.insertReference() }
         FormatButton { iconName: "photo"; enabled: bar.markup; tip: "Figure with an image…"; onClicked: bar.figureRequested() }
         FormatButton { iconName: "table"; enabled: bar.markup; tip: "Table"; onClicked: bar.editor.insertTable() }

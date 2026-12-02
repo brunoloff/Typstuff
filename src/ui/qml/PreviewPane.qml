@@ -303,7 +303,7 @@ Rectangle {
         dockShown: pageDock.showing === "link"
     }
     // The other cards at the cursor (calls, tables, references, figures, ...), and the markers
-    // of calls that draw nothing.
+    // of calls that draw nothing (the steps' markers are the dock's SlideMap's).
     SpacerMarkers {
         id: markers
         editor: preview.editor
@@ -466,14 +466,13 @@ Rectangle {
                         opacity: 0.55
                     }
                 }
-                Repeater {
-                    model: markers.places.filter(p => p.page === page.index)
-                    delegate: SpacerMarker {
-                        required property var modelData
-                        place: modelData
-                        pageScale: page.pageScale
-                        current: cards.isOpen && cards.call !== null && cards.call.range.start === modelData.start
-                    }
+                PageMarks {
+                    anchors.fill: parent
+                    pageIndex: page.index
+                    pageScale: page.pageScale
+                    spacers: markers.places
+                    steps: pageDock.slideMap.stepPlaces
+                    current: cards.isOpen && cards.call !== null ? cards.call.range.start : -1
                 }
                 PageErrors {
                     anchors.fill: parent
