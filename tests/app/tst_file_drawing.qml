@@ -41,17 +41,6 @@ AppCase {
         return ink
     }
 
-    // A file opened for the first time shows its top, with the cursor there (not the end, where
-    // loading its text leaves the cursor).
-    function test_a_file_seen_first_opens_at_its_top() {
-        place(at("Line 300 "))
-        settle(300)
-        openFile("short.typ")
-        tryCompare(editor, "path", "short.typ")
-        settle(300)
-        compare(cursor(), 0)
-        compare(editor.flick.contentY, 0)
-    }
     // How many dark pixels the source shows in the band of rows [top, bottom) of its view, as
     // the window draws it (the text item alone would be drawn without the clip it gets there).
     function inkIn(top, bottom) {

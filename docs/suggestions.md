@@ -180,6 +180,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   Raised by: round 15 (designer).
 - **Medium – Labels in the palette say what they label.** `<tab:mixing>` with "p6" says little.
   Proposal: "Table 3: Spectral gaps" beside the label. Raised by: round 15 (designer).
+- **Low – A file seen for the first time at its top.** Opening a file not yet visited shows its
+  end (where loading the text leaves the cursor). Proposal: its top; the place kept for each file
+  has to be put back after any jump into it, which makes the order of the two delicate.
+  Raised by: round 16.
 - **Low – F3 in search.** Enter and Shift+Enter step through the matches; F3 and Shift+F3 could
   too, from the text. Raised by: round 16.
 - **Low – Search options.** Proposal: whole word and match case toggles, a count per file, and
