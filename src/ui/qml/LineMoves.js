@@ -4,10 +4,25 @@
 // A whole paragraph (blank lines, or the text's ends, on both sides) moving across a blank line
 // trades places with the whole paragraph beyond it, the blank lines staying between the two:
 // paragraphs never merge. Part of a paragraph moves a line at a time. On the pages the block is
-// the cursor's whole paragraph (or list item).
+// the cursor's whole paragraph (or list item), and it stays in the call or block it is in: a
+// line that opens or closes one (`#slide(...)[`, `]`) neither moves nor is passed there.
 
 function blank(line) { return line.trim() === "" }
 function item(line) { return /^\s*([-+]|\d+\.)\s/.test(line) }
+// How many more brackets the line opens than it closes (strings and comments left out).
+function depth(line) {
+    const code = line.replace(/"(\\.|[^"\\])*"/g, "").replace(/\/\/.*$/, "")
+    let d = 0
+    for (const c of code)
+        d += "([{".indexOf(c) >= 0 ? 1 : ")]}".indexOf(c) >= 0 ? -1 : 0
+    return d
+}
+function bounds(line) { return blank(line) || item(line) || depth(line) !== 0 }
+function balanced(lines, r) {
+    let d = 0
+    for (let k = r[0]; k <= r[1]; ++k) d += depth(lines[k])
+    return d === 0
+}
 
 // The lines [i, j] the selection (from, to) covers, as indexes into lines.
 function covered(lines, from, to) {
@@ -23,11 +38,11 @@ function covered(lines, from, to) {
 // On the pages: the paragraph around line i (a run of lines that are not blank), unless it is a
 // list item, which moves alone.
 function paragraphOf(lines, i) {
-    if (blank(lines[i]) || item(lines[i]))
+    if (bounds(lines[i]))
         return [i, i]
     let a = i, b = i
-    while (a > 0 && !blank(lines[a - 1]) && !item(lines[a - 1])) --a
-    while (b < lines.length - 1 && !blank(lines[b + 1]) && !item(lines[b + 1])) ++b
+    while (a > 0 && !bounds(lines[a - 1])) --a
+    while (b < lines.length - 1 && !bounds(lines[b + 1])) ++b
     return [a, b]
 }
 
@@ -63,8 +78,8 @@ function move(text, from, to, direction, paragraph) {
     if (paragraph && i === j)
         [i, j] = paragraphOf(lines, i)
     const n = neighbour(lines, i, j, direction)
-    if (!n)
-        return null
+    if (!n || paragraph && !(balanced(lines, [i, j]) && balanced(lines, n.other)))
+        return null // on the pages, out of a slide or a block: not a move but a break
     const part = r => r.length === 0 ? [] : lines.slice(r[0], r[1] + 1)
     const block = lines.slice(i, j + 1)
     const passed = direction > 0 ? part(n.other).concat(part(n.gap)) : part(n.gap).concat(part(n.other))

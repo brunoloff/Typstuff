@@ -566,6 +566,9 @@ ApplicationWindow {
         case "copy": editor.copy(); break
         case "paste": editor.paste(); break
         case "find": window.find(); break
+        case "move-up": editor.sourceText.moveLines(-1, window.cursorSide === "page"); break
+        case "move-down": editor.sourceText.moveLines(1, window.cursorSide === "page"); break
+        case "parameters": if (window.cursorSide === "source") editor.paramCard.toggle(); break
         case "close": Workspace.closeProject(); break
         case "quit": Qt.quit(); break
         }

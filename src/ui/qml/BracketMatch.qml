@@ -2,8 +2,8 @@ import QtQuick
 import PeerType
 
 // The bracket by the cursor ((, [ or {, and their closing ones) and the one it pairs with,
-// outlined as code editors do: the one just before the cursor, else just after it. One with no
-// partner is outlined in red. The search reaches 20 000 characters, so long files stay quick.
+// marked as code editors do (a light fill and an outline): the one just before the cursor, else
+// just after it. One with no partner is marked in red. The search reaches 20 000 characters, so long files stay quick.
 Item {
     id: match
     objectName: "bracketMatch"
@@ -56,9 +56,10 @@ Item {
             width: (next.y === here.y ? next.x - here.x : 8) + 2
             height: here.height
             radius: 2
-            color: "transparent" // over the text: an outline only, the bracket shows through
+            readonly property color tone: match.pair.length === 2 ? Theme.accent : Theme.dangerText
+            color: Qt.alpha(tone, 0.16) // over the text: light enough for the bracket to show through
             border.width: 1
-            border.color: match.pair.length === 2 ? Theme.borderStrong : Theme.dangerText
+            border.color: Qt.alpha(tone, 0.7)
         }
     }
 }

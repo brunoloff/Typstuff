@@ -101,7 +101,7 @@ T.Popup {
                 font.family: Theme.sansFont
                 font.pixelSize: 14
                 color: Theme.ink
-                placeholderText: "Go to a heading, label, file or command"
+                placeholderText: "Go to a heading, label, file or command, or search the project"
                 placeholderTextColor: Theme.faint
                 background: null
                 onTextChanged: commandPalette.refresh()

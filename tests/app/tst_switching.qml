@@ -78,6 +78,26 @@ AppCase {
         tryVerify(() => !Workspace.errorsShownAsCode && l.count === 9, 3000)
         tryCompare(this, "shownNow", data.back, 3000)
     }
+    // In single-page view too: the page looked at (not the first) comes back after the error.
+    function test_the_page_comes_back_after_an_error_in_single_page() {
+        const l = preview.pageList
+        setText(doc.slice(0, doc.indexOf("#slide(")) + slides(8), 0)
+        tryVerify(() => l.count === 8, 5000)
+        Workspace.settings.singlePage = true
+        try {
+            place(after("Point 2.\n]\n")) // the cursor on slide 2, the pages looking at slide 6
+            settle(300)
+            preview.showPage(5)
+            settle(300)
+            type("#slide(title: [New])[\n- New point")
+            tryVerify(() => Workspace.errorsShownAsCode, 3000, "the rest shown as code")
+            type("\n]\n")
+            tryVerify(() => !Workspace.errorsShownAsCode && l.count === 9, 3000)
+            tryCompare(preview, "shownPage", 6, 3000) // the same slide, one added before it
+        } finally {
+            Workspace.settings.singlePage = false
+        }
+    }
     // The cursor's line, in lines from the top and the bottom of the source view.
     function linesFromEdges() {
         const r = area.positionToRectangle(cursor())

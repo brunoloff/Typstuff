@@ -107,6 +107,7 @@ AppCase {
         verify(text().indexOf("- one\n\n- two\n") >= 0, JSON.stringify(text().slice(40, 80)))
         press(Qt.Key_Z, Qt.ControlModifier)
         verify(text().indexOf("- one\n- two\n") >= 0, "one step undone: " + JSON.stringify(text().slice(40, 80)))
+        cursorIs(at("- two", 3), "undone, the cursor is back on the line that moved")
         editor.select(at("- one"), after("- two") + 1) // two lines, the newline after them too
         press(Qt.Key_Up, Qt.AltModifier)
         verify(text().indexOf("Still first.\n\n- one\n- two\n\nSecond para.\n\n+ alpha") >= 0,
@@ -116,6 +117,12 @@ AppCase {
         const before = text()
         press(Qt.Key_Up, Qt.AltModifier)
         compare(text(), before, "the first line has nowhere to go")
+    }
+    // The Edit menu's Move up does as Alt+Up.
+    function test_move_up_from_the_menu() {
+        place(at("- two", 3))
+        win.menuAction("move-up")
+        verify(text().indexOf("- two\n- one\n") >= 0, JSON.stringify(text().slice(40, 80)))
     }
     // On the pages Alt+Down moves the cursor's whole paragraph past the next one.
     function test_alt_down_on_the_pages_moves_the_paragraph() {

@@ -46,6 +46,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   neighbouring menu, as they do in most applications.
   - Raised by: the designer.
 
+- **Low – Faster through long decks.** The wheel turns one page per notch in single-page view,
+  slow for 44 pages. Proposal: Shift+wheel turns five. Raised by: round 13 (designer).
+
 ## Slides, steps and the outline
 
 - **High – Reorder, duplicate and delete slides from the outline.** Restructuring a deck means
@@ -67,6 +70,19 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   PeerType.
   - Proposal: a hint by the footnote button when the cursor is in an animated slide.
   - Raised by: B.
+
+- **Low – Outline titles as shown.** A title written with a macro (`#ACZ`) shows the macro's
+  name; repeats read "· 2". Proposal: the title's text as typeset, and "(2/3)" for repeats.
+  Raised by: round 13 (designer).
+
+## Editing in the source
+
+- **Medium – Closing brackets typed for you.** Typing `#slide(title: [Summary` leaves `(` and
+  `[` open until the closers are typed, which also makes the rest of the deck an error meanwhile.
+  Proposal: type the closer with the opener (skipped over when typed), as code editors do.
+  Raised by: round 13 (designer).
+- **Low – The parameter card beside the code.** Below the cursor it covers the next lines.
+  Proposal: to the right of the line when there is room. Raised by: round 13 (designer).
 
 ## Editing on the pages
 
@@ -130,6 +146,25 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   - Raised by: C.
 
 ## Layout and look
+
+- **Medium – One width for the side panels.** Files and Outline are narrower than Style and
+  History, so switching panels moves the source. Proposal: one width, kept when the person
+  resizes it. Raised by: round 13 (designer).
+- **Medium – Which style rule applies.** The Style panel lists rules (three alike `set par
+  justify`) without saying where each applies or which wins. Proposal: group them by file and
+  scope, and mark those overridden. Raised by: round 13 (designer).
+- **Low – Pages behind an error.** While the document has an error the pages keep the last good
+  version, and the counter can disagree with them. Proposal: a small "not up to date" badge on
+  the pages. Raised by: round 13 (designer).
+- **Low – Why the toolbar is greyed.** In code (`#v(0.1cm)`) the formatting buttons grey out, one
+  character after the `)` they come back, and nothing says why. Proposal: a tooltip "Formatting
+  is for text; the cursor is in code". Raised by: round 13 (designer).
+- **Low – Single page sits high.** A page that fits is centred in the room kept for the dock's
+  tools, so with no tool open it sits above the middle. Proposal: centre it in the visible area
+  and let a tool cover its foot. Raised by: round 13 (designer).
+- **Low – Feedback from Refresh.** The Files panel's refresh says nothing when nothing changed.
+  Proposal: a short "No changes" toast, and a refresh when the window gets the focus again.
+  Raised by: round 13 (designer).
 
 - **Medium – A steady dock.** Switching between the source and the pages adds or removes the
   dock's tool, which resizes the pages. The bar at its bottom (path, page arrows, zoom) now

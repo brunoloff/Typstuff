@@ -51,6 +51,19 @@ TestCase {
         compare(LineMoves.move(doc, 0, 0, -1, false), null, "the first line")
         compare(LineMoves.move("one\ntwo", 5, 5, 1, true), null, "the last line")
     }
+    // On the pages an item or paragraph stays inside its slide; the slide's own lines stay put.
+    function test_on_the_pages_moves_stay_inside_calls() {
+        const slide = "#slide(title: [Four])[\n- a\n- b\n]\n#slide(title: [Five])[\nSome text\n]\n"
+        compare(LineMoves.move(slide, slide.indexOf("- b"), slide.indexOf("- b"), 1, true), null, "past the closing ]")
+        compare(LineMoves.move(slide, slide.indexOf("- a"), slide.indexOf("- a"), -1, true), null, "past the opening line")
+        const title = slide.indexOf("Five")
+        compare(LineMoves.move(slide, title, title, -1, true), null, "the slide's first line alone")
+        compare(LineMoves.move(slide, slide.indexOf("Some"), slide.indexOf("Some"), -1, true), null,
+                "a paragraph in a slide is not taken with the slide's lines")
+        verify(LineMoves.move(slide, slide.indexOf("- b"), slide.indexOf("- b"), -1, true) !== null, "inside, it moves")
+        verify(LineMoves.move("#f(\n\"(\"\n)", 0, 0, 1, false) !== null, "in the source anything moves")
+        compare(LineMoves.depth("#text(\")\")[x] // (["), 0, "strings and comments left out")
+    }
     function test_blank_lines_only_swap_with_a_line() {
         compare(moved("a\n\nb", 2, 2, 1, false).text, "a\nb\n", "a blank line passes one line")
     }

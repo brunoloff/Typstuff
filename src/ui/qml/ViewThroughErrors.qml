@@ -16,7 +16,8 @@ QtObject {
     function record() {
         if (Workspace.errorsShownAsCode || holding !== "" || list.count === 0)
             return
-        const page = Math.max(0, list.indexAt(list.width / 2, list.contentY + 1))
+        // One page at a time, the page is centred: the list's top edge is in the gap above it.
+        const page = preview.single ? preview.shownPage : Math.max(0, list.indexAt(list.width / 2, list.contentY + 1))
         const item = list.itemAtIndex(page)
         const mine = Workspace.carets.carets.filter(c => c.mine) // as now, not a binding behind
         const caret = mine.length > 0 ? preview.myCaret(mine) : null

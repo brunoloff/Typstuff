@@ -153,12 +153,31 @@ QtObject {
     function moveLines(direction, paragraph) {
         const cursor = area.cursorPosition
         const anchor = area.selectionStart === cursor ? area.selectionEnd : area.selectionStart
-        const edit = LineMoves.move(area.text, area.selectionStart, area.selectionEnd, direction, paragraph)
+        const before = area.text
+        const edit = LineMoves.move(before, area.selectionStart, area.selectionEnd, direction, paragraph)
         if (!edit)
             return
         replaceRange(edit.from, edit.to, edit.text)
         area.cursorPosition = anchor + edit.shift
         area.moveCursorSelection(cursor + edit.shift, TextEdit.SelectCharacters)
+        lastMove = { before: before, after: area.text, anchor: anchor, cursor: cursor }
+    }
+    // The last move, so that undoing it puts the selection back on the lines that moved (the
+    // text's undo leaves the cursor at the end of the lines changed).
+    property var lastMove: null
+    readonly property Connections undoneMove: Connections {
+        target: helper.area
+        function onTextChanged() {
+            const m = helper.lastMove
+            if (!m || helper.area.length === m.after.length && helper.area.text === m.after)
+                return
+            helper.lastMove = null
+            if (helper.area.length === m.before.length && helper.area.text === m.before)
+                Qt.callLater(() => {
+                    helper.area.cursorPosition = m.anchor
+                    helper.area.moveCursorSelection(m.cursor, TextEdit.SelectCharacters)
+                })
+        }
     }
     // Tab and Shift+Tab on the pages (a table's cells take them first): a list item goes a level
     // in or out, as in a word processor; anywhere else nothing (a tab in a word shows as a gap).
