@@ -18,7 +18,7 @@ Item {
     property var place: null
     property var found: null
     function look() {
-        const p = hoverHandler.point.position
+        const p = mouse.mapFromItem(null, hoverHandler.point.scenePosition)
         place = hoverHandler.hovered && !mouse.pressed ? mouse.placeAt(p.x, p.y) : null
         const f = place ? Workspace.carets.positionAt(place.page, place.x, place.y) : null
         found = f && f.path === editor.path && editor.path.endsWith(".typ") ? f : null
@@ -36,7 +36,9 @@ Item {
         return item ? item.pageScale : 1 // qmllint disable missing-property
     }
 
-    HoverHandler { id: hoverHandler; onPointChanged: settle.restart(); onHoveredChanged: settle.restart() }
+    // Watched on the pages. list (its content), below this item: a HoverHandler here, over the pages, would keep
+    // the hover from what lies on them (an error's wave, a step's marker, and their tooltips).
+    HoverHandler { id: hoverHandler; parent: hover.list; onPointChanged: settle.restart(); onHoveredChanged: settle.restart() }
     // Asked a little after the mouse stops: each look reads the source and the pages' places.
     Timer { id: settle; interval: 60; onTriggered: hover.look() }
     Connections {
