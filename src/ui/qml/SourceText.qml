@@ -1,6 +1,7 @@
 import QtQuick
 import "LineMoves.js" as LineMoves
 import "Brackets.js" as Brackets
+import "Sentences.js" as Sentences
 
 // Editing helpers on the editor's text: words and lines for double and triple clicks, paragraphs
 // for Ctrl+Up and Ctrl+Down, and Enter as a word processor's while the pages are active.
@@ -12,9 +13,11 @@ QtObject {
 
     // Where a double click selects a word and a triple click a line, as the same clicks do here:
     // a word is a run of letters, digits and underscores (anything else is a word of one
-    // character); a line runs between newlines.
+    // character); a line runs between newlines. Alt+click on the pages selects a sentence.
     function unitBounds(position, unit) {
         const t = area.text
+        if (unit === "sentence")
+            return Sentences.bounds(t, position)
         if (unit === "line") {
             const end = t.indexOf("\n", position)
             return { from: t.lastIndexOf("\n", position - 1) + 1, to: end < 0 ? t.length : end }

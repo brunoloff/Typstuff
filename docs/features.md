@@ -165,19 +165,21 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PG-07 | Shift + any move | Page side | Extends the selection |
 | PG-08 | Mouse selection | Drag, Shift+click | Selects on the pages, mirrored in the source |
 | PG-09 | Double / triple click | On the pages | Word / line, dragging on by words or lines |
-| PG-10 | Right-click menu | On the pages | Cut, Copy, Paste, Select all (cursor moves there first if outside the selection) |
+| PG-10 | Right-click menu | On the pages | Cut, Copy, Paste, Select all, AI assistant, then Show in source, Move item up / down (as Alt+Up / Alt+Down, greyed where it cannot move) and, in a slide, Duplicate slide and Delete slide (cursor moves there first if outside the selection) |
 | PG-11 | Copy and paste | Page side | Uses the source text |
 | PG-12 | Enter | Page side | New paragraph, or new list item; the caret goes to the start of the new line though nothing is drawn there yet |
 | PG-13 | Shift+Enter | Page side | Line break; the caret goes to the next line's start |
 | PG-16 | Backspace over a whitespace run | Page side, in markup, after two or more spaces/newlines (shown as one space or one paragraph break) | The whole run goes in one keystroke |
 | PG-14 | Esc | Page side | Clears the selection |
 | PG-15 | Drag across files | Drag from one file's text into another's | Selects nothing |
+| PG-17 | Select a sentence | Alt+click on the pages (Ctrl+click goes to the source) | The sentence there (to its . ! or ?, within its paragraph or list item, without the item's marker); dragging on extends by sentences. Help → Mouse on the pages lists the clicks |
+| PG-18 | Drag a paragraph | The handle in the pages' left margin beside the paragraph or list item under the mouse | A line shows where it goes; dropped on another block, it goes after it (down) or before it (up), by Alt+Up / Alt+Down's steps (never out of its slide), one step to undo |
 
 ## 7. Math lens
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| ML-01 | Opens in equations | Page side, cursor into `$…$` | The dock under the pages shows the equation's source, with the cursor; the equation is outlined on the page |
+| ML-01 | Opens in equations | Page side, a click on `$…$` or Enter with the cursor in it (the arrows into it leave it shut, and the next arrow passes it whole) | The dock under the pages shows the equation's source, with the cursor; the equation is outlined on the page |
 | ML-02 | The page stays | Display equation | Nothing moves on the page: the lens is in the dock, not between the lines |
 | ML-03 | Inline math | Inline equation | The same, in the dock |
 | ML-04 | Typing in the lens | Type | Edits the equation in one step (no half-compiled states) |
@@ -185,6 +187,8 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ML-06 | Shift in the lens | Shift+arrows | Selection carried out of the lens |
 | ML-07 | Errors | Error inside the equation | Shown in the lens footer; the equation faded on the page |
 | ML-08 | Remote edits | Someone edits the equation | Lens shows the new text |
+| ML-09 | The dollars stay | Lens open | It edits what is between the `$`s; emptied, `$$` stays; Backspace in the empty field takes the formula away |
+| ML-10 | Arrows pass formulas | Page side, Right or Left onto an equation | The cursor stops in it with the lens shut; the next press goes past it; Enter opens the lens |
 
 ## 8. Link card
 
@@ -209,14 +213,15 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | FM-05 | Word at the cursor, or while typing | No selection | Styles the word under the cursor; between words, switches the style on (an empty pair, the cursor in it), and pressed again at the end of what was typed switches it off (the cursor goes past the closing mark) |
 | FM-06 | Lit buttons | Move the cursor | Buttons show the styles in effect |
 | FM-07 | Faded buttons | Cursor in code or math | Buttons that don't apply fade |
-| FM-08 | Lists | Ctrl+Shift+8 / Ctrl+Shift+7 | Bullet / numbered list on the selected lines (toggle) |
+| FM-08 | Lists | Ctrl+Shift+8 / Ctrl+Shift+7, the buttons | Bullet / numbered list on the selected lines (toggle); paragraphs made a list lose the blank lines between them (a tight list), and a list taken off becomes paragraphs again |
 | FM-09 | Math | Ctrl+M, Ctrl+Shift+M | Inline / display math (toggle) |
-| FM-10 | Link | Ctrl+Shift+K | Wraps in `#link("https://")[…]` with the address selected; a selected address links itself |
+| FM-10 | Link | Ctrl+Shift+K; the link button | The shortcut wraps in `#link("https://")[…]` with the address selected (a selected address links itself); the button opens a popover with Address and Text (the selection), Tab between them, Enter writing `#link("…")[…]` (https:// added; a `<label>` stays one); in a link, the button takes it off |
 | FM-11 | Footnote | Ctrl+Alt+F | Wraps in `#footnote[…]` |
 | FM-12 | Reference | @ button | Inserts `@` and offers labels (after a heading's or item's marker at a line's start; spaced from a word before or after it) |
 | FM-13 | Figure | Image button | Pick an image; copied into the project, figure inserted |
-| FM-14 | Table | Table button | Inserts a 2×2 table |
+| FM-14 | Table | Table button | A size grid (up to 8 × 8; the mouse or the arrows pick, a click or Enter inserts) makes an empty table of that size, the cursor in its first cell |
 | FM-15 | Both windows | Separate-windows layout | Both windows' toolbars and shortcuts work |
+| FM-16 | List hint | The list button (or the style menu) first making a list of a paragraph | A note under the button: Enter splits an item, an empty item's Enter ends the list, Tab indents; shown once (kept in the settings) |
 
 ## 10. Layouts, panels and zoom
 
@@ -361,9 +366,10 @@ dialog has not been tried in the app yet.)
 | WG-05 | Citation card | `@key` / `#cite`: search the .bib by title/author, supplement, form |
 | WG-06 | Label chip | Add or rename a label on headings, figures, equations; renaming updates every reference |
 | WG-07 | Figure card | Replace image, width, placement, kind, label |
-| WG-08 | Footnote card | The footnote's text, editable at its marker; Esc in the footnote's text on the pages goes back after its mark |
+| WG-08 | Footnote card | The footnote's text, editable at its marker, wrapped (the field grows to four lines, then scrolls); Esc in the footnote's text on the pages goes back after its mark |
 | WG-09 | Document style panel | Set rules with the same parameter editors |
 | WG-10 | Generated card | On text made by code: where it comes from, Ctrl+Enter to the source |
+| WG-11 | Marks with cards | The mouse over a citation, reference or footnote mark on the pages | Underlined on a faint ground; a click on it with the cursor already there opens its card (a double click still does) |
 
 ### The dock
 

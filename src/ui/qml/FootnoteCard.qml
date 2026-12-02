@@ -5,7 +5,7 @@ import PeerType
 import "Cards.js" as Cards
 import "SlideText.js" as SlideText
 
-// A footnote at its marker: its text, edited in place (Enter applies it, Esc leaves it). On a
+// A footnote at its marker: its text, edited in place, wrapped (Enter applies it, Esc leaves it). On a
 // slide with steps, a hint that its number changes from step to step (Typst numbers each copy
 // of the slide's page; the deck's package, not PeerType, would have to keep it).
 RowLayout {
@@ -23,19 +23,18 @@ RowLayout {
         host.done()
     }
 
-    UiText { text: "Footnote"; color: Theme.muted; font.pixelSize: Theme.small }
-    PTextField {
+    UiText { text: "Footnote"; color: Theme.muted; font.pixelSize: Theme.small; Layout.alignment: Qt.AlignTop; Layout.topMargin: 6 }
+    // A long note wraps, the field growing to a few lines, then scrolling.
+    PTextArea {
         id: field
         objectName: "footnoteField"
         Layout.fillWidth: true
-        implicitHeight: 28
         enabled: card.body !== null
         text: card.written
         placeholderText: "The footnote's text"
         Accessible.name: "Footnote text"
-        Keys.onReturnPressed: card.apply()
-        Keys.onEnterPressed: card.apply()
-        Keys.onEscapePressed: { text = card.written; card.host.done() }
+        onAccepted: card.apply()
+        onEscaped: { text = card.written; card.host.done() }
         // Shown from its start until clicked into (a long note would show only its end).
         onTextChanged: if (!activeFocus) cursorPosition = 0
     }

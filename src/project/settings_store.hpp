@@ -33,6 +33,7 @@ struct Settings {
     bool allowDownloads{true};
     QString aiTool{QStringLiteral("claude")}; // the AI assistant's tool: "claude" or "custom"
     QString aiCommand; // the custom tool's command: {prompt} and {mcp_config} filled in
+    bool listHintShown{false}; // the hint after the list button's first list ("Enter splits…")
     bool operator==(const Settings &) const = default;
 };
 

@@ -57,9 +57,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   neighbouring menu, as they do in most applications.
   - Raised by: the designer.
 
-- **Low – Tight lists from the toolbar.** The bullet button on paragraphs separated by blank lines
-  keeps the blank lines (a loose list in Typst, spaced more); removing an item leaves its blank
-  line. Proposal: the button makes a tight list of consecutive paragraphs. Raised by: round 18.
+- **Done – Tight lists from the toolbar.** The bullet and numbered buttons (and Ctrl+Shift+8 /
+  Ctrl+Shift+7) on paragraphs separated by blank lines make a tight list, the blank lines gone;
+  taken off a whole list, the items become paragraphs again with a blank line between, and taken
+  off one item, nothing is added. Raised by: round 18.
 - **Low – Wrapped lines indented.** A wrapped line's continuation starts at the left edge.
   Proposal: a hanging indent to the line's own indentation. Raised by: round 17 (designer).
 - **Low – The dock's table tools.** Twelve text buttons in two rows, and tooltips that cover the
@@ -115,31 +116,33 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   "Reveal from step" field (Enter) writes `#uncover("N-")[...]` around it, changes the step of the
   `uncover`/`only` around the cursor, or, cleared, takes that wrapper away. Raised by: round 17
   (designer).
-- **Low – The math field opening by itself.** Moving the cursor through a formula with the arrows
-  opens the math field in the dock, which takes room. Proposal: open it on a click or Enter, and
-  close it on the next arrow out. Raised by: round 17 (designer).
+- **Done – The math field opening by itself.** The arrows stop in a formula with the math field
+  shut, and the next arrow passes the formula whole; a click on the formula or Enter opens the
+  field, and an arrow out of it closes it. Raised by: round 17 (designer).
 
 - **Done – The same structural keys on both sides.** Alt+Up and Alt+Down move the paragraph (or
   list item) on the pages and the line in the source; a whole paragraph passes the next one with
   the blank line kept. The dock's steps moved to Alt+Shift+Up and Alt+Shift+Down.
   - Raised by: the designer and round 12.
-- **Low – Moving a paragraph with the mouse.** Proposal: a drag handle in the margin of the
-  pages beside the paragraph under the mouse. Raised by: round 12.
-- **Low – Splitting a bullet.** After turning a paragraph into a list, Enter splits it into
-  items; nothing says so. Proposal: a one-time hint by the list button. Raised by: round 12.
-- **Medium – A context menu that knows the pages.** Right-click on the pages offers only
-  Cut, Copy, Paste, Select all and AI.
-  - Proposal: add Show in source, Move item up or down, and, in a slide, Duplicate slide.
-  - Raised by: B and the designer.
+- **Done – Moving a paragraph with the mouse.** A handle shows in the pages' left margin beside
+  the paragraph or list item under the mouse; dragged, a line shows where it goes, and dropped on
+  another block it moves after it (down) or before it (up), by Alt+Up / Alt+Down's steps (never out
+  of its slide), one step to undo. Raised by: round 12.
+- **Done – Splitting a bullet.** The first time the list button (or the style menu) makes a list
+  of a paragraph, a note under the button says that Enter splits an item, Enter on an empty item
+  ends the list and Tab indents; the settings remember it was shown. Raised by: round 12.
+- **Done – A context menu that knows the pages.** Right-click on the pages adds Show in source,
+  Move item up and Move item down (Alt+Up / Alt+Down, greyed where the item cannot move) and, in a
+  slide, Duplicate slide and Delete slide. Raised by: B and the designer.
 - **Done – Parameters only on request.** The parameter card showed whenever the cursor rested
   in a call and covered the code being read. It now shows on Ctrl+Space in a call's parentheses
   (Ctrl+Space again, Esc or leaving the calls puts it away).
   - Raised by: C, round 10 and the user.
-- **Low – The math field keeps its dollars.** Deleting the closing `$` in the dock's math field
-  turns the rest of the paragraph into math (an error until it is typed again). Proposal: the
-  field edits what is between the delimiters, which stay. Raised by: round 20.
-- **Low – Long footnotes in the dock.** The footnote field cuts long text off at the right
-  instead of wrapping. Raised by: round 20.
+- **Done – The math field keeps its dollars.** The dock's math field edits what is between the
+  `$`s, which stay: emptied, it leaves `$$` (for a new formula), and Backspace in the empty field
+  takes the formula away. Raised by: round 20.
+- **Done – Long footnotes in the dock.** The footnote field wraps, growing to four lines, then
+  scrolls (Enter still applies, Esc leaves). Raised by: round 20.
 - **Low – Fit-to-width and fit-to-page zoom.** Above 100% a slide is wider than the pane, and
   the sideways scroll bar shows only while scrolling.
   - Proposal: "Fit width" and "Fit page" in the zoom menu, and a visible horizontal scroll
@@ -147,9 +150,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   - Raised by: C and the designer.
 - **Low – Spell checking.** Proposed by B. Wavy underlines on misspelt words, on the pages
   and in the source.
-- **Low – Triple-click a bullet or sentence.** A triple click already selects a line.
-  - Proposal: say so in the Help, and add a sentence selection (Ctrl+click?).
-  - Raised by: B.
+- **Done – Triple-click a bullet or sentence.** Help → Mouse on the pages lists the clicks (double:
+  a word, triple: a line or bullet, Shift, Ctrl, a mark's card, the drag handle, a formula), and
+  Alt+click selects the sentence (dragging on extends by sentences). Ctrl+click already goes to the
+  source, so the sentence took Alt. Raised by: B.
 
 ## Images and figures
 
@@ -240,12 +244,14 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Medium – Keyboard reach.** No key moves between the rail, the panels, the source and the
   pages; Alt+F and Alt+E do not open the menus; focus is not shown on the rail and toolbar.
   Proposal: F6 to cycle the areas, Alt+letter for the menus, a focus ring. Raised by: round 19.
-- **Medium – Cards on the pages.** A click places the cursor; a double click opens a citation,
-  reference or footnote card; nothing shows that. Proposal: a hover underline on them, and the
-  card on a single click when the cursor is already there. Raised by: round 19 (designer).
-- **Low – Link and table tools.** The link tool inserts `#link("https://")[]`, and Tab does not
-  move from the address to the text; the table tool always makes 2×2. Proposal: a small popover
-  (address and text) for links, a size grid for tables. Raised by: round 19 (designer).
+- **Done – Cards on the pages.** A citation, reference or footnote mark under the mouse is
+  underlined on a faint ground, and a click on it with the cursor already there (after a first
+  click on it) opens its card; a double click still does. Raised by: round 19 (designer).
+- **Done – Link and table tools.** The link button opens a popover with Address and Text (the
+  selection), Tab between them, Enter writing `#link("…")[…]` (https:// added, a `<label>` kept);
+  in a link it takes the link off, and Ctrl+Shift+K still wraps at once. The table button opens a
+  size grid up to 8 × 8 (the mouse or the arrows, a click or Enter). Raised by: round 19
+  (designer).
 - **Low – Explain the small markers.** The dot next to a file name in the Files panel, the ↕
   marker for `#v` (its tooltip covers the source) and disabled toolbar buttons have no
   explanation.

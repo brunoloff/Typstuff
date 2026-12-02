@@ -77,12 +77,15 @@ AppCase {
         verify(cursor() >= after("here]"), "past the link's closing code, at " + cursor())
     }
 
-    // ML-01, ML-05: into an equation the lens opens; out of its end it closes.
-    function test_lens_opens_and_closes_with_arrows() {
+    // ML-01, ML-05, ML-10: into an equation the lens stays shut and the next Right passes it;
+    // Enter opens it, and out of its end it closes.
+    function test_lens_opens_on_enter_and_closes_with_arrows() {
         place(after("Math "))
-        verify(!lensOpen())
         press(Qt.Key_Right)
-        tryVerify(lensOpen, 2000, "the lens opens entering $a + b$")
+        settle(200)
+        verify(!lensOpen(), "the arrows leave the lens shut")
+        press(Qt.Key_Return)
+        tryVerify(lensOpen, 2000, "Enter opens the lens on $a + b$")
         for (let i = 0; i < 20 && lensOpen(); ++i)
             press(Qt.Key_Right)
         verify(!lensOpen(), "Right leaves the equation")

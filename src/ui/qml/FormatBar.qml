@@ -23,6 +23,13 @@ Rectangle {
                                            : s.list === 2 ? "Numbered list"
                                            : s.quote ? "Quote" : "Body text"
 
+    // A list command; the first time it makes a list of a paragraph, a hint says how Enter splits
+    // an item (ListHint).
+    function list(command) {
+        const wasList = s.list > 0
+        editor.format(command)
+        listHint.offer(wasList)
+    }
     // Whether the cursor is in a slide with steps (asked only for the footnote button's tip).
     function animated() { return SlideText.animatedAt(editor.textRange(0, editor.length), editor.cursorPosition) }
 
@@ -87,18 +94,32 @@ Rectangle {
         FormatButton { iconName: "superscript"; on: bar.s.superscript === true; enabled: bar.markup; tip: "Superscript"; onClicked: bar.editor.format("superscript") }
         FormatButton { iconName: "subscript"; on: bar.s.subscript === true; enabled: bar.markup; tip: "Subscript"; onClicked: bar.editor.format("subscript") }
         Separator {}
-        FormatButton { iconName: "list"; on: bar.s.list === 1; enabled: bar.markup; tip: "Bullet list (Ctrl+Shift+8)"; onClicked: bar.editor.format("bullet") }
-        FormatButton { iconName: "listNumbers"; on: bar.s.list === 2; enabled: bar.markup; tip: "Numbered list (Ctrl+Shift+7)"; onClicked: bar.editor.format("numbered") }
+        FormatButton {
+            objectName: "bulletButton"
+            iconName: "list"; on: bar.s.list === 1; enabled: bar.markup; tip: "Bullet list (Ctrl+Shift+8)"; onClicked: bar.list("bullet")
+            ListHint { id: listHint }
+        }
+        FormatButton { iconName: "listNumbers"; on: bar.s.list === 2; enabled: bar.markup; tip: "Numbered list (Ctrl+Shift+7)"; onClicked: bar.list("numbered") }
         FormatButton { iconName: "blockquote"; on: bar.s.quote === true; enabled: bar.markup; tip: "Quote"; onClicked: bar.editor.format("quote") }
         Separator {}
         FormatButton { iconName: "math"; on: bar.s.math === true; enabled: bar.markup || bar.s.math === true; tip: "Math (Ctrl+M)"; onClicked: bar.editor.format("math") }
         FormatButton { iconName: "mathFunction"; on: bar.s.displayMath === true; enabled: bar.markup || bar.s.displayMath === true; tip: "Display math (Ctrl+Shift+M)"; onClicked: bar.editor.format("displayMath") }
         Separator {}
-        FormatButton { iconName: "link"; on: bar.s.link === true; enabled: bar.markup; tip: "Link (Ctrl+Shift+K)"; onClicked: bar.editor.format("link") }
+        // A link: the address and text asked in a popover (in a link, the link taken off).
+        FormatButton {
+            objectName: "linkButton"
+            iconName: "link"; on: bar.s.link === true; enabled: bar.markup; tip: "Link (Ctrl+Shift+K)"
+            onClicked: bar.s.link === true ? bar.editor.format("link") : linkPopover.openFor()
+            LinkPopover { id: linkPopover; editor: bar.editor }
+        }
         FormatButton { iconName: "notes"; on: bar.s.footnote === true; enabled: bar.markup; tip: "Footnote (Ctrl+Alt+F)" + (hovered && bar.animated() ? ". On this slide with steps it is numbered again on each step" : ""); onClicked: bar.editor.format("footnote") }
         FormatButton { iconName: "at"; enabled: bar.markup; tip: "Reference to a label (@)"; onClicked: bar.editor.insertReference() }
         FormatButton { iconName: "photo"; enabled: bar.markup; tip: "Figure with an image…"; onClicked: bar.figureRequested() }
-        FormatButton { iconName: "table"; enabled: bar.markup; tip: "Table"; onClicked: bar.editor.insertTable() }
+        FormatButton {
+            objectName: "tableButton"
+            iconName: "table"; enabled: bar.markup; tip: "Table"; onClicked: tableGrid.openFor()
+            TableGrid { id: tableGrid; editor: bar.editor }
+        }
         Separator {}
         T.AbstractButton {
             id: insertButton
@@ -135,8 +156,8 @@ Rectangle {
         PMenuItem { text: "Heading 2"; radio: true; checked: bar.s.heading === 2; shortcutText: "Ctrl+Alt+2"; font.pixelSize: Theme.body + 2; font.weight: Font.DemiBold; onTriggered: bar.editor.format("heading2") }
         PMenuItem { text: "Heading 3"; radio: true; checked: bar.s.heading === 3; shortcutText: "Ctrl+Alt+3"; font.weight: Font.DemiBold; onTriggered: bar.editor.format("heading3") }
         PMenuSeparator {}
-        PMenuItem { text: "Bullet list"; radio: true; checked: bar.s.list === 1; shortcutText: "Ctrl+Shift+8"; onTriggered: bar.editor.format("bullet") }
-        PMenuItem { text: "Numbered list"; radio: true; checked: bar.s.list === 2; shortcutText: "Ctrl+Shift+7"; onTriggered: bar.editor.format("numbered") }
+        PMenuItem { text: "Bullet list"; radio: true; checked: bar.s.list === 1; shortcutText: "Ctrl+Shift+8"; onTriggered: bar.list("bullet") }
+        PMenuItem { text: "Numbered list"; radio: true; checked: bar.s.list === 2; shortcutText: "Ctrl+Shift+7"; onTriggered: bar.list("numbered") }
         PMenuItem { text: "Quote"; radio: true; checked: bar.s.quote === true; onTriggered: bar.editor.format("quote") }
         onClosed: bar.editor.forceEditorFocus()
     }

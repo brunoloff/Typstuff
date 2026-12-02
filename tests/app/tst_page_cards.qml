@@ -4,7 +4,7 @@ import PeerType
 import "../../src/ui/qml/Cards.js" as Cards
 import "../../src/ui/qml/Tables.js" as Tables
 
-// WG-01…WG-10: the cards that open on the pages at the cursor, and editing through them.
+// WG-01…WG-11: the cards that open on the pages at the cursor, and editing through them.
 AppCase {
     name: "PageCards"
 
@@ -259,5 +259,64 @@ AppCase {
         for (const p of places)
             place(p)
         compare(cards.kind, "table")
+    }
+
+    // WG-08: a long note wraps in the field, which grows to a few lines and no more.
+    function test_footnote_field_wraps() {
+        place(at("note text", 2))
+        const field = findChild(cards.cardContent, "footnoteField")
+        const one = field.height
+        const long = "A long note " + "that goes on and on ".repeat(12) + "to its end."
+        editor.replaceRange(at("The note text."), after("The note text."), long)
+        settle()
+        place(at("A long note", 2))
+        tryCompare(findChild(cards.cardContent, "footnoteField"), "text", long)
+        const grown = findChild(cards.cardContent, "footnoteField")
+        verify(grown.height > one * 1.5, "taller for a long note: " + grown.height + " vs " + one)
+        verify(grown.height <= grown.maxLines * grown.lineHeight + 12, "at most a few lines: " + grown.height)
+    }
+
+    // WG-11: a citation, reference or footnote mark under the mouse is underlined; a click on it
+    // with the cursor already there opens its card.
+    function markBox(start, end) {
+        const a = caretOf(start)
+        const b = caretOf(end)
+        return { page: a.page, x: (a.x + b.x) / 2, y: a.top + a.height / 2 }
+    }
+    function hoverMark(box) {
+        const p = pagePoint(box.page, box.x, box.y)
+        mouseMove(preview.pageMouseArea, p.x, p.y)
+        tryVerify(() => preview.pageHover.cards.hovered !== null && preview.pageHover.cards.hovered.page === box.page
+                  && Math.abs(preview.pageHover.cards.hovered.x + preview.pageHover.cards.hovered.width / 2 - box.x) < 1,
+                  2000, "the mark is underlined")
+        return p
+    }
+    function test_marks_open_their_cards_data() {
+        return [
+            { tag: "citation", needle: "@knuth", length: 6, kind: "cite" },
+            { tag: "reference", needle: "@intro", length: 6, kind: "ref" },
+            { tag: "footnote", needle: "#footnote[The note text.]", length: 25, kind: "footnote" },
+        ]
+    }
+    function test_marks_open_their_cards(data) {
+        const start = at(data.needle)
+        const p = hoverMark(markBox(start, start + data.length))
+        verify(findChild(preview.pageHover, "cardMark").visible)
+        mouseClick(preview.pageMouseArea, p.x, p.y)
+        settle(150)
+        verify(cursor() >= start - 1 && cursor() <= start + data.length, "the first click puts the cursor there: " + cursor())
+        wait(Qt.styleHints.mouseDoubleClickInterval + 50) // a second click, not a double click
+        mouseMove(preview.pageMouseArea, p.x + 1, p.y)
+        tryVerify(() => preview.pageHover.cards.hovered !== null, 2000)
+        mouseClick(preview.pageMouseArea, p.x + 1, p.y)
+        settle(150)
+        tryCompare(cards, "kind", data.kind)
+    }
+    function test_plain_text_has_no_mark() {
+        const c = caretOf(at("After space", 3))
+        const p = pagePoint(c.page, c.x, c.top + c.height / 2)
+        mouseMove(preview.pageMouseArea, p.x, p.y)
+        settle(200)
+        compare(preview.pageHover.cards.hovered, null)
     }
 }

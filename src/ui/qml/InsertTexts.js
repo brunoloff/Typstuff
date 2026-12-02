@@ -89,3 +89,26 @@ function speakerNote(lineText) {
         return { text: note, cursor: note.length, replaceLine: true }
     return { text: "\n" + note, cursor: note.length + 1, replaceLine: false }
 }
+
+// A table of rows × columns empty cells (the toolbar's size grid), the cursor in the first.
+function table(rows, columns) {
+    if (rows < 1 || columns < 1)
+        return null
+    const row = "  " + Array(columns).fill("[]").join(", ") + ",\n"
+    const text = "#table(\n  columns: " + columns + ",\n" + row.repeat(rows) + ")"
+    return { text: text, cursor: text.indexOf("[]") + 1 }
+}
+
+// A link from the toolbar's link popover: to an address (https:// added to one typed without a
+// scheme, as the link card does; a label as <name> stays a label), showing text (its brackets
+// escaped), or the address itself when there is none. The cursor goes after it. Null for no
+// address.
+function link(address, text) {
+    const to = address.trim()
+    if (to === "")
+        return null
+    const label = /^<[\w\-.:]+>$/.test(to)
+    const destination = label ? to : "\"" + (/^[a-z][a-z0-9+.\-]*:/i.test(to) ? to : "https://" + to).replace(/["\\]/g, "\\$&") + "\""
+    const written = text.trim() === "" && !label ? "#link(" + destination + ")" : "#link(" + destination + ")[" + text.replace(/[\[\]]/g, "\\$&") + "]"
+    return { text: written, cursor: written.length }
+}

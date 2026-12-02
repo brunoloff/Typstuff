@@ -27,11 +27,13 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         qml/Inserts.qml qml/InsertTexts.js qml/InsertMenu.qml qml/BibEntryDialog.qml qml/Brackets.js
         qml/SlideText.js qml/SlideEdits.js qml/RevealEdits.js qml/SlideCommands.qml qml/SlideMap.qml qml/SlideBar.qml
         qml/StepMark.qml qml/PageMarks.qml qml/OutlineSlides.qml
+        qml/PageContextMenu.qml qml/BlockMoves.js qml/Sentences.js qml/PageHover.qml qml/CardMarks.qml qml/BlockHandle.qml
+        qml/ListHint.qml qml/LinkPopover.qml qml/TableGrid.qml
         qml/controls/Avatar.qml qml/controls/Badge.qml qml/controls/Card.qml qml/controls/FormatButton.qml
         qml/controls/Hairline.qml qml/controls/Icon.qml qml/controls/ListRow.qml
         qml/controls/PButton.qml qml/controls/PCheckBox.qml qml/controls/PComboBox.qml
         qml/controls/PDialog.qml qml/controls/PMenu.qml qml/controls/PMenuItem.qml
-        qml/controls/PMenuSeparator.qml qml/controls/PTextField.qml qml/controls/PSlider.qml
+        qml/controls/PMenuSeparator.qml qml/controls/PTextField.qml qml/controls/PTextArea.qml qml/controls/PSlider.qml
         qml/controls/SectionTitle.qml qml/controls/Segmented.qml qml/controls/UiText.qml
     RESOURCES fonts/InterVariable.ttf fonts/JetBrainsMono-Variable.ttf
         fonts/tabler-icons-subset.ttf)

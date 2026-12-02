@@ -2,9 +2,12 @@ import QtQuick
 import PeerType
 
 // The source lens's place and its bond with the editor. While the cursor is active on the pages
-// and inside an equation, the lens opens under it showing the equation's source; typing there
-// edits the source, moving there moves the cursor. Display math opens a gap in the page for it
-// (the delegates read gapPage, cutPt and gap); inline math floats over the lines below.
+// and inside an equation, the lens opens under it showing the equation's source between its
+// dollars (which stay: emptied, it leaves `$$`; Backspace in it then takes the formula away);
+// typing there edits the source, moving there moves the cursor. The arrows reaching an equation
+// do not open it (it would take room for nothing): a click on the equation or Enter does.
+// Display math opens a gap in the page for it (the delegates read gapPage, cutPt and gap);
+// inline math floats over the lines below.
 Item {
     id: controller
     required property ListView list
@@ -14,12 +17,14 @@ Item {
     // tool shown.
     property Item dock: null
     property bool shown: true
+    // The keys' motion on the pages: an equation it moves into stays shut.
+    property var motion: null
 
     signal toggleSide()
     // Up or Down out of the lens: the cursor goes on a line of the pages up or down.
     signal verticalLeave(int direction, bool select)
-    // Where the cursor was when it left the lens by Up or Down, so that the lens does not open
-    // again there if it could not move.
+    // Where the cursor was when it left the lens by Up or Down, or where the arrows took it, so
+    // that the lens does not open there (until a click or Enter asks for it).
     property int leftAt: -1
     property alias lensItem: view
 
@@ -79,10 +84,12 @@ Item {
             else {
                 place()
                 if (!view.hasFocus)
-                    view.focusAt(cursor - start)
+                    view.focusAt(cursor - start - 1)
             }
             return
         }
+        if (motion && motion.moving)
+            leftAt = cursor
         if (cursor !== leftAt)
             leftAt = -1
         // Not while selecting: a selection goes through equations as through text.
@@ -97,7 +104,7 @@ Item {
         start = found.start
         end = found.end
         block = found.block
-        view.load(editor.textRange(start, end), cursor - start)
+        view.load(editor.textRange(start + 1, end - 1), cursor - start - 1)
         isOpen = true
         findLabel()
         place()
@@ -119,7 +126,20 @@ Item {
                                            : (mine ? mine.top + mine.height : onPage[0].y + onPage[0].height)
     }
 
+    // Opening on request: a click on the pages (on the equation, or the same place again), Enter.
+    function openHere() {
+        leftAt = -1
+        Qt.callLater(consider)
+    }
     onActiveChanged: consider()
+    Connections {
+        target: Workspace
+        function onClickedTo() { controller.openHere() }
+    }
+    Connections {
+        target: controller.editor.pageKeys
+        function onEquationWanted() { controller.openHere() }
+    }
     Connections {
         target: controller.editor
         function onCursorPositionChanged() { controller.consider() }
@@ -130,7 +150,8 @@ Item {
             if (!controller.isOpen || controller.applying)
                 return
             const editor = controller.editor
-            if (editor.textRange(controller.start, controller.end) === view.text) {
+            if (editor.textRange(controller.start + 1, controller.end - 1) === view.text
+                    && editor.textRange(controller.end - 1, controller.end) === "$") {
                 controller.findLabel()
                 return
             }
@@ -140,12 +161,12 @@ Item {
                 return
             }
             controller.end = closing + 1
-            view.load(editor.textRange(controller.start, controller.end), editor.cursorPosition - controller.start)
+            view.load(editor.textRange(controller.start + 1, controller.end - 1), editor.cursorPosition - controller.start - 1)
         }
         // The lens keeps the keyboard while it is open (a click on the page focuses the editor).
         function onEditorFocusedChanged() {
             if (controller.isOpen && controller.editor.editorFocused)
-                Qt.callLater(() => { if (controller.isOpen) view.focusAt(controller.editor.cursorPosition - controller.start) })
+                Qt.callLater(() => { if (controller.isOpen) view.focusAt(controller.editor.cursorPosition - controller.start - 1) })
         }
     }
     Connections {
@@ -176,13 +197,15 @@ Item {
         labelled: controller.labelled
         inline: !controller.block
 
+        // The field holds what is between the dollars: inner is where that starts in the source.
+        readonly property int inner: controller.start + 1
         onEdited: (text, cursor) => {
-            if (!controller.isOpen || text === controller.editor.textRange(controller.start, controller.end))
+            if (!controller.isOpen || text === controller.editor.textRange(view.inner, controller.end - 1))
                 return
             controller.applying = true
             // Only what changed, so that letters typed one after another are one step to undo,
             // as in the source (the whole equation each time was a step per letter).
-            const old = controller.editor.textRange(controller.start, controller.end)
+            const old = controller.editor.textRange(view.inner, controller.end - 1)
             let same = 0
             while (same < old.length && same < text.length && old[same] === text[same])
                 ++same
@@ -190,10 +213,10 @@ Item {
             while (tail < old.length - same && tail < text.length - same
                    && old[old.length - 1 - tail] === text[text.length - 1 - tail])
                 ++tail
-            controller.editor.replaceRange(controller.start + same, controller.end - tail,
+            controller.editor.replaceRange(view.inner + same, controller.end - 1 - tail,
                                            text.slice(same, text.length - tail))
-            controller.end = controller.start + text.length
-            controller.editor.setCursor(controller.start + cursor)
+            controller.end = view.inner + text.length + 1
+            controller.editor.setCursor(view.inner + cursor)
             controller.applying = false
         }
         onSelectionMoved: (anchor, cursor) => {
@@ -201,15 +224,20 @@ Item {
                 return
             controller.applying = true
             if (anchor === cursor)
-                controller.editor.setCursor(controller.start + cursor)
+                controller.editor.setCursor(view.inner + cursor)
             else
-                controller.editor.select(controller.start + anchor, controller.start + cursor)
+                controller.editor.select(view.inner + anchor, view.inner + cursor)
             controller.applying = false
         }
         onLeave: (where, select) => {
             const editor = controller.editor
             controller.applying = true
-            if (where === "toggle") {
+            if (where === "remove") { // Backspace in the emptied field: the formula goes
+                editor.replaceRange(controller.start, controller.end, "")
+                editor.setCursor(controller.start)
+                controller.close(true)
+                controller.applying = false
+            } else if (where === "toggle") {
                 controller.close(true)
                 controller.applying = false
                 controller.toggleSide()
@@ -223,7 +251,7 @@ Item {
                 // The cursor leaves the equation first, so that nothing reopens the lens on it.
                 const at = where === "start" || where === "lineStart" ? controller.start : controller.end
                 if (select)
-                    editor.select(controller.start + view.anchor, at)
+                    editor.select(view.inner + view.anchor, at)
                 else
                     editor.setCursor(at)
                 controller.close(true)

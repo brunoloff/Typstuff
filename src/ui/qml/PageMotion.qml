@@ -3,7 +3,8 @@ import PeerType
 
 // Moving the cursor while the pages are the active side, as the pages show the text rather than
 // as the source has it. Left and Right step to the next place the cursor visibly moves to (over
-// markup and code that draw nothing), stopping on entering an equation so that its lens opens.
+// markup and code that draw nothing), stopping on entering an equation (its lens opens on Enter
+// or a click) and passing it whole on the next press.
 // Up and Down go a line of the pages up or down (an equation counting as one line), keeping the
 // column they started from; Home and
 // End go to the ends of the pages' line. With select, the selection's other end stays.
@@ -99,8 +100,11 @@ QtObject {
     // The next position from `from` where the cursor visibly moves: on text, passing over code
     // (a link's #link(…)[ shows nothing, and the cursor in it would only stand at the nearest
     // text), unless there is no text within reach (then a character on); or the edge of an
-    // equation, whose lens takes over.
+    // equation, which the next step passes whole (its lens, opened, takes the keys instead).
     function nextPlace(from, direction, select) {
+        const inside = select ? ({}) : Workspace.carets.equationAt(editor.path, from)
+        if (inside.start !== undefined)
+            return direction > 0 ? inside.end : inside.start
         const here = caret(from)
         let fallback = -1
         for (let position = from + direction, step = 0;

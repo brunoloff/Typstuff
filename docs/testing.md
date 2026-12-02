@@ -169,19 +169,21 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PG-07 | `tst_page_motion` test_shift_selects…, test_shift_home_end, `tst_page_motion_hard` test_shift_down_stops_at_the_included_file |
 | PG-08 | `tst_page_mouse` test_drag_selects, test_drag_backwards_selects, test_shift_click_extends |
 | PG-09 | `tst_page_mouse` test_double_click_selects_a_word, test_triple_click_selects_a_line, test_double_click_and_drag_by_words |
-| PG-10 | `tst_page_mouse` test_right_click_outside/inside_the_selection… |
+| PG-10 | `tst_page_mouse` test_right_click_outside/inside_the_selection…, `tst_page_menu` test_show_in_source, test_move_item_down_and_up, test_nothing_to_move_at_the_start, test_slide_commands_in_a_slide |
 | PG-11 | `tst_page_editing` test_copy_and_paste_use_the_source, test_cut_and_select_all |
 | PG-12 | `tst_page_editing` test_enter_*, `caret_breaks.rs` |
 | PG-13 | `tst_page_editing` test_shift_enter_breaks_the_line |
 | PG-14 | `tst_page_motion` test_shift_selects_and_escape_clears |
 | PG-15 | `tst_page_mouse` test_drag_across_files_selects_nothing |
 | PG-16 | `tst_page_editing` test_backspace_* |
+| PG-17 | `tst_page_menu` test_alt_click_selects_a_sentence, test_help_says_what_the_mouse_does; `tests/qml/tst_block_moves.qml` test_sentences |
+| PG-18 | `tst_page_menu` test_drag_a_paragraph_down, test_drag_an_item_up_and_a_paragraph_to_the_end, test_dropped_on_itself_nothing_moves; `tests/qml/tst_block_moves.qml` |
 
 ### 7. Math lens, 8. Link card
 
 | ID | Tests |
 |---|---|
-| ML-01…ML-08 | `tst_math_lens` (one or more tests each, named by ID in comments), `math_positions.rs` |
+| ML-01…ML-10 | `tst_math_lens` (one or more tests each, named by ID in comments; ML-09 test_the_dollars_stay, ML-10 test_arrows_do_not_open_the_field), `tst_page_motion` test_lens_opens_on_enter_and_closes_with_arrows, `math_positions.rs` |
 | LK-01, LK-02 | `tst_link_card` test_opens_on_links, test_field_shows_destination, test_edit_destination_then_come_back, test_field_follows_source_edits, test_edit_label_destination, test_escape_restores; `inspect_test` FindsTheLinkAround…; `link_positions.rs` |
 | LK-03 | Manual: the Open button opens the address in the browser |
 | LK-04 | `tst_link_card` test_remove_link |
@@ -196,14 +198,15 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | FM-01 | `tst_formatting` test_paragraph_styles, test_quote_style |
 | FM-02…FM-05 | `tst_formatting` test_inline_shortcuts, test_more_styles_and_toggle_off, test_word_at_the_cursor, test_inside_a_word…; `format_positions.rs` |
 | FM-06, FM-07 | `tst_formatting` test_lit_and_faded_buttons, test_format_in_code_does_not_apply |
-| FM-08 | `tst_formatting` test_lists_toggle |
+| FM-08 | `tst_formatting` test_lists_toggle, `tst_toolbar_tools` test_a_tight_list_from_paragraphs, `format.rs` lists_from_paragraphs_are_tight |
 | FM-09 | `tst_formatting` test_inline_shortcuts (math), test_display_math |
-| FM-10 | `tst_formatting` test_link, test_link_on_an_address |
+| FM-10 | `tst_formatting` test_link, test_link_on_an_address, `tst_toolbar_tools` test_link_popover, test_link_needs_an_address, `tests/qml/tst_inserts.qml` test_a_link_from_address_and_text |
 | FM-11 | `tst_formatting` test_inline_shortcuts (footnote) |
 | FM-12 | `tst_formatting` test_reference_offers_labels |
 | FM-13 | `tst_formatting` test_figure; manual: the image file dialog |
-| FM-14 | `tst_formatting` test_table |
+| FM-14 | `tst_formatting` test_table, `tst_toolbar_tools` test_table_grid, test_table_grid_stays_in_bounds, `tests/qml/tst_inserts.qml` test_a_table_of_any_size |
 | FM-15 | `tst_layouts` test_format_shortcut_in_every_layout |
+| FM-16 | `tst_toolbar_tools` test_the_list_hint_shows_once, test_no_hint_in_a_list_already; `authorship_test` Settings.RoundTripAndClamp |
 
 ### 10. Layouts, panels and zoom
 
@@ -290,6 +293,8 @@ over a local DHT node.
 |---|---|
 | WG-01…WG-10 | `tst_page_cards` (which card opens where, placement, an edit through each card), `tests/qml/tst_cards.qml`, `tst_tables.qml`, `inspect_positions.rs`, `inspect_test`, `labels_test` |
 | WG-07 | Also manual: the figure card's Replace… file dialog |
+| WG-08 | Also `tst_page_cards` test_footnote_field_wraps |
+| WG-11 | `tst_page_cards` test_marks_open_their_cards, test_plain_text_has_no_mark |
 | PF-01…PF-04, PF-06 | `tst_performance` (bounds several times the measured times) |
 | PF-05 | By design (`docs/design.md`): colours, styles, history and past commits are read on other threads; `tst_performance` fails if typing in a 330 KB file stalls |
 

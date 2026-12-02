@@ -90,32 +90,89 @@ pub fn block_edit(text: &str, selection: Range<usize>, command: Command) -> Opti
         }
     };
     let prefixes: Vec<String> = lines.iter().map(new_prefix).collect();
-    let replaced: Vec<String> = lines
-        .iter()
-        .zip(&prefixes)
-        .map(|(l, p)| format!("{p}{}", l.rest))
-        .collect();
-    let new_text = replaced.join("\n");
-    // The selection keeps its place in the text of its lines.
+    // Whether the lines are the list already (the command takes it off).
+    let was_list = match command {
+        Command::Bullet => all(Marker::Bullet),
+        Command::Numbered => all(Marker::Numbered),
+        _ => false,
+    };
+    let spacing = list_spacing(&lines, command, was_list);
+    let (new_text, starts) = rebuild(&lines, &prefixes, &spacing);
+    // The selection keeps its place in the text of its lines (a line taken out: where it was).
     let place = |at: usize| -> usize {
         let mut old = start;
-        let mut new = start;
         for (index, l) in lines.iter().enumerate() {
             let old_len = l.prefix + l.rest.len();
             if at <= old + old_len {
+                if spacing[index].dropped {
+                    return start + starts[index];
+                }
                 let into = at.saturating_sub(old + l.prefix);
-                return new + prefixes[index].len() + into.min(l.rest.len());
+                return start + starts[index] + prefixes[index].len() + into.min(l.rest.len());
             }
             old += old_len + 1;
-            new += replaced[index].len() + 1;
         }
-        new
+        start + new_text.len()
     };
     Some(Edit {
         range: start..end,
         selection: place(selection.start)..place(selection.end),
         text: new_text,
     })
+}
+
+/// What happens to a line's spacing: taken out, or a blank line put before it.
+#[derive(Clone, Copy, Default)]
+struct Spacing {
+    dropped: bool,
+    spaced: bool,
+}
+
+/// The blank lines around a list made or taken off. Paragraphs made into a list lose the blank
+/// lines between them (a tight list, as items typed one after another are, not a loose one
+/// spaced more); a list taken off becomes paragraphs again, a blank line between each, so that
+/// its items do not run into one paragraph.
+fn list_spacing(lines: &[Line], command: Command, was_list: bool) -> Vec<Spacing> {
+    if !matches!(command, Command::Bullet | Command::Numbered) {
+        return vec![Spacing::default(); lines.len()];
+    }
+    let filled = |l: &Line| !l.rest.is_empty() || l.marker != Marker::None;
+    let first = lines.iter().position(filled);
+    let last = lines.iter().rposition(filled);
+    let inside = |i: usize| first.is_some_and(|f| f < i) && last.is_some_and(|e| i < e);
+    lines
+        .iter()
+        .enumerate()
+        .map(|(i, l)| Spacing {
+            dropped: !was_list && inside(i) && !filled(l),
+            spaced: was_list && i > 0 && filled(l) && filled(&lines[i - 1]),
+        })
+        .collect()
+}
+
+/// The lines' new text, and where each line starts in it (a line taken out: where the next
+/// one starts).
+fn rebuild(lines: &[Line], prefixes: &[String], spacing: &[Spacing]) -> (String, Vec<usize>) {
+    let mut text = String::new();
+    let mut starts = Vec::with_capacity(lines.len());
+    let mut any = false;
+    for ((l, prefix), space) in lines.iter().zip(prefixes).zip(spacing) {
+        if space.dropped {
+            starts.push(text.len() + usize::from(any));
+            continue;
+        }
+        if any {
+            text.push('\n');
+        }
+        if space.spaced {
+            text.push('\n');
+        }
+        starts.push(text.len());
+        text.push_str(prefix);
+        text.push_str(l.rest);
+        any = true;
+    }
+    (text, starts)
 }
 
 /// A block quote around the selection's lines, or the quote it is in taken off.

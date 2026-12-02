@@ -197,10 +197,6 @@ Rectangle {
         insertAt(space + "@" + after, space.length + 1)
         Workspace.complete(binding.path, area.cursorPosition, true) // the labels to choose from
     }
-    function insertTable() {
-        const table = "#table(\n  columns: 2,\n  [], [],\n  [], [],\n)"
-        insertBlock(table, table.indexOf("[]") + 1)
-    }
     function insertFigure(image) {
         const figure = "#figure(\n  image(\"" + image + "\"),\n  caption: [],\n)"
         insertBlock(figure, figure.indexOf("caption: [") + "caption: [".length)
@@ -418,8 +414,7 @@ Rectangle {
                         } else if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && pane.side === "page"
                                    && pane.pageKeys.tableStep(event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1)) {
                             event.accepted = true
-                        } else if (event.key === Qt.Key_Escape && pane.side === "page" && area.selectionStart === area.selectionEnd
-                                   && pane.pageKeys.leaveNote()) {
+                        } else if (pane.side === "page" && area.selectionStart === area.selectionEnd && pane.pageKeys.key(event)) {
                             event.accepted = true
                         } else if (pane.sourceText.editKey(event, pane.side, pane.styles.mode === "markup")) {
                             event.accepted = true

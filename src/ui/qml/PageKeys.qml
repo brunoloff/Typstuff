@@ -1,11 +1,26 @@
 import QtQuick
+import PeerType
 import "Tables.js" as Tables
 
 // Keys on the pages that move as a word processor's: Tab and Shift+Tab in a table's cell go to
 // the next or the previous cell, its text selected (typing replaces it), Tab in the last cell
-// adding a row; Esc in a footnote's text goes back to the text after its mark.
+// adding a row; Esc in a footnote's text goes back to the text after its mark; Enter in an
+// equation the arrows reached opens its source in the dock (the lens: PageLens).
 QtObject {
     required property var editor // EditorPane
+    signal equationWanted()
+
+    // Esc and Enter on the pages, the cursor not selecting: true when the key was taken.
+    function key(event) {
+        if (event.key === Qt.Key_Escape)
+            return leaveNote()
+        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && event.modifiers === Qt.NoModifier
+                && Workspace.carets.equationAt(editor.path, editor.cursorPosition).start !== undefined) {
+            equationWanted()
+            return true
+        }
+        return false
+    }
 
     // True when the key was a table's (the cursor is in a cell of a #table).
     function tableStep(direction) {

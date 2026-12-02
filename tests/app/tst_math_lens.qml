@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import PeerType
 
-// ML-01…ML-08, CU-11, CU-12: the math lens over equations on the pages.
+// ML-01…ML-10, CU-11, CU-12: the math lens over equations on the pages.
 AppCase {
     name: "MathLens"
 
@@ -33,11 +33,12 @@ AppCase {
             { tag: "display", needle: "sum_", offset: 2, eq: "$ sum_(i=1)^n x_i / (y + 2) $" },
         ]
     }
+    // The lens shows what is between the dollars.
     function test_opens_with_the_equation(data) {
         place(at(data.needle, data.offset))
         tryVerify(() => lens.isOpen, 2000, "the lens opens")
-        compare(view.text, data.eq)
-        compare(view.cursorPosition, cursor() - at(data.eq), "the lens's cursor is the editor's")
+        compare(view.text, data.eq.slice(1, -1))
+        compare(view.cursorPosition, cursor() - at(data.eq) - 1, "the lens's cursor is the editor's")
     }
     function test_closed_outside_equations_data() {
         return [
@@ -79,7 +80,7 @@ AppCase {
         openInline(6)
         type("+c")
         verify(text().indexOf("$a + b+c$") >= 0, JSON.stringify(text()))
-        compare(view.text, "$a + b+c$")
+        compare(view.text, "a + b+c")
         cursorIs(at("$a + b+c$", 8), "the editor's cursor follows the lens")
         verify(lens.isOpen, "still open")
     }
@@ -96,14 +97,14 @@ AppCase {
     function test_undo_in_the_lens_is_the_documents() {
         openInline(6)
         typeRaw("+q")
-        compare(view.text, "$a + b+q$")
+        compare(view.text, "a + b+q")
         press(Qt.Key_Z, Qt.ControlModifier)
-        tryCompare(view, "text", "$a + b$")
+        tryCompare(view, "text", "a + b")
         press(Qt.Key_Z, Qt.ControlModifier | Qt.ShiftModifier)
-        tryCompare(view, "text", "$a + b+q$")
+        tryCompare(view, "text", "a + b+q")
         verify(lens.isOpen, "the lens stays open")
         press(Qt.Key_Z, Qt.ControlModifier)
-        tryCompare(view, "text", "$a + b$")
+        tryCompare(view, "text", "a + b")
         verify(text().indexOf("+q") < 0)
         win.toggleCursorSide()
         compare(win.cursorSide, "source")
@@ -125,6 +126,45 @@ AppCase {
         clickPage(at("x_i"))
         tryVerify(() => lens.isOpen, 2000, "a click on it opens it")
     }
+    // ML-09: emptied, the field leaves the dollars; Backspace in it then takes the formula away.
+    function test_the_dollars_stay() {
+        openInline(3)
+        keyClick(Qt.Key_A, Qt.ControlModifier)
+        keyClick(Qt.Key_Backspace)
+        settle()
+        verify(text().indexOf("Inline $$ here") >= 0, JSON.stringify(text().slice(0, 40)))
+        compare(view.text, "")
+        verify(lens.isOpen, "still open, for typing a new formula")
+        typeRaw("x")
+        verify(text().indexOf("Inline $x$ here") >= 0, JSON.stringify(text().slice(0, 40)))
+        keyClick(Qt.Key_Backspace)
+        settle()
+        verify(text().indexOf("Inline $$ here") >= 0, "a Backspace takes the letter only")
+        keyClick(Qt.Key_Backspace)
+        settle()
+        verify(text().indexOf("Inline  here") >= 0, "a Backspace in the empty field takes the formula: " + JSON.stringify(text().slice(0, 40)))
+        verify(!lens.isOpen)
+        cursorIs(after("Inline "), "where the formula was")
+    }
+    // ML-10: the arrows into a formula leave the field shut; Enter (or a click) opens it.
+    function test_arrows_do_not_open_the_field() {
+        place(after("Inline "))
+        press(Qt.Key_Right)
+        verify(cursor() > at("$a + b$") && cursor() < after("$a + b$"), "in the formula: " + cursor())
+        settle(200)
+        verify(!lens.isOpen, "the field stays shut")
+        press(Qt.Key_Right)
+        cursorIs(after("$a + b$"), "the next Right passes the formula whole")
+        press(Qt.Key_Left)
+        verify(!lens.isOpen, "back into it from its end, still shut")
+        press(Qt.Key_Return)
+        tryVerify(() => lens.isOpen, 2000, "Enter opens it")
+        tryVerify(() => view.hasFocus, 2000)
+        compare(text(), doc, "Enter typed nothing")
+        press(Qt.Key_Escape)
+        verify(!lens.isOpen)
+    }
+
     // ML-05: leaving by each edge.
     function test_right_past_the_end() {
         openInline(6)
@@ -202,7 +242,7 @@ AppCase {
         const at1 = at("b$")
         editor.replaceRange(at1, at1 + 1, "beta")
         settle()
-        tryCompare(view, "text", "$a + beta$")
+        tryCompare(view, "text", "a + beta")
         verify(lens.isOpen)
     }
 

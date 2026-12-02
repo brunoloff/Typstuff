@@ -2,11 +2,11 @@ import QtQuick
 import PeerType
 
 // A small window into the source under an equation, while the cursor is active on the pages: the
-// equation's text, editable, with the cursor in it. The preview keeps it in step with the editor
+// equation's text between its dollars, editable, with the cursor in it. The preview keeps it in step with the editor
 // (load, then edited / selectionMoved). Leaving: the arrows past its ends (with Shift, taking the
 // selection along), Up or Down past its first or last line (on to the pages' line above or
-// below), Esc (to after the equation) or Ctrl+Enter (to the source). A notch points at the
-// cursor on the page.
+// below), Esc (to after the equation) or Ctrl+Enter (to the source); Backspace in it emptied takes
+// the formula away. A notch points at the cursor on the page.
 Item {
     id: lens
     // Where the notch points, from the lens's left edge.
@@ -30,8 +30,9 @@ Item {
     // The text changed by typing here, and where the cursor ended up.
     signal edited(string text, int cursor)
     signal selectionMoved(int anchor, int cursor)
-    // Leaving: to the "start" or "end" of the equation, "up" or "down" a line of the pages, or
-    // "toggle" for Ctrl+Enter; select keeps the selection's other end where it is.
+    // Leaving: to the "start" or "end" of the equation, "up" or "down" a line of the pages,
+    // "toggle" for Ctrl+Enter, or "remove" to take the emptied formula away; select keeps the
+    // selection's other end where it is.
     signal leave(string where, bool select)
 
     property bool loading: false
@@ -148,6 +149,8 @@ Item {
                             lens.leave("toggle", false)
                         else if (event.key === Qt.Key_Escape)
                             lens.leave("end", false)
+                        else if (event.key === Qt.Key_Backspace && collapsed && text.trim() === "")
+                            lens.leave("remove", false)
                         else if ((event.key === Qt.Key_End || event.key === Qt.Key_Home) && !control && lens.inline)
                             lens.leave(event.key === Qt.Key_End ? "lineEnd" : "lineStart", select)
                         else if (event.key === Qt.Key_Left && !control && cursorPosition === 0 && (select || collapsed))

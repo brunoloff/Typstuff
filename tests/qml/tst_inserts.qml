@@ -49,4 +49,20 @@ TestCase {
         for (const item of InsertTexts.items)
             verify(/^(insert-|slide-new)/.test(item.action) && item.text !== "" && item.icon !== "", JSON.stringify(item))
     }
+    // The toolbar's table grid and link popover.
+    function test_a_table_of_any_size() {
+        compare(InsertTexts.table(1, 3), { text: "#table(\n  columns: 3,\n  [], [], [],\n)", cursor: 25 })
+        const t = InsertTexts.table(3, 2)
+        compare(t.text.split("[], []").length - 1, 3, "three rows of two")
+        compare(InsertTexts.table(0, 2), null, "no rows: nothing")
+    }
+    function test_a_link_from_address_and_text() {
+        compare(InsertTexts.link("example.org", "the site").text, "#link(\"https://example.org\")[the site]")
+        compare(InsertTexts.link("https://x.org/a\"b", "").text, "#link(\"https://x.org/a\\\"b\")", "the address alone, quoted")
+        compare(InsertTexts.link("<intro>", "").text, "#link(<intro>)[]", "a label stays a label")
+        compare(InsertTexts.link("x.org", "a [b]").text, "#link(\"https://x.org\")[a \\[b\\]]", "brackets escaped")
+        compare(InsertTexts.link("  ", "text"), null, "no address: nothing")
+        const l = InsertTexts.link("x.org", "t")
+        compare(l.cursor, l.text.length)
+    }
 }

@@ -131,7 +131,8 @@ fn headings_and_lists_apply_to_whole_lines() {
         "== Intro|duction"
     );
     assert_eq!(run("[one\ntwo]", Command::Bullet), "- [one\n- two]");
-    assert_eq!(run("- [one\n- two]", Command::Bullet), "[one\ntwo]");
+    // Taken off, items become paragraphs again, not one paragraph.
+    assert_eq!(run("- [one\n- two]", Command::Bullet), "[one\n\ntwo]");
     assert_eq!(run("- o|ne", Command::Numbered), "+ o|ne");
     assert_eq!(run("== Ti|tle", Command::Paragraph), "Ti|tle");
 }
@@ -170,4 +171,25 @@ fn a_style_on_an_empty_line_is_ready_for_typing() {
         "Text.\n\n- |\n\nMore."
     );
     assert_eq!(run("Text.\n\n|", Command::Numbered), "Text.\n\n+ |");
+}
+
+/// Paragraphs made into a list make a tight one: the blank lines between them go, and come back
+/// when the list is taken off; a single item taken off leaves no blank line.
+#[test]
+fn lists_from_paragraphs_are_tight() {
+    assert_eq!(
+        run("[One.\n\nTwo.\n\n\nThree.]", Command::Bullet),
+        "- [One.\n- Two.\n- Three.]"
+    );
+    assert_eq!(run("[One.\n\nTwo.]", Command::Numbered), "+ [One.\n+ Two.]");
+    assert_eq!(
+        run("- [One.\n- Two.\n- Three.]", Command::Bullet),
+        "[One.\n\nTwo.\n\nThree.]"
+    );
+    assert_eq!(run("- a\n- b|ee\n- c", Command::Bullet), "- a\nb|ee\n- c");
+    // The blank lines around the selection stay.
+    assert_eq!(
+        run("Intro.\n\n[A\n\nB]\n\nEnd.", Command::Bullet),
+        "Intro.\n\n- [A\n- B]\n\nEnd."
+    );
 }

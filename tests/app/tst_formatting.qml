@@ -325,7 +325,9 @@ AppCase {
     // FM-14
     function test_table() {
         place(after("Second line."))
-        editor.insertTable()
+        const grid = findChild(findChild(win.contentItem, "formatBar"), "tableGrid")
+        grid.openFor() // as the table button does; the grid starts at 2 × 2
+        grid.insert()
         settle()
         verify(text().indexOf("Second line.\n\n#table(\n  columns: 2,\n  [], [],\n  [], [],\n)\n\n") >= 0,
                JSON.stringify(text().slice(30, 120)))

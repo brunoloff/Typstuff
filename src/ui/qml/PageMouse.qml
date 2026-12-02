@@ -3,8 +3,8 @@ import PeerType
 
 // The mouse on the preview's pages, as in a word processor: a click puts the editor's cursor at
 // the text clicked (Ctrl+click also makes the source active), Shift+click extends the selection,
-// a double click selects the word there and a triple click its line (dragging on extends by
-// words or lines), a drag selects text, scrolling the pages when it reaches the top or bottom,
+// a double click selects the word there and a triple click its line, Alt+click its sentence
+// (dragging on extends by words, lines or sentences), a drag selects text, scrolling the pages when it reaches the top or bottom,
 // and the right button asks for the edit menu. Any press gives the keyboard to the editor.
 MouseArea {
     id: mouse
@@ -17,7 +17,7 @@ MouseArea {
 
     signal clickedAt(int page, real x, real y, bool control)
     signal selected(string path, int anchor, int position)
-    // A double ("word") or triple ("line") click at a source position.
+    // A double ("word"), triple ("line") or Alt ("sentence") click at a source position.
     signal unitClicked(string path, int position, string unit)
     // Ctrl+wheel: zoom by this many steps (in or out).
     signal zoomed(real steps)
@@ -40,7 +40,7 @@ MouseArea {
     property int clicks: 0
     property real lastPressTime: 0
     property bool counted: false // this press selected a word or line: no click follows
-    property string unit: "" // "word" or "line" while a double or triple click drags
+    property string unit: "" // "word", "line" or "sentence" while such a click drags
     property int unitAnchor: 0
 
     cursorShape: Qt.IBeamCursor
@@ -152,6 +152,8 @@ MouseArea {
                 return
             }
         }
+        if (event.modifiers & Qt.AltModifier && unitPress(event.x, event.y, "sentence"))
+            return
         const now = Date.now()
         const again = now - lastPressTime < Qt.styleHints.mouseDoubleClickInterval // qmllint disable missing-property
                       && Math.hypot(event.x - pressedAt.x, event.y - pressedAt.y) < 5
@@ -164,15 +166,24 @@ MouseArea {
         unit = ""
         anchorPlace = null
         if (counted) {
-            const found = sourceAt(event.x, event.y)
-            if (found) {
-                unit = clicks === 2 ? "word" : "line"
-                unitAnchor = found.position
-                unitClicked(found.path, found.position, unit)
-            }
+            unitPress(event.x, event.y, clicks === 2 ? "word" : "line")
             return
         }
         anchorPlace = sourceAt(event.x, event.y)
+    }
+    // A press selecting a word, line or sentence (a drag goes on by them); false off the text.
+    function unitPress(x, y, kind) {
+        const found = sourceAt(x, y)
+        if (!found)
+            return false
+        pressedAt = Qt.point(x, y)
+        last = pressedAt
+        dragging = false
+        counted = true // no click on release
+        unit = kind
+        unitAnchor = found.position
+        unitClicked(found.path, found.position, unit)
+        return true
     }
     onPositionChanged: event => {
         if (ignored || counted && unit === "" && !anchorPlace)

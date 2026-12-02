@@ -277,6 +277,7 @@ Rectangle {
     readonly property alias pageCards: cards
     readonly property alias pageDock: pageDock
     readonly property alias pageMenu: pageMenu
+    readonly property alias pageHover: pageHover
 
     // Moving the cursor while the pages are active (Left, Right, Up, Down, Home, End).
     readonly property PageMotion motion: PageMotion {
@@ -291,6 +292,7 @@ Rectangle {
         active: preview.side === "page"
         dock: pageDock.toolArea
         shown: pageDock.showing === "math"
+        motion: preview.motion
         onToggleSide: preview.toggleSideRequested()
         onVerticalLeave: (direction, select) => preview.motion.vertical(direction, select)
     }
@@ -508,7 +510,7 @@ Rectangle {
         }
     }
 
-    EditContextMenu { id: pageMenu; editor: preview.editor }
+    PageContextMenu { id: pageMenu; editor: preview.editor; onSourceWanted: preview.sideRequested("source") }
 
     PageMouse {
         id: pageMouse
@@ -534,7 +536,7 @@ Rectangle {
             const marker = markers.hit(page, x, y)
             if (marker && !control) {
                 preview.editor.setCursor(marker.start + 1)
-            } else {
+            } else if (control || !pageHover.cards.open(page, x, y)) { // a mark's card, else the place
                 preview.motion.clickedPage = page
                 Workspace.jumpFromClick(page, x, y)
             }
@@ -557,6 +559,9 @@ Rectangle {
             preview.sideRequested("page")
         }
     }
+
+    // The paragraph's drag handle and the marks with cards, under the mouse.
+    PageHover { id: pageHover; anchors.fill: pageMouse; mouse: pageMouse; list: pages; editor: preview.editor; preview: preview; visible: pageMouse.enabled }
 
     NoPages {
         anchors.centerIn: parent

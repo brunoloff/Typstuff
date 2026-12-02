@@ -65,7 +65,8 @@ Settings loadSettings(const QString &folder) {
             flag("systemFonts", d.systemFonts),
             flag("allowDownloads", d.allowDownloads),
             o.value(QStringLiteral("aiTool")).toString(d.aiTool),
-            text("aiCommand")};
+            text("aiCommand"),
+            flag("listHintShown", d.listHintShown)};
 }
 
 void saveSettings(const QString &folder, const Settings &s) {
@@ -90,7 +91,8 @@ void saveSettings(const QString &folder, const Settings &s) {
                         {QStringLiteral("systemFonts"), s.systemFonts},
                         {QStringLiteral("allowDownloads"), s.allowDownloads},
                         {QStringLiteral("aiTool"), s.aiTool},
-                        {QStringLiteral("aiCommand"), s.aiCommand}};
+                        {QStringLiteral("aiCommand"), s.aiCommand},
+                        {QStringLiteral("listHintShown"), s.listHintShown}};
     writeJson(QDir(folder).filePath(QStringLiteral("settings.json")), QJsonDocument(o));
 }
 
