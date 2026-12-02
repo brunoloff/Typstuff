@@ -267,3 +267,16 @@ over a local DHT node.
 | WG-07 | Also manual: the figure card's Replace… file dialog |
 | PF-01…PF-04, PF-06 | `tst_performance` (bounds several times the measured times) |
 | PF-05 | By design (`docs/design.md`): colours, styles, history and past commits are read on other threads; `tst_performance` fails if typing in a 330 KB file stalls |
+
+### 21. Bug reports
+
+`report_*_test.cpp` make `peertype_report_tests`.
+
+| ID | Tests |
+|---|---|
+| BR-01 | `tst_bug_report` test_setting_shows_the_button, test_settings_checkbox, `authorship_test` Settings.MissingFieldsComeFromTheDefaults |
+| BR-02 | `tst_bug_report` test_record_type_click_and_save, test_shortcut, test_snapshot |
+| BR-03 | `tst_bug_report` test_recording_across_a_file_switch, `report_events_test` Recording.*, PasswordField.*, LogCapture.* |
+| BR-04 | `tst_bug_report` test_record_type_click_and_save, test_discard_writes_nothing |
+| BR-05 | `tst_bug_report` test_record_type_click_and_save, `report_files_test` (ProjectState, ProjectGit, ReportWriter, ReportText, Environment), `report_repro_test` ReproTest.*; manual: a generated `tst_repro.qml` runs with `peertype_app_tests -input`, and Show bug reports opens the folder |
+| BR-06 | `tst_bug_report` test_opening_another_project_stops_it, `report_events_test` Recording.KeepsAtMostItsLimit…, LogCapture.KeepsAtMostItsLimit…, `report_files_test` ReportWriter.LeavesNothingWhenItFails |

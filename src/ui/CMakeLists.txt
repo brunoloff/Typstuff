@@ -8,6 +8,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         page_images.hpp typst_editor.cpp typst_editor.hpp typst_highlighter.cpp
         typst_highlighter.hpp editor_gutter.cpp editor_gutter.hpp history_model.cpp
         history_model.hpp page_carets.cpp page_carets.hpp app_settings.cpp app_settings.hpp workspace_tools.cpp updater.cpp updater.hpp
+        bug_recorder.cpp bug_recorder.hpp
         workspace_cards.cpp
     QML_FILES qml/AboutDialog.qml qml/CloneDialog.qml qml/CommandPalette.qml
         qml/CommitDetail.qml qml/CommitRow.qml qml/CompletionPopup.qml qml/EditContextMenu.qml
@@ -18,7 +19,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         qml/PreviewPane.qml qml/Problems.qml qml/PushPopover.qml qml/Rail.qml
         qml/RemoteCursors.qml qml/SearchPanel.qml qml/SessionMenu.qml
         qml/SettingsDialog.qml qml/SourceLens.qml qml/SourceText.qml qml/ShareDialog.qml qml/SidePanel.qml qml/StatusStrip.qml
-        qml/Theme.qml qml/TopBar.qml qml/ViewMenu.qml qml/Welcome.qml
+        qml/Theme.qml qml/TopBar.qml qml/RecordButton.qml qml/BugReportDialog.qml qml/BugReporter.qml qml/ViewMenu.qml qml/Welcome.qml
         qml/CardFrame.qml qml/PageCards.qml qml/ParamEditor.qml qml/CallInspector.qml qml/TableStrip.qml
         qml/RefCard.qml qml/CiteCard.qml qml/SupplementField.qml qml/PickerField.qml qml/LabelField.qml
         qml/FigureCard.qml qml/FootnoteCard.qml qml/GeneratedCard.qml qml/StylePanel.qml
@@ -32,7 +33,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
     RESOURCES fonts/InterVariable.ttf fonts/JetBrainsMono-Variable.ttf
         fonts/tabler-icons-subset.ttf)
 target_include_directories(peertype_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(peertype_ui PUBLIC peertype_project peertype_session peertype_update Qt6::Network Qt6::Quick Qt6::QuickControls2
+target_link_libraries(peertype_ui PUBLIC peertype_project peertype_session peertype_update peertype_report Qt6::Network Qt6::Quick Qt6::QuickControls2
     PRIVATE peertype_typst_engine)
 target_compile_options(peertype_ui PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)

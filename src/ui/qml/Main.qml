@@ -349,6 +349,7 @@ ApplicationWindow {
     JoinDialog { id: joinDialog }
     AboutDialog { id: aboutDialog }
     NewFileDialog { id: newFileDialog; onCreated: path => window.openFile(path) }
+    BugReporter { window: window; editor: editor; preview: preview }
 
     function menuAction(action) {
         switch (action) {

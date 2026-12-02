@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QJsonObject>
 #include <QString>
 
 #include <vector>
@@ -27,12 +28,16 @@ struct Settings {
     QString turn;
     bool systemFonts{true};
     bool allowDownloads{true};
+    bool bugReports{false}; // the Record button for bug reports (docs/bug-reports.md)
     bool operator==(const Settings &) const = default;
 };
 
-[[nodiscard]] Settings loadSettings(const QString &folder);
+// Fields missing from the file take their values from defaults.
+[[nodiscard]] Settings loadSettings(const QString &folder, const Settings &defaults = {});
 // Throws std::runtime_error if the file cannot be written.
 void saveSettings(const QString &folder, const Settings &settings);
+// The settings as settings.json holds them.
+[[nodiscard]] QJsonObject settingsJson(const Settings &settings);
 
 struct RecentProject {
     QString path;

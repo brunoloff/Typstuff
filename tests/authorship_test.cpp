@@ -137,6 +137,20 @@ TEST(Settings, RoundTripAndClamp) {
     EXPECT_EQ(loadSettings(folder.path()).editorFontSize, 32);
 }
 
+// Bug reports are on by default in development builds only: the default is the caller's.
+TEST(Settings, MissingFieldsComeFromTheDefaults) {
+    QTemporaryDir folder;
+    Settings defaults;
+    defaults.bugReports = true;
+    EXPECT_TRUE(loadSettings(folder.path(), defaults).bugReports);
+    EXPECT_FALSE(loadSettings(folder.path()).bugReports);
+    Settings chosen;
+    chosen.bugReports = false;
+    saveSettings(folder.path(), chosen);
+    EXPECT_FALSE(loadSettings(folder.path(), defaults).bugReports); // the saved choice wins
+    EXPECT_EQ(settingsJson(chosen).value(QStringLiteral("bugReports")), QJsonValue(false));
+}
+
 TEST(Settings, RecentsKeepTheNewestTen) {
     QTemporaryDir folder;
     for (int i = 0; i < 12; ++i)

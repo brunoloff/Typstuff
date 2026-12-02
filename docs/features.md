@@ -30,6 +30,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 18. [Settings, environment and launch](#18-settings-environment-and-launch)
 19. [Page-side editing widgets](#19-page-side-editing-widgets)
 20. [Performance guarantees](#20-performance-guarantees)
+21. [Bug reports](#21-bug-reports)
 
 ---
 
@@ -346,3 +347,17 @@ Measured on a 330 KB, 91-page document; regressions here are bugs.
 | PF-04 | Selection on the pages | ~30 ms for a selection across pages |
 | PF-05 | Background work | Colours, toolbar styles, history and past-commit files are read off the interface thread |
 | PF-06 | Fast typing | Edits during a compile join the next one; no queue builds up |
+
+## 21. Bug reports
+
+For finding what goes wrong while using PeerType, and reproducing it later (by a person or an
+agent). The report's folder is described in [bug-reports.md](bug-reports.md).
+
+| ID | Feature | How | Expected |
+|---|---|---|---|
+| BR-01 | The setting | Settings → Editor → Bug reports | Shows the Record button in the top bar and the Help menu's entries. On by default in development builds, off in releases |
+| BR-02 | Record | Record (top bar) or Ctrl+Shift+B; Help → Report a bug now for a snapshot without recording | A red dot and the time show while recording; Stop (or Ctrl+Shift+B again) opens Report bug |
+| BR-03 | What is recorded | Keys, clicks, drags, the wheel, file and panel switches | Every window's input (one filter on the application), with times, window pixels and the item under the pointer or with the keyboard; keys in a password field are kept without saying which |
+| BR-04 | Report bug | The dialog after a stop | A message field, what was recorded (time, events, files, screenshots, log lines), where it is kept; Save writes the folder, Discard (or closing) writes nothing |
+| BR-05 | The report | `<data folder>/bug-reports/<date-time>/` | The message, build (version, commit, release or not), Qt, system, screens and windows, scrubbed settings, the interface's state, the project at the start (and its git commit and patch), the events, the log, screenshots, the changed texts at the end and a diff, and a Qt Quick Test skeleton. Help → Show bug reports opens the folder |
+| BR-06 | Robustness | Open another project while recording | The recording stops and waits in Report bug, saying why; at most 20 000 events, 5000 log lines and 30 screenshots; the report is written off the interface thread and appears whole or not at all |

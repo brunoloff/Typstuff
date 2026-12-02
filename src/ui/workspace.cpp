@@ -42,6 +42,7 @@ Workspace::Workspace(const QString &dataFolder, const session::DeviceKeys &keys,
     history_ = std::make_unique<HistoryModel>(*project_);
     carets_ = std::make_unique<PageCarets>(*session_);
     updater_ = std::make_unique<update::Updater>(QStringLiteral(PEERTYPE_VERSION));
+    bugs_ = std::make_unique<BugRecorder>(dataFolder, *project_, *settings_);
     if (qEnvironmentVariable("PEERTYPE_NETWORK") != QStringLiteral("off"))
         QTimer::singleShot(0, updater_.get(), &update::Updater::check); // once the window is up
     localMe_ = session::localPerson(keys);
@@ -99,6 +100,7 @@ void Workspace::setMainFile(const QString &path) {
 }
 
 bool Workspace::openFolder(const QString &folderOrUrl) {
+    bugs_->stop(QStringLiteral("another project was opened"));
     session_->leave();
     exitPreview();
     try {

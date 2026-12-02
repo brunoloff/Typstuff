@@ -5,6 +5,7 @@
 #include "session/scribe.hpp"
 #include "text/outline.hpp"
 #include "ui/app_settings.hpp"
+#include "ui/bug_recorder.hpp"
 #include "ui/history_model.hpp"
 #include "ui/page_carets.hpp"
 #include "ui/page_images.hpp"
@@ -54,6 +55,8 @@ class Workspace : public QObject {
     // AppImage).
     Q_PROPERTY(peertype::update::Updater *updater READ updater CONSTANT)
     Q_PROPERTY(peertype::ui::AppSettings *settings READ settings CONSTANT)
+    // Bug reports: recording what goes wrong (docs/bug-reports.md).
+    Q_PROPERTY(peertype::ui::BugRecorder *bugs READ bugs CONSTANT)
     Q_PROPERTY(QString branch READ branch NOTIFY opened)
     Q_PROPERTY(QString repositoryName READ repositoryName NOTIFY opened)
     Q_PROPERTY(QVariantList outline READ outline NOTIFY outlineChanged)
@@ -94,6 +97,7 @@ class Workspace : public QObject {
     [[nodiscard]] PageCarets *carets() { return carets_.get(); }
     [[nodiscard]] update::Updater *updater() { return updater_.get(); }
     [[nodiscard]] AppSettings *settings() { return settings_.get(); }
+    [[nodiscard]] BugRecorder *bugs() { return bugs_.get(); }
     [[nodiscard]] QString branch() const;
     [[nodiscard]] QString repositoryName() const;
     [[nodiscard]] QVariantList outline() const { return outline_; }
@@ -199,6 +203,7 @@ class Workspace : public QObject {
     std::unique_ptr<PageCarets> carets_;
     std::unique_ptr<update::Updater> updater_;
     std::unique_ptr<typst::Compiler> pastCompiler_; // the preview of a past commit
+    std::unique_ptr<BugRecorder> bugs_;
     QTimer outlineTimer_;
     int outlineRequest_{0};
     QVariantList outline_;

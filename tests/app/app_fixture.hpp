@@ -27,6 +27,8 @@ class AppFixture : public QObject {
     // Writes a file of a project, as another program would.
     Q_INVOKABLE bool writeFile(const QString &folder, const QString &path, const QString &text);
     Q_INVOKABLE bool exists(const QString &folder, const QString &path) const;
+    // The names in a folder, sorted (empty when it is missing).
+    Q_INVOKABLE QStringList entries(const QString &folder) const;
     // A file's bytes from the tests' own folder (tests/app/data), for binary files (images).
     Q_INVOKABLE bool copyData(const QString &name, const QString &folder, const QString &path);
     // The app's data folder (settings, keys) for these tests.

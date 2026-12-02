@@ -58,6 +58,31 @@ target_link_libraries(peertype_session PUBLIC peertype_project p2pdc::p2pdc Qt6:
 target_compile_options(peertype_session PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
 
+# Bug reports: recording input, logs and screenshots, and writing reports
+# (docs/bug-reports.md). The build's commit is read at every build, into a header of its own.
+set(peertype_commit_header "${CMAKE_CURRENT_BINARY_DIR}/generated/peertype_build_commit.hpp")
+add_custom_target(peertype_build_commit
+    COMMAND ${CMAKE_COMMAND} -DSOURCE=${CMAKE_SOURCE_DIR} -DOUTPUT=${peertype_commit_header}
+        -P "${CMAKE_SOURCE_DIR}/cmake/BuildCommit.cmake"
+    BYPRODUCTS "${peertype_commit_header}"
+    COMMENT "Reading the build's commit")
+add_library(peertype_report STATIC report/build_info.cpp report/input_events.cpp
+    report/event_recorder.cpp report/log_capture.cpp report/project_state.cpp
+    report/repro_test.cpp report/report_writer.cpp report/report_text.cpp report/environment.cpp)
+add_dependencies(peertype_report peertype_build_commit)
+target_include_directories(peertype_report PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}"
+    PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_link_libraries(peertype_report PUBLIC peertype_git peertype_text Qt6::Gui Qt6::Quick)
+target_compile_options(peertype_report PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
+if(PEERTYPE_RELEASE_BUILD)
+    set(peertype_release 1)
+else()
+    set(peertype_release 0)
+endif()
+set_source_files_properties(report/build_info.cpp PROPERTIES COMPILE_DEFINITIONS
+    "PEERTYPE_VERSION=\"${PROJECT_VERSION}\";PEERTYPE_RELEASE_BUILD=${peertype_release}")
+
 add_subdirectory(ui)
 
 qt_add_executable(peertype app/main.cpp)

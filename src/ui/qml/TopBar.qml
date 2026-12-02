@@ -97,6 +97,7 @@ Rectangle {
             ToolTip.delay: 500
             ToolTip.text: (bar.side === "page" ? "Show the source" : "Show the pages") + " (Ctrl+Enter)"
         }
+        RecordButton { Layout.rightMargin: 4 }
         PButton {
             text: "Share"
             iconName: Workspace.session.active ? "users" : ""

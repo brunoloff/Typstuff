@@ -43,6 +43,7 @@ class AppSettings : public QObject {
     PEERTYPE_SETTING(QString, turn)
     PEERTYPE_SETTING(bool, systemFonts)
     PEERTYPE_SETTING(bool, allowDownloads)
+    PEERTYPE_SETTING(bool, bugReports)
 #undef PEERTYPE_SETTING
     // Who this device writes as, after the settings and git's configuration.
     Q_PROPERTY(QString shownName READ shownName NOTIFY identityChanged)
