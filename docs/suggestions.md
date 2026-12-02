@@ -157,6 +157,18 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 ## Layout and look
 
+- **High – Errors explained where they are.** An unclosed `$` turned the rest of a paragraph
+  into math; the status bar said "2 errors" and nothing pointed at the place. Proposal: the
+  first error's message in the status bar, clickable, F8 to the next; the error's line marked
+  even when the error starts far from where it is reported. Raised by: round 15 (designer).
+- **Medium – Where the cursor is, in a multi-file document.** Proposal: the section the cursor
+  is in beside the file name in the title bar, and the pages following on every file change.
+  Raised by: round 15 (designer).
+- **Medium – Labels in the palette say what they label.** `<tab:mixing>` with "p6" says little.
+  Proposal: "Table 3: Spectral gaps" beside the label. Raised by: round 15 (designer).
+- **Low – Search options.** Proposal: whole word and match case toggles, a count per file, and
+  snippets cut at word boundaries. Raised by: round 15 (designer).
+
 - **Medium – One width for the side panels.** Files and Outline are narrower than Style and
   History, so switching panels moves the source. Proposal: one width, kept when the person
   resizes it. Raised by: round 13 (designer).

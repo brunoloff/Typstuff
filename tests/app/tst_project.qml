@@ -186,6 +186,18 @@ AppCase {
         win.sidePanelItem.fileChosen("chapter/one.typ", undefined)
         tryCompare(editor, "path", "chapter/one.typ")
     }
+    // Each file keeps its own undo: typing, going to another file and back, Ctrl+Z undoes it.
+    function test_undo_after_switching_files() {
+        place(after("Main text"))
+        type(" kept")
+        verify(text().indexOf("Main text kept") >= 0)
+        openFile("chapter/one.typ")
+        tryCompare(editor, "path", "chapter/one.typ")
+        openFile("main.typ")
+        tryCompare(editor, "path", "main.typ")
+        press(Qt.Key_Z, Qt.ControlModifier)
+        tryVerify(() => text().indexOf("Main text kept") < 0, 2000, "undone after coming back: " + JSON.stringify(text().slice(0, 60)))
+    }
     // The formatting buttons are for Typst files: greyed in a .bib file.
     function test_no_formatting_in_a_bib_file() {
         const bar = findChild(win, "formatBar")

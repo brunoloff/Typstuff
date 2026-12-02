@@ -4,6 +4,8 @@
 
 #include <QObject>
 #include <QPointer>
+#include "ui/file_undo.hpp"
+
 #include <QQuickTextDocument>
 #include <QTimer>
 #include <QVariantList>
@@ -95,6 +97,7 @@ class TypstEditor : public QObject {
     QVariantList lineColors_;
     QVariantList conflicts_;
     QTimer marks_; // the margin and conflicts follow edits a moment later
+    FileUndo undo_; // the undo steps of the files not shown
 };
 
 // Expands Typst's completion snippets: "${name}" becomes "name", "${}" nothing. Sets *cursor

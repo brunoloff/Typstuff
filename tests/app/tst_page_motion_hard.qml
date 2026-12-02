@@ -222,6 +222,12 @@ AppCase {
         }
     }
     // Typing at the bottom of the view keeps the caret in view.
+    // Home on a heading: at the start of its text (after `== `) on both sides.
+    function test_home_on_a_heading() {
+        place(at("Goal <goal>", 2))
+        press(Qt.Key_Home)
+        compare(cursor(), at("Goal <goal>"), "after the heading's marker")
+    }
     function test_home_end_in_a_table_cell() {
         place(at("[cell #link", 3))
         press(Qt.Key_End)

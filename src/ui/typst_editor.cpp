@@ -53,6 +53,7 @@ TypstEditor::TypstEditor(QObject *parent) : QObject(parent) {
     connect(&marks_, &QTimer::timeout, this, &TypstEditor::refreshMarks);
     if (project::Project *project = currentProject()) {
         connect(project, &project::Project::fileChanged, this, &TypstEditor::remoteChange);
+        connect(project, &project::Project::opened, this, [this] { undo_.clear(); });
         connect(project, &project::Project::authorshipChanged, &marks_,
                 qOverload<>(&QTimer::start));
     }
@@ -84,16 +85,16 @@ void TypstEditor::setDocument(QQuickTextDocument *document) {
 void TypstEditor::setPath(const QString &path) {
     if (path_ == path)
         return;
+    applying_ = true; // reading the steps back undoes them: nothing to send
+    undo_.keep(path_, textDocument());
+    applying_ = false;
     path_ = path;
     load();
     emit pathChanged();
 }
 
 QString TypstEditor::editorText() const {
-    QString text = textDocument()->toRawText();
-    text.replace(QChar::ParagraphSeparator, QLatin1Char('\n'));
-    text.replace(QChar::LineSeparator, QLatin1Char('\n'));
-    return text;
+    return plainText(textDocument());
 }
 
 void TypstEditor::load() {
@@ -103,9 +104,8 @@ void TypstEditor::load() {
         return;
     shadow_ = project->doc().text(path_).value_or(QString());
     applying_ = true;
-    text->setPlainText(shadow_);
+    undo_.load(path_, text, shadow_); // with its undo steps from before, if it is as it was
     observeViewport();
-    text->clearUndoRedoStacks();
     revision_ = text->revision(); // the loaded text is the project's already
     applying_ = false;
     refreshMarks();

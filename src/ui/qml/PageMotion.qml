@@ -240,6 +240,11 @@ QtObject {
         const link = direction > 0 ? editor.source.linkAt(position) : ({})
         if (link.bodyEnd !== undefined && position === link.bodyEnd)
             position = link.end
+        // Home on a heading or a list item: after its marker (`== `, `- `), where the text the
+        // caret shows starts, as Home in the source does.
+        const marker = direction < 0 ? /^[ \t]*(=+|[-+]|\d+\.)[ \t]+/.exec(editor.textRange(position, position + 16)) : null
+        if (marker)
+            position += marker[0].length
         if (position !== editor.cursorPosition)
             moveTo(position, select)
     }
