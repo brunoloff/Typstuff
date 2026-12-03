@@ -186,7 +186,8 @@ QtObject {
         return true
     }
     // Brackets and quotes in pairs in the source (Brackets.js), unless the settings say not:
-    // true when the key was taken.
+    // true when the key was taken. The closers it put in are kept, for typing them to step over.
+    property var closers: []
     function bracketKey(event, side) {
         if (side !== "source" || !closeBrackets || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier)))
             return false
@@ -196,7 +197,7 @@ QtObject {
                 replaceRange(both.from, both.to, "")
             return both !== null
         }
-        const edit = event.text.length === 1 ? Brackets.typed(area.text, area.selectionStart, area.selectionEnd, event.text) : null
+        const edit = event.text.length === 1 ? Brackets.typed(area.text, area.selectionStart, area.selectionEnd, event.text, closers) : null
         if (!edit)
             return false
         if (edit.text !== "" || edit.to !== edit.from)
@@ -205,6 +206,7 @@ QtObject {
             area.select(edit.selectFrom, edit.selectTo)
         else
             area.cursorPosition = edit.cursor
+        closers = Brackets.liveClosers(area.text, area.cursorPosition, closers).concat(edit.closer ? [edit.closer] : [])
         return true
     }
     // Whether the cursor is in a string on its line (after an odd number of quotes): there

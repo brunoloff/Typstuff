@@ -38,6 +38,23 @@ TEST(BibTeX, WritesAnEntryThatReadsBack) {
                                  QStringLiteral("Bruno Loff and A. B."), QStringLiteral("2026")}));
 }
 
+// Where it appeared, written after the title and read back.
+TEST(BibTeX, JournalBooktitlePublisherAndPages) {
+    BibEntry entry{.key = QStringLiteral("aks79"), .type = QStringLiteral("inproceedings"),
+                   .title = QStringLiteral("Random walks"), .author = QStringLiteral("R. Aleliunas"),
+                   .year = QStringLiteral("1979")};
+    entry.booktitle = QStringLiteral("FOCS");
+    entry.pages = QStringLiteral("218--223");
+    const QString text = bibtexOf(entry);
+    EXPECT_EQ(text, QStringLiteral("@inproceedings{aks79,\n  author = {R. Aleliunas},\n"
+                                   "  title = {Random walks},\n  booktitle = {FOCS},\n"
+                                   "  pages = {218--223},\n  year = {1979},\n}\n"));
+    const std::vector<BibEntry> back = bibEntries(text);
+    ASSERT_EQ(back.size(), 1U);
+    EXPECT_EQ(back[0], entry);
+    EXPECT_TRUE(back[0].journal.isEmpty() && back[0].publisher.isEmpty());
+}
+
 TEST(BibTeX, EmptyFieldsAreLeftOutAndKeysChecked) {
     EXPECT_EQ(bibtexOf({QStringLiteral("k"), QString(), QString(), QString(), QString()}),
               QStringLiteral("@misc{k,\n}\n"));

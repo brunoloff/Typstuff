@@ -3,8 +3,8 @@ import PeerType
 import "InsertTexts.js" as InsertTexts
 
 // Insert: an article's parts (theorems, a proof, a numbered equation, citations and
-// references, a bibliography entry), a speaker note and new slides, as the palette's Insert
-// section. In a deck (a slide in the outline) the slides' come first, the article's after a line.
+// references, a bibliography entry), and in a deck (a slide in the outline) new slides and a
+// speaker note first, the article's after a line, as the palette's Insert section.
 PMenu {
     id: menu
     signal action(string name)

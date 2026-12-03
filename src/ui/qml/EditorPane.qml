@@ -511,7 +511,7 @@ Rectangle {
 
                     RemoteCursors { anchors.fill: parent; editor: area; path: binding.path }
                     BracketMatch { anchors.fill: parent; area: area; active: pane.side === "source" }
-                    SourceSpelling { id: spellMarks; anchors.fill: parent; area: area; path: binding.path; flick: pane.flick }
+                    SourceSpelling { id: spellMarks; anchors.fill: parent; area: area; path: binding.path; flick: pane.flick; onDictionaryMissing: message => toast.show(message) }
                     SourceErrors {
                         id: errorMarks
                         anchors.fill: parent

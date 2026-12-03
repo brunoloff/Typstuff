@@ -77,7 +77,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PR-20 | Manual: File → Quit saves (and pushes if set, see CM-10) and the app exits |
 | PR-23 | `tst_project` test_ctrl_enter_compiles_an_unused_file, engine `a_compile_lists_the_files_it_used` |
 | PR-24 | `submodule_test` SubmoduleTest.* (texts as of the gitlink, no spurious edits, commits keep the gitlink, push inside then move the gitlink, a moved remote stops it, untouched left alone, clone with submodules, missing one reported, session key, an origin with the branch checked out keeps the commit here), `tst_app_misc` test_save_icon_says_why, `file_tree_test` FileTree.SubmodulesAreMarked, `commit_diff` (submodule pointer changes) |
-| PR-25 | `authorship_test` Settings.EditingPlacesAreRememberedPerProject, `tst_project` test_reopening_goes_back_where_it_was_left; manual: the pages scroll to the place and the pages side is active again |
+| PR-25 | `authorship_test` Settings.EditingPlacesAreRememberedPerProject, `tst_project` test_reopening_goes_back_where_it_was_left, test_another_project_with_the_same_file; manual: the pages scroll to the place and the pages side is active again |
 | PR-26 | `tst_project` test_closing_goes_back_to_the_welcome_screen, `tst_feedback` test_close_project_is_by_quit, test_close_confirms_uncommitted_edits, test_close_without_edits_closes_at_once |
 | PR-27 | `tst_project` test_refresh_shows_files_added_outside, `tst_feedback` test_refresh_says_no_changes |
 | PR-29 | `tst_feedback` test_refresh_when_the_window_is_back |
@@ -107,12 +107,12 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-17 | `tst_page_mouse` test_ctrl_enter_switches_sides (name shown, then hidden after 2 s) |
 | ED-18, ED-19 | `tst_file_switcher` (test_a_file_seen_first_opens_at_its_top) |
 | ED-20, ED-21, ED-22 | `tst_go_to`, `ffi.rs` definitions_of_names_files_labels_and_typst_s_own_functions |
-| ED-24 | `tst_source_editor` test_closing_brackets, test_closing_bracket_after_a_completion_list; `tests/qml/tst_brackets.qml`; `authorship_test` Settings.RoundTripAndClamp |
-| ED-25 | `tst_insert` test_inserts_without_packages, test_the_projects_own_theorem_function, test_palette_insert_with_a_selection; `tests/qml/tst_inserts.qml`; `article_test` ArticleSetup.*; `tst_insert` test_insert_menu_puts_the_articles_parts_first, `tst_slides` test_insert_menu_puts_the_slides_first, `tests/qml/tst_inserts.qml` test_menu_order_for_a_deck_and_an_article |
+| ED-24 | `tst_source_editor` test_closing_brackets, test_closing_bracket_after_a_completion_list; `tst_typing_pairs` (`$[0, 1]$` typed a key at a time in several places, and on the pages); `tests/qml/tst_brackets.qml`; `authorship_test` Settings.RoundTripAndClamp |
+| ED-25 | `tst_insert` test_inserts_without_packages, test_the_projects_own_theorem_function, test_palette_insert_with_a_selection; `tests/qml/tst_inserts.qml` (test_the_projects_own_functions_with_their_parameters, test_menu_order_for_a_deck_and_an_article); `article_test` ArticleSetup.* (HowTheProjectsOwnTheoremsAreCalled); `text_test` Outline.TheoremFiguresAreNamedByTheirKind; `tst_insert` test_insert_menu_puts_the_articles_parts_first, `tst_slides` test_insert_menu_puts_the_slides_first, `tests/qml/tst_inserts.qml` test_menu_order_for_a_deck_and_an_article |
 | ED-26 | `tst_insert` test_citation_completes_bib_keys, test_reference_completions_say_what_they_read |
-| ED-27 | `tst_insert` test_new_bibliography_entry; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked |
+| ED-27 | `tst_insert` test_new_bibliography_entry, test_new_entry_cited_inside_a_footnote; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked, JournalBooktitlePublisherAndPages; `tests/qml/tst_inserts.qml` test_a_bibliography_key_from_author_and_year |
 | ED-28 | `tst_insert` test_speaker_note; `tests/qml/tst_inserts.qml` test_a_speaker_note_on_a_line_of_its_own |
-| ED-29 | `tst_spelling` (skipped without Hunspell or en_US; test_many_words_on_the_pages: placed on the pages a few at a time), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed; `tst_spelling` test_wavy_line_follows_a_new_wrap, `tst_layouts` test_source_marks_follow_a_new_wrap |
+| ED-29 | `spelling_test` Spelling.LanguageFromTheSetRule, WhetherADictionaryCoversTheLanguage; `tst_spelling` test_a_missing_dictionary_is_said_once; `tst_page_menu` test_corrections_on_the_pages; `tst_spelling` (skipped without Hunspell or en_US; test_many_words_on_the_pages: placed on the pages a few at a time), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed; `tst_spelling` test_wavy_line_follows_a_new_wrap, `tst_layouts` test_source_marks_follow_a_new_wrap |
 
 ### 3. Syntax colouring and completion
 
@@ -236,7 +236,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser |
 | LY-15 | `tst_single_page` |
 | LY-16 | `tst_single_page` test_a_page_sits_in_the_middle |
-| LY-17…LY-19 | `tst_slides` test_ctrl_g_takes_the_cursor_to_the_slide, test_typing_a_number_goes_to_that_slide (the hint); `tst_single_page_long` test_the_page_strip, test_ctrl_g_goes_to_a_page, test_shift_wheel_turns_five_pages; `authorship_test` Settings.RoundTripAndClamp (the strip remembered) |
+| LY-17…LY-19 | `tst_go_to` test_ctrl_g_on_the_pages_moves_the_cursor (continuous pages: the cursor and the source follow); `tst_slides` test_ctrl_g_takes_the_cursor_to_the_slide, test_typing_a_number_goes_to_that_slide (the hint); `tst_single_page_long` test_the_page_strip, test_ctrl_g_goes_to_a_page, test_shift_wheel_turns_five_pages; `authorship_test` Settings.RoundTripAndClamp (the strip remembered) |
 | LY-20…LY-22 | `tst_reach` test_f6_goes_round_the_areas, test_alt_letters_open_the_menus; manual: Tab from the rail to the toolbar shows the ring |
 | LY-23 | `tst_reach` test_one_width_for_the_side_panels, `authorship_test` Settings.RoundTripAndClamp |
 | AI-01…AI-05 | `tst_ai` (a stand-in agent, `tests/app/data/fake_agent.py`, through the relay and the MCP server), `ai_test` (the commands, the MCP answers), `ai_library.rs`, `text_test` AiCalls; manual: with Claude Code installed, `#ai[…]`, Send |
@@ -254,11 +254,12 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | NV-07 | `tst_navigation` test_palette, test_palette_files_and_commands |
 | NV-09 | `tst_source_editor` test_line_and_column |
 | NV-10, NV-11 | `tst_find` test_ctrl_f_finds_in_the_file, test_typing_finds_from_the_cursor, test_find_options, test_matches_marked_in_source_and_pages; `search_test` Search.MatchCaseAndWholeWord, MatchesDoNotOverlap |
-| NV-12 | `tst_find` test_replace_in_the_file, test_replace_with_no_match; `search_test` Search.ReplacementEdits*; `tst_find` test_undo_of_replace_all_goes_to_the_change |
+| NV-12 | `tst_find` test_replace_in_the_file, test_replace_with_no_match, test_replace_bar_keyboard, test_replace_keeps_the_case; `search_test` Search.ReplacementsTakeTheMatchsCase, CaseLikeEdgeCases; `search_test` Search.ReplacementEdits*; `tst_find` test_undo_of_replace_all_goes_to_the_change |
 | NV-13 | `tst_find` test_project_search_options_and_counts; `search_test` Search.PreviewsAreCutAtWords, CountsPerFile, EveryMatchAndOptions |
-| NV-14 | `tst_find` test_f3_steps_the_project_search, test_project_replace; `file_undo_test` FileUndo.ARecordedEdit*, RecordedStepsAreCapped; `tst_find` test_project_replace_undo_and_other_files, test_replace_toggle_focuses_its_field |
+| NV-14 | `tst_find` test_f3_steps_the_project_search, test_project_replace; `file_undo_test` FileUndo.ARecordedEdit*, RecordedStepsAreCapped; `tst_find` test_project_replace_undo_and_other_files, test_replace_toggle_focuses_its_field, test_project_replace_keeps_the_case |
 | NV-15 | `tst_insert` test_palette_labels_say_what_they_mark; `label_reading.rs` |
 | NV-16, NV-17 | `tst_reach` test_the_top_bar_names_the_cursors_section, test_the_pages_follow_a_file_change |
+| NV-18 | `tst_go_to` test_ctrl_g_goes_to_a_line |
 
 ### 12–15. Sessions, cursors, committing, conflicts
 

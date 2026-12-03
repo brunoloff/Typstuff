@@ -332,6 +332,27 @@ AppCase {
         verify(Workspace.openFolder(folder), "back")
         tryCompare(editor, "path", "main.typ")
     }
+    // PR-25: another project with a file of the same name shows its own text, and so does this
+    // one when it comes back; an edit then changes only what was typed (it was diffed against
+    // the other project's text: "= Project" became " Project").
+    function test_another_project_with_the_same_file() {
+        const mine = AppTest.readFile(folder, "main.typ")
+        const other = AppTest.makeProject({ "main.typ": "= Other\n\nOther text.\n" })
+        verify(Workspace.openFolder(other), Workspace.message)
+        tryCompare(editor, "path", "main.typ")
+        tryCompare(area, "text", "= Other\n\nOther text.\n")
+        verify(Workspace.openFolder(folder), Workspace.message)
+        tryCompare(editor, "path", "main.typ")
+        tryCompare(area, "text", mine)
+        toSource()
+        place(after("Main text"))
+        typeRaw("!")
+        verify(Workspace.save())
+        compare(AppTest.readFile(folder, "main.typ"), mine.replace("Main text", "Main text!"))
+        compare(AppTest.readFile(other, "main.typ"), "= Other\n\nOther text.\n", "the other is untouched")
+        editor.replaceRange(after("Main text"), after("Main text!"), "")
+        verify(Workspace.save())
+    }
     // CM-06, CM-07: hovering the save icon opens the popover with its steps; leaving closes it,
     // unless it was clicked.
     function test_save_popover_opens_on_hover() {

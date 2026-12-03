@@ -30,11 +30,13 @@ AppCase {
         return labelSpy.signalArguments[0][0]
     }
 
-    // ED-25: in an article, Insert lists its parts first, the deck's (new slides) after a line.
+    // ED-25: in an article, Insert lists only its parts: no new slides, no speaker note.
     function test_insert_menu_puts_the_articles_parts_first() {
         const menu = findChild(win, "insertMenu")
         compare(menu.itemAt(0).text, "Theorem")
-        compare(menu.itemAt(menu.count - 1).text, "New slide with a formula")
+        compare(menu.itemAt(menu.count - 1).text, "New bibliography entry\u2026")
+        for (let i = 0; i < menu.count; ++i)
+            verify(!/slide|note/i.test(menu.itemAt(i).text ?? ""), "a deck's: " + menu.itemAt(i).text)
     }
     // ED-25: theorems, a proof and a numbered equation without any package: they compile, and
     // references to the theorem and the equation read "Theorem 1" and "Equation 1".
@@ -42,7 +44,7 @@ AppCase {
         place(after("Some text."))
         win.menuAction("insert-theorem")
         type("All gaps close.")
-        verify(text().indexOf("_All gaps close._]") > 0, text())
+        verify(text().indexOf("#emph[All gaps close.]])) <thm:1>") > 0, text())
         place(text().length)
         win.menuAction("insert-proof")
         type("Obvious.")
@@ -53,12 +55,8 @@ AppCase {
         compilesClean()
         const eq = labelsNow().find(l => l.name === "eq-1")
         compare(eq.reading, "Equation 1")
-        // The theorem labelled by hand: a reference to it reads as LaTeX's would.
-        const end = text().indexOf("_]))") + 4
-        editor.replaceRange(end, end, " <thm:gaps>")
-        settle()
-        compilesClean()
-        compare(labelsNow().find(l => l.name === "thm:gaps").reading, "Theorem 1")
+        // The theorem's label: a reference to it reads as LaTeX's would.
+        compare(labelsNow().find(l => l.name === "thm:1").reading, "Theorem 1")
     }
     // ED-25: a project with its own theorem functions gets calls of them.
     function test_the_projects_own_theorem_function() {
@@ -68,6 +66,29 @@ AppCase {
         type("Mine.")
         verify(text().endsWith("#theorem[Mine.]\n") || text().indexOf("#theorem[Mine.]") > 0, JSON.stringify(text()))
         compilesClean()
+    }
+    // ED-25: a project's helpers as defs.typ has them: its theorem (a block) called as it is, with
+    // no label; a lemma, which it has no function for, a figure of its kind with a label Tab goes
+    // to, named "Lemma" in the outline; no "__" (an empty emphasis warns).
+    function test_the_projects_helpers_with_their_parameters() {
+        setText("#let theorem(name: none, body) = block[*Theorem.* #if name != none [(#name)] #body]\n"
+                + "#let proof(body) = block[_Proof._ #body]\n\nText.\n", 0)
+        place(text().length)
+        win.menuAction("insert-theorem")
+        type("Mine.")
+        verify(text().indexOf("#theorem[Mine.]") > 0 && text().indexOf("<thm:") < 0, "no label: " + JSON.stringify(text()))
+        place(text().length)
+        win.menuAction("insert-lemma")
+        settle()
+        compare(Workspace.diagnostics.length, 0, "no warning for an empty statement: " + JSON.stringify(Workspace.diagnostics))
+        type("Small.")
+        keyClick(Qt.Key_Tab)
+        typeRaw("small")
+        verify(text().indexOf("#emph[Small.]])) <lem:small>") > 0, JSON.stringify(text()))
+        compilesClean()
+        compare(labelsNow().find(l => l.name === "lem:small").reading, "Lemma 1")
+        tryVerify(() => Workspace.outline.some(e => e.kind === "figure" && e.text === "Lemma"), 3000,
+                  JSON.stringify(Workspace.outline.filter(e => e.kind === "figure")))
     }
     // ED-25: the palette's Insert section runs them; a selection goes inside.
     function test_palette_insert_with_a_selection() {
@@ -81,7 +102,7 @@ AppCase {
         verify(item !== undefined, JSON.stringify(palette.results))
         palette.choose(item)
         settle()
-        verify(text().indexOf("_Some text._]") > 0, text())
+        verify(text().indexOf("#emph[Some text.]") > 0, text())
         compilesClean()
     }
     // SY-08: completions of @ say what each reference reads; .bib keys say "Citation".
@@ -140,6 +161,47 @@ AppCase {
         verify(Workspace.message.indexOf("knuth") >= 0, Workspace.message)
         dialog.close()
         Workspace.dismissMessage()
+    }
+    // ED-27: from the palette, with the cursor before a footnote's "]": the entry's key follows
+    // its author and year, an article asks for its journal and pages, and the citation goes
+    // where the cursor was, inside the footnote, a space before it after a word.
+    function test_new_entry_cited_inside_a_footnote() {
+        setText(doc + "\nA claim.#footnote[Shown by]\n\n#bibliography(\"refs.bib\")\n", 0)
+        compilesClean()
+        place(after("Shown by"))
+        press(Qt.Key_K, Qt.ControlModifier)
+        const palette = win.paletteItem
+        tryVerify(() => palette.visible, 2000)
+        typeRaw("bib")
+        palette.refresh()
+        palette.choose(palette.results.find(r => r.group === "Insert"))
+        const dialog = findChild(win.contentItem, "formatBar").inserts.bibDialog
+        tryVerify(() => dialog.opened && findChild(dialog.contentItem, "bibAuthor").activeFocus, 2000, "the author first")
+        typeRaw("Aldous, David and Diaconis, Persi")
+        const key = findChild(dialog.contentItem, "bibKey")
+        compare(key.text, "aldous")
+        findChild(dialog.contentItem, "bibYear").text = "1986"
+        compare(key.text, "aldous1986", "the key follows the author and year")
+        verify(findChild(dialog.contentItem, "bibJournal").visible && !findChild(dialog.contentItem, "bibPublisher").visible)
+        findChild(dialog.contentItem, "bibJournal").text = "Amer. Math. Monthly"
+        findChild(dialog.contentItem, "bibTitle").text = "Shuffling cards"
+        mouseClick(findChild(dialog.contentItem, "bibAdd"))
+        tryVerify(() => !dialog.visible, 2000, "added: " + Workspace.message)
+        verify(text().indexOf("#footnote[Shown by @aldous1986]") > 0, JSON.stringify(text()))
+        compare(Workspace.bibEntries().find(e => e.key === "aldous1986").title, "Shuffling cards")
+        verify(Workspace.save())
+        verify(AppTest.readFile(folder, "refs.bib").indexOf("journal = {Amer. Math. Monthly}") > 0)
+        // A key typed is kept; after "(" no space.
+        place(after("A claim."))
+        editor.replaceRange(cursor(), cursor(), "(")
+        win.menuAction("insert-bib-entry")
+        tryVerify(() => dialog.opened, 2000)
+        key.text = "mine"
+        findChild(dialog.contentItem, "bibAuthor").text = "Other, Al"
+        compare(key.text, "mine", "a key typed is not replaced")
+        dialog.add()
+        tryVerify(() => !dialog.visible, 2000, Workspace.message)
+        verify(text().indexOf("A claim.(@mine#footnote") > 0, JSON.stringify(text()))
     }
     // NV-15: the palette's labels say what they mark.
     function test_palette_labels_say_what_they_mark() {

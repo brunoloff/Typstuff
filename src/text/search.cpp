@@ -120,6 +120,27 @@ std::map<QString, int> matchCounts(const std::map<QString, QString> &texts, cons
     return counts;
 }
 
+QString caseLike(const QString &match, const QString &replacement) {
+    qsizetype letters = 0;
+    qsizetype capitals = 0;
+    for (const QChar c : match)
+        if (c.isLetter()) {
+            ++letters;
+            capitals += c.isUpper() ? 1 : 0;
+        }
+    if (letters > 1 && capitals == letters)
+        return replacement.toUpper();
+    const auto first = std::find_if(match.cbegin(), match.cend(), [](QChar c) { return c.isLetter(); });
+    if (first == match.cend() || !first->isUpper())
+        return replacement;
+    QString capitalised = replacement;
+    const auto at = std::find_if(capitalised.begin(), capitalised.end(),
+                                 [](QChar c) { return c.isLetter(); });
+    if (at != capitalised.end())
+        *at = at->toUpper();
+    return capitalised;
+}
+
 std::vector<TextEdit> replacementEdits(const QString &text, std::vector<qsizetype> positions,
                                        const QString &query, const QString &replacement,
                                        SearchOptions options) {
@@ -129,7 +150,9 @@ std::vector<TextEdit> replacementEdits(const QString &text, std::vector<qsizetyp
     for (const qsizetype at : positions) {
         if (query.isEmpty() || at + query.size() > before || !matchesAt(text, at, query, options))
             continue;
-        edits.push_back({at, at + query.size(), replacement});
+        edits.push_back({at, at + query.size(),
+                         options.matchCase ? replacement
+                                           : caseLike(text.mid(at, query.size()), replacement)});
         before = at;
     }
     return edits;

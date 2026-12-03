@@ -54,18 +54,25 @@ QString plain(QString value) {
     return value.simplified();
 }
 
+// The fields read and written, in the order they are written.
+const std::pair<QLatin1StringView, QString BibEntry::*> fields[] = {
+    {QLatin1StringView("author"), &BibEntry::author},
+    {QLatin1StringView("title"), &BibEntry::title},
+    {QLatin1StringView("journal"), &BibEntry::journal},
+    {QLatin1StringView("booktitle"), &BibEntry::booktitle},
+    {QLatin1StringView("publisher"), &BibEntry::publisher},
+    {QLatin1StringView("pages"), &BibEntry::pages},
+    {QLatin1StringView("year"), &BibEntry::year}};
+
 void readFields(const QString &body, BibEntry &entry) {
     qsizetype at = 0;
     for (auto name = fieldName.match(body, at); name.hasMatch(); name = fieldName.match(body, at)) {
         at = name.capturedEnd();
         const QString field = name.captured(1).toLower();
         const QString value = plain(valueAt(body, at));
-        if (field == QStringLiteral("title"))
-            entry.title = value;
-        else if (field == QStringLiteral("author"))
-            entry.author = value;
-        else if (field == QStringLiteral("year"))
-            entry.year = value;
+        for (const auto &[known, member] : fields)
+            if (field == known)
+                entry.*member = value;
     }
 }
 
@@ -96,13 +103,11 @@ QString bibtexOf(const BibEntry &entry) {
     const QString type = entry.type.trimmed().isEmpty() ? QStringLiteral("misc")
                                                         : entry.type.trimmed().toLower();
     QString text = QStringLiteral("@%1{%2,\n").arg(type, entry.key.trimmed());
-    const std::pair<const char *, QString> fields[] = {
-        {"author", entry.author}, {"title", entry.title}, {"year", entry.year}};
-    for (const auto &[name, value] : fields) {
-        QString shown = value.simplified();
+    for (const auto &[name, member] : fields) {
+        QString shown = (entry.*member).simplified();
         shown.remove(QLatin1Char('{')).remove(QLatin1Char('}'));
         if (!shown.isEmpty())
-            text += QStringLiteral("  %1 = {%2},\n").arg(QLatin1StringView(name), shown);
+            text += QStringLiteral("  %1 = {%2},\n").arg(name, shown);
     }
     return text + QStringLiteral("}\n");
 }

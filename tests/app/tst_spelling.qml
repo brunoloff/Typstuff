@@ -122,4 +122,24 @@ AppCase {
         tryVerify(() => misspelt().indexOf("sentense") >= 0, 5000)
         compare(Workspace.spelling.language, "en_US")
     }
+    // A British text with only an American dictionary: checked in en_US, and a toast says so
+    // once (not again as the text is checked again); a text that sets no language says nothing.
+    function test_a_missing_dictionary_is_said_once() {
+        const toast = findChild(editor, "toast")
+        setText("= Notes\n\nThis sentense.\n")
+        tryVerify(() => misspelt().indexOf("sentense") >= 0, 5000)
+        compare(Workspace.spelling.missing, "", "no language set: nothing missing")
+        toast.shown = false
+        setText("#set text(lang: \"en\", region: \"gb\")\n= Notes\n\nThis sentense, colour.\n")
+        tryCompare(Workspace.spelling, "missing", "en_GB", 5000)
+        compare(Workspace.spelling.language, "en_US")
+        tryVerify(() => toast.shown && toast.text.indexOf("No en-GB dictionary") === 0, 2000, toast.text)
+        verify(toast.text.indexOf("uses en-US") > 0, toast.text)
+        toast.shown = false
+        place(after("colour."))
+        type(" Mor wrds.")
+        tryVerify(() => misspelt().indexOf("wrds") >= 0, 5000)
+        wait(300)
+        verify(!toast.shown, "said once")
+    }
 }

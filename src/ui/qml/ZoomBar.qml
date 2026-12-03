@@ -31,13 +31,18 @@ Row {
         enabled: bar.preview.side === "page" && bar.preview.pageList.count > 0
         onActivated: field.begin()
     }
-    // A page by its index: shown alone with the cursor on its first text (one page at a time, as
+    // A page by its index, the cursor on its first text: shown alone (one page at a time, as
     // Ctrl+PgDown goes), else scrolled to the top of the view.
     function goTo(index) {
-        if (bar.preview.single)
+        if (bar.preview.single) {
             bar.preview.stepPage(index - bar.preview.shownPage, true)
-        else
-            bar.preview.pageList.positionViewAtIndex(Math.max(0, Math.min(index, bar.preview.pageList.count - 1)), ListView.Beginning)
+            return
+        }
+        const page = Math.max(0, Math.min(index, bar.preview.pageList.count - 1))
+        bar.preview.pageList.positionViewAtIndex(page, ListView.Beginning)
+        const found = Workspace.carets.positionAt(page, 0, 0)
+        if (found.path === bar.preview.editor.path)
+            bar.preview.motion.moveTo(found.position, false, page)
     }
     PButton {
         variant: "ghost"

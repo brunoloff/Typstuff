@@ -21,8 +21,26 @@ AppCase {
         failOnWarning(/TypeError|ReferenceError/)
         if (editor.path !== "main.typ")
             openFile("main.typ")
+        if (text() !== mainText)
+            setText(mainText, 0)
         toSource()
     }
+    // Pages of a few lines each, enough for the source to scroll.
+    function longText() {
+        let t = "= Long\n"
+        for (let page = 1; page <= 4; ++page) {
+            t += "Page" + page + " starts here.\n\n"
+            for (let line = 0; line < 30; ++line)
+                t += "Filler line " + line + " of page " + page + ".\n\n"
+            t += page < 4 ? "#pagebreak()\n" : ""
+        }
+        return t
+    }
+    function cursorShownInSource() {
+        const r = area.positionToRectangle(cursor())
+        return r.y >= editor.flick.contentY && r.y + r.height <= editor.flick.contentY + editor.flick.height
+    }
+    function lineBox() { return findChild(win, "goToLine") }
     function history() { return findChild(win, "placeHistory") }
     function goFrom(position) {
         place(position)
@@ -101,5 +119,48 @@ AppCase {
         verify(history().canForward)
         mouseClick(findChild(win, "backButton"))
         compare(history().index, 0, "nothing further back")
+    }
+    // NV-16: Ctrl+G in the source: a box for the line's number; Enter goes to its start (the
+    // last line for a number past the end), in view; Esc goes nowhere; the digits never reach the
+    // text.
+    function test_ctrl_g_goes_to_a_line() {
+        setText(longText(), 0)
+        toSource()
+        keyClick(Qt.Key_G, Qt.ControlModifier)
+        tryVerify(() => lineBox().opened && lineBox().field.activeFocus, 2000, "the box has the keyboard")
+        const line = text().split("\n").findIndex(l => l.startsWith("Page3")) + 1
+        typeRaw(String(line))
+        keyClick(Qt.Key_Return)
+        compare(cursor(), at("Page3"), "the start of line " + line)
+        verify(!lineBox().opened && area.activeFocus, "closed, the keyboard back in the text")
+        tryVerify(cursorShownInSource, 2000, "the line in view")
+        compare(text(), longText(), "the digits did not go into the text")
+        keyClick(Qt.Key_G, Qt.ControlModifier)
+        typeRaw("7")
+        keyClick(Qt.Key_Escape)
+        compare(cursor(), at("Page3"), "Esc: the cursor stays")
+        verify(!lineBox().opened && area.activeFocus)
+        keyClick(Qt.Key_G, Qt.ControlModifier)
+        typeRaw("99999")
+        keyClick(Qt.Key_Return)
+        compare(cursor(), text().lastIndexOf("\n") + 1, "past the end: the last line")
+        compare(text(), longText())
+    }
+    // NV-16: Ctrl+G on the pages, continuous: the page at the top of the view and the cursor on
+    // its first text, the source scrolled there.
+    function test_ctrl_g_on_the_pages_moves_the_cursor() {
+        setText(longText(), 0)
+        tryVerify(() => preview.pageList.count >= 4, 10000)
+        editor.flick.contentY = 0
+        toPage()
+        keyClick(Qt.Key_G, Qt.ControlModifier)
+        tryVerify(() => findChild(win, "pageField").activeFocus, 2000, "the page field")
+        keyClick(Qt.Key_3)
+        keyClick(Qt.Key_Return)
+        settle()
+        verify(cursor() >= at("Page3") && cursor() <= after("Page3 starts"), "on page 3's first text: " + cursor())
+        compare(win.cursorSide, "page")
+        tryVerify(cursorShownInSource, 2000, "the source follows: " + editor.flick.contentY)
+        compare(text(), longText(), "the digits did not go into the text")
     }
 }

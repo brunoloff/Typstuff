@@ -5,10 +5,12 @@ import PeerType
 // While replacing, a box to leave it out and the match struck through, its replacement after.
 Rectangle {
     id: row
+    objectName: "searchHitRow"
     required property var hit // {path, position, line, preview, matchStart, matchLength}
     property bool current: false
     property bool replacing: false
     property string replacement: ""
+    property bool matchCase: false // else the replacement takes the match's case
     property bool ticked: true
     signal chosen()
     signal tickToggled()
@@ -21,9 +23,11 @@ Rectangle {
     readonly property string p: hit.preview
     readonly property int a: hit.matchStart
     readonly property int b: hit.matchStart + hit.matchLength
+    readonly property string matched: p.substring(a, b)
+    readonly property string replacedBy: matchCase ? replacement : Workspace.caseLike(matched, replacement)
     readonly property string match: replacing
-        ? "<s>" + escaped(p.substring(a, b)) + "</s><b>" + escaped(replacement) + "</b>"
-        : "<b>" + escaped(p.substring(a, b)) + "</b>"
+        ? "<s>" + escaped(matched) + "</s><b>" + escaped(replacedBy) + "</b>"
+        : "<b>" + escaped(matched) + "</b>"
 
     PCheckBox {
         id: tick

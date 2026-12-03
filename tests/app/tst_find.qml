@@ -26,6 +26,13 @@ AppCase {
         toSource()
         win.showPanel("files")
     }
+    // The project search's rows shown, each a SearchHitRow.
+    function rowsIn(item) {
+        let rows = item.objectName === "searchHitRow" ? [item] : []
+        for (let i = 0; i < item.children.length; ++i)
+            rows = rows.concat(rowsIn(item.children[i]))
+        return rows
+    }
     function findOpen(query) {
         press(Qt.Key_F, Qt.ControlModifier)
         tryVerify(() => bar.opened && bar.findField.activeFocus, 2000, "the find bar has the keyboard")
@@ -111,7 +118,7 @@ AppCase {
         compare(editor.selectedText, "Tensor", "on to the next")
         bar.replaceAll()
         compare(text().toLowerCase().indexOf("tensor"), -1, "all replaced: " + text())
-        verify(text().indexOf("A matrix, matrixs.") >= 0)
+        verify(text().indexOf("A Matrix, matrixs.") >= 0, "the match's case kept")
         compare(Workspace.search("matrix", "main.typ").length, 3, "the edits went to the project")
         win.menuAction("undo")
         compare(text().toLowerCase().split("tensor").length - 1, 3, "one undo for Replace all")
@@ -172,7 +179,7 @@ AppCase {
         search.toggle(kept)
         compare(search.ticked.length, 4)
         search.replaceTicked()
-        verify(text().indexOf("Alpha psi words") >= 0 && text().indexOf("A psi, tensors.") >= 0, text())
+        verify(text().indexOf("Alpha psi words") >= 0 && text().indexOf("A Psi, tensors.") >= 0, text())
         tryVerify(() => search.hits.length === 1, 2000, "the one left out")
         openFile("part.typ")
         compare(text(), "= Part\n\nA psi in the part.\n")
@@ -227,6 +234,81 @@ AppCase {
         compare(search.hits.length, 1)
         search.replaceTicked()
         compare(toast.text, "Replaced 1 match")
+        search.replacing = false
+    }
+    // NV-12: Ctrl+H, the query typed, Tab: the replace field (its old text selected, so typing
+    // replaces it), then the buttons; Space on a button presses it once; Esc closes the bar
+    // from any of its controls.
+    function test_replace_bar_keyboard() {
+        bar.replaceField.text = "old"
+        press(Qt.Key_H, Qt.ControlModifier)
+        tryVerify(() => bar.findField.activeFocus, 2000, "no query: the find field first")
+        typeRaw("tensor")
+        keyClick(Qt.Key_Tab)
+        verify(bar.replaceField.activeFocus, "Tab: the replace field, not " + win.activeFocusItem)
+        compare(bar.replaceField.selectedText, "old", "its old text selected")
+        keyClick(Qt.Key_M)
+        keyClick(Qt.Key_Space)
+        keyClick(Qt.Key_X)
+        compare(bar.replaceField.text, "m x", "typed over the old text, spaces too")
+        compare(text(), mainText, "nothing replaced while typing")
+        keyClick(Qt.Key_Tab)
+        const replaceButton = findChild(bar, "replaceOneButton")
+        verify(replaceButton.activeFocus, "then the Replace button")
+        keyClick(Qt.Key_Space)
+        verify(text().indexOf("Alpha m x words") >= 0, "Space pressed it once: " + text())
+        compare(text().toLowerCase().split("tensor").length - 1, 3)
+        keyClick(Qt.Key_Escape)
+        verify(!bar.opened, "Esc from a button closes the bar")
+        verify(area.activeFocus, "the keyboard back in the text")
+        // Esc from the replace field too, and Shift+Tab from it goes back to the query.
+        press(Qt.Key_H, Qt.ControlModifier)
+        tryVerify(() => bar.replaceField.activeFocus, 2000)
+        keyClick(Qt.Key_Backtab, Qt.ShiftModifier)
+        verify(bar.findField.activeFocus, "Shift+Tab: the query")
+        keyClick(Qt.Key_Tab)
+        keyClick(Qt.Key_Escape)
+        verify(!bar.opened)
+        // An earlier query and no selection: Ctrl+H gives the keyboard to the query, selected.
+        editor.setCursor(0)
+        press(Qt.Key_H, Qt.ControlModifier)
+        tryVerify(() => bar.findField.activeFocus, 2000, "the query, not " + win.activeFocusItem)
+        verify(bar.findField.text !== "", "the earlier query kept")
+        compare(bar.findField.selectedText, bar.findField.text, "selected, to type over")
+        keyClick(Qt.Key_Escape)
+    }
+    // NV-12: Replace keeps the match's case unless Match case is on.
+    function test_replace_keeps_the_case() {
+        findOpen("tensor")
+        bar.replaceShown = true
+        bar.replaceField.text = "matrix"
+        bar.replaceAll()
+        verify(text().indexOf("Alpha matrix words.\n\nA Matrix, matrixs.") >= 0, text())
+        verify(text().indexOf("The matrix end") >= 0)
+        setText(mainText, 0)
+        bar.findField.text = "Tensor"
+        finder.matchCase = true // as test_find_options sets it (which ends the toggle's binding)
+        bar.replaceAll()
+        verify(text().indexOf("A matrix, tensors.") >= 0, "match case: as typed: " + text())
+        finder.matchCase = false
+    }
+    // NV-14: the project replace keeps each match's case, and its list shows what each becomes.
+    function test_project_replace_keeps_the_case() {
+        press(Qt.Key_F, Qt.ControlModifier | Qt.ShiftModifier)
+        search.replacing = true
+        search.find("tensor")
+        search.replaceField.text = "psi"
+        tryVerify(() => search.hits.length === 5, 2000)
+        const rows = rowsIn(search)
+        const capital = rows.find(r => r.hit.position === at("Tensor,"))
+        verify(capital !== undefined, rows.length + " rows")
+        compare(capital.replacedBy, "Psi", "the list shows the replacement as it will go in")
+        compare(rows.find(r => r.hit.position === at("tensor words")).replacedBy, "psi")
+        search.replaceTicked()
+        verify(text().indexOf("Alpha psi words.\n\nA Psi, psis.") >= 0, text())
+        openFile("part.typ")
+        win.menuAction("undo")
+        openFile("main.typ")
         search.replacing = false
     }
     // NV-14: turning Replace on gives the keyboard to "Replace with"; off, back to the query.

@@ -92,7 +92,9 @@ std::vector<Span> misspelt(QStringView text, const std::vector<Span> &prose,
 
 QString documentLanguage(QStringView text) {
     static const QRegularExpression rule(QStringLiteral(R"(set\s+text\s*\(([^)]*)\))"));
-    static const QRegularExpression lang(QStringLiteral(R"re(\blang\s*:\s*"([A-Za-z]{2,3})")re"));
+    // A region may come with the language too ("en-GB"), as people write it.
+    static const QRegularExpression lang(
+        QStringLiteral(R"re(\blang\s*:\s*"([A-Za-z]{2,3})(?:[-_]([A-Za-z]{2}))?")re"));
     static const QRegularExpression region(QStringLiteral(R"re(\bregion\s*:\s*"([A-Za-z]{2})")re"));
     auto rules = rule.globalMatchView(text);
     while (rules.hasNext()) {
@@ -101,10 +103,20 @@ QString documentLanguage(QStringView text) {
         if (!language.hasMatch())
             continue;
         const auto where = region.match(arguments);
+        const QString place = where.hasMatch() ? where.captured(1) : language.captured(2);
         return language.captured(1).toLower() +
-               (where.hasMatch() ? QLatin1Char('_') + where.captured(1).toUpper() : QString());
+               (place.isEmpty() ? QString() : QLatin1Char('_') + place.toUpper());
     }
     return {};
+}
+
+bool dictionaryCovers(const QString &language, const QString &dictionary) {
+    if (language.isEmpty())
+        return true;
+    // "en_US-large" is an en_US dictionary.
+    const QString name = dictionary.section(QLatin1Char('-'), 0, 0);
+    return name == language || (!language.contains(QLatin1Char('_')) &&
+                                name.section(QLatin1Char('_'), 0, 0) == language);
 }
 
 QString findDictionary(const QString &language, const QStringList &folders) {

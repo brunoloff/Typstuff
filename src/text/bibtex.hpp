@@ -13,6 +13,11 @@ struct BibEntry {
     QString title;
     QString author;
     QString year;
+    // Where it appeared, when given (a new entry's form asks for those its type has).
+    QString journal{};
+    QString booktitle{};
+    QString publisher{};
+    QString pages{};
     bool operator==(const BibEntry &) const = default;
 };
 
@@ -25,7 +30,8 @@ struct BibEntry {
 // `_`, `-`, `.` and `:`), which leaves out spaces, commas and braces.
 [[nodiscard]] bool isBibKey(const QString &key);
 
-// An entry written as BibTeX: `@type{key,` then the author, title and year that are not empty,
+// An entry written as BibTeX: `@type{key,` then the author, title, journal, booktitle,
+// publisher, pages and year that are not empty,
 // one per line, each value in braces (braces of its own dropped, so that it stays one value),
 // then `}` and a newline. The type is lowercased; "misc" when empty.
 [[nodiscard]] QString bibtexOf(const BibEntry &entry);

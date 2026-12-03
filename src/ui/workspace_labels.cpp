@@ -52,7 +52,14 @@ QVariantList Workspace::completionItems(const typst::Completions &completions,
 
 QVariantMap Workspace::articleSetup() const {
     const text::ArticleSetup setup = text::articleSetup(project_->doc().texts());
+    QVariantMap helpers;
+    for (const auto &[name, helper] : setup.helpers)
+        helpers.insert(name, QVariantMap{{QStringLiteral("before"), helper.before},
+                                         {QStringLiteral("kind"), helper.kind},
+                                         {QStringLiteral("capitalKind"), helper.capitalKind},
+                                         {QStringLiteral("referable"), helper.referable}});
     return {{QStringLiteral("theorems"), setup.theorems},
+            {QStringLiteral("helpers"), helpers},
             {QStringLiteral("equationNumbering"), setup.equationNumbering},
             {QStringLiteral("bibliography"), setup.bibliography},
             {QStringLiteral("bibFiles"), setup.bibFiles}};
@@ -74,7 +81,9 @@ text::BibEntry entryOf(const QVariantMap &entry) {
     const auto field = [&entry](const char *name) {
         return entry.value(QLatin1StringView(name)).toString().trimmed();
     };
-    return {field("key"), field("type"), field("title"), field("author"), field("year")};
+    return {field("key"),     field("type"),      field("title"),     field("author"),
+            field("year"),    field("journal"),   field("booktitle"), field("publisher"),
+            field("pages")};
 }
 
 // Why an entry cannot be added to these texts, or "" when it can.

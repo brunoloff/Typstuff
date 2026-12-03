@@ -53,13 +53,21 @@ std::optional<std::pair<int, QString>> headingCall(const QString &line) {
 }
 
 // A figure's caption, which is often lines after its #figure( (up to the next figure, or a
-// few lines on), else "Figure".
+// few lines on); else what it is (a theorem made as a figure: its supplement, "Lemma", or its
+// kind), else "Figure".
 QString figureText(const QString &text, qsizetype from) {
+    static const QRegularExpression supplement(QStringLiteral("^#figure\\s*\\([^\\n]*?supplement\\s*:\\s*\\[([^\\]]+)\\]"));
+    static const QRegularExpression kind(QStringLiteral("^#figure\\s*\\([^\\n]*?kind\\s*:\\s*\"(\\w+)\""));
     constexpr qsizetype reach = 2000;
     const qsizetype next = text.indexOf(figurePattern, from + 1);
     const QString span = text.mid(from, (next < 0 ? from + reach : std::min(next, from + reach)) - from);
-    const auto caption = captionPattern.match(span);
-    return caption.hasMatch() ? caption.captured(1).simplified() : QStringLiteral("Figure");
+    if (const auto caption = captionPattern.match(span); caption.hasMatch())
+        return caption.captured(1).simplified();
+    if (const auto named = supplement.match(span); named.hasMatch())
+        return named.captured(1).simplified();
+    if (const auto kinded = kind.match(span); kinded.hasMatch())
+        return kinded.captured(1).left(1).toUpper() + kinded.captured(1).mid(1);
+    return QStringLiteral("Figure");
 }
 
 // A slide made by a call (#slide, #title-slide, #focus-slide… as slide packages name them).

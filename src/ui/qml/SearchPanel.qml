@@ -155,6 +155,7 @@ Item {
                 current: index === panel.current
                 replacing: panel.replacing
                 replacement: replaceWith.text
+                matchCase: caseToggle.checked
                 ticked: !panel.skipped[panel.keyOf(modelData)]
                 onTickToggled: panel.toggle(modelData)
                 onChosen: {

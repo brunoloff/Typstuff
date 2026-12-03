@@ -344,6 +344,24 @@ TEST(Outline, FigureCaptionOnALaterLine) {
     EXPECT_EQ(entries[1].text, QStringLiteral("Figure")) << "not the caption of another figure";
 }
 
+// A theorem made as a figure (Insert's when the project has no function for it) is named by
+// its supplement, else its kind; a supplement inside the figure's body is not its own.
+TEST(Outline, TheoremFiguresAreNamedByTheirKind) {
+    const auto entries = outlineOf(
+        QStringLiteral("m.typ"),
+        QStringLiteral("#figure(kind: \"lemma\", supplement: [Lemma], block[*Lemma 1.* x]) <lem:1>\n"
+                       "#figure(kind: \"claim\", block[y])\n"
+                       "#figure(\n  block[#figure(kind: \"x\", supplement: [Inner], [z])],\n)\n"));
+    std::vector<QString> figures;
+    for (const auto &e : entries)
+        if (e.kind == OutlineEntry::Kind::Figure)
+            figures.push_back(e.text);
+    ASSERT_EQ(figures.size(), 4U);
+    EXPECT_EQ(figures[0], QStringLiteral("Lemma"));
+    EXPECT_EQ(figures[1], QStringLiteral("Claim"));
+    EXPECT_EQ(figures[2], QStringLiteral("Figure")) << "its own line says nothing of a kind";
+}
+
 TEST(StrayDollar, FindsTheOddParagraphBeforeTheReportedDollar) {
     // The `$` before "y" pairs with the one before "z": Typst reports the last `$`.
     const QString text = QStringLiteral("First $x$ and $y here.\n\nSecond $z$ paragraph.\n");

@@ -4,8 +4,9 @@ import PeerType
 
 // Find in the file, and replace (Ctrl+F, Ctrl+H): a bar over the source's top right corner.
 // Enter and Shift+Enter (or F3 and Shift+F3) go to the next match and the one before, each
-// selected in the source; Esc closes it and gives the keyboard back to the text. The matches
-// are marked in the source and on the pages.
+// selected in the source; Esc closes it from any of its controls and gives the keyboard back to
+// the text. Tab goes from the query to "Replace with" (its text selected to type over), then to
+// the buttons. The matches are marked in the source and on the pages.
 Rectangle {
     id: bar
     objectName: "findBar"
@@ -23,14 +24,17 @@ Rectangle {
     readonly property alias replaceField: replaceField
 
     // Opens with the selection (on one line) as the query, its first match the selection itself.
+    // Replacing, the keyboard goes to "Replace with" only for that new query: an earlier search's
+    // is left selected in its field, to type over.
     function open(withReplace) {
         const selected = editor.selectedText
+        const fresh = selected !== "" && selected.indexOf("\n") < 0 && selected.indexOf("\u2029") < 0
         finder.origin = editor.selectionStart
-        if (selected !== "" && selected.indexOf("\n") < 0 && selected.indexOf("\u2029") < 0)
+        if (fresh)
             findField.text = selected
         replaceShown = withReplace
         opened = true
-        const field = withReplace && findField.text !== "" ? replaceField : findField
+        const field = withReplace && fresh ? replaceField : findField
         field.forceActiveFocus()
         field.selectAll()
         finder.refresh(finder.origin)
@@ -72,6 +76,8 @@ Rectangle {
     border.color: Theme.borderStrong
 
     MouseArea { anchors.fill: parent } // clicks on the bar stay off the text under it
+    // Esc from any control of the bar (the fields and the buttons Tab reaches).
+    Keys.onEscapePressed: close()
     SourceFindMarks {
         parent: bar.editor.textArea
         anchors.fill: parent
@@ -102,7 +108,6 @@ Rectangle {
                 placeholderText: "Find in the file"
                 Keys.onReturnPressed: event => bar.step((event.modifiers & Qt.ShiftModifier) ? -1 : 1)
                 Keys.onEnterPressed: event => bar.step((event.modifiers & Qt.ShiftModifier) ? -1 : 1)
-                Keys.onEscapePressed: bar.close()
                 KeyNavigation.tab: bar.replaceShown ? replaceField : null
             }
             UiText {
@@ -133,10 +138,12 @@ Rectangle {
                 placeholderText: "Replace with"
                 Keys.onReturnPressed: bar.replaceOne()
                 Keys.onEnterPressed: bar.replaceOne()
-                Keys.onEscapePressed: bar.close()
                 KeyNavigation.backtab: findField
+                KeyNavigation.tab: replaceButton
+                // Typing replaces what was last replaced with (kept from an earlier search).
+                onActiveFocusChanged: if (activeFocus) selectAll()
             }
-            PButton { text: "Replace"; implicitHeight: 26; enabled: bar.finder.current >= 0; onClicked: bar.replaceOne() }
+            PButton { id: replaceButton; objectName: "replaceOneButton"; text: "Replace"; implicitHeight: 26; enabled: bar.finder.current >= 0; onClicked: bar.replaceOne() }
             PButton { text: "All"; implicitHeight: 26; enabled: bar.finder.matches.length > 0; onClicked: bar.replaceAll() }
         }
     }

@@ -28,8 +28,12 @@ struct Span {
                                          const std::function<bool(QStringView)> &correct);
 
 // The language a Typst text sets for its text, from its first `set text(lang: "de")` (with
-// `region: "at"`: "de_AT"); "" when it sets none.
+// `region: "at"`, or as `lang: "de-at"`: "de_AT"); "" when it sets none.
 [[nodiscard]] QString documentLanguage(QStringView text);
+
+// Whether a dictionary (its name: "en_US", "en_US-large") is one of the language a text sets
+// ("en_GB" needs en_GB, "en" any English); a text that sets none takes any.
+[[nodiscard]] bool dictionaryCovers(const QString &language, const QString &dictionary);
 
 // The Hunspell dictionary for a language in the first of `folders` that has one: the path of
 // its .aff and .dic files without the extension. "de_AT" is looked for as it is, then as "de"

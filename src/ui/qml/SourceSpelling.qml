@@ -6,7 +6,8 @@ import "TextPlaces.js" as TextPlaces
 // Misspelt words in the source (Workspace.spelling, when the settings check spelling and a
 // dictionary is installed): a wavy line under each in view, the text checked again a moment
 // after it changes. The same words are marked on the pages (pageAreas) and offered corrections
-// on a right click (wordAt).
+// on a right click (wordAt). When the text's language has no dictionary, it says so once
+// (dictionaryMissing) for each language.
 Item {
     id: spelling
     required property var area      // the source's text area (this item fills it)
@@ -17,6 +18,16 @@ Item {
     property var pageAreas: []      // where they show on the pages: [{page, x, y, width, height}]
     property string checkedText: ""
     readonly property int mostOnPages: 300
+    signal dictionaryMissing(string message)
+    property var told: ({}) // the languages it said so for
+    function tellMissing() {
+        const missing = Workspace.spelling.missing
+        if (!on || missing === "" || told[missing])
+            return
+        told[missing] = true
+        dictionaryMissing("No " + missing.replace("_", "-") + " dictionary is installed: spelling uses "
+                          + Workspace.spelling.language.replace("_", "-") + " (dictionaries in ~/.local/share/hunspell are found too)")
+    }
 
     // The misspelt word at a position: {start, end, word}, or null.
     function wordAt(position) {
@@ -85,6 +96,7 @@ Item {
             spelling.placeOnPages()
         }
         function onWordsChanged() { spelling.recheck() }
+        function onLanguageChanged() { spelling.tellMissing() }
     }
     Connections {
         target: Workspace

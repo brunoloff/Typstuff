@@ -24,6 +24,10 @@ QVariantList Workspace::search(const QString &query, const QString &first,
     return hits;
 }
 
+QString Workspace::caseLike(const QString &match, const QString &replacement) const {
+    return text::caseLike(match, replacement);
+}
+
 QVariantMap Workspace::searchCounts(const QString &query, const QVariantMap &options) const {
     QVariantMap counts;
     for (const auto &[path, count] :

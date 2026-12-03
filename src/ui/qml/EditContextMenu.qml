@@ -3,7 +3,7 @@ import PeerType
 
 // The right button's menu, on the source and on the pages alike: it edits the source, and asks
 // the AI assistant about the selection (docs/ai.md: the answer, and any edit, in the AI panel).
-// On a misspelt word in the source it offers corrections first.
+// On a misspelt word, in the source or on the pages, it offers corrections first.
 PMenu {
     id: menu
     required property var editor // EditorPane

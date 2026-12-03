@@ -515,7 +515,8 @@ Rectangle {
         lens: lens.isOpen ? lens.lensItem : linkLens.isOpen ? linkLens.cardItem : cards.isOpen ? cards.cardItem : null
         editor: preview.editor
         onPressedOnPage: preview.editor.forceEditorFocus()
-        // The right button on the pages: outside the selection, the cursor goes there first.
+        // The right button on the pages: outside the selection, the cursor goes there first; on a
+        // misspelt word, its corrections as in the source.
         onContextRequested: (found, x, y) => {
             const editor = preview.editor
             const inside = found && found.path === editor.path && editor.hasSelection
@@ -523,7 +524,7 @@ Rectangle {
             if (found && found.path === editor.path && !inside)
                 editor.setCursor(found.position)
             preview.sideRequested("page")
-            pageMenu.popup(pageMouse, x, y)
+            pageMenu.openAt(pageMouse, x, y, found && found.path === editor.path ? editor.spelling.wordAt(found.position) : null)
         }
         onClickedAt: (page, x, y, control) => {
             // A marker of a call that draws nothing: the cursor goes into the call.

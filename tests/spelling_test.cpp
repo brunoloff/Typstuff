@@ -63,6 +63,21 @@ TEST(Spelling, LanguageFromTheSetRule) {
               QStringLiteral("pt_BR"));
     EXPECT_EQ(documentLanguage(u"#set text(size: 11pt)\n#set par(justify: true)"), QString());
     EXPECT_EQ(documentLanguage(u"No rule at all"), QString());
+    EXPECT_EQ(documentLanguage(u"#set text(lang: \"en-gb\")"), QStringLiteral("en_GB"));
+    EXPECT_EQ(documentLanguage(u"#set text(lang: \"en_GB\", size: 11pt)"), QStringLiteral("en_GB"));
+    EXPECT_EQ(documentLanguage(u"#set text(lang: \"en-gb\", region: \"au\")"), QStringLiteral("en_AU"))
+        << "a region said apart wins";
+}
+
+// A British text checked with an American dictionary is not covered (the app says so); any
+// English one covers "en", and a text that sets no language takes any.
+TEST(Spelling, WhetherADictionaryCoversTheLanguage) {
+    EXPECT_FALSE(dictionaryCovers(QStringLiteral("en_GB"), QStringLiteral("en_US")));
+    EXPECT_TRUE(dictionaryCovers(QStringLiteral("en_GB"), QStringLiteral("en_GB")));
+    EXPECT_TRUE(dictionaryCovers(QStringLiteral("en"), QStringLiteral("en_US-large")));
+    EXPECT_TRUE(dictionaryCovers(QStringLiteral("en_US"), QStringLiteral("en_US-large")));
+    EXPECT_FALSE(dictionaryCovers(QStringLiteral("de"), QStringLiteral("en_US")));
+    EXPECT_TRUE(dictionaryCovers(QString(), QStringLiteral("en_US")));
 }
 
 TEST(Spelling, FindsTheDictionaryOfALanguage) {

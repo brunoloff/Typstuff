@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QPointer>
+#include <QStandardPaths>
 #include <QVariantMap>
 
 #include <mutex>
@@ -53,7 +54,7 @@ SpellCheck::SpellCheck(QString wordList, std::function<QString()> mainText, QObj
     : QObject(parent), wordList_(std::move(wordList)), mainText_(std::move(mainText)),
       dictionaries_(std::make_shared<Dictionaries>()) {
     pool_.setMaxThreadCount(1);
-    dictionaries_->folders = dictionaryFolders();
+    dictionaries_->folders = dictionaryFolders(QFileInfo(wordList_).absolutePath());
     dictionaries_->userWords = text::readWordList(wordList_);
     available_ = text::Speller::available() &&
                  !text::findDictionary(fallbackLanguage, dictionaries_->folders).isEmpty();
@@ -61,9 +62,12 @@ SpellCheck::SpellCheck(QString wordList, std::function<QString()> mainText, QObj
 
 SpellCheck::~SpellCheck() { pool_.waitForDone(); }
 
-QStringList SpellCheck::dictionaryFolders() {
+QStringList SpellCheck::dictionaryFolders(const QString &dataFolder) {
     const QString app = QCoreApplication::applicationDirPath();
+    const QString shared = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
     return {QDir(app).filePath(QStringLiteral("../share/hunspell")),
+            QDir(dataFolder).filePath(QStringLiteral("hunspell")),
+            QDir(shared).filePath(QStringLiteral("hunspell")),
             QStringLiteral("/usr/share/hunspell"), QStringLiteral("/usr/share/myspell"),
             QStringLiteral("/usr/share/myspell/dicts"),
             QStringLiteral("/usr/local/share/hunspell")};
@@ -96,20 +100,22 @@ void SpellCheck::check(const QString &path, const QString &text) {
         }
         QMetaObject::invokeMethod(
             QCoreApplication::instance(),
-            [self, path, request, used, misspelt] {
+            [self, path, request, used, language, misspelt] {
                 if (self)
-                    self->take(path, request, used, misspelt);
+                    self->take(path, request, used, language, misspelt);
             },
             Qt::QueuedConnection);
     });
 }
 
-void SpellCheck::take(const QString &path, int request, const QString &language,
-                      const QVariantList &misspelt) {
+void SpellCheck::take(const QString &path, int request, const QString &used,
+                      const QString &wanted, const QVariantList &misspelt) {
     if (requests_[path] != request)
         return; // a newer check of the file is on its way
-    if (language_ != language) {
-        language_ = language;
+    const QString missing = used.isEmpty() || text::dictionaryCovers(wanted, used) ? QString() : wanted;
+    if (language_ != used || missing_ != missing) {
+        language_ = used;
+        missing_ = missing;
         emit languageChanged();
     }
     emit checked(path, misspelt);

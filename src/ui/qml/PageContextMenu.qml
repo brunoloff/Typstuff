@@ -3,7 +3,8 @@ import PeerType
 import "LineMoves.js" as LineMoves
 import "SlideText.js" as SlideText
 
-// The right button's menu on the pages: the edit menu's commands, then what the pages know of
+// The right button's menu on the pages: a misspelt word's corrections and the edit menu's
+// commands (EditContextMenu), then what the pages know of
 // the place clicked: Show in source, the paragraph or list item moved up or down (Alt+Up and
 // Alt+Down), and in a slide, Duplicate slide and Delete slide (SlideCommands).
 EditContextMenu {

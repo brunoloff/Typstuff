@@ -1,15 +1,26 @@
 .pragma library
 
 // Brackets and quotes typed in pairs in the source, as code editors do: an opener types its
-// closer too, the cursor between; typing that closer right before it steps over it; Backspace
-// right after the opener takes both; with a selection the opener and closer go around it. Not
-// before a word (an opener there starts something that goes round the word) nor, for the quotes
-// and $, right after one or after a backslash (an escape).
+// closer too, the cursor between; typing that closer right before it steps over it (only a closer
+// put in so, still on its line: one already in the text is typed as usual, so that a stray `$`
+// on the line never makes a typed one vanish); Backspace right after the opener takes both; with
+// a selection the opener and closer go around it. Only before a space, a closer or punctuation
+// (pairsBefore), nor, for the quotes and $, right after a word or an open one, nor after a
+// backslash (an escape).
 
 const closerOf = { "(": ")", "[": "]", "{": "}", "\"": "\"", "$": "$" }
 
 function wordChar(c) {
     return c !== undefined && c !== "" && (c.toLowerCase() !== c.toUpperCase() || /[0-9_]/.test(c))
+}
+
+// Whether an opener ch typed before next types its closer too: at a line's end, before a space,
+// a closer or punctuation, as editors do (before a word it starts something that goes round
+// the word; a quote or $ before another starts nothing: "$" before "$y$" is typed as it is).
+function pairsBefore(next, ch) {
+    if (next === undefined || /\s/.test(next))
+        return true
+    return ")]}.,;:>$\"".indexOf(next) >= 0 && next !== ch
 }
 
 // Whether ch, a quote or $, typed at `at` closes one opened earlier on the line: an odd number of
@@ -23,25 +34,43 @@ function closesOnLine(text, at, ch) {
     return count % 2 === 1
 }
 
-// What typing ch does with the selection [start, end) of text: an edit {from, to, text, cursor,
-// selectFrom, selectTo} (selectFrom and selectTo only when it selects), or null for the usual
-// typing.
-function typed(text, start, end, ch) {
+// The closers put in by typing their openers, each {ch, tail}: the closer and the rest of its
+// line after it, which typing before it leaves as it is. Where one is now (on the line of
+// `at`), or -1 when it is gone or the line changed after it.
+function closerPlace(text, at, closer) {
+    const lineEnd = text.indexOf("\n", at) < 0 ? text.length : text.indexOf("\n", at)
+    const place = lineEnd - closer.tail.length - 1
+    return place >= at && text[place] === closer.ch && text.slice(place + 1, lineEnd) === closer.tail ? place : -1
+}
+// Those still in place for the cursor at `at`.
+function liveClosers(text, at, closers) { return (closers || []).filter(c => closerPlace(text, at, c) >= 0) }
+
+// What typing ch does with the selection [start, end) of text, given the closers put in so far
+// (liveClosers): an edit {from, to, text, cursor, selectFrom, selectTo, closer} (selectFrom and
+// selectTo only when it selects; closer, {ch, tail}, when it puts one in; stepped, the closer
+// stepped over), or null for the usual typing.
+function typed(text, start, end, ch, closers) {
     const closer = closerOf[ch]
-    if (start !== end)
-        return closer === undefined ? null
-             : { from: start, to: end, text: ch + text.substring(start, end) + closer,
-                 cursor: end + 1, selectFrom: start + 1, selectTo: end + 1 }
+    const lineEnd = text.indexOf("\n", end) < 0 ? text.length : text.indexOf("\n", end)
+    if (start !== end) {
+        if (closer === undefined)
+            return null
+        const oneLine = text.substring(start, end).indexOf("\n") < 0
+        return { from: start, to: end, text: ch + text.substring(start, end) + closer, cursor: end + 1,
+                 selectFrom: start + 1, selectTo: end + 1,
+                 closer: oneLine ? { ch: closer, tail: text.slice(end, lineEnd) } : undefined }
+    }
     const next = text[start]
     const previous = text[start - 1]
     const symmetric = ch === "\"" || ch === "$"
-    if (next === ch && ")]}\"$".indexOf(ch) >= 0 && (!symmetric || closesOnLine(text, start, ch)))
-        return { from: start, to: start, text: "", cursor: start + 1 }
-    if (closer === undefined || wordChar(next) || previous === "\\")
+    const own = (closers || []).find(c => c.ch === ch && closerPlace(text, start, c) === start)
+    if (next === ch && own !== undefined)
+        return { from: start, to: start, text: "", cursor: start + 1, stepped: own }
+    if (closer === undefined || !pairsBefore(next, ch) || previous === "\\")
         return null
     if (symmetric && (wordChar(previous) || closesOnLine(text, start, ch)))
         return null
-    return { from: start, to: start, text: ch + closer, cursor: start + 1 }
+    return { from: start, to: start, text: ch + closer, cursor: start + 1, closer: { ch: closer, tail: text.slice(start, lineEnd) } }
 }
 
 // Backspace at `at` (no selection) right between an opener and its closer: both go

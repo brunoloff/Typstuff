@@ -33,7 +33,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         qml/PageZoom.qml qml/PageStrip.qml qml/StaleBadge.qml qml/ImageImport.qml qml/DrawingClicks.qml
         qml/ErrorSteps.js qml/KeyReach.qml qml/PanelResizer.qml qml/GreyedTip.qml qml/StyleScopes.js qml/StyleRuleCard.qml qml/ParamPlace.js qml/TableIcon.qml
         qml/Toast.qml qml/PdfExport.qml qml/SaveNotice.qml qml/FolderRefresh.qml qml/CloseProject.qml
-        qml/Wave.qml qml/SourceSpelling.qml
+        qml/Wave.qml qml/SourceSpelling.qml qml/SpellingSetting.qml qml/GoToLine.qml
         qml/controls/Avatar.qml qml/controls/Badge.qml qml/controls/Card.qml qml/controls/FormatButton.qml
         qml/controls/Hairline.qml qml/controls/Icon.qml qml/controls/ListRow.qml
         qml/controls/PButton.qml qml/controls/PCheckBox.qml qml/controls/PComboBox.qml

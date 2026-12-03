@@ -38,7 +38,7 @@ QtObject {
         else if (name === "note")
             note()
         else
-            block(InsertTexts.theorem(name, setup, selected))
+            block(InsertTexts.theorem(name, setup, selected, labels()))
         return true
     }
     function block(insert) { editor.insertBlock(insert.text, insert.cursor, insert.stops) }

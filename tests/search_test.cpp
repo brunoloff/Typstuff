@@ -70,7 +70,7 @@ TEST(Search, ReplacementEditsLastFirst) {
     const auto edits =
         replacementEdits(text, {0, 16, 8}, QStringLiteral("phi"), QStringLiteral("psi"));
     ASSERT_EQ(edits.size(), 3U);
-    EXPECT_EQ(edits[0], (TextEdit{16, 19, QStringLiteral("psi")}));
+    EXPECT_EQ(edits[0], (TextEdit{16, 19, QStringLiteral("Psi")})); // the match's case
     EXPECT_EQ(edits[2].start, 0);
     // Match case: "Phi" is not one of them.
     EXPECT_EQ(replacementEdits(text, {0, 16}, QStringLiteral("phi"), QStringLiteral("psi"),
@@ -89,4 +89,29 @@ TEST(Search, ReplacementEditsSkipStaleMatches) {
     EXPECT_EQ(edits[0].start, 2);
     EXPECT_EQ(edits[1].start, 0);
     EXPECT_TRUE(replacementEdits(text, {5}, QString(), QStringLiteral("b")).empty());
+}
+
+// Letter case aside, the replacement takes the match's: capitalised, in capitals, or as typed.
+TEST(Search, ReplacementsTakeTheMatchsCase) {
+    const QString text = QStringLiteral("Hitting times. hitting times. HITTING TIMES.");
+    const QString query = QStringLiteral("hitting times");
+    const auto edits = replacementEdits(text, {0, 15, 30}, query, QStringLiteral("passage times"));
+    ASSERT_EQ(edits.size(), 3U);
+    EXPECT_EQ(edits[0].text, QStringLiteral("PASSAGE TIMES"));
+    EXPECT_EQ(edits[1].text, QStringLiteral("passage times"));
+    EXPECT_EQ(edits[2].text, QStringLiteral("Passage times"));
+    // Match case: as typed, whatever the match.
+    const auto exact = replacementEdits(text, {0}, QStringLiteral("Hitting times"),
+                                        QStringLiteral("passage times"), {.matchCase = true});
+    ASSERT_EQ(exact.size(), 1U);
+    EXPECT_EQ(exact[0].text, QStringLiteral("passage times"));
+}
+
+TEST(Search, CaseLikeEdgeCases) {
+    EXPECT_EQ(caseLike(QStringLiteral("A"), QStringLiteral("the")), QStringLiteral("The"));
+    EXPECT_EQ(caseLike(QStringLiteral("$x$"), QStringLiteral("$y$")), QStringLiteral("$y$"));
+    EXPECT_EQ(caseLike(QStringLiteral("_Walk"), QStringLiteral("_path")), QStringLiteral("_Path"));
+    EXPECT_EQ(caseLike(QStringLiteral("walk"), QStringLiteral("Path")), QStringLiteral("Path"));
+    EXPECT_EQ(caseLike(QStringLiteral("Walk"), QStringLiteral("42")), QStringLiteral("42"));
+    EXPECT_EQ(caseLike(QStringLiteral("Walk"), QString()), QString());
 }

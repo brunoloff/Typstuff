@@ -181,6 +181,9 @@ class Workspace : public QObject {
     // replacing).
     Q_INVOKABLE QVariantList search(const QString &query, const QString &first = {},
                                     const QVariantMap &options = {}) const;
+    // What replacement becomes in place of match when case is not matched (the replace
+    // preview shows it): text::caseLike.
+    Q_INVOKABLE QString caseLike(const QString &match, const QString &replacement) const;
     // How many matches each file has: {path: count}, for the files with some.
     Q_INVOKABLE QVariantMap searchCounts(const QString &query,
                                          const QVariantMap &options = {}) const;
@@ -212,10 +215,13 @@ class Workspace : public QObject {
     // caption, a heading's title)}], in the document's order.
     Q_INVOKABLE void requestLabels();
     // What an article's inserts need to know of the project: {theorems: the names of theorem
-    // functions it defines ("theorem", "lemma", ...), equationNumbering: whether equations are
-    // numbered, bibliography: the .bib file a #bibliography reads ("" for none), bibFiles}.
+    // functions it defines ("theorem", "lemma", ...), helpers: how those defined as functions
+    // of its own are called ({name: {before, kind, capitalKind, referable}}, text::TheoremHelper),
+    // equationNumbering: whether equations are numbered, bibliography: the .bib file a
+    // #bibliography reads ("" for none), bibFiles}.
     Q_INVOKABLE QVariantMap articleSetup() const;
-    // A new entry ({type, key, author, title, year}) appended to the bibliography file (the
+    // A new entry ({type, key, author, title, year, and journal, booktitle, publisher, pages
+    // when given}) appended to the bibliography file (the
     // one #bibliography reads, else `file`, made when new; then #bibliography is added at the
     // end of the main file). Returns {path: the .bib file, edits: [{start, end, text}]}: the
     // edits to the file the editor shows (editorPath), for the editor to make; the others are

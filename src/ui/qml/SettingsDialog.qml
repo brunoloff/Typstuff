@@ -133,14 +133,7 @@ T.Popup {
                 Field { text: "Brackets" }
                 PCheckBox { Layout.fillWidth: true; text: "Type the closing bracket or quote with the opening one"; checked: dialog.s.closeBrackets; onToggled: dialog.s.closeBrackets = checked }
                 Field { text: "Spelling" }
-                PCheckBox {
-                    Layout.fillWidth: true
-                    enabled: Workspace.spelling.available
-                    text: Workspace.spelling.available ? "Underline misspelt words (the document's language, else English)"
-                                                       : "No spelling dictionary is installed (Hunspell's)"
-                    checked: dialog.s.spellCheck && Workspace.spelling.available
-                    onToggled: dialog.s.spellCheck = checked
-                }
+                SpellingSetting { Layout.fillWidth: true; settings: dialog.s }
                 Field { text: "In the margin" }
                 PCheckBox { Layout.fillWidth: true; text: "Colour lines by who wrote them"; checked: dialog.s.authorMargin; onToggled: dialog.s.authorMargin = checked }
             }
@@ -183,14 +176,7 @@ T.Popup {
                     UiText { text: "Autosaves go to peertype/live/" + (Workspace.branch !== "" ? Workspace.branch : "…"); color: Theme.faint; font.pixelSize: Theme.small }
                 }
                 Field { text: "Spelling" }
-                PCheckBox {
-                    Layout.fillWidth: true
-                    enabled: Workspace.spelling.available
-                    text: Workspace.spelling.available ? "Underline misspelt words (the document's language, else English)"
-                                                       : "No spelling dictionary is installed (Hunspell's)"
-                    checked: dialog.s.spellCheck && Workspace.spelling.available
-                    onToggled: dialog.s.spellCheck = checked
-                }
+                SpellingSetting { Layout.fillWidth: true; settings: dialog.s }
                 Field { text: "In the margin" }
                 PCheckBox { Layout.fillWidth: true; text: "Colour lines by who wrote them"; checked: dialog.s.authorMargin; onToggled: dialog.s.authorMargin = checked }
                 Field { text: "Cursors" }

@@ -157,4 +157,27 @@ AppCase {
         settle()
         compare(text(), mainText)
     }
+    // ED-29, PG-10: a right click on a misspelt word on the pages offers its corrections and
+    // "Add to the dictionary" first, as in the source; elsewhere none.
+    function test_corrections_on_the_pages() {
+        if (!Workspace.spelling.available)
+            skip("no Hunspell or no en_US dictionary")
+        Workspace.settings.spellCheck = true
+        setText(mainText.replace("Second paragraph", "Second paragrapf"), 0)
+        toPage()
+        tryVerify(() => editor.spelling.words.length === 1, 5000, "the word checked")
+        let menu = menuAt(at("paragrapf", 3))
+        compare(menu.itemAt(0).objectName, "suggestion")
+        let fix = null
+        for (let i = 0; i < menu.count; ++i)
+            if (menu.itemAt(i).text === "paragraph")
+                fix = menu.itemAt(i)
+        verify(fix !== null, "suggested")
+        verify(row(menu, "addToDictionary") !== undefined)
+        fix.triggered()
+        menu.close()
+        verify(text().indexOf("Second paragraph here") >= 0, text())
+        menu = menuAt(at("Last", 1))
+        compare(menu.itemAt(0).text, "Cut", "no corrections off a misspelt word")
+    }
 }

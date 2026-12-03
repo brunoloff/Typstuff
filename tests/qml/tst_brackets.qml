@@ -7,9 +7,10 @@ import "../../src/ui/qml/Brackets.js" as Brackets
 TestCase {
     name: "Brackets"
 
-    // The text and cursor after typing ch at the selection [start, end), or null for the usual.
-    function after(text, start, end, ch) {
-        const edit = Brackets.typed(text, start, end, ch)
+    // The text and cursor after typing ch at the selection [start, end), or null for the usual;
+    // closers: those put in before ({ch, tail}).
+    function after(text, start, end, ch, closers) {
+        const edit = Brackets.typed(text, start, end, ch, closers)
         if (!edit)
             return null
         return { text: text.slice(0, edit.from) + edit.text + text.slice(edit.to), cursor: edit.cursor,
@@ -25,9 +26,56 @@ TestCase {
         compare(after("f(x) ", 5, 5, "(").text, "f(x) ()", "after a closed pair")
     }
     function test_the_closer_typed_before_it_steps_over() {
-        compare(after("#slide()", 7, 7, ")"), { text: "#slide()", cursor: 8, selected: null })
-        compare(after("$x$", 2, 2, "$").cursor, 3, "the math's closing $")
-        compare(after("\"a\"", 2, 2, "\"").cursor, 3)
+        compare(after("#slide()", 7, 7, ")", [{ ch: ")", tail: "" }]), { text: "#slide()", cursor: 8, selected: null })
+        compare(after("$x$ is", 2, 2, "$", [{ ch: "$", tail: " is" }]).cursor, 3, "the math's closing $")
+        compare(after("\"a\"", 2, 2, "\"", [{ ch: "\"", tail: "" }]).cursor, 3)
+    }
+    // Only a closer it put in: one already in the text (a stray $ on the line, a call's
+    // parenthesis) is typed as usual; and a closer put in on another line, or whose line changed
+    // after it, is no longer its own.
+    // ch typed a key at a time at `cursor`, as SourceText does it (the closers put in kept).
+    function typeAll(text, cursor, keys) {
+        let closers = []
+        for (const ch of keys) {
+            const edit = Brackets.typed(text, cursor, cursor, ch, closers)
+            if (edit) {
+                text = text.slice(0, edit.from) + edit.text + text.slice(edit.to)
+                cursor = edit.cursor
+                closers = Brackets.liveClosers(text, cursor, closers).concat(edit.closer ? [edit.closer] : [])
+            } else {
+                text = text.slice(0, cursor) + ch + text.slice(cursor)
+                cursor += 1
+            }
+        }
+        return text
+    }
+    function test_a_closer_already_there_is_typed_as_usual() {
+        compare(after("#slide()", 7, 7, ")"), null)
+        compare(after("$x$", 2, 2, "$"), null, "no closer put in: the $ typed")
+        compare(after("f()\ng()", 6, 6, ")", [{ ch: ")", tail: "" }]).cursor, 7, "its own line's")
+        compare(after("f() x", 2, 2, ")", [{ ch: ")", tail: "" }]), null, "the line changed after it")
+        const put = Brackets.typed("lie in .", 7, 7, "$", [])
+        compare(put.closer, { ch: "$", tail: "." }, "the closer put in, followed by the line's rest")
+        compare(Brackets.liveClosers("a $$.", 3, [put.closer]), [put.closer])
+        compare(Brackets.liveClosers("a $.", 3, [put.closer]), [], "gone with its $")
+    }
+    // A stray $ earlier on the line: typing an interval still gives what was typed.
+    function test_typing_an_interval_after_a_stray_dollar() {
+        compare(typeAll("a $ b and c", 10, "$[0, 1]$"), "a $ b and $[0, 1]$c")
+    }
+    // Before other math, with a stray $ before it on the line, as typed: no $ vanishes (stepped
+    // over) and none comes extra (paired).
+    function test_typing_an_interval_before_other_math() {
+        compare(typeAll("a $ b and $y$", 10, "$[0, 1]$"), "a $ b and $[0, 1]$$y$")
+        compare(typeAll("lie in $x$.", 7, "$[0, 1]$"), "lie in $[0, 1]$$x$.")
+        compare(typeAll("lie in .", 7, "$[0, 1]$"), "lie in $[0, 1]$.")
+        compare(typeAll("#proof[In ]", 10, "$[0, 1]$"), "#proof[In $[0, 1]$]")
+    }
+    function test_pairs_only_before_spaces_closers_and_punctuation() {
+        compare(after("f($)", 2, 2, "[").text, "f([]$)", "before a $")
+        compare(after("a $b", 2, 2, "$"), null, "a $ before a $")
+        compare(after("a \"b", 2, 2, "\""), null)
+        compare(after("a #b", 2, 2, "("), null, "before code")
     }
     function test_not_before_a_word_nor_after_an_escape() {
         compare(after("word", 0, 0, "("), null)

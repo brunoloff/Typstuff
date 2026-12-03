@@ -38,9 +38,15 @@ struct SearchHit {
 [[nodiscard]] std::map<QString, int> matchCounts(const std::map<QString, QString> &texts,
                                                  const QString &query, SearchOptions options = {});
 
+// The replacement as it goes in place of `match` when letter case is not matched: in capitals
+// for a match in capitals ("HITTING"), with a capital first letter for a capitalised one
+// ("Hitting", a heading's first word), else as typed.
+[[nodiscard]] QString caseLike(const QString &match, const QString &replacement);
+
 // The edits that replace the matches of query starting at positions with replacement, last
-// first (so that each leaves the earlier positions as they were). A position where query no
-// longer matches (the text changed since it was found) is left alone.
+// first (so that each leaves the earlier positions as they were); unless matchCase, each takes
+// its match's case (caseLike). A position where query no longer matches (the text changed since
+// it was found) is left alone.
 [[nodiscard]] std::vector<TextEdit>
 replacementEdits(const QString &text, std::vector<qsizetype> positions, const QString &query,
                  const QString &replacement, SearchOptions options = {});

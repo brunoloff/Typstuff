@@ -53,7 +53,12 @@ TypstEditor::TypstEditor(QObject *parent) : QObject(parent) {
     connect(&marks_, &QTimer::timeout, this, &TypstEditor::refreshMarks);
     if (project::Project *project = currentProject()) {
         connect(project, &project::Project::fileChanged, this, &TypstEditor::remoteChange);
-        connect(project, &project::Project::opened, this, [this] { undo_.clear(); });
+        // Another project's file of the same name keeps the path: its text is read all the
+        // same, or the next edit is diffed against the last project's text.
+        connect(project, &project::Project::opened, this, [this] {
+            undo_.clear();
+            load();
+        });
         connect(project, &project::Project::authorshipChanged, &marks_,
                 qOverload<>(&QTimer::start));
     }
