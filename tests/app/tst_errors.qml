@@ -83,6 +83,58 @@ AppCase {
         tryCompare(Workspace, "errorCount", 0, 5000)
         tryVerify(() => !Workspace.errorsShownAsCode && preview.pageDock.showing !== "error", 3000, "fixed: the pages as they are")
     }
+    // An error shown as code elsewhere leaves the pages up to date: what is typed away from it
+    // is never drawn as not compiled (no red chip before each letter shows).
+    function test_typing_beside_an_error_shown_as_code_draws_no_chip() {
+        toPage()
+        place(after("First paragraph"))
+        type(" <oops")
+        tryVerify(() => Workspace.errorsShownAsCode, 5000, "the error shows as code")
+        const chip = findChild(preview, "typedAhead")
+        let seenAhead = false
+        let seenChip = false
+        const watch = () => {
+            seenAhead = seenAhead || Workspace.carets.typedAhead.text !== undefined
+            seenChip = seenChip || chip.visible
+        }
+        Workspace.carets.caretsChanged.connect(watch)
+        try {
+            place(after("Second paragraph"))
+            for (const letter of "abcdef") {
+                typeRaw(letter)
+                watch()
+                wait(30)
+            }
+            tryVerify(() => text().indexOf("paragraphabcdef") >= 0, 3000)
+            settle(500)
+        } finally {
+            Workspace.carets.caretsChanged.disconnect(watch)
+        }
+        verify(seenAhead, "the pages were behind the typing for a moment")
+        verify(!seenChip, "but no chip: the next compile shows it")
+    }
+    // An equation being typed shows as it last compiled while it has an error (a name half
+    // typed): the pages keep it, not as code; my caret stays on its line, after it.
+    function test_an_equation_being_typed_keeps_its_last_rendering() {
+        setText("= Notes\n\nThe set ${ i : x_i }$ here.\n", 0)
+        tryCompare(Workspace, "errorCount", 0, 5000)
+        toPage()
+        place(after("x_i }"))
+        typeRaw("s") // a letter alone is a name: it compiles, and is the equation as it last was
+        tryVerify(() => Workspace.carets.caretAt(editor.path, at("here")).x > 0 && Workspace.errorCount === 0, 5000)
+        settle(300)
+        const before = Workspace.carets.caretAt(editor.path, at("here"))
+        typeRaw("u")
+        tryVerify(() => Workspace.errorCount > 0 && Workspace.errorsShownAsCode, 5000, "unknown variable, shown")
+        caretSettled()
+        const c = myCaret()
+        const shown = Workspace.carets.caretAt(editor.path, at("here"))
+        verify(c && Math.abs(c.top - shown.top) < 1, "my caret on the equation's line: " + JSON.stringify(c))
+        verify(Math.abs(shown.x - before.x) < 0.5, "the text after it has not moved: the equation as it was: " + before.x + " -> " + shown.x)
+        typeRaw("bset.eq")
+        tryCompare(Workspace, "errorCount", 0, 5000)
+        verify(!Workspace.errorsShownAsCode, "finished: as it is")
+    }
     function test_the_status_says_the_pages_are_from_before_the_error() {
         toSource()
         place(after("First paragraph"))

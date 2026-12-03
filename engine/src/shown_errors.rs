@@ -10,6 +10,8 @@ use std::ops::Range;
 
 use typst::syntax::{LinkedNode, Side, Source, SyntaxKind};
 
+use crate::kept_equations::Stretch;
+
 /// Before an error's text: a tinted box with its text in it, in a monospace font.
 const BEFORE: &str = "#box(fill: rgb(\"#fcebeb\"), stroke: (bottom: 0.8pt + rgb(\"#c93b3b\")), \
                       outset: (y: 1.5pt), inset: (x: 1pt))[#text(font: \"DejaVu Sans Mono\", \
@@ -68,28 +70,33 @@ pub fn stretch_for(source: &Source, range: Range<usize>) -> Range<usize> {
     start.min(range.start)..item.end.max(range.end)
 }
 
+/// Before an equation's text shown as it last compiled (that text goes before this): its real
+/// text out of sight, in a box of no width on the line, clipped, set on one line and squeezed
+/// sideways: a caret in it shows where the equation ends, at the line's height.
+const HIDDEN_BEFORE: &str =
+    "#box(width: 0pt, height: 0.75em, clip: true)[#scale(x: 1%, origin: left)[#box(width: 100em)[";
+/// After it.
+const HIDDEN_AFTER: &str = "]]];";
+
 /// The real text with the stretches (bytes, any order, overlapping or not) shown as code, and
 /// what was inserted where.
 pub fn mark(text: &str, stretches: &[Range<usize>]) -> (String, Vec<Insertion>) {
-    let mut sorted: Vec<Range<usize>> = stretches
-        .iter()
-        .filter(|r| r.start < text.len())
-        .cloned()
-        .collect();
-    sorted.sort_by_key(|r| r.start);
-    let mut merged: Vec<Range<usize>> = Vec::new();
-    for range in sorted {
-        let range = range.start..range.end.max(range.start + 1).min(text.len());
-        match merged.last_mut() {
-            Some(last) if range.start <= last.end => last.end = last.end.max(range.end),
-            _ => merged.push(range),
-        }
-    }
+    let stretches: Vec<Stretch> = stretches.iter().cloned().map(Stretch::as_code).collect();
+    mark_stretches(text, &stretches)
+}
+
+/// As `mark`, with equations shown as they last compiled where a stretch says so (and is not
+/// merged with another).
+pub fn mark_stretches(text: &str, stretches: &[Stretch]) -> (String, Vec<Insertion>) {
     let mut insertions = Vec::new();
-    for range in merged {
+    for range in merged(text, stretches) {
+        let earlier = stretches
+            .iter()
+            .find(|s| s.range == range)
+            .and_then(|s| s.earlier.as_deref());
         insertions.push(Insertion {
             at: range.start,
-            text: BEFORE.to_string(),
+            text: earlier.map_or(BEFORE.to_string(), |e| format!("{e}{HIDDEN_BEFORE}")),
         });
         for (offset, c) in text[range.clone()].char_indices() {
             if c.is_ascii_punctuation() {
@@ -101,7 +108,12 @@ pub fn mark(text: &str, stretches: &[Range<usize>]) -> (String, Vec<Insertion>) 
         }
         insertions.push(Insertion {
             at: range.end,
-            text: AFTER.to_string(),
+            text: if earlier.is_some() {
+                HIDDEN_AFTER
+            } else {
+                AFTER
+            }
+            .to_string(),
         });
     }
     let mut out = String::with_capacity(text.len() + insertions.len() * BEFORE.len());
@@ -113,6 +125,25 @@ pub fn mark(text: &str, stretches: &[Range<usize>]) -> (String, Vec<Insertion>) 
     }
     out.push_str(&text[from..]);
     (out, insertions)
+}
+
+/// The stretches in order, those that overlap or touch merged, each at least a character.
+fn merged(text: &str, stretches: &[Stretch]) -> Vec<Range<usize>> {
+    let mut sorted: Vec<Range<usize>> = stretches
+        .iter()
+        .map(|s| s.range.clone())
+        .filter(|r| r.start < text.len())
+        .collect();
+    sorted.sort_by_key(|r| r.start);
+    let mut merged: Vec<Range<usize>> = Vec::new();
+    for range in sorted {
+        let range = range.start..range.end.max(range.start + 1).min(text.len());
+        match merged.last_mut() {
+            Some(last) if range.start <= last.end => last.end = last.end.max(range.end),
+            _ => merged.push(range),
+        }
+    }
+    merged
 }
 
 /// A byte of the copy's text in the real text: none inside inserted text.

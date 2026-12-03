@@ -25,7 +25,9 @@ Item {
 
     readonly property bool failing: Workspace.errorCount > 0
     readonly property var ahead: Workspace.carets.typedAhead
-    readonly property bool aheadHere: failing && ahead.page === pageIndex && ahead.text !== undefined
+    // Errors shown as code leave the pages up to date: what was typed shows with the next compile.
+    readonly property bool pagesHeldBack: failing && !Workspace.errorsShownAsCode
+    readonly property bool aheadHere: pagesHeldBack && ahead.page === pageIndex && ahead.text !== undefined
     // The diagnostics shown on this page (not in the typed text: that is the chip), placed.
     readonly property var marks: {
         if (!failing)

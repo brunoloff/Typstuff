@@ -8,8 +8,9 @@ use typst::{World, WorldExt};
 use typst_layout::PagedDocument;
 
 use crate::error::{Error, Result};
+use crate::kept_equations::Stretch;
 use crate::paths;
-use crate::shown_errors::{Insertion, mark, real_byte, stretch_for};
+use crate::shown_errors::{Insertion, mark_stretches, real_byte, stretch_for};
 use crate::world::Project;
 
 /// How many compiles an unused memoized result survives (as in typst-cli's watch mode).
@@ -52,52 +53,70 @@ pub struct Compiled {
 const MARKING_ROUNDS: usize = 4;
 
 /// Compiles the project's main file; when it has errors, also a copy with them shown as code
-/// (see `shown_errors`), whose document is the one returned, with the real text's diagnostics.
+/// (see `shown_errors`), or equations being typed as they last compiled (see
+/// `kept_equations`), whose document is the one returned, with the real text's diagnostics.
 pub fn compile(project: &mut Project) -> Result<Compiled> {
     let first = compile_once(project)?;
     if first.document.is_some() {
+        remember(project, &HashMap::new());
         return Ok(first);
     }
-    let mut originals: HashMap<FileId, String> = HashMap::new();
-    let mut stretches: HashMap<FileId, Vec<std::ops::Range<usize>>> = HashMap::new();
-    let mut insertions: HashMap<FileId, Vec<Insertion>> = HashMap::new();
-    let mut errors = first.errors.clone();
+    // Equations as they were can fail where they are now (a name they used is gone): then
+    // everything as code.
+    let shown = match show_errors(project, &first.errors, true)? {
+        Some(shown) => Some(shown),
+        None => show_errors(project, &first.errors, false)?,
+    };
+    let Some(shown) = shown else {
+        return Ok(first);
+    };
+    remember(project, &shown.stretches);
+    Ok(Compiled {
+        document: shown.compiled.document,
+        diagnostics: first.diagnostics,
+        sources: shown.compiled.sources,
+        used: shown.compiled.used,
+        marked: shown.marked,
+        errors: first.errors,
+    })
+}
+
+/// A compile of a copy of the project with its errors shown otherwise.
+struct Marking {
+    compiled: Compiled,
+    /// Each file's insertions (UTF-16), as `Compiled::marked`.
+    marked: HashMap<String, Vec<(usize, usize)>>,
+    /// Each file's stretches shown otherwise.
+    stretches: HashMap<FileId, Vec<Stretch>>,
+}
+
+/// The real texts of the files whose copies a marking changed, and what it did to them.
+#[derive(Default)]
+struct Copies {
+    originals: HashMap<FileId, String>,
+    stretches: HashMap<FileId, Vec<Stretch>>,
+    insertions: HashMap<FileId, Vec<Insertion>>,
+}
+
+/// Shows the errors otherwise and compiles again, until a copy compiles (showing one as code can
+/// make another); `keep`: equations being typed as they last compiled. The project's texts are
+/// left as they were.
+fn show_errors(
+    project: &mut Project,
+    errors: &[SourceDiagnostic],
+    keep: bool,
+) -> Result<Option<Marking>> {
+    let mut copies = Copies::default();
+    let mut errors = errors.to_vec();
     let mut shown = None;
     for _ in 0..MARKING_ROUNDS {
-        let mut grew = false;
-        for diag in &errors {
-            let Some(id) = diag.span.id() else { continue };
-            let Some(range) = project.range(diag.span) else {
-                continue;
-            };
-            let Ok(current) = project.files.source(id) else {
-                continue;
-            };
-            let real = originals
-                .entry(id)
-                .or_insert_with(|| current.text().to_string())
-                .clone();
-            // In the copy, the range is of the copy's text: back to the real text.
-            let known = insertions.get(&id).map(Vec::as_slice).unwrap_or_default();
-            let (Some(start), Some(end)) =
-                (real_byte(known, range.start), real_byte(known, range.end))
-            else {
-                continue;
-            };
-            let real_source = Source::new(id, real);
-            stretches
-                .entry(id)
-                .or_default()
-                .push(stretch_for(&real_source, start..end));
-            grew = true;
-        }
-        if !grew {
+        if !add_stretches(project, &errors, &mut copies, keep) {
             break;
         }
-        for (id, ranges) in &stretches {
-            let (text, made) = mark(&originals[id], ranges);
+        for (id, stretches) in &copies.stretches {
+            let (text, made) = mark_stretches(&copies.originals[id], stretches);
             project.files.set_text(*id, &text);
-            insertions.insert(*id, made);
+            copies.insertions.insert(*id, made);
         }
         let attempt = compile_once(project)?;
         if attempt.document.is_some() {
@@ -106,16 +125,69 @@ pub fn compile(project: &mut Project) -> Result<Compiled> {
         }
         errors = attempt.errors;
     }
-    for (id, text) in &originals {
+    for (id, text) in &copies.originals {
         project.files.set_text(*id, text);
     }
-    let Some(shown) = shown else {
-        return Ok(first);
-    };
-    let marked = insertions
+    Ok(shown.map(|compiled| Marking {
+        compiled,
+        marked: utf16_insertions(&copies),
+        stretches: copies.stretches,
+    }))
+}
+
+/// Adds the stretches to show otherwise for these errors (of the copies, when they are);
+/// whether there were any.
+fn add_stretches(
+    project: &Project,
+    errors: &[SourceDiagnostic],
+    copies: &mut Copies,
+    keep: bool,
+) -> bool {
+    let mut grew = false;
+    for diag in errors {
+        let Some(id) = diag.span.id() else { continue };
+        let Some(range) = project.range(diag.span) else {
+            continue;
+        };
+        let Ok(current) = project.files.source(id) else {
+            continue;
+        };
+        let real = copies
+            .originals
+            .entry(id)
+            .or_insert_with(|| current.text().to_string())
+            .clone();
+        // In the copy, the range is of the copy's text: back to the real text.
+        let known = copies
+            .insertions
+            .get(&id)
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        let (Some(start), Some(end)) = (real_byte(known, range.start), real_byte(known, range.end))
+        else {
+            continue;
+        };
+        let range = stretch_for(&Source::new(id, real.clone()), start..end);
+        let earlier = keep
+            .then(|| project.kept.earlier(id, &real, &range))
+            .flatten();
+        copies
+            .stretches
+            .entry(id)
+            .or_default()
+            .push(Stretch { range, earlier });
+        grew = true;
+    }
+    grew
+}
+
+/// The copies' insertions in UTF-16 places of the real texts, by path.
+fn utf16_insertions(copies: &Copies) -> HashMap<String, Vec<(usize, usize)>> {
+    copies
+        .insertions
         .iter()
         .map(|(id, made)| {
-            let real = &originals[id];
+            let real = &copies.originals[id];
             let utf16 = |byte: usize| real[..byte].encode_utf16().count();
             let list = made
                 .iter()
@@ -123,15 +195,16 @@ pub fn compile(project: &mut Project) -> Result<Compiled> {
                 .collect();
             (paths::display(*id), list)
         })
-        .collect();
-    Ok(Compiled {
-        document: shown.document,
-        diagnostics: first.diagnostics,
-        sources: shown.sources,
-        used: shown.used,
-        marked,
-        errors: first.errors,
-    })
+        .collect()
+}
+
+/// Remembers what this compile showed of each file, for the next.
+fn remember(project: &mut Project, stretches: &HashMap<FileId, Vec<Stretch>>) {
+    let sources: Vec<Source> = project.files.sources().cloned().collect();
+    for source in sources {
+        let shown = stretches.get(&source.id()).cloned().unwrap_or_default();
+        project.kept.remember(source, shown);
+    }
 }
 
 fn compile_once(project: &mut Project) -> Result<Compiled> {

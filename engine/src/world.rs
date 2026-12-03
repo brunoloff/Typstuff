@@ -17,6 +17,7 @@ use typst_kit::fonts::FontStore;
 use typst_layout::PagedIntrospector;
 
 use crate::files::Files;
+use crate::kept_equations::KeptEquations;
 use crate::packages::Packages;
 use crate::paths;
 
@@ -41,6 +42,8 @@ pub struct Project {
     pub files: Files,
     /// What the last compile's document answered about itself, where the next starts from.
     pub(crate) known: Option<Arc<PagedIntrospector>>,
+    /// What the last compiles showed of each file, for equations being typed.
+    pub(crate) kept: KeptEquations,
     /// The project's files read since this was last taken: a compile's, which files it used.
     read: Mutex<HashSet<FileId>>,
 }
@@ -70,6 +73,7 @@ impl Project {
             main: paths::project_file("main.typ").expect("main.typ is a valid path"),
             files: Files::default(),
             known: None,
+            kept: KeptEquations::default(),
             read: Mutex::default(),
         }
     }

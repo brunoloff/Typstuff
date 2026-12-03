@@ -19,6 +19,7 @@ pub mod highlight;
 pub mod hit;
 pub mod ide;
 pub mod inspect;
+pub mod kept_equations;
 pub mod label_place;
 pub mod label_reading;
 pub mod line_caret;
