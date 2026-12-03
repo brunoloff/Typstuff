@@ -52,18 +52,15 @@ void saveKeys(const QString &path, const DeviceKeys &keys) {
         throw std::runtime_error("Could not save the device keys in " + path.toStdString());
 }
 
-} // namespace
-
-bool adoptFolder(const QString &from, const QString &to) {
-    if (QFileInfo::exists(to) || !QFileInfo(from).isDir())
-        return false;
-    const QDir source(from);
+// Copies a folder's files and folders into `to`, made for them; what cannot be copied is
+// logged. False if `to` cannot be made.
+bool copyFolder(const QString &from, const QString &to) {
     if (!QDir().mkpath(to))
         return false;
     for (const QFileInfo &entry :
-         source.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden)) {
+         QDir(from).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden)) {
         const QString target = QDir(to).filePath(entry.fileName());
-        const bool copied = entry.isDir() ? adoptFolder(entry.filePath(), target)
+        const bool copied = entry.isDir() ? copyFolder(entry.filePath(), target)
                                           : QFile::copy(entry.filePath(), target);
         if (!copied)
             qWarning("typstuff could not copy %s from its old data folder",
@@ -72,14 +69,32 @@ bool adoptFolder(const QString &from, const QString &to) {
     return true;
 }
 
+} // namespace
+
+bool adoptFolder(const QString &from, const QString &to) {
+    if (QFileInfo::exists(to) || !QFileInfo(from).isDir() || !QDir().mkpath(QFileInfo(to).path()))
+        return false;
+    if (!QDir().rename(from, to))
+        return copyFolder(from, to);      // another file system: the old folder is kept
+    QDir().rmdir(QFileInfo(from).path()); // the old organisation's folder, once empty
+    return true;
+}
+
+bool adoptOldDataFolder(const QString &folder) {
+    // The organisation's folder and the app's in it are both named after the app.
+    const QString base = QFileInfo(QFileInfo(folder).path()).path();
+    for (const QString &old : {QStringLiteral("PeerType"), QStringLiteral("PeerTex")})
+        if (adoptFolder(base + QLatin1Char('/') + old + QLatin1Char('/') + old, folder))
+            return true;
+    return false;
+}
+
 QString dataFolder() {
     const QString configured = qEnvironmentVariable("TYPSTUFF_DATA_DIR");
     if (!configured.isEmpty())
         return configured;
     const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    QString old = folder;
-    old.replace(QStringLiteral("typstuff"), QStringLiteral("PeerTex"));
-    adoptFolder(old, folder);
+    adoptOldDataFolder(folder);
     return folder;
 }
 

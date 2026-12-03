@@ -16,6 +16,8 @@ namespace {
 const QString defaultApi =
     QStringLiteral("https://api.github.com/repos/brunoloff/typstuff/releases/latest");
 const QString appId = QStringLiteral("io.github.brunoloff.typstuff");
+// The app's id while it was called PeerType.
+const QString oldAppId = QStringLiteral("io.github.brunoloff.PeerType");
 
 // The architecture as AppImages name it.
 QString arch() {
@@ -170,15 +172,19 @@ void Updater::relink(const QString &from, const QString &to) {
     addLauncher(to);
 }
 
-// typstuff's own launcher and icon, unless there is one already.
+// typstuff's own launcher and icon, unless there is one already; those it installed while it
+// was called PeerType go (relink has made the old launcher run the new version, but under the
+// old name and id).
 void Updater::addLauncher(const QString &path) {
     const QString folder = QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation);
+    const QString icons = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) +
+                          QStringLiteral("/icons/hicolor/256x256/apps");
+    QFile::remove(folder + QLatin1Char('/') + oldAppId + QStringLiteral(".desktop"));
+    QFile::remove(icons + QLatin1Char('/') + oldAppId + QStringLiteral(".png"));
     QDir().mkpath(folder);
     QFile entry(folder + QLatin1Char('/') + appId + QStringLiteral(".desktop"));
     if (!entry.exists() && entry.open(QIODevice::WriteOnly))
         entry.write(desktopEntry(path).toUtf8());
-    const QString icons = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) +
-                          QStringLiteral("/icons/hicolor/256x256/apps");
     QDir().mkpath(icons);
     const QString icon = icons + QLatin1Char('/') + appId + QStringLiteral(".png");
     if (!QFile::exists(icon))

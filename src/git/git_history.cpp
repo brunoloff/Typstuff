@@ -24,9 +24,9 @@ std::optional<CommitInfo> parseHeader(const QByteArray &line) {
     commit.authorTime = f[6].toLongLong();
     commit.commitTime = f[7].toLongLong();
     commit.subject = QString::fromUtf8(f[8]);
-    // The app was called PeerTex before: its commits count too.
+    // The app was called PeerType, and PeerTex before that: their commits count too.
     const QByteArray via = f[9].trimmed();
-    commit.viaTypstuff = via == "typstuff" || via == "PeerTex";
+    commit.viaTypstuff = via == "typstuff" || via == "PeerType" || via == "PeerTex";
     return commit;
 }
 

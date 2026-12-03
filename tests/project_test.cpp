@@ -1,11 +1,13 @@
 #include "doc/attribution.hpp"
 #include "git_fixture.hpp"
+#include "project/app_folder.hpp"
 #include "project/folder_files.hpp"
 #include "project/project.hpp"
 #include "wait.hpp"
 
 #include <QFileInfo>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 
 using namespace typstuff;
 using typstuff::testing::GitFixture;
@@ -247,4 +249,40 @@ TEST(Project, RescanFindsFilesAddedAndRemovedElsewhere) {
     files.clear();
     project.rescan();
     EXPECT_EQ(files.count(), 0);
+}
+
+TEST_F(GitFixture, OpeningAProjectRenamesItsOldAppFolder) {
+    commitFiles(clone, {{"main.typ", "Hello"}});
+    const QDir folder(clone);
+    ASSERT_TRUE(folder.mkpath(QStringLiteral(".peertype/ai")));
+    write(folder.filePath(QStringLiteral(".peertype/ai/history.jsonl")), "{}\n");
+    project::Project project(offline);
+    project.open(clone, me);
+    EXPECT_FALSE(QFileInfo::exists(folder.filePath(QStringLiteral(".peertype"))));
+    EXPECT_EQ(read(folder.filePath(QStringLiteral(".typstuff/ai/history.jsonl"))),
+              QStringLiteral("{}\n"));
+    EXPECT_FALSE(project.doc().text(QStringLiteral(".typstuff/ai/history.jsonl")).has_value());
+}
+
+TEST(AppFolder, AnOldFolderBesideANewOneIsLeftAlone) {
+    QTemporaryDir root;
+    const QDir folder(root.path());
+    ASSERT_TRUE(folder.mkpath(QStringLiteral(".peertype/ai")));
+    ASSERT_TRUE(folder.mkpath(QStringLiteral(".typstuff/ai")));
+    write(folder.filePath(QStringLiteral(".peertype/ai/history.jsonl")), "old\n");
+    write(folder.filePath(QStringLiteral(".typstuff/ai/history.jsonl")), "new\n");
+    EXPECT_FALSE(project::adoptOldAppFolder(root.path()));
+    EXPECT_EQ(read(folder.filePath(QStringLiteral(".peertype/ai/history.jsonl"))),
+              QStringLiteral("old\n"));
+    EXPECT_EQ(read(folder.filePath(QStringLiteral(".typstuff/ai/history.jsonl"))),
+              QStringLiteral("new\n"));
+}
+
+TEST(AppFolder, AProjectWithoutAnOldFolderIsUnchanged) {
+    QTemporaryDir root;
+    EXPECT_FALSE(project::adoptOldAppFolder(root.path()));
+    EXPECT_FALSE(QFileInfo::exists(QDir(root.path()).filePath(QStringLiteral(".typstuff"))));
+    write(QDir(root.path()).filePath(QStringLiteral(".peertype")), "a file, not a folder");
+    EXPECT_FALSE(project::adoptOldAppFolder(root.path()));
+    EXPECT_FALSE(QFileInfo::exists(QDir(root.path()).filePath(QStringLiteral(".typstuff"))));
 }

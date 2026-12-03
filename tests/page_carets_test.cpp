@@ -2,9 +2,6 @@
 #include "ui/page_carets.hpp"
 
 #include <QCoreApplication>
-#include <QDir>
-#include <QFile>
-#include <QFileInfo>
 #include <QGuiApplication>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -211,26 +208,6 @@ TEST_F(PageCaretsTest, ChangesInOneTurnArePlacedOnce) {
     EXPECT_EQ(changed.count(), 1);
     EXPECT_EQ(carets.carets().size(), 1);
     EXPECT_TRUE(carets.selections().isEmpty()); // only the last cursor counts
-}
-
-TEST(DataFolder, IsAdoptedFromTheOldNameOnce) {
-    QTemporaryDir root;
-    const QString old = root.filePath(QStringLiteral("PeerTex"));
-    const QString renamed = root.filePath(QStringLiteral("typstuff"));
-    QDir().mkpath(old + QStringLiteral("/secrets"));
-    QFile keys(old + QStringLiteral("/device.json"));
-    ASSERT_TRUE(keys.open(QIODevice::WriteOnly));
-    keys.write("{}");
-    keys.close();
-    QFile secret(old + QStringLiteral("/secrets/a"));
-    ASSERT_TRUE(secret.open(QIODevice::WriteOnly));
-    secret.close();
-    EXPECT_TRUE(session::adoptFolder(old, renamed));
-    EXPECT_TRUE(QFileInfo::exists(renamed + QStringLiteral("/device.json")));
-    EXPECT_TRUE(QFileInfo::exists(renamed + QStringLiteral("/secrets/a")));
-    EXPECT_FALSE(session::adoptFolder(old, renamed)); // the new folder is kept as it is
-    EXPECT_FALSE(session::adoptFolder(root.filePath(QStringLiteral("none")),
-                                      root.filePath(QStringLiteral("other"))));
 }
 
 TEST_F(PageCaretsTest, PlacesAnyPosition) {

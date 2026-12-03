@@ -45,7 +45,7 @@ target_compile_options(typstuff_typst PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 
 # An open project: its folder, document and compiler.
-add_library(typstuff_project STATIC project/folder_files.cpp project/project.cpp project/project_disk.cpp
+add_library(typstuff_project STATIC project/app_folder.cpp project/folder_files.cpp project/project.cpp project/project_disk.cpp
     project/publish.cpp project/authorship.cpp project/history.cpp project/commit_diff.cpp project/file_tree.cpp project/submodules.cpp project/settings_store.cpp
     project/project_authors.cpp)
 target_include_directories(typstuff_project PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -111,8 +111,10 @@ install(TARGETS typstuff RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES "${CMAKE_SOURCE_DIR}/deploy/linux/io.github.brunoloff.typstuff.desktop"
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 # The app's icon in the sizes desktops ask for (deploy/icons, made by
-# packages/typstuff/examples/icon.typ): built in for the window, and installed in the
-# hicolor theme under the app's id, which the desktop file and the window name.
+# packages/typstuff/examples/icon.typ): built into the interface (for the window, and the
+# launcher the updater adds), and installed in the hicolor theme under the app's id, which the
+# desktop file and the window name. The icon theme has no dark variant, so typstuff-dark* (the
+# tile on ink) stays beside them for dark pages.
 set(typstuff_icon_sizes 16 22 24 32 48 64 128 256 512)
 set(typstuff_icon_files "${CMAKE_SOURCE_DIR}/deploy/icons/typstuff.svg")
 foreach(size IN LISTS typstuff_icon_sizes)
@@ -124,5 +126,5 @@ endforeach()
 install(FILES "${CMAKE_SOURCE_DIR}/deploy/icons/typstuff.svg"
     DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
     RENAME io.github.brunoloff.typstuff.svg)
-qt_add_resources(typstuff "typstuff_icons" PREFIX "/icons" BASE "${CMAKE_SOURCE_DIR}/deploy/icons"
+qt_add_resources(typstuff_ui "typstuff_icons" PREFIX "/icons" BASE "${CMAKE_SOURCE_DIR}/deploy/icons"
     FILES ${typstuff_icon_files})

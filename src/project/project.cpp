@@ -1,5 +1,7 @@
 #include "project/project.hpp"
 
+#include "project/app_folder.hpp"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -26,6 +28,7 @@ void Project::open(const QString &folder, const doc::ClientInfo &me, const QStri
     if (!info.isDir() || !info.isReadable())
         throw ProjectError("Not a folder that can be read: " + folder.toStdString());
     folder_ = info.canonicalFilePath();
+    adoptOldAppFolder(folder_); // .peertype, from when the app was called PeerType
     me_ = me;
     authorship_ = Authorship();
     mePerson_ = authorship_.person({me.name, me.email});

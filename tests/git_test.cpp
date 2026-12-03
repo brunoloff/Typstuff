@@ -36,7 +36,7 @@ TEST_F(GitFixture, WritesNestedTreesAndCommitsWithAuthorAndCommitter) {
     EXPECT_EQ(log, QByteArray("Ana <ana@x>|Scribe <scribe@x>|First"));
 }
 
-TEST_F(GitFixture, RecognisesCommitsPushedWithTypstuffUnderEitherName) {
+TEST_F(GitFixture, RecognisesCommitsPushedWithTypstuffUnderAnyName) {
     const QByteArray head = commitFiles(clone, {{"main.typ", "x"}});
     const Repository repository(clone);
     const auto commitWith = [&](const QByteArray &parent, const QString &message) {
@@ -51,13 +51,15 @@ TEST_F(GitFixture, RecognisesCommitsPushedWithTypstuffUnderEitherName) {
                                   {QStringLiteral("Ana"), QStringLiteral("ana@x")}});
     };
     const QByteArray now = commitWith(head, QStringLiteral("New\n\nPushed-with: typstuff"));
-    const QByteArray before = commitWith(now, QStringLiteral("Old\n\nPushed-with: PeerTex"));
-    const QByteArray plain = commitWith(before, QStringLiteral("By hand"));
-    const std::vector<CommitInfo> log = repository.log(QString::fromLatin1(plain), 3);
-    ASSERT_EQ(log.size(), 3U);
+    const QByteArray before = commitWith(now, QStringLiteral("Old\n\nPushed-with: PeerType"));
+    const QByteArray oldest = commitWith(before, QStringLiteral("Older\n\nPushed-with: PeerTex"));
+    const QByteArray plain = commitWith(oldest, QStringLiteral("By hand"));
+    const std::vector<CommitInfo> log = repository.log(QString::fromLatin1(plain), 4);
+    ASSERT_EQ(log.size(), 4U);
     EXPECT_FALSE(log[0].viaTypstuff);
     EXPECT_TRUE(log[1].viaTypstuff);
     EXPECT_TRUE(log[2].viaTypstuff);
+    EXPECT_TRUE(log[3].viaTypstuff);
 }
 
 TEST_F(GitFixture, ReplacesOnlyTheSubtree) {

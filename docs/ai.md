@@ -119,6 +119,8 @@ id for the project.
 
 Each project keeps its AI history under `.typstuff/ai/` in its folder: every request, proposal,
 answer and outcome (accepted, rejected, removed), with who asked, when, and which tool answered.
+(A project's old `.peertype/` folder, from before the app was renamed, becomes `.typstuff/`
+when the project is opened, unless it has a `.typstuff/` already.)
 
 - **Local only** (the default): `.typstuff/ai/` gets a `.gitignore`, so the history stays on
   this computer and never goes into the project's commits.

@@ -96,6 +96,32 @@ TEST_F(UpdaterTest, InstallsTheNewAppImageAndMovesItsLaunchers) {
     EXPECT_TRUE(read(own).contains(newPath.toUtf8()));
 }
 
+// An AppImage and launcher from when the app was called PeerType: the new version takes the
+// release's name, and typstuff's own launcher and icon replace the old ones.
+TEST_F(UpdaterTest, ReplacesWhatTheAppInstalledAsPeerType) {
+    oldPath = root.filePath(QStringLiteral("apps/PeerType-0.1.0-") + arch + ".AppImage");
+    serve(QCryptographicHash::hash(newBytes, QCryptographicHash::Sha256).toHex());
+    const QString data = root.filePath(QStringLiteral("data"));
+    const QString oldLauncher = data + "/applications/io.github.brunoloff.PeerType.desktop";
+    const QString oldIcon = data + "/icons/hicolor/256x256/apps/io.github.brunoloff.PeerType.png";
+    write(oldLauncher, ("[Desktop Entry]\nName=PeerType\nExec=\"" + oldPath + "\" %f\n").toUtf8());
+    write(oldIcon, "old icon");
+    Updater updater(QStringLiteral("0.1.0"));
+    updater.check();
+    ASSERT_TRUE(settles(updater, {"available", "current", "failed"}));
+    updater.install();
+    ASSERT_TRUE(settles(updater, {"installed", "failed"}));
+    ASSERT_EQ(updater.state(), QStringLiteral("installed")) << updater.error().toStdString();
+    EXPECT_EQ(read(newPath), newBytes) << "named as the release names it";
+    EXPECT_FALSE(QFile::exists(oldPath));
+    EXPECT_FALSE(QFile::exists(oldLauncher));
+    EXPECT_FALSE(QFile::exists(oldIcon));
+    EXPECT_TRUE(read(data + "/applications/io.github.brunoloff.typstuff.desktop")
+                    .contains(newPath.toUtf8()));
+    EXPECT_TRUE(
+        QFile::exists(data + "/icons/hicolor/256x256/apps/io.github.brunoloff.typstuff.png"));
+}
+
 TEST_F(UpdaterTest, ADamagedDownloadLeavesTheOldVersion) {
     serve(QByteArray(64, '0'));
     Updater updater(QStringLiteral("0.1.0"));

@@ -15,13 +15,20 @@ struct DeviceKeys {
     QByteArray signingPublic;   // 32 bytes, derived from the seed
 };
 
-// The data folder: TYPSTUFF_DATA_DIR if set, else the platform's app data folder (filled, the
-// first time, from the one the app used while it was called PeerTex).
+// The data folder: TYPSTUFF_DATA_DIR if set, else the platform's app data folder (taken over,
+// the first time, from the one the app used while it was called PeerType, or PeerTex).
 [[nodiscard]] QString dataFolder();
 
-// Copies the folder from into to when to does not exist yet and from does: keys, settings and
-// session secrets move to a renamed app. True when it copied.
+// Moves the folder from to to when to does not exist yet and from does (copies it when it
+// cannot be moved, as to another file system): keys, settings and session secrets move to a
+// renamed app. Removes from's parent folder if that leaves it empty. True when it adopted it.
 bool adoptFolder(const QString &from, const QString &to);
+
+// Adopts, for the data folder `folder` (.../typstuff/typstuff: the organisation's folder and
+// the app's), the one the app had under an old name (.../PeerType/PeerType, else
+// .../PeerTex/PeerTex). True when it adopted one; false when there is none or `folder`
+// exists already (the old one is then left alone).
+bool adoptOldDataFolder(const QString &folder);
 
 // The device's keys from folder/device.json, made and saved on first use. Throws
 // std::runtime_error if they cannot be read or saved.

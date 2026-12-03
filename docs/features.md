@@ -380,7 +380,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ST-01 | Settings dialog | Ctrl+, | Account, Editor, Collaboration, Network, Packages and fonts |
 | ST-02 | Persistence | Change, restart | Kept in the data folder's `settings.json`; bad values clamped |
 | ST-03 | Environment | `TYPSTUFF_*` variables (see README) | Take precedence over settings |
-| ST-04 | Data folder | `TYPSTUFF_DATA_DIR` | Keys, settings, secrets, package cache there; migrated from the old "PeerTex" folder once |
+| ST-04 | Data folder | `TYPSTUFF_DATA_DIR` | Keys, settings, secrets, package cache there; moved over once from the app's old data folder (from before it was renamed) |
 | ST-05 | Dev launcher | "typstuff (Dev)" desktop entry | Starts the local dev build |
 | ST-06 | Screenshot mode | `TYPSTUFF_SCREENSHOT=file.png` | Saves the window after a delay and quits (for testing) |
 | ST-07 | Start screen | `TYPSTUFF_SCREEN` | Opens on a given screen (testing) |

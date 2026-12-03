@@ -2,7 +2,8 @@
 
 A peer-to-peer collaborative editor for [Typst](https://typst.app) projects, built with Qt.
 People edit the same project live, each compiling it on their own computer, while the project
-stays an ordinary git repository of plain text files.
+stays an ordinary git repository of plain text files. Formerly PeerType: it takes over
+PeerType's data folder, and a project's `.peertype/` folder when it opens the project.
 
 Status: early development (0.1.0). See [the design](docs/design.md) for how it works and what is
 planned.

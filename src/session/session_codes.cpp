@@ -8,12 +8,24 @@
 #include <QFileInfo>
 #include <QSaveFile>
 
+#include <array>
+
 namespace typstuff::session {
 namespace {
 
 constexpr auto codePrefix = QLatin1StringView("typstuff:");
-// Codes made while the app was called PeerTex.
-constexpr auto oldCodePrefix = QLatin1StringView("peertex:");
+// Codes made while the app was called PeerType, or PeerTex before that.
+constexpr std::array oldCodePrefixes{QLatin1StringView("peertype:"), QLatin1StringView("peertex:")};
+
+// Where the code's secret starts, after its prefix; -1 if it has none of the app's prefixes.
+qsizetype prefixLength(const QString &code) {
+    if (code.startsWith(codePrefix))
+        return codePrefix.size();
+    for (const QLatin1StringView old : oldCodePrefixes)
+        if (code.startsWith(old))
+            return old.size();
+    return -1;
+}
 
 QString secretPath(const QString &folder) {
     const QByteArray key =
@@ -34,9 +46,7 @@ QString inviteCodeFor(const QByteArray &secret, const QString &repository) {
 
 std::optional<Invite> parseInvite(const QString &code) {
     const QString trimmed = code.trimmed();
-    const qsizetype prefix = trimmed.startsWith(codePrefix)      ? codePrefix.size()
-                             : trimmed.startsWith(oldCodePrefix) ? oldCodePrefix.size()
-                                                                 : -1;
+    const qsizetype prefix = prefixLength(trimmed);
     if (prefix < 0)
         return std::nullopt;
     const QStringList parts = trimmed.mid(prefix).split(QLatin1Char('.'));

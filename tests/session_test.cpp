@@ -65,11 +65,13 @@ TEST(Invites, RoundTripWithAndWithoutTheRepository) {
     ASSERT_TRUE(bare);
     EXPECT_TRUE(bare->repository.isEmpty());
     EXPECT_FALSE(parseInvite(QStringLiteral("typstuff:short")));
-    // Codes from when the app was called PeerTex still work.
-    QString old = inviteCodeFor(secret, url);
-    old.replace(QStringLiteral("typstuff:"), QStringLiteral("peertex:"));
-    ASSERT_TRUE(parseInvite(old));
-    EXPECT_EQ(parseInvite(old)->repository, url);
+    // Codes from when the app was called PeerType, or PeerTex, still work.
+    for (const QString &name : {QStringLiteral("peertype:"), QStringLiteral("peertex:")}) {
+        QString old = inviteCodeFor(secret, url);
+        old.replace(QStringLiteral("typstuff:"), name);
+        ASSERT_TRUE(parseInvite(old));
+        EXPECT_EQ(parseInvite(old)->repository, url);
+    }
     EXPECT_FALSE(parseInvite(QStringLiteral("hello")));
 }
 
