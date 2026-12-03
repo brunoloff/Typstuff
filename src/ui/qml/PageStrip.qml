@@ -14,6 +14,13 @@ Rectangle {
     implicitHeight: shown ? 84 : 0
     color: Theme.surface
 
+    // Scrolls the thumbnails sideways by `pixels` (positive: back towards the first), within the ends.
+    function scrollBy(pixels) {
+        const lowest = list.originX - list.leftMargin
+        const highest = list.originX + list.contentWidth + list.rightMargin - list.width
+        list.contentX = Math.max(lowest, Math.min(list.contentX - pixels, Math.max(lowest, highest)))
+    }
+
     ListView {
         id: list
         objectName: "pageStrip"
@@ -29,6 +36,19 @@ Rectangle {
         currentIndex: strip.preview.shownPage
         highlightFollowsCurrentItem: false
         onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
+        // The wheel turns pages as over the page itself (Shift: five a notch, sent sideways by
+        // some systems); a sideways swipe alone scrolls the strip.
+        WheelHandler {
+            onWheel: event => {
+                const fast = (event.modifiers & Qt.ShiftModifier) !== 0
+                const dy = event.pixelDelta.y !== 0 ? event.pixelDelta.y / 100 : event.angleDelta.y / 120
+                const dx = event.pixelDelta.x !== 0 ? event.pixelDelta.x / 100 : event.angleDelta.x / 120
+                if (dy === 0 && !fast)
+                    strip.scrollBy(event.pixelDelta.x !== 0 ? event.pixelDelta.x : dx * 120)
+                else
+                    strip.preview.pageMouseArea.turn(dy !== 0 ? dy : dx, fast ? 5 : 1)
+            }
+        }
         delegate: Rectangle {
             id: thumb
             required property int index

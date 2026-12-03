@@ -146,5 +146,30 @@ AppCase {
         Workspace.settings.singlePage = false
         tryVerify(() => !strip.visible, 3000, "no strip with continuous pages")
     }
+    // The wheel over the strip turns pages as over the page (Shift: five a notch); a sideways
+    // swipe scrolls the strip itself.
+    function test_the_wheel_over_the_strip_turns_pages() {
+        Workspace.settings.singlePage = true
+        Workspace.settings.pageStrip = true
+        toPage()
+        place(at("Page 3 words"))
+        tryCompare(preview, "shownPage", 2, 3000)
+        const strip = preview.pageStrip
+        tryVerify(() => strip.visible && strip.list.count === 11, 3000, "the strip shows the pages")
+        const where = cursor()
+        mouseWheel(strip.list, 40, strip.list.height / 2, 0, -120)
+        tryCompare(preview, "shownPage", 3, 2000)
+        mouseWheel(strip.list, 40, strip.list.height / 2, 0, 120)
+        tryCompare(preview, "shownPage", 2, 2000)
+        mouseWheel(strip.list, 40, strip.list.height / 2, 0, -120, Qt.NoButton, Qt.ShiftModifier)
+        tryCompare(preview, "shownPage", 7, 2000)
+        compare(cursor(), where, "looking: the cursor stays")
+        strip.list.positionViewAtBeginning()
+        verify(strip.list.contentWidth > strip.list.width, "the strip is wider than its view: " + strip.list.contentWidth + " > " + strip.list.width)
+        const x0 = strip.list.contentX
+        mouseWheel(strip.list, 40, strip.list.height / 2, -120, 0)
+        tryVerify(() => strip.list.contentX > x0, 2000, "sideways scrolls the strip")
+        compare(preview.shownPage, 7, "and turns no page")
+    }
     function shownItem() { return preview.pageList.itemAtIndex(preview.shownPage) }
 }

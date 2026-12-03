@@ -242,7 +242,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser |
 | LY-15 | `tst_single_page` |
 | LY-16 | `tst_single_page` test_a_page_sits_in_the_middle |
-| LY-17…LY-19 | `tst_go_to` test_ctrl_g_on_the_pages_moves_the_cursor (continuous pages: the cursor and the source follow); `tst_slides` test_ctrl_g_takes_the_cursor_to_the_slide, test_typing_a_number_goes_to_that_slide (the hint); `tst_single_page_long` test_the_page_strip, test_ctrl_g_goes_to_a_page, test_shift_wheel_turns_five_pages; `authorship_test` Settings.RoundTripAndClamp (the strip remembered) |
+| LY-17…LY-19 | `tst_go_to` test_ctrl_g_on_the_pages_moves_the_cursor (continuous pages: the cursor and the source follow); `tst_slides` test_ctrl_g_takes_the_cursor_to_the_slide, test_typing_a_number_goes_to_that_slide (the hint); `tst_single_page_long` test_the_page_strip, test_the_wheel_over_the_strip_turns_pages, test_ctrl_g_goes_to_a_page, test_shift_wheel_turns_five_pages; `authorship_test` Settings.RoundTripAndClamp (the strip remembered) |
 | LY-20…LY-22 | `tst_reach` test_f6_goes_round_the_areas, test_alt_letters_open_the_menus; manual: Tab from the rail to the toolbar shows the ring |
 | LY-23 | `tst_reach` test_one_width_for_the_side_panels, `authorship_test` Settings.RoundTripAndClamp |
 | LY-24 | `tst_layouts` test_page_thumbnails_item_in_both_modes |
