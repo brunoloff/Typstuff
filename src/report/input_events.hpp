@@ -37,7 +37,10 @@ struct InputEvent {
     int button{0};
     int buttons{0};
     QPointF position;  // in the window, in logical pixels
-    QPoint angleDelta; // the wheel's
+    QPoint angleDelta; // the wheel's, in eighths of a degree
+    QPoint pixelDelta; // the wheel's in pixels (touchpads, some systems' wheels), else 0
+    int scrollPhase{0}; // Qt::ScrollPhase: systems differ in sending begin/update/end
+    QString device;     // the wheel's device type ("Mouse", "TouchPad"…)
     QString window;    // the window's title
     QString target;    // the item under the pointer, or the one with the keyboard
     QString detail;

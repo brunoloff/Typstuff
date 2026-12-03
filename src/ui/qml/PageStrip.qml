@@ -36,19 +36,6 @@ Rectangle {
         currentIndex: strip.preview.shownPage
         highlightFollowsCurrentItem: false
         onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
-        // The wheel turns pages as over the page itself (Shift: five a notch, sent sideways by
-        // some systems); a sideways swipe alone scrolls the strip.
-        WheelHandler {
-            onWheel: event => {
-                const fast = (event.modifiers & Qt.ShiftModifier) !== 0
-                const dy = event.pixelDelta.y !== 0 ? event.pixelDelta.y / 100 : event.angleDelta.y / 120
-                const dx = event.pixelDelta.x !== 0 ? event.pixelDelta.x / 100 : event.angleDelta.x / 120
-                if (dy === 0 && !fast)
-                    strip.scrollBy(event.pixelDelta.x !== 0 ? event.pixelDelta.x : dx * 120)
-                else
-                    strip.preview.pageMouseArea.turn(dy !== 0 ? dy : dx, fast ? 5 : 1)
-            }
-        }
         delegate: Rectangle {
             id: thumb
             required property int index
@@ -74,6 +61,24 @@ Rectangle {
             HoverHandler { cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: strip.preview.showPage(thumb.index) }
         }
+    }
+    // The wheel turns pages as over the page itself, a notch a page (Shift: five, sent sideways
+    // by some systems), counted in notches: some systems' wheels also send small pixel steps. A
+    // sideways swipe alone scrolls the strip. Over the list, as the pages' own wheel is: a handler
+    // inside the list sees no wheel on some systems.
+    MouseArea {
+        anchors.fill: list
+        acceptedButtons: Qt.NoButton // clicks go on to the thumbnails
+        onWheel: wheel => strip.wheeled(wheel)
+    }
+    function wheeled(wheel) {
+        const fast = (wheel.modifiers & Qt.ShiftModifier) !== 0
+        const dy = wheel.angleDelta.y / 120
+        const dx = wheel.angleDelta.x / 120
+        if (dy === 0 && !fast)
+            scrollBy(wheel.pixelDelta.x !== 0 ? wheel.pixelDelta.x : dx * 120)
+        else
+            preview.pageMouseArea.turn(dy !== 0 ? dy : dx, fast ? 5 : 1)
     }
     Hairline { anchors.bottom: parent.bottom; width: parent.width }
 }

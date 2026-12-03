@@ -57,8 +57,8 @@ TEST_F(Recording, KeysAndClicksAreKeptOnceWithWhereTheyWent) {
     key(QEvent::KeyRelease, Qt::Key_A, QStringLiteral("A"), Qt::ShiftModifier);
     mouse(QEvent::MouseButtonPress, {20, 30}, Qt::LeftButton);
     mouse(QEvent::MouseButtonRelease, {20, 30}, Qt::NoButton);
-    QWheelEvent wheel({150, 50}, {150, 50}, {}, {0, -120}, Qt::NoButton, Qt::NoModifier,
-                      Qt::NoScrollPhase, false);
+    QWheelEvent wheel({150, 50}, {150, 50}, {0, -15}, {0, -120}, Qt::NoButton, Qt::NoModifier,
+                      Qt::ScrollUpdate, false);
     QCoreApplication::sendEvent(&window, &wheel);
     recorder.stop();
     key(QEvent::KeyPress, Qt::Key_B, QStringLiteral("b")); // after the stop: not kept
@@ -77,6 +77,12 @@ TEST_F(Recording, KeysAndClicksAreKeptOnceWithWhereTheyWent) {
     EXPECT_EQ(events[3].kind, Kind::MouseRelease);
     EXPECT_EQ(events[4].kind, Kind::Wheel);
     EXPECT_EQ(events[4].angleDelta, QPoint(0, -120));
+    EXPECT_EQ(events[4].pixelDelta, QPoint(0, -15)); // how the system's wheel differs
+    EXPECT_EQ(events[4].scrollPhase, static_cast<int>(Qt::ScrollUpdate));
+    EXPECT_FALSE(events[4].device.isEmpty());
+    const QJsonObject json = toJson(events[4]);
+    EXPECT_EQ(json[QStringLiteral("pixelDelta")][QStringLiteral("y")].toInt(), -15);
+    EXPECT_FALSE(toJson(events[0]).contains(QStringLiteral("pixelDelta"))); // keys have none
     EXPECT_FALSE(events[4].target.contains(QStringLiteral("child"))); // the right half
     EXPECT_LE(events[0].ms, events[4].ms);
 }

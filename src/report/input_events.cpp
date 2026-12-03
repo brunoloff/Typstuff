@@ -3,6 +3,7 @@
 #include <QKeyEvent>
 #include <QMetaEnum>
 #include <QMouseEvent>
+#include <QPointingDevice>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRegularExpression>
@@ -69,12 +70,33 @@ std::optional<InputEvent> describeMouse(QWindow *window, const QMouseEvent *mous
     return event;
 }
 
+QString deviceName(QInputDevice::DeviceType type) {
+    switch (type) {
+    case QInputDevice::DeviceType::Mouse:
+        return QStringLiteral("Mouse");
+    case QInputDevice::DeviceType::TouchPad:
+        return QStringLiteral("TouchPad");
+    case QInputDevice::DeviceType::TouchScreen:
+        return QStringLiteral("TouchScreen");
+    case QInputDevice::DeviceType::Stylus:
+    case QInputDevice::DeviceType::Airbrush:
+    case QInputDevice::DeviceType::Puck:
+        return QStringLiteral("Tablet");
+    default:
+        return QStringLiteral("Other");
+    }
+}
+
 InputEvent describeWheel(QWindow *window, const QWheelEvent *wheel, InputEvent event) {
     event.kind = InputEvent::Kind::Wheel;
     event.modifiers = static_cast<int>(wheel->modifiers().toInt());
     event.buttons = static_cast<int>(wheel->buttons().toInt());
     event.position = wheel->position();
     event.angleDelta = wheel->angleDelta();
+    event.pixelDelta = wheel->pixelDelta();
+    event.scrollPhase = static_cast<int>(wheel->phase());
+    if (wheel->pointingDevice() != nullptr)
+        event.device = deviceName(wheel->pointingDevice()->type());
     event.target = itemPathAt(window, event.position);
     return event;
 }
@@ -134,6 +156,12 @@ QJsonObject toJson(const InputEvent &e) {
         QJsonObject(
             {{QStringLiteral("x"), e.angleDelta.x()}, {QStringLiteral("y"), e.angleDelta.y()}}),
         e.kind == InputEvent::Kind::Wheel);
+    put("pixelDelta",
+        QJsonObject(
+            {{QStringLiteral("x"), e.pixelDelta.x()}, {QStringLiteral("y"), e.pixelDelta.y()}}),
+        e.kind == InputEvent::Kind::Wheel);
+    put("scrollPhase", e.scrollPhase, e.kind == InputEvent::Kind::Wheel);
+    put("device", e.device, e.kind == InputEvent::Kind::Wheel && !e.device.isEmpty());
     put("window", e.window, !e.window.isEmpty());
     put("target", e.target, !e.target.isEmpty());
     put("detail", e.detail, !e.detail.isEmpty());
