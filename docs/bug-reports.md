@@ -73,3 +73,15 @@ the last 14 levels. While a password field has the keyboard, keys are recorded w
    the recorded window's, so another layout or font may need other ones; images and fonts are
    not passed to `openProject` (copy them from `start/` into `tests/app/data`); and what should
    have happened is for you to write at the end, from the message, before fixing the bug.
+
+## Reloading a new build
+
+A development build (not built with `TYPSTUFF_RELEASE_BUILD`) watches its own program file.
+When a newer one has been written and has stayed the same for a moment (a build finished),
+**New build · Reload** shows in the top bar, beside Record. A click keeps what the window shows
+(the file, the selection, the side the cursor is on, where the source and the pages are
+scrolled, the zoom, the side panel, the window's size) in `reload-view.json` in the data folder,
+quits as typstuff always does (saving, pushing), then starts the new program on the same
+project with `TYPSTUFF_RELOAD_VIEW` naming that file. The new build opens the project at its
+place, then puts back the rest, and removes the file. The other variables of the environment
+(the data folder, the launcher's name) carry over.

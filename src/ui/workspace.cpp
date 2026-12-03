@@ -1,6 +1,7 @@
 #include "ui/workspace.hpp"
 
 #include "project/folder_files.hpp"
+#include "report/build_info.hpp"
 #include "text/stray_dollar.hpp"
 #include "text/unknown_names.hpp"
 
@@ -102,6 +103,8 @@ Workspace::Workspace(const QString &dataFolder, const session::DeviceKeys &keys,
         return extra;
     });
     bugs_ = std::make_unique<BugRecorder>(dataFolder, *project_, *settings_);
+    reload_ = std::make_unique<DevReload>(QCoreApplication::applicationFilePath(), dataFolder,
+                                          !report::buildInfo().release);
     if (qEnvironmentVariable("TYPSTUFF_NETWORK") != QStringLiteral("off"))
         QTimer::singleShot(0, updater_.get(), &update::Updater::check); // once the window is up
     localMe_ = session::localPerson(keys);

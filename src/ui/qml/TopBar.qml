@@ -161,6 +161,7 @@ Rectangle {
             ToolTip.delay: 500
             ToolTip.text: (bar.side === "page" ? "Show the source" : "Show the pages") + " (Ctrl+Enter)"
         }
+        ReloadButton { Layout.rightMargin: 4 }
         RecordButton { Layout.rightMargin: 4 }
         PButton {
             text: "Share"

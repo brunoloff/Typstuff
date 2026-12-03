@@ -104,5 +104,7 @@ int main(int argc, char **argv) {
         QObject::connect(&app, &QCoreApplication::aboutToQuit, &workspace,
                          [&workspace] { workspace.finish(std::chrono::seconds(15)); });
     screenshotIfRequested(engine);
-    return QGuiApplication::exec();
+    const int code = QGuiApplication::exec();
+    workspace.reload()->relaunch(); // a development build reloading itself, once all is saved
+    return code;
 }

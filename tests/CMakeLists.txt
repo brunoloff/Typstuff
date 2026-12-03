@@ -69,7 +69,7 @@ target_compile_options(typstuff_report_tests PRIVATE
 gtest_discover_tests(typstuff_report_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 add_executable(typstuff_ui_tests file_undo_test.cpp snippet_stops_test.cpp page_images_test.cpp page_carets_test.cpp typst_highlighter_test.cpp updater_test.cpp ai_test.cpp
-    data_folder_test.cpp)
+    data_folder_test.cpp dev_reload_test.cpp)
 target_link_libraries(typstuff_ui_tests PRIVATE typstuff_ui Qt6::Test GTest::gtest)
 target_compile_options(typstuff_ui_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)

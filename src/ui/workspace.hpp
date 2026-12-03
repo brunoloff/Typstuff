@@ -8,6 +8,7 @@
 #include "ui/ai_assistant.hpp"
 #include "ui/app_settings.hpp"
 #include "ui/bug_recorder.hpp"
+#include "ui/dev_reload.hpp"
 #include "ui/history_model.hpp"
 #include "ui/page_carets.hpp"
 #include "ui/page_images.hpp"
@@ -64,6 +65,8 @@ class Workspace : public QObject {
     Q_PROPERTY(typstuff::ui::SpellCheck *spelling READ spelling CONSTANT)
     // Bug reports: recording what goes wrong (docs/bug-reports.md).
     Q_PROPERTY(typstuff::ui::BugRecorder *bugs READ bugs CONSTANT)
+    // A development build's offer to reload itself when built again.
+    Q_PROPERTY(typstuff::ui::DevReload *reload READ reload CONSTANT)
     Q_PROPERTY(QString branch READ branch NOTIFY opened)
     Q_PROPERTY(QString repositoryName READ repositoryName NOTIFY opened)
     Q_PROPERTY(QVariantList outline READ outline NOTIFY outlineChanged)
@@ -110,6 +113,7 @@ class Workspace : public QObject {
     [[nodiscard]] AppSettings *settings() { return settings_.get(); }
     [[nodiscard]] SpellCheck *spelling() { return spelling_.get(); }
     [[nodiscard]] BugRecorder *bugs() { return bugs_.get(); }
+    [[nodiscard]] DevReload *reload() { return reload_.get(); }
     [[nodiscard]] QString branch() const;
     [[nodiscard]] QString repositoryName() const;
     [[nodiscard]] QVariantList outline() const { return outline_; }
@@ -300,6 +304,7 @@ class Workspace : public QObject {
     std::unique_ptr<SpellCheck> spelling_;
     std::unique_ptr<typst::Compiler> pastCompiler_; // the preview of a past commit
     std::unique_ptr<BugRecorder> bugs_;
+    std::unique_ptr<DevReload> reload_;
     QTimer outlineTimer_;
     int outlineRequest_{0};
     QVariantList outline_;

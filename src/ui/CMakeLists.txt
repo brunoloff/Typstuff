@@ -10,7 +10,7 @@ qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
         history_model.hpp page_carets.cpp page_carets.hpp app_settings.cpp app_settings.hpp workspace_tools.cpp workspace_navigation.cpp ai_server.cpp ai_server.hpp ai_runner.cpp ai_runner.hpp ai_history.cpp ai_history.hpp ai_assistant.cpp ai_assistant.hpp ai_tools.cpp ai_chat.cpp ai_chat.hpp updater.cpp updater.hpp
         workspace_cards.cpp workspace_search.cpp typst_editor_search.cpp workspace_labels.cpp
         spell_check.cpp spell_check.hpp snippet_stops.cpp snippet_stops.hpp
-        bug_recorder.cpp bug_recorder.hpp
+        bug_recorder.cpp bug_recorder.hpp dev_reload.cpp dev_reload.hpp
     QML_FILES qml/AboutDialog.qml qml/CloneDialog.qml qml/CommandPalette.qml
         qml/CommitDetail.qml qml/CommitRow.qml qml/CompletionPopup.qml qml/EditContextMenu.qml
         qml/ConflictBanner.qml qml/ConflictCard.qml qml/DiffRow.qml qml/EditMenu.qml qml/FormatBar.qml qml/FormatShortcuts.qml
@@ -20,7 +20,7 @@ qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
         qml/PreviewPane.qml qml/Problems.qml qml/PushPopover.qml qml/Rail.qml
         qml/RemoteCursors.qml qml/SearchPanel.qml qml/SessionMenu.qml
         qml/SaveIcon.qml qml/SettingsDialog.qml qml/SourceLens.qml qml/SourceText.qml qml/ShareDialog.qml qml/SidePanel.qml qml/StatusStrip.qml
-        qml/Theme.qml qml/TopBar.qml qml/RecordButton.qml qml/BugReportDialog.qml qml/BugReporter.qml qml/ViewMenu.qml qml/Welcome.qml
+        qml/Theme.qml qml/TopBar.qml qml/RecordButton.qml qml/BugReportDialog.qml qml/BugReporter.qml qml/ReloadButton.qml qml/DevReloader.qml qml/ViewMenu.qml qml/Welcome.qml
         qml/CardFrame.qml qml/PageCards.qml qml/ParamEditor.qml qml/CallInspector.qml qml/TableStrip.qml qml/PageKeys.qml
         qml/RefCard.qml qml/CiteCard.qml qml/SupplementField.qml qml/PickerField.qml qml/LabelField.qml
         qml/FigureCard.qml qml/FootnoteCard.qml qml/GeneratedCard.qml qml/StylePanel.qml
