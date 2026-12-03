@@ -47,6 +47,17 @@ TEST(AiCalls, WritesCallsBack) {
     EXPECT_EQ(aiCalls(question).front().parts.size(), 2);
 }
 
+TEST(AiCalls, TypedTextIsMadeSafeBetweenTheBrackets) {
+    EXPECT_EQ(aiPartText(QStringLiteral("a *b* [c] #link(\"x\")[y]")),
+              QStringLiteral("a *b* [c] #link(\"x\")[y]")); // balanced: as it is
+    EXPECT_EQ(aiPartText(QStringLiteral("a] [b")), QStringLiteral("a\\] \\[b"));
+    EXPECT_EQ(aiPartText(QStringLiteral("end\\")), QStringLiteral("end\\\\"));
+    EXPECT_EQ(aiPartText(QStringLiteral("kept \\] escaped")), QStringLiteral("kept \\] escaped"));
+    const QString call = aiCallText(AiCall::Kind::Fill, {aiPartText(QStringLiteral("x]y[z\\"))});
+    ASSERT_EQ(aiCalls(call + QStringLiteral(" after")).size(), 1U);
+    EXPECT_EQ(aiCalls(call).front().end, call.size());
+}
+
 TEST(EditMap, PositionsAfterTypingMapToTheTextBefore) {
     const QString before = QStringLiteral("End.\n\nNext");
     const QString after = QStringLiteral("End. more\n\nNext");

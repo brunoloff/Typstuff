@@ -4,7 +4,8 @@ import Typstuff
 import "SlideText.js" as SlideText
 
 // The formatting toolbar under the top bar: the paragraph's style, then text styles, lists,
-// math and what can be inserted (and the Insert menu, an article's parts: Inserts.qml). Each button shows whether its style is on where the cursor
+// math and what can be inserted (and the Insert menu, an article's parts: Inserts.qml), then the
+// AI assistant's requests. Each button shows whether its style is on where the cursor
 // is, and fades where it does not apply (in code, say, or in math, where only math's own
 // buttons work). It edits the source, whichever side is active.
 Rectangle {
@@ -150,6 +151,10 @@ Rectangle {
                 Icon { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; name: "chevronDown"; size: 14; color: Theme.muted }
             }
         }
+        Separator {}
+        // The AI assistant's requests, written and sent from the dock under the pages.
+        FormatButton { objectName: "aiRequestButton"; iconName: "sparkles"; enabled: bar.markup; tip: "Ask the AI to write here"; onClicked: bar.inserts.run("insert-ai") }
+        FormatButton { objectName: "aiQuestionButton"; iconName: "help"; enabled: bar.markup; tip: "Ask the AI a question here"; onClicked: bar.inserts.run("insert-ai-question") }
     }
 
     BibEntryDialog { id: bibDialog; editor: bar.editor }

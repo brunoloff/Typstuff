@@ -67,6 +67,9 @@ class AiAssistant : public QObject {
     Q_INVOKABLE void remove(const QString &id);
     // A fill-in's proposal to change ("warmer"), or a question's follow-up: added, and sent.
     Q_INVOKABLE void refine(const QString &id, const QString &text);
+    // A request's own text (its prompt, or a question's first) written anew, the rest kept: the
+    // request's id after it (an id follows that text), or empty when it is not found.
+    Q_INVOKABLE QString setPrompt(const QString &id, const QString &text);
     // The request whose call holds a position of a file, or an empty map.
     Q_INVOKABLE QVariantMap requestAt(const QString &path, int position) const;
     // A message from the AI panel, with where the person was (the file, the cursor and the

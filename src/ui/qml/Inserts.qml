@@ -41,6 +41,8 @@ QtObject {
             bibDialog.open()
         else if (name === "note")
             note()
+        else if (name === "ai" || name === "ai-question")
+            ai(name, selected)
         else
             block(InsertTexts.theorem(name, setup, selected, labels()))
         return true
@@ -57,6 +59,12 @@ QtObject {
         editor.select(place.from, place.to)
         editor.insertAt(place.before + insert.text + place.after, place.before.length + insert.cursor,
                         Snippets.shifted(insert.stops, place.before.length))
+    }
+    // An AI request (or question) at the cursor, the selection its text; on the pages, the dock
+    // shows it to write and send (AiCard).
+    function ai(name, selected) {
+        const text = "#" + name + "[" + selected + "]"
+        editor.insertAt(text, text.length - 1)
     }
     // The labels the project has, for a new one that is not among them.
     function labels() { return Workspace.outline.filter(e => e.kind === "label").map(e => e.text) }

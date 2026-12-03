@@ -24,11 +24,21 @@ The requests are written in the document, so collaborators see them, they surviv
 library inside the app, so files need no import (the plain `typst` command outside typstuff
 does not know them; requests are meant to be resolved, and accepting one leaves plain Typst).
 
-On the pages, a request shows as a dashed, purple-tinted box ("AI: fill this in please"), a
-proposal as its text marked in green, a question thread as a box of questions and answers. With
-the cursor in one (on the pages), its card in the dock under the pages offers **Send** (for a request not sent yet),
-**Accept** (the proposal replaces the whole call), **Reject** (the proposal goes, the request
-stays), **Remove**, and a field to **refine** ("warmer, please") or ask a follow-up.
+On the pages, a request shows as a small badge: a sparkle for `#ai`, a question mark for
+`#ai-question`, light while it waits and filled once the assistant has answered; a fill-in's
+proposal follows its badge, its text marked in green. The request's own text is laid over the
+badge, invisible and squeezed to its width, so that a click on the badge puts the cursor in the
+request. With the cursor in one (on the pages), its card in the dock under the pages shows it:
+a request not sent yet in a box to write (Enter or **Send** sends it), the assistant's answers
+under it (a proposal, a question's thread), **Accept** (the proposal replaces the whole call),
+**Reject** (the proposal goes, the request stays), **Remove**, and a box to **refine** ("warmer,
+please") or ask a follow-up. Brackets typed without their pair are escaped, so the call still
+closes where it should.
+
+The formatting toolbar ends with the assistant's two buttons, on their own: **Ask the AI to write
+here** adds `#ai[]` at the cursor and **Ask the AI a question here** `#ai-question[]` (the
+selection, if any, becomes their text). On the pages, the dock then shows the new request with
+its box ready to write in.
 
 ## The connection: MCP
 

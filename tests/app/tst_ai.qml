@@ -94,6 +94,62 @@ AppCase {
         tryVerify(() => text().indexOf("#ai([c]") < 0 && text().indexOf("\nd\n") >= 0, 3000, JSON.stringify(text()))
     }
 
+    // A request's badge clicked on the pages: the dock shows it, its text to write.
+    function test_6b_a_badge_clicked_shows_the_request_in_the_dock() {
+        editor.replaceRange(text().length, text().length, "\nClick #ai[badge me] here.\n")
+        tryVerify(() => ai().requests.some(r => r.parts[0] === "badge me"), 3000)
+        toPage()
+        place(0)
+        tryVerify(() => caretOf(at(" here") + 1).page !== undefined, 5000, "compiled")
+        const before = caretOf(at("Click") + 5), after = caretOf(at(" here") + 1)
+        verify(after.x - before.x < 25, "a badge, not the request's text: " + (after.x - before.x) + " pt")
+        clickPagePoint(before.page, (before.x + after.x) / 2, before.top + before.height / 2)
+        verify(cursor() > at("#ai[badge") && cursor() < at(" here"), "the cursor in the request: " + cursor())
+        tryVerify(() => preview.pageCards.isOpen, 3000, "the card")
+        let prompt = null
+        tryVerify(() => (prompt = findChild(preview.pageCards.cardContent, "aiPrompt")) !== null && prompt.visible, 3000)
+        compare(prompt.text, "badge me")
+        prompt.edit()
+        keyClick(Qt.Key_A, Qt.ControlModifier)
+        type("wave")
+        keyClick(Qt.Key_Return)
+        tryVerify(() => text().indexOf("#ai([wave], [FILLED: wave])") >= 0, 20000, JSON.stringify(text()) + " " + ai().lastError)
+        tryVerify(() => !ai().working, 10000)
+        ai().remove(ai().requests.find(r => r.parts[0] === "wave").id)
+        tryVerify(() => text().indexOf("wave") < 0, 3000)
+    }
+    // A question added from the toolbar on the pages: written and sent in the dock, its answers
+    // shown there, and followed up there.
+    function test_6c_a_question_from_the_toolbar_asked_in_the_dock() {
+        editor.replaceRange(text().length, text().length, "\nEnd \n")
+        toPage()
+        place(at("End ") + 4)
+        const button = findChild(findChild(win.contentItem, "formatBar"), "aiQuestionButton") // the main window's
+        verify(button.enabled, "the toolbar's question button")
+        mouseClick(button)
+        tryVerify(() => text().indexOf("End #ai-question[]") >= 0, 3000, JSON.stringify(text()))
+        let prompt = null
+        tryVerify(() => (prompt = findChild(preview.pageCards.cardContent, "aiPrompt")) !== null
+                        && prompt.visible && prompt.editing, 3000, "the new request's box, to write in")
+        type("Why")
+        mouseClick(findChild(preview.pageCards.cardContent, "aiSend"))
+        tryVerify(() => text().indexOf("#ai-question([Why], [ANSWER: Why])") >= 0, 20000, JSON.stringify(text()) + " " + ai().lastError)
+        tryVerify(() => !ai().working, 10000)
+        let answer = null
+        tryVerify(() => (answer = findChild(preview.pageCards.cardContent, "aiAnswer")) !== null, 3000, "the answer in the card")
+        compare(answer.text, "ANSWER: Why")
+        let follow = null
+        tryVerify(() => (follow = findChild(preview.pageCards.cardContent, "aiRefine")) !== null && follow.visible, 3000,
+                  "the box to follow up")
+        follow.edit()
+        type("More")
+        keyClick(Qt.Key_Return)
+        tryVerify(() => text().indexOf("#ai-question([Why], [ANSWER: Why], [More], [ANSWER: More])") >= 0, 20000, JSON.stringify(text()))
+        tryVerify(() => !ai().working, 10000)
+        ai().remove(request("question").id)
+        tryVerify(() => text().indexOf("#ai-question") < 0, 3000)
+    }
+
     // The AI panel.
     function aiPanel() { return win.sidePanelItem.aiPanel }
     function lastOf(event, kind) {
@@ -134,7 +190,7 @@ AppCase {
         tryCompare(aiPanel().threadView, "count", ai().thread.length, 3000)
         verify(ai().thread.length > 3)
         verify(ai().thread[0].time <= ai().thread[ai().thread.length - 1].time, "oldest first")
-        compare(ai().thread[ai().thread.length - 1].event, "accepted", "the latest: test 6's Accept")
+        compare(ai().thread[ai().thread.length - 1].event, "removed", "the latest: test 6c's Remove")
     }
     // Claude Code's model, Sonnet unless chosen: picked in the AI popover, named in the panel.
     function test_7b_the_model_is_chosen_in_the_popover() {

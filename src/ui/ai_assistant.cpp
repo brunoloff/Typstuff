@@ -198,9 +198,22 @@ void AiAssistant::refine(const QString &id, const QString &text) {
     QStringList parts = found->call.parts;
     if (found->call.kind == AiCall::Kind::Fill)
         parts = parts.mid(0, 2); // the request, its proposal: and how to change it
-    parts << text.trimmed();
+    parts << text::aiPartText(text.trimmed());
     rewrite(*found, text::aiCallText(found->call.kind, parts));
     send(id); // the id is the first part's: unchanged
+}
+
+QString AiAssistant::setPrompt(const QString &id, const QString &text) {
+    const std::optional<Found> found = find(id);
+    if (!found)
+        return {};
+    AiCall call = found->call;
+    call.parts.front() = text::aiPartText(text.trimmed());
+    if (call.parts == found->call.parts)
+        return id;
+    if (!rewrite(*found, text::aiCallText(call.kind, call.parts)))
+        return {};
+    return idOf(found->path, call);
 }
 
 void AiAssistant::setHistoryShared(bool shared) {

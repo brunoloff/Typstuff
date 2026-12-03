@@ -1,5 +1,7 @@
 #include "text/ai_calls.hpp"
 
+#include <algorithm>
+
 namespace typstuff::text {
 
 namespace {
@@ -77,6 +79,32 @@ std::vector<AiCall> aiCalls(const QString &text) {
         }
     }
     return calls;
+}
+
+QString aiPartText(const QString &text) {
+    std::vector<qsizetype> open;     // the `[` not closed yet
+    std::vector<qsizetype> unpaired; // escaped in the end
+    for (qsizetype at = 0; at < text.size(); ++at) {
+        const QChar c = text[at];
+        if (c == QLatin1Char('\\')) {
+            if (at + 1 == text.size())
+                unpaired.push_back(at);
+            ++at;
+        } else if (c == QLatin1Char('[')) {
+            open.push_back(at);
+        } else if (c == QLatin1Char(']')) {
+            if (open.empty())
+                unpaired.push_back(at);
+            else
+                open.pop_back();
+        }
+    }
+    unpaired.insert(unpaired.end(), open.begin(), open.end());
+    std::sort(unpaired.begin(), unpaired.end());
+    QString out = text;
+    for (auto at = unpaired.rbegin(); at != unpaired.rend(); ++at)
+        out.insert(*at, QLatin1Char('\\'));
+    return out;
 }
 
 QString aiCallText(AiCall::Kind kind, const QStringList &parts) {

@@ -21,6 +21,10 @@ struct AiCall {
 // The AI calls in a text, in order. A call whose brackets do not close is left out.
 [[nodiscard]] std::vector<AiCall> aiCalls(const QString &text);
 
+// Text typed for a part, made safe between its brackets: a `[` or `]` without its pair, and a
+// `\` at the end, are escaped (`\[`, `\]`, `\\`), so that the call still closes where it should.
+[[nodiscard]] QString aiPartText(const QString &text);
+
 // A call as written: `#ai[prompt]` for one part, `#ai([a], [b])` for more.
 [[nodiscard]] QString aiCallText(AiCall::Kind kind, const QStringList &parts);
 
