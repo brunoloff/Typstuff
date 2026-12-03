@@ -36,6 +36,9 @@ struct Settings {
     bool allowDownloads{true};
     QString aiTool{QStringLiteral("claude")}; // the AI assistant's tool: "claude" or "custom"
     QString aiCommand; // the custom tool's command: {prompt} and {mcp_config} filled in
+    // Claude Code's model ("sonnet", "opus", "haiku", or a full model name); "" for its own
+    // default.
+    QString aiModel{QStringLiteral("sonnet")};
     bool listHintShown{false}; // the hint after the list button's first list ("Enter splits…")
     int sidePanelWidth{240};   // the side panel's width (Files, Outline, Search, Style, History)
     bool bugReports{false}; // the Record button for bug reports (docs/bug-reports.md)

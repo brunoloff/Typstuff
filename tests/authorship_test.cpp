@@ -187,6 +187,19 @@ TEST(Settings, MissingFieldsComeFromTheDefaults) {
     EXPECT_EQ(settingsJson(chosen).value(QStringLiteral("bugReports")), QJsonValue(false));
 }
 
+// The assistant's model is Sonnet unless chosen; "" (Claude Code's own default) is kept as chosen.
+TEST(Settings, TheAssistantsModelIsSonnetUnlessChosen) {
+    QTemporaryDir folder;
+    EXPECT_EQ(loadSettings(folder.path()).aiModel, QStringLiteral("sonnet"));
+    Settings chosen;
+    chosen.aiModel = QString();
+    saveSettings(folder.path(), chosen);
+    EXPECT_EQ(loadSettings(folder.path()).aiModel, QString());
+    chosen.aiModel = QStringLiteral("opus");
+    saveSettings(folder.path(), chosen);
+    EXPECT_EQ(loadSettings(folder.path()).aiModel, QStringLiteral("opus"));
+}
+
 TEST(Settings, RecentsKeepTheNewestTen) {
     QTemporaryDir folder;
     for (int i = 0; i < 12; ++i)

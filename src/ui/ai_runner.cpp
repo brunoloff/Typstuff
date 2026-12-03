@@ -18,9 +18,9 @@ AiRunner::AiRunner(QObject *parent) : QObject(parent) {
 
 AiRunner::~AiRunner() { stop(); }
 
-QStringList AiRunner::commandFor(const QString &tool, const QString &custom,
-                                 const QString &prompt, const QString &mcpConfig,
-                                 const QString &session) {
+QStringList AiRunner::commandFor(const QString &tool, const QString &custom, const QString &prompt,
+                                 const QString &mcpConfig, const QString &session,
+                                 const QString &model) {
     if (tool == QStringLiteral("custom")) {
         QStringList parts = QProcess::splitCommand(custom);
         for (QString &part : parts)
@@ -29,12 +29,14 @@ QStringList AiRunner::commandFor(const QString &tool, const QString &custom,
         return parts;
     }
     // Claude Code: one-shot, only typstuff's tools allowed, its answer as JSON (with the
-    // session's id), the project's session resumed.
+    // session's id), the model chosen, the project's session resumed.
     QStringList command{QStringLiteral("claude"),       QStringLiteral("-p"),
                         prompt,                         QStringLiteral("--mcp-config"),
                         mcpConfig,                      QStringLiteral("--allowedTools"),
                         QStringLiteral("mcp__typstuff__*"), QStringLiteral("--output-format"),
                         QStringLiteral("json")};
+    if (!model.isEmpty())
+        command << QStringLiteral("--model") << model;
     if (!session.isEmpty())
         command << QStringLiteral("--resume") << session;
     return command;

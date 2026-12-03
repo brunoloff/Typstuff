@@ -136,6 +136,38 @@ AppCase {
         verify(ai().thread[0].time <= ai().thread[ai().thread.length - 1].time, "oldest first")
         compare(ai().thread[ai().thread.length - 1].event, "accepted", "the latest: test 6's Accept")
     }
+    // Claude Code's model, Sonnet unless chosen: picked in the AI popover, named in the panel.
+    function test_7b_the_model_is_chosen_in_the_popover() {
+        Workspace.settings.aiTool = "claude"
+        const popover = findChild(win, "aiPopover")
+        try {
+            compare(Workspace.settings.aiModel, "sonnet", "Sonnet by default")
+            win.showPanel("ai")
+            const name = findChild(aiPanel(), "aiToolName")
+            tryCompare(name, "text", "Claude Code · Sonnet", 3000)
+            popover.x = 200
+            popover.y = 60
+            popover.open()
+            tryVerify(() => popover.opened, 3000)
+            const choice = findChild(popover.contentItem, "aiModelChoice")
+            verify(choice && choice.visible, "the model's row, for Claude Code")
+            compare(choice.current, 0)
+            const option = label => choice.children.find(c => c.modelData === label)
+            mouseClick(option("Opus"))
+            compare(Workspace.settings.aiModel, "opus")
+            tryCompare(name, "text", "Claude Code · Opus", 3000)
+            mouseClick(option("Default")) // Claude Code's own
+            compare(Workspace.settings.aiModel, "")
+            compare(name.text, "Claude Code")
+            Workspace.settings.aiTool = "custom"
+            tryVerify(() => !choice.visible, 3000, "a custom command chooses its own")
+            compare(name.text, "Custom command")
+        } finally {
+            popover.close()
+            Workspace.settings.aiTool = "custom"
+            Workspace.settings.aiModel = "sonnet"
+        }
+    }
     function test_8_the_box_sends_the_message_with_its_context() {
         editor.replaceRange(text().length, text().length, "\nThe cat sat. The cat ran.\n")
         tryVerify(() => text().indexOf("The cat ran.") >= 0, 3000)

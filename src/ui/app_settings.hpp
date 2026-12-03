@@ -49,6 +49,7 @@ class AppSettings : public QObject {
     TYPSTUFF_SETTING(bool, allowDownloads)
     TYPSTUFF_SETTING(QString, aiTool)
     TYPSTUFF_SETTING(QString, aiCommand)
+    TYPSTUFF_SETTING(QString, aiModel)
     TYPSTUFF_SETTING(bool, listHintShown)
     TYPSTUFF_SETTING(int, sidePanelWidth)
     TYPSTUFF_SETTING(bool, bugReports)

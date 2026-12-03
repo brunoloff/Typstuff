@@ -8,8 +8,8 @@ namespace typstuff::ui {
 
 // Runs the AI assistant's tool once for a request, in the project folder, with typstuff's MCP
 // server set up for it (docs/ai.md, "Waking the agent": on demand). The tool is a preset
-// ("claude": Claude Code's one-shot mode, its session resumed per project) or a custom command,
-// where {prompt} and {mcp_config} are filled in.
+// ("claude": Claude Code's one-shot mode with the model chosen, its session resumed per project)
+// or a custom command, where {prompt} and {mcp_config} are filled in.
 class AiRunner : public QObject {
     Q_OBJECT
 
@@ -17,10 +17,11 @@ class AiRunner : public QObject {
     explicit AiRunner(QObject *parent = nullptr);
     ~AiRunner() override;
 
-    // The program and arguments for a run (for tests too): tool "claude" or "custom".
+    // The program and arguments for a run (for tests too): tool "claude" (with model, unless
+    // empty) or "custom".
     [[nodiscard]] static QStringList commandFor(const QString &tool, const QString &custom,
                                                 const QString &prompt, const QString &mcpConfig,
-                                                const QString &session);
+                                                const QString &session, const QString &model);
     // Starts a run; false (and error) when one is going or the command is empty.
     bool start(const QString &folder, const QStringList &command, QString &error);
     [[nodiscard]] bool busy() const { return process_.state() != QProcess::NotRunning; }

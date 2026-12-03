@@ -67,6 +67,7 @@ Settings loadSettings(const QString &folder, const Settings &d) {
             flag("allowDownloads", d.allowDownloads),
             o.value(QStringLiteral("aiTool")).toString(d.aiTool),
             text("aiCommand"),
+            o.value(QStringLiteral("aiModel")).toString(d.aiModel),
             flag("listHintShown", d.listHintShown),
             clampedInt(o, "sidePanelWidth", d.sidePanelWidth, 180, 480),
             flag("bugReports", d.bugReports)};
@@ -97,6 +98,7 @@ QJsonObject settingsJson(const Settings &s) {
             {QStringLiteral("allowDownloads"), s.allowDownloads},
             {QStringLiteral("aiTool"), s.aiTool},
             {QStringLiteral("aiCommand"), s.aiCommand},
+            {QStringLiteral("aiModel"), s.aiModel},
             {QStringLiteral("listHintShown"), s.listHintShown},
             {QStringLiteral("sidePanelWidth"), s.sidePanelWidth},
             {QStringLiteral("bugReports"), s.bugReports}};

@@ -10,25 +10,43 @@ using namespace typstuff::ui;
 
 // Claude Code's preset: one-shot, only typstuff's tools, JSON out, the session resumed.
 TEST(AiRunner, ClaudeCodesCommand) {
-    const QStringList fresh = AiRunner::commandFor(QStringLiteral("claude"), {}, QStringLiteral("do it"),
-                                                   QStringLiteral("/p/.typstuff/ai/mcp.json"), {});
+    const QStringList fresh =
+        AiRunner::commandFor(QStringLiteral("claude"), {}, QStringLiteral("do it"),
+                             QStringLiteral("/p/.typstuff/ai/mcp.json"), {}, {});
     EXPECT_EQ(fresh, (QStringList{QStringLiteral("claude"), QStringLiteral("-p"), QStringLiteral("do it"),
                                   QStringLiteral("--mcp-config"), QStringLiteral("/p/.typstuff/ai/mcp.json"),
                                   QStringLiteral("--allowedTools"), QStringLiteral("mcp__typstuff__*"),
                                   QStringLiteral("--output-format"), QStringLiteral("json")}));
-    const QStringList resumed = AiRunner::commandFor(QStringLiteral("claude"), {}, QStringLiteral("x"),
-                                                     QStringLiteral("c"), QStringLiteral("s1"));
+    const QStringList resumed =
+        AiRunner::commandFor(QStringLiteral("claude"), {}, QStringLiteral("x"), QStringLiteral("c"),
+                             QStringLiteral("s1"), {});
     EXPECT_EQ(resumed.mid(resumed.size() - 2), (QStringList{QStringLiteral("--resume"), QStringLiteral("s1")}));
+}
+
+// The model chosen goes to Claude Code (before the session resumed); a custom command has its own.
+TEST(AiRunner, ClaudeCodeWithTheModelChosen) {
+    const QStringList command =
+        AiRunner::commandFor(QStringLiteral("claude"), {}, QStringLiteral("x"), QStringLiteral("c"),
+                             QStringLiteral("s1"), QStringLiteral("sonnet"));
+    EXPECT_EQ(command.mid(command.size() - 4),
+              (QStringList{QStringLiteral("--model"), QStringLiteral("sonnet"),
+                           QStringLiteral("--resume"), QStringLiteral("s1")}));
+    const QStringList custom =
+        AiRunner::commandFor(QStringLiteral("custom"), QStringLiteral("codex exec {prompt}"),
+                             QStringLiteral("x"), {}, {}, QStringLiteral("opus"));
+    EXPECT_FALSE(custom.contains(QStringLiteral("--model")));
+    EXPECT_FALSE(custom.contains(QStringLiteral("opus")));
 }
 
 // A custom command: split as a shell would, {prompt} and {mcp_config} filled in.
 TEST(AiRunner, CustomCommand) {
     const QStringList command = AiRunner::commandFor(
         QStringLiteral("custom"), QStringLiteral("codex exec --config \"{mcp_config}\" {prompt}"),
-        QStringLiteral("do it"), QStringLiteral("/p/m.json"), QStringLiteral("ignored"));
+        QStringLiteral("do it"), QStringLiteral("/p/m.json"), QStringLiteral("ignored"), {});
     EXPECT_EQ(command, (QStringList{QStringLiteral("codex"), QStringLiteral("exec"), QStringLiteral("--config"),
                                     QStringLiteral("/p/m.json"), QStringLiteral("do it")}));
-    EXPECT_TRUE(AiRunner::commandFor(QStringLiteral("custom"), {}, QStringLiteral("x"), {}, {}).isEmpty());
+    EXPECT_TRUE(AiRunner::commandFor(QStringLiteral("custom"), {}, QStringLiteral("x"), {}, {}, {})
+                    .isEmpty());
 }
 
 // The MCP methods: initialize, tools/list, tools/call (through the handler), notifications

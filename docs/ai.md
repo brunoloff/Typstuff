@@ -110,6 +110,10 @@ a request, where the tool takes its MCP setup, and whether it can stay attached.
 some tools (the first version: Claude Code), and a **custom command** covers any other:
 `{prompt}` and `{mcp_config}` in it are filled in.
 
+Claude Code's preset runs the model chosen in the AI popover (**Model**: Sonnet, the default;
+Opus; Haiku; or Default, Claude Code's own), as `--model <model>`. The setting is `aiModel` in
+`settings.json`, where a full model name can be written too. A custom command names its own.
+
 typstuff keeps the conversations itself: each request carries its thread (the request, the
 previous proposal, your refinement), so the agent needs no memory of its own and any tool can
 pick a request up. Where a tool can resume its own session, typstuff also keeps that session's

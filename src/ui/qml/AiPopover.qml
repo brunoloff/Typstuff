@@ -99,6 +99,19 @@ T.Popup {
             placeholderText: "codex exec {prompt}   ({prompt} and {mcp_config} are filled in)"
             onEditingFinished: Workspace.settings.aiCommand = text
         }
+        // Claude Code's model: one of these, or another set in settings.json (aiModel).
+        RowLayout {
+            visible: !popover.custom
+            Layout.fillWidth: true
+            UiText { text: "Model"; color: Theme.muted; font.pixelSize: Theme.small; Layout.preferredWidth: 56 }
+            Segmented {
+                objectName: "aiModelChoice"
+                readonly property var models: ["sonnet", "opus", "haiku", ""]
+                options: ["Sonnet", "Opus", "Haiku", "Default"]
+                current: models.indexOf(Workspace.settings.aiModel)
+                onChosen: index => Workspace.settings.aiModel = models[index]
+            }
+        }
 
         // The history.
         RowLayout {

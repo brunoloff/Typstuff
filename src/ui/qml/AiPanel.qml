@@ -40,7 +40,10 @@ Item {
             Icon { name: "sparkles"; size: 15; color: Theme.syntaxFunction }
             UiText { text: "Assistant"; font.weight: Font.Medium; Layout.fillWidth: true }
             UiText {
-                text: Workspace.settings.aiTool === "custom" ? "Custom command" : "Claude Code"
+                objectName: "aiToolName"
+                readonly property string model: Workspace.settings.aiModel
+                text: Workspace.settings.aiTool === "custom" ? "Custom command"
+                    : "Claude Code" + (model === "" ? "" : " · " + model.charAt(0).toUpperCase() + model.slice(1))
                 color: Theme.faint
                 font.pixelSize: Theme.small
             }

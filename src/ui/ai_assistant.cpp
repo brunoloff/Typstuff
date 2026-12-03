@@ -234,9 +234,10 @@ void AiAssistant::run() {
                             : qEnvironmentVariableIsSet("APPIMAGE")        ? qEnvironmentVariable("APPIMAGE")
                                                                            : QCoreApplication::applicationFilePath();
     const QString config = history_.writeMcpConfig(program, server_.name());
-    const QStringList command =
-        AiRunner::commandFor(settings_.aiTool(), settings_.aiCommand(), QString::fromUtf8(kPrompt),
-                             config, settings_.aiTool() == QStringLiteral("custom") ? QString() : history_.session());
+    const QStringList command = AiRunner::commandFor(
+        settings_.aiTool(), settings_.aiCommand(), QString::fromUtf8(kPrompt), config,
+        settings_.aiTool() == QStringLiteral("custom") ? QString() : history_.session(),
+        settings_.aiModel());
     QString error;
     if (!runner_.start(project_.folder(), command, error)) {
         lastError_ = error;
