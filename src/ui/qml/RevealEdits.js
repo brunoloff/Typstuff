@@ -1,84 +1,122 @@
 .pragma library
 .import "SlideText.js" as SlideText
-.import "LineMoves.js" as LineMoves
+.import "RevealPlaces.js" as RevealPlaces
+.import "RevealPauses.js" as RevealPauses
 
-// "Reveal from step N" on a bullet or paragraph of a slide: what is there to reveal at a position
-// (an #uncover or #only around it, else its list item or paragraph), and the one edit that
-// writes `#uncover("N-")[...]` around it, changes the step of the one there, or, cleared, takes
-// that one away. Positions are UTF-16 offsets into the text.
+// "Reveal from step N" on a bullet or paragraph of a slide: the step it shows from, and the one
+// edit that changes it. An #uncover or #only around it, in markup (`#uncover("2-")[...]`) or in
+// code (`uncover("2-", bullet[...])`, `uncover("2-")[...]`), has its step changed, or, cleared,
+// goes. In a slide revealed by #pause lines, its own items move by those (RevealPauses.js).
+// Anything else is wrapped where it is, in the syntax valid there: `#uncover("N-")[...]` around a
+// paragraph, after a list item's marker (`- #uncover("N-")[...]`), `uncover("N-", ...)` around
+// an argument in code (RevealPlaces.js). Positions are UTF-16 offsets into the text.
 
-// The innermost #uncover(...)[...] or #only(...)[...] of the slide around position:
-// {start, end, spec: [from, to] (inside its parentheses), body: [from, to] (inside its brackets)}.
+// A call of uncover or only in the slide, in markup or code, at the match m:
+// {start, end, paren, spec, body: [from, to], hash, trailing}, or null when it is not one.
+function callAt(t, m) {
+    const before = t[m.index - 1]
+    if (before === "." || before === "-" || t.slice(SlideText.lineStart(t, m.index), m.index).indexOf("//") >= 0)
+        return null
+    const hash = before === "#"
+    const open = m.index + m[0].length - 1
+    const close = SlideText.closing(t, open)
+    if (close < 0)
+        return null
+    const start = hash ? m.index - 1 : m.index
+    if (t[close] === "[") {
+        const end = SlideText.closing(t, close)
+        return end < 0 ? null : { start: start, end: end, paren: open, spec: [open + 1, close - 1],
+                                  body: [close + 1, end - 1], hash: hash, trailing: true }
+    }
+    const args = RevealPlaces.argumentsOf(t, { open: open, close: close })
+    return args.length < 2 ? null : { start: start, end: close, paren: open, spec: [args[0].from, args[0].to],
+                                      body: [args[1].from, args[1].to], hash: hash, trailing: false }
+}
+
+// The innermost uncover or only of the slide around position.
 function wrapperAt(t, slide, position) {
-    const pattern = /#(uncover|only)\(/g
+    const pattern = /\b(uncover|only)\(/g
     pattern.lastIndex = slide.start
     let found = null
     for (let m = pattern.exec(t); m && m.index < slide.end; m = pattern.exec(t)) {
-        const open = m.index + m[0].length - 1
-        const close = SlideText.closing(t, open)
-        const end = close > 0 && t[close] === "[" ? SlideText.closing(t, close) : -1
-        if (end > 0 && m.index <= position && position <= end)
-            found = { start: m.index, end: end, spec: [open + 1, close - 1], body: [close + 1, end - 1] }
+        const w = callAt(t, m)
+        if (w && w.start <= position && position <= w.end)
+            found = w
     }
     return found
 }
 
-// Lines that end a paragraph for this: blank lines, list items, headings, lines of code (#pause)
-// and lines that open or close a bracket (the slide's own).
-function bound(line) {
-    return LineMoves.blank(line) || LineMoves.item(line) || LineMoves.depth(line) !== 0 || /^\s*[=#]/.test(line)
-}
-
-// The lines to wrap at position, [from, to] (from the first line's start to the last one's end):
-// its list item, or its paragraph; null on a blank line or on the slide's own lines.
-function unitAt(t, slide, position) {
-    const lines = t.split("\n")
-    const i = LineMoves.covered(lines, position, position)[0]
-    if (LineMoves.blank(lines[i]) || LineMoves.depth(lines[i]) !== 0 || /^\s*[=#]/.test(lines[i]))
-        return null
-    let a = i, b = i
-    if (!LineMoves.item(lines[i])) {
-        while (a > 0 && !bound(lines[a - 1])) --a
-        while (b < lines.length - 1 && !bound(lines[b + 1])) ++b
-    }
-    const from = lines.slice(0, a).reduce((s, l) => s + l.length + 1, 0)
-    const to = from + lines.slice(a, b + 1).join("\n").length
-    return from > slide.start && to < slide.end ? [from, to] : null
-}
-
-// The step the thing at position is revealed from ("" when it is always shown), and whether
-// there is something there to reveal.
-function stepAt(t, slide, position) {
+// What is at position to reveal: {wrapper, unit, pauses}. The wrapper around it counts unless
+// the unit is an argument inside the wrapper's own (a bullet of a #stack the #only shows).
+function placeAt(t, slide, position) {
     const w = wrapperAt(t, slide, position)
-    if (w)
-        return { step: String(SlideText.firstStep(t.slice(w.spec[0], w.spec[1]))), possible: true }
-    return { step: "", possible: unitAt(t, slide, position) !== null }
+    const unit = RevealPlaces.unitAt(t, slide, position)
+    const inner = w && unit && unit.code && unit.frame !== w.paren && unit.from >= w.body[0] && unit.to <= w.body[1]
+    return { wrapper: inner ? null : w, unit: unit, pauses: RevealPauses.pausesOf(t, slide) }
+}
+
+// The step the thing at position shows from ("" when always), whether there is something there
+// to reveal, and by what ("uncover", "pause" or "").
+function stepAt(t, slide, position) {
+    const p = placeAt(t, slide, position)
+    if (p.wrapper)
+        return { step: String(SlideText.firstStep(t.slice(p.wrapper.spec[0], p.wrapper.spec[1]))), possible: true, by: "uncover" }
+    const step = p.unit ? RevealPauses.stepOf(p.pauses, p.unit.from) : 1
+    return { step: step > 1 ? String(step) : "", possible: p.unit !== null, by: step > 1 ? "pause" : "" }
+}
+
+// The wrapper w taken away: its body as it reads where w was, with where that body starts.
+function unwrapped(t, w) {
+    const body = t.slice(w.body[0], w.body[1])
+    if (w.trailing)
+        return w.hash ? { text: body, at: 0 } : { text: "[" + body + "]", at: 1 }
+    if (!w.hash)
+        return { text: body, at: 0 }
+    return body[0] === "[" ? { text: body.slice(1, -1), at: -1 } : { text: "#" + body, at: 1 }
+}
+
+// The edit of the wrapper w for step n (cleared: NaN), the cursor (at position) on its text.
+function wrapperEdit(t, w, position, n) {
+    if (!(n >= 1)) {
+        const u = unwrapped(t, w)
+        const inBody = Math.max(0, Math.min(position - w.body[0], w.body[1] - w.body[0]))
+        const cursor = Math.max(w.start, Math.min(w.start + u.at + inBody, w.start + u.text.length))
+        return { from: w.start, to: w.end, text: u.text, cursor: cursor }
+    }
+    const spec = "\"" + n + "-\""
+    const shift = position >= w.spec[1] ? spec.length - (w.spec[1] - w.spec[0]) : 0
+    return t.slice(w.spec[0], w.spec[1]) === spec ? null
+         : { from: w.spec[0], to: w.spec[1], text: spec, cursor: position + shift }
+}
+
+// The unit wrapped to show from step n: around its argument in code, after its marker for a
+// list item, around its line or (on lines of their own) its lines for a paragraph.
+function wrapEdit(t, unit, position, n) {
+    if (unit.code) {
+        const call = "uncover(\"" + n + "-\", "
+        return { from: unit.from, to: unit.to, text: call + t.slice(unit.from, unit.to) + ")", cursor: position + call.length }
+    }
+    const open = "#uncover(\"" + n + "-\")["
+    const lead = unit.item ? /^[ \t]*([-+]|\d+\.)[ \t]+/ : /^[ \t]*/
+    const head = lead.exec(t.slice(unit.from, unit.to))[0]
+    const inner = t.slice(unit.from + head.length, unit.to)
+    if (inner.indexOf("\n") < 0)
+        return { from: unit.from + head.length, to: unit.to, text: open + inner + "]", cursor: position + open.length }
+    const text = head + open + "\n" + t.slice(unit.from, unit.to) + "\n" + head + "]"
+    return { from: unit.from, to: unit.to, text: text, cursor: position + head.length + open.length + 1 }
 }
 
 // The edit revealing what is at position from step (a number; anything else: always shown), or
 // null when nothing changes.
 function reveal(t, slide, position, step) {
     const n = parseInt(step)
-    const spec = "\"" + n + "-\""
-    const w = wrapperAt(t, slide, position)
-    if (w && !(n >= 1)) {
-        const inside = t.slice(w.body[0], w.body[1])
-        const cursor = Math.max(w.start, Math.min(position - (w.body[0] - w.start), w.start + inside.length))
-        return { from: w.start, to: w.end, text: inside, cursor: cursor }
-    }
-    if (w) {
-        const shift = position >= w.spec[1] ? spec.length - (w.spec[1] - w.spec[0]) : 0
-        return t.slice(w.spec[0], w.spec[1]) === spec ? null
-             : { from: w.spec[0], to: w.spec[1], text: spec, cursor: position + shift }
-    }
-    const unit = n >= 1 ? unitAt(t, slide, position) : null
-    if (!unit)
+    const p = placeAt(t, slide, position)
+    if (p.wrapper)
+        return wrapperEdit(t, p.wrapper, position, n)
+    if (!p.unit)
         return null
-    const open = "#uncover(" + spec + ")["
-    const indent = /^[ \t]*/.exec(t.slice(unit[0], unit[1]))[0]
-    const inner = t.slice(unit[0] + indent.length, unit[1])
-    if (inner.indexOf("\n") < 0)
-        return { from: unit[0] + indent.length, to: unit[1], text: open + inner + "]", cursor: position + open.length }
-    const text = indent + open + "\n" + t.slice(unit[0], unit[1]) + "\n" + indent + "]"
-    return { from: unit[0], to: unit[1], text: text, cursor: position + indent.length + open.length + 1 }
+    const now = RevealPauses.stepOf(p.pauses, p.unit.from)
+    if (p.unit.top && p.pauses.length > 0)
+        return RevealPauses.edit(t, p.unit, position, now, n >= 1 ? n : 1)
+    return n > now ? wrapEdit(t, p.unit, position, n) : null
 }

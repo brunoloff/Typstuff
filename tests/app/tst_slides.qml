@@ -164,15 +164,15 @@ AppCase {
         preview.showPage(4)
         tryCompare(findChild(win, "pageCounter"), "text", "Slide 3 of 3", 3000)
     }
+    // On the pages, from the slide in view (from the source, from the cursor's: tst_slide_follow).
     function test_next_slide_skips_the_steps() {
         Workspace.settings.singlePage = true
-        settle()
+        toPage()
         preview.showPage(1)
         win.menuAction("slide-next")
         tryCompare(preview, "shownPage", 4, 3000)
         win.menuAction("slide-previous")
         tryCompare(preview, "shownPage", 1, 3000)
-        toPage()
         place(at("Third point"))
         tryVerify(() => [1, 2, 3].includes(preview.shownPage), 3000, "on slide Two")
         keyClick(Qt.Key_PageDown, Qt.ControlModifier)
@@ -288,26 +288,34 @@ AppCase {
         compare(text().slice(before, before + 1), "x", "typing goes on at the cursor")
     }
 
-    // SL-05
+    // SL-07: a bullet after a #pause shows its step, and moves by the #pause lines above it; one
+    // in an #uncover has that changed, and cleared, the wrapper goes.
     function test_reveal_from_step_in_the_dock() {
         toPage()
         place(at("Fourth point", 2))
         tryVerify(() => preview.pageCards.isOpen && findChild(preview.pageCards.cardItem, "revealField") !== null, 3000)
         const field = findChild(preview.pageCards.cardItem, "revealField")
         tryVerify(() => field.visible && field.enabled, 3000)
-        compare(field.text, "")
+        compare(field.text, "2", "after one #pause")
+        mouseClick(field)
+        field.text = "3"
+        keyClick(Qt.Key_Return)
+        settle()
+        verify(text().indexOf("#pause\n#pause\n- Fourth point.") >= 0, JSON.stringify(text()))
+        compare(text().slice(cursor(), cursor() + 4), "urth", "the cursor stays on the bullet")
+        tryCompare(field, "text", "3", 3000)
         mouseClick(field)
         field.text = "2"
         keyClick(Qt.Key_Return)
         settle()
-        verify(text().indexOf("#uncover(\"2-\")[- Fourth point.]") >= 0, JSON.stringify(text()))
-        compare(text().slice(cursor(), cursor() + 4), "urth", "the cursor stays on the bullet")
-        tryCompare(field, "text", "2", 3000)
+        compare(text(), doc, "back a step: the pause added goes")
+        place(at("Fifth point", 2))
+        tryCompare(field, "text", "3", 3000)
         mouseClick(field)
         field.text = ""
         keyClick(Qt.Key_Return)
         settle()
-        compare(text(), doc, "cleared, the wrapper goes")
+        verify(text().indexOf("\n- Fifth point.\n]") >= 0, "cleared, the wrapper goes: " + JSON.stringify(text()))
     }
     function test_reveal_has_nothing_to_do_on_a_slides_own_line() {
         toPage()

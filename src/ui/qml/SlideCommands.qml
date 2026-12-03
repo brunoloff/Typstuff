@@ -76,11 +76,13 @@ QtObject {
             editor.sourceText.setStops(edit.stops, edit.from, edit.text.length)
         }
     }
+    // An edit of slides, the cursor where it says; the pages then show the cursor's slide.
     function apply(edit) {
         if (!edit)
             return
         editor.replaceRange(edit.from, edit.to, edit.text)
         editor.setCursor(edit.cursor)
         editor.forceEditorFocus()
+        editor.slideEdited()
     }
 }

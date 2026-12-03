@@ -37,7 +37,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   and a proof ending in a square, with no package; a selection goes inside. Completions of
   functions already inserted Typst's snippet with the cursor in the first placeholder; a name
   the project does not define (`#theo` in a plain article) still completes bare, as Typst knows no
-  such function.
+  such function. The menu's items belong to the menu (round 23 saw a click on one do nothing,
+  and once an empty menu, after a save: items made without a parent were garbage-collected), and
+  its order (a deck's or an article's) changes only while it is shut.
   - Raised by: round 12.
 - **Done – What a reference will read.** The `@` completions show beside each label what a
   reference to it reads ("Equation 15", "Table 1"), worked out from the latest compile as Typst's
@@ -86,19 +88,27 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   round 14 (and C).
 - **Done – Steps you can see.** A small numbered marker at the page's left edge where each step
   starts (`#pause`, `#uncover`, `#only`), its number the step's. Raised by: round 18.
-- **Done – Speaker notes.** Insert → Speaker note puts `// NOTE: ` on a line of its own, and the
-  source draws such comments in amber on a pale ground, apart from other comments. They stay
-  comments: nothing shows them in a presenter view. Raised by: round 14.
+- **Done – Speaker notes.** Insert → Speaker note puts `// NOTE: ` on a line of its own (in a
+  slide, at the end of its body before its closing `]`, not in the middle of a list), and the
+  source draws such comments in amber on a pale ground, apart from other comments. The dock's
+  slide row shows a small notes mark on a slide that has some. They stay comments: nothing shows
+  them in a presenter view. Raised by: round 14, round 23.
 
 - **Done – Reorder, duplicate and delete slides from the outline.** A slide's row is dragged to
   another place (a line shows where; it goes before the first slide from that row on), and a
-  right click offers Move up, Move down, Duplicate and Delete, each one edit of the whole call.
-  Raised by: C and the designer.
+  right click offers Move up, Move down, Duplicate and Delete, each one edit of the whole call;
+  the row right-clicked is marked while the menu is open, and each says what it did in a toast
+  with Undo ("Deleted slide “…” · Undo"). After any edit of slides (the outline's, the dock's,
+  Insert's new slides) the pages show the slide the cursor is now in. Raised by: C, the designer
+  and round 23.
 - **Done – Slides and steps in the counter.** One page at a time, a deck's counter reads
   "Slide 5 of 7 · step 2 of 4" (from the pages each slide's text shows on), and a number typed
-  in it goes to that slide. Ctrl+PgDown / Ctrl+PgUp on the pages, and Ctrl+K "Next slide" /
-  "Previous slide", go to the next or previous slide past its steps. Only for a deck in the
-  file open in the editor. Raised by: B, C and the designer.
+  in it goes to that slide. Ctrl+PgDown / Ctrl+PgUp (on the pages, in the source or the
+  outline), and Ctrl+K "Next slide" / "Previous slide", go to the next or previous slide past its
+  steps; from the source the cursor goes to its first text. The arrows under the pages (their
+  tips name Ctrl+PgDn) take the cursor along onto another slide, so the counter and the cursor
+  agree. A past version's pages (History) are counted as pages, "Page 3 of 29". Only for a deck
+  in the file open in the editor. Raised by: B, C, the designer and round 23.
 - **Done – Slides of one title in the outline.** They read "Title (2/3)", with the first words
   of each slide's body after the title (and on hover). Raised by: A, B, C and the designer.
 - **Done – Footnotes on animated slides.** On a slide with steps, the footnote card says the
@@ -122,9 +132,15 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 ## Editing on the pages
 
 - **Done – Reveal steps from the dock.** On a bullet or paragraph of a slide, the dock's
-  "Reveal from step" field (Enter) writes `#uncover("N-")[...]` around it, changes the step of the
-  `uncover`/`only` around the cursor, or, cleared, takes that wrapper away. Raised by: round 17
-  (designer).
+  "Reveal from step" field shows the step it appears at and (Enter) changes it: the
+  `uncover`/`only` around the cursor, written in markup (`#uncover("4-")[…]`) or in code
+  (`uncover("4-", bullet[…])` in a `#stack`), has its step changed or, cleared, goes. In a slide
+  revealed by `#pause` lines, its own bullets read their step from the pauses before them and
+  move by the `#pause` lines right above them (what follows moves too): an `#uncover` there
+  would leave the bullet's marker showing at the steps before, as Typst's `hide` does for list
+  markers. Anything else is wrapped where it is, in the syntax valid there: `- #uncover("N-")[…]`
+  after a list item's marker, `#uncover("N-")[…]` around a paragraph, `uncover("N-", …)` around
+  one argument in code. Raised by: round 17 (designer), round 23.
 - **Done – The math field opening by itself.** The arrows stop in a formula with the math field
   shut, and the next arrow passes the formula whole; a click on the formula or Enter opens the
   field, and an arrow out of it closes it. Raised by: round 17 (designer).

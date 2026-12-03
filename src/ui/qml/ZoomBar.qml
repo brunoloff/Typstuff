@@ -3,9 +3,10 @@ import QtQuick.Controls
 import PeerType
 
 // Under the pages: back to the cursor, the page shown (in a deck, its slide and step), and the
-// zoom (a click on the percentage: Actual size, Fit width, Fit page). Ctrl+PgDown and Ctrl+PgUp
-// on the pages go to the next or the previous slide, past steps; Ctrl+G opens the field to type
-// the page (the slide) to go to, in continuous pages too.
+// zoom (a click on the percentage: Actual size, Fit width, Fit page). Ctrl+PgDown and Ctrl+PgUp,
+// on the pages, in the source or the outline, go to the next or the previous slide, past steps
+// (SlideMap); Ctrl+G opens the field to type the page (the slide) to go to, in continuous pages
+// too.
 Row {
     id: bar
     required property var preview // PreviewPane
@@ -16,13 +17,13 @@ Row {
     Shortcut {
         context: Qt.ApplicationShortcut
         sequence: "Ctrl+PgDown"
-        enabled: bar.slides.slides.length > 0 && bar.preview.side === "page"
+        enabled: bar.slides.slides.length > 0
         onActivated: bar.slides.go(1)
     }
     Shortcut {
         context: Qt.ApplicationShortcut
         sequence: "Ctrl+PgUp"
-        enabled: bar.slides.slides.length > 0 && bar.preview.side === "page"
+        enabled: bar.slides.slides.length > 0
         onActivated: bar.slides.go(-1)
     }
     Shortcut {
@@ -61,8 +62,11 @@ Row {
         visible: bar.preview.single
         variant: "ghost"; iconName: "chevronUp"; implicitWidth: 28
         enabled: bar.preview.shownPage > 0
-        onClicked: bar.preview.showPage(bar.preview.shownPage - 1) // looking: the cursor stays
+        onClicked: bar.slides.look(-1) // looking: in a deck, the cursor keeps to the slide shown
         Accessible.name: "Previous page"
+        ToolTip.visible: hovered
+        ToolTip.delay: 500
+        ToolTip.text: bar.place ? "Previous page (Ctrl+PgUp: previous slide)" : "Previous page"
     }
     // The page shown; a click turns it into a field to type the page (in a deck, the slide) to go to.
     Item {
@@ -80,7 +84,9 @@ Row {
             visible: !field.visible
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            text: !bar.place ? (bar.preview.shownPage + 1) + " / " + bar.preview.pageList.count
+            // A past version's pages (History) are not read as slides: then pages, said so.
+            text: Workspace.previewing !== "" ? "Page " + (bar.preview.shownPage + 1) + " of " + bar.preview.pageList.count
+                  : !bar.place ? (bar.preview.shownPage + 1) + " / " + bar.preview.pageList.count
                   : "Slide " + bar.place.slide + " of " + bar.place.slides
                     + (bar.place.steps > 1 ? " · step " + bar.place.step + " of " + bar.place.steps : "")
             color: Theme.muted
@@ -125,8 +131,11 @@ Row {
         visible: bar.preview.single
         variant: "ghost"; iconName: "chevronDown"; implicitWidth: 28
         enabled: bar.preview.shownPage < bar.preview.pageList.count - 1
-        onClicked: bar.preview.showPage(bar.preview.shownPage + 1)
+        onClicked: bar.slides.look(1)
         Accessible.name: "Next page"
+        ToolTip.visible: hovered
+        ToolTip.delay: 500
+        ToolTip.text: bar.place ? "Next page (Ctrl+PgDn: next slide)" : "Next page"
     }
     Rectangle { width: 1; height: 16; color: Theme.border; anchors.verticalCenter: parent.verticalCenter }
     PButton { variant: "ghost"; iconName: "minus"; implicitWidth: 28; onClicked: bar.preview.zoomBy(-1); Accessible.name: "Zoom out" }

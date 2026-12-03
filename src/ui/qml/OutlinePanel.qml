@@ -81,7 +81,9 @@ Item {
                 radius: 5
                 required property int index
                 readonly property bool here: index === ListView.view.hereIndex
-                color: here ? Theme.accentBg : hover.hovered ? Theme.hover : "transparent"
+                // The row a right click's menu acts on is the one marked while it is open.
+                readonly property bool marked: slideMenu.visible ? slideMenu.isFor(row.modelData) : row.here
+                color: marked ? Theme.accentBg : hover.hovered ? Theme.hover : "transparent"
                 opacity: drag.active ? 0.5 : 1
                 Row {
                     x: 4 + (row.modelData.kind === "heading" ? (row.modelData.level - 1) * 12 : 12)
@@ -99,7 +101,7 @@ Item {
                         text: row.modelData.text
                         // Cut in the middle: slides of one title keep their "(2/3)".
                         elide: Text.ElideMiddle
-                        color: row.here ? Theme.accentText
+                        color: row.marked ? Theme.accentText
                              : row.modelData.kind === "heading" && row.modelData.level === 1 ? Theme.ink : Theme.muted
                         width: Math.min(implicitWidth, row.width - parent.x - trailing.width - 16)
                         anchors.verticalCenter: parent.verticalCenter

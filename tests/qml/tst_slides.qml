@@ -138,9 +138,9 @@ TestCase {
     function test_reveal_wraps_a_bullet_and_edits_its_step() {
         const list = SlideText.slides(deck)
         const at = deck.indexOf("- B") + 2
-        compare(RevealEdits.stepAt(deck, list[2], at), { step: "", possible: true })
-        const wrapped = applied(deck, RevealEdits.reveal(deck, list[2], at, "2"))
-        verify(wrapped.indexOf("#uncover(\"2-\")[- B]") >= 0, JSON.stringify(wrapped))
+        compare(RevealEdits.stepAt(deck, list[2], at), { step: "", possible: true, by: "" })
+        const paused = applied(deck, RevealEdits.reveal(deck, list[2], at, "2"))
+        verify(paused.indexOf("[\n#pause\n- B\n#pause\n- C") >= 0, "a slide of pauses: one more above it " + JSON.stringify(paused))
         const d = deck.indexOf("D]")
         compare(RevealEdits.stepAt(deck, list[2], d).step, "3")
         const changed = applied(deck, RevealEdits.reveal(deck, list[2], d, "4"))
@@ -174,5 +174,19 @@ TestCase {
         compare(many[0].label, "2–5")
         compare(many[0].numbers, [2, 3, 5])
         compare(SlideText.mergedMarks([], 9), [])
+    }
+
+    // A speaker note goes at the end of the slide's body, on a line of its own before its "]",
+    // as indented as the body; a slide on one line gets its "]" on a line after it.
+    function test_speaker_note_at_a_slides_end() {
+        const text = "#slide[\n\t- One\n\t- Two\n]\n#slide[Short]\n"
+        const list = SlideText.slides(text)
+        const edit = SlideEdits.speakerNote(text, list[0])
+        compare(applied(text, edit), "#slide[\n\t- One\n\t- Two\n\t// NOTE: \n]\n#slide[Short]\n")
+        compare(applied(text, edit).slice(edit.cursor - 9, edit.cursor), "// NOTE: ")
+        compare(applied(text, SlideEdits.speakerNote(text, list[1])), "#slide[\n\t- One\n\t- Two\n]\n#slide[Short\n// NOTE: \n]\n")
+        const headings = "#import \"@preview/touying:0.6.1\": *\n\n== First\n\nText.\n\n== Second\n"
+        const h = SlideEdits.speakerNote(headings, SlideText.slides(headings)[0])
+        compare(applied(headings, h), headings.replace("Text.\n", "Text.\n// NOTE: \n"))
     }
 }

@@ -106,3 +106,22 @@ function newSlide(t, list, at, kind) {
     return { from: end, to: end, text: "\n\n" + written.text, cursor: end + 2 + written.cursor,
              stops: Snippets.shifted(written.stops, 2) }
 }
+
+// A speaker note (`// NOTE: `) at the end of the slide's body, on a line of its own before its
+// closing "]" (indented as the body's last line), the cursor after it; a heading's slide's after
+// its last line.
+function speakerNote(t, slide) {
+    const note = "// NOTE: "
+    if (slide.heading || t[slide.end - 1] !== "]")
+        return { from: slide.end, to: slide.end, text: "\n" + note, cursor: slide.end + 1 + note.length }
+    const close = slide.end - 1
+    const closeLine = SlideText.lineStart(t, close)
+    const own = t.slice(closeLine, close).trim() === ""
+    const last = own ? t.slice(slide.start, closeLine).replace(/\s+$/, "") : t.slice(slide.start, close)
+    const lastLine = last.slice(last.lastIndexOf("\n") + 1)
+    const indent = /^[ \t]*/.exec(own && last.indexOf("\n") >= 0 ? lastLine : t.slice(closeLine, close))[0]
+    if (own)
+        return { from: closeLine, to: closeLine, text: indent + note + "\n", cursor: closeLine + indent.length + note.length }
+    const text = "\n" + indent + note + "\n"
+    return { from: close, to: close, text: text, cursor: close + 1 + indent.length + note.length }
+}

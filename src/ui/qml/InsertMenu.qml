@@ -9,15 +9,22 @@ PMenu {
     id: menu
     signal action(string name)
     readonly property bool deck: Workspace.outline.some(e => e.slide)
-    onDeckChanged: fill()
+    // The order for a deck or an article, made again only while the menu is closed: an item
+    // destroyed under the mouse (the outline read again as a save compiles) would do nothing.
+    property bool stale: false
+    onDeckChanged: visible ? stale = true : fill()
+    onClosed: if (stale) fill()
     Component.onCompleted: fill()
 
-    // The items made again in the order for the project as it is.
+    // The items made again in the order for the project as it is. They belong to the menu: made
+    // without a parent, the garbage collector could take them while the menu shows (an empty
+    // menu, a click on nothing).
     function fill() {
+        stale = false
         while (count > 0)
             takeItem(0).destroy()
         for (const entry of InsertTexts.ordered(deck))
-            addItem(entry.separator ? separatorMaker.createObject(null) : itemMaker.createObject(null, { entry: entry }))
+            addItem(entry.separator ? separatorMaker.createObject(menu) : itemMaker.createObject(menu, { entry: entry }))
     }
     readonly property Component itemMaker: Component {
         PMenuItem {

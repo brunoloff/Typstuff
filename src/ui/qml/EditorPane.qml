@@ -42,6 +42,7 @@ Rectangle {
     signal screenMove(int direction, bool select)
     // The text changed (by anyone).
     signal contentChanged()
+    signal slideEdited() // a whole slide changed (SlideCommands): the pages show the cursor's
     // Go to definition (Ctrl+click, F12) and to a label's references (F8): Main jumps.
     signal definitionChosen(var definition)
     signal referenceChosen(string path, int position)

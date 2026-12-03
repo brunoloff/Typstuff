@@ -22,6 +22,7 @@ Rectangle {
     readonly property alias toolArea: area
     // The deck's slides on the pages: the counter's, the steps' markers and Ctrl+PgDown's.
     readonly property SlideMap slideMap: SlideMap { editor: dock.editor; preview: dock.preview }
+    readonly property SlideFollow slideFollow: SlideFollow { editor: dock.editor; preview: dock.preview }
 
     color: Theme.surface
     // Its height: what the tool shown needs. It grows at once, but shrinks only once the cursor

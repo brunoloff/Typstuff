@@ -1,6 +1,8 @@
 import QtQuick
 import PeerType
 import "InsertTexts.js" as InsertTexts
+import "SlideText.js" as SlideText
+import "SlideEdits.js" as SlideEdits
 
 // The Insert menu's and the palette's inserts (InsertTexts.js says what each writes), made at the
 // editor's cursor in one edit, the selection (if any) going inside. They work from either side:
@@ -50,8 +52,15 @@ QtObject {
         editor.insertAt(insert.text, insert.cursor)
         Workspace.complete(editor.path, editor.cursorPosition, true)
     }
-    // A speaker note on a line of its own: the cursor's line when it is empty, else after it.
+    // A speaker note on a line of its own: in a slide at the end of its body (not in the middle
+    // of a list), elsewhere the cursor's line when it is empty, else after it.
     function note() {
+        const list = slides.slides()
+        const i = SlideText.slideAt(list, editor.cursorPosition)
+        if (i >= 0) {
+            slides.apply(SlideEdits.speakerNote(slides.text(), list[i]))
+            return
+        }
         const at = editor.selectionEnd
         const lineStart = editor.textRange(0, at).lastIndexOf("\n") + 1
         const rest = editor.textRange(at, editor.length)

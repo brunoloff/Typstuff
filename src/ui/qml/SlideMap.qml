@@ -5,7 +5,8 @@ import "SlideText.js" as SlideText
 // What the pages show of the deck in the open file, as last compiled: on which pages each slide
 // shows (one per step: where its text is), and where its steps start (#pause, #uncover, #only).
 // For the counter ("Slide 5 of 7 · step 2 of 4"), for going from slide to slide past the steps
-// (Ctrl+PgDown, Ctrl+PgUp), and for the steps' markers in the pages' margin.
+// (Ctrl+PgDown, Ctrl+PgUp, from either side) and stepping with the arrows under the pages, and
+// for the steps' markers in the pages' margin.
 QtObject {
     id: map
     required property var editor  // EditorPane
@@ -53,18 +54,48 @@ QtObject {
         const firsts = slides.map(s => s.pages[0]).filter(p => direction > 0 ? p > page : p < page)
         return firsts.length === 0 ? -1 : direction > 0 ? firsts[0] : firsts[firsts.length - 1]
     }
-    // The next (1) or the previous (-1) slide shown, past the steps of the one in view; one page
-    // at a time the cursor goes to its first text, as PgDown takes it to the next page's.
+    // The slide (an index into slides) `direction` slides from the cursor's; from between two
+    // slides, the one next to it that way.
+    function slideFromCursor(direction) {
+        const c = editor.cursorPosition
+        const here = slides.findIndex(s => s.start <= c && c <= s.end)
+        if (here >= 0)
+            return here + direction
+        const ways = slides.map((s, i) => direction > 0 ? (s.start > c ? i : -1) : (s.end < c ? i : -1)).filter(i => i >= 0)
+        return ways.length === 0 ? -1 : direction > 0 ? ways[0] : ways[ways.length - 1]
+    }
+    // The next (1) or the previous (-1) slide shown, past the steps: on the pages from the one
+    // in view, from the source (or the outline) from the cursor's. One page at a time, or from
+    // the source, the cursor goes to its first text, as PgDown takes it to the next page's.
     function go(direction) {
         const list = preview.pageList
+        const fromPages = preview.side === "page"
         const page = preview.single ? preview.shownPage : list.indexAt(list.width / 2, list.contentY + list.height / 2)
-        const target = pageFrom(Math.max(0, page), direction)
+        const target = fromPages ? pageFrom(Math.max(0, page), direction) : firstPage(slideFromCursor(direction) + 1)
         if (target < 0)
             return
-        if (preview.single)
-            preview.stepPage(target - preview.shownPage)
-        else
-            list.positionViewAtIndex(target, ListView.Beginning)
+        if (preview.single) {
+            preview.stepPage(target - preview.shownPage, !fromPages)
+            return
+        }
+        list.positionViewAtIndex(target, ListView.Beginning)
+        if (!fromPages)
+            cursorTo(target)
+    }
+    // The cursor to a page's first text.
+    function cursorTo(page) {
+        const found = Workspace.carets.positionAt(page, 0, 0)
+        if (found.path === editor.path)
+            preview.motion.moveTo(found.position, false, page)
+    }
+    // A page on or back by the arrows under the pages: within the steps of the cursor's slide
+    // the cursor stays; another slide shown takes it to its first text, so that the counter, the
+    // outline and the cursor agree.
+    function look(direction) {
+        preview.showPage(preview.shownPage + direction)
+        const s = slides.find(x => x.pages.indexOf(preview.shownPage) >= 0)
+        if (s && (editor.cursorPosition < s.start || editor.cursorPosition > s.end))
+            cursorTo(preview.shownPage)
     }
 
     readonly property Connections compiles: Connections {
