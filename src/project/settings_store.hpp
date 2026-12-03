@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QJsonObject>
 #include <QString>
 
 #include <optional>
@@ -37,12 +38,16 @@ struct Settings {
     QString aiCommand; // the custom tool's command: {prompt} and {mcp_config} filled in
     bool listHintShown{false}; // the hint after the list button's first list ("Enter splits…")
     int sidePanelWidth{240};   // the side panel's width (Files, Outline, Search, Style, History)
+    bool bugReports{false}; // the Record button for bug reports (docs/bug-reports.md)
     bool operator==(const Settings &) const = default;
 };
 
-[[nodiscard]] Settings loadSettings(const QString &folder);
+// Fields missing from the file take their values from defaults.
+[[nodiscard]] Settings loadSettings(const QString &folder, const Settings &defaults = {});
 // Throws std::runtime_error if the file cannot be written.
 void saveSettings(const QString &folder, const Settings &settings);
+// The settings as settings.json holds them.
+[[nodiscard]] QJsonObject settingsJson(const Settings &settings);
 
 struct RecentProject {
     QString path;

@@ -115,6 +115,10 @@ bool AppFixture::exists(const QString &folder, const QString &path) const {
     return QFileInfo::exists(QDir(folder).filePath(path));
 }
 
+QStringList AppFixture::entries(const QString &folder) const {
+    return QDir(folder).entryList(QDir::AllEntries | QDir::NoDotAndDotDot, QDir::Name);
+}
+
 bool AppFixture::copyData(const QString &name, const QString &folder, const QString &path) {
     QFile source(QStringLiteral(PEERTYPE_APP_TEST_DATA "/") + name);
     if (!source.open(QIODevice::ReadOnly)) {

@@ -37,9 +37,8 @@ int clampedInt(const QJsonObject &o, const char *key, int fallback, int low, int
 
 } // namespace
 
-Settings loadSettings(const QString &folder) {
+Settings loadSettings(const QString &folder, const Settings &d) {
     const QJsonObject o = readObject(QDir(folder).filePath(QStringLiteral("settings.json")));
-    const Settings d;
     const auto text = [&o](const char *key) { return o.value(QLatin1StringView(key)).toString(); };
     const auto flag = [&o](const char *key, bool fallback) {
         return o.value(QLatin1StringView(key)).toBool(fallback);
@@ -69,37 +68,43 @@ Settings loadSettings(const QString &folder) {
             o.value(QStringLiteral("aiTool")).toString(d.aiTool),
             text("aiCommand"),
             flag("listHintShown", d.listHintShown),
-            clampedInt(o, "sidePanelWidth", d.sidePanelWidth, 180, 480)};
+            clampedInt(o, "sidePanelWidth", d.sidePanelWidth, 180, 480),
+            flag("bugReports", d.bugReports)};
+}
+
+QJsonObject settingsJson(const Settings &s) {
+    return {{QStringLiteral("name"), s.name},
+            {QStringLiteral("email"), s.email},
+            {QStringLiteral("editorFontSize"), s.editorFontSize},
+            {QStringLiteral("wrapLines"), s.wrapLines},
+            {QStringLiteral("closeBrackets"), s.closeBrackets},
+            {QStringLiteral("spellCheck"), s.spellCheck},
+            {QStringLiteral("authorMargin"), s.authorMargin},
+            {QStringLiteral("cursorNames"), s.cursorNames},
+            {QStringLiteral("cursorsInPages"), s.cursorsInPages},
+            {QStringLiteral("oneSide"), s.oneSide},
+            {QStringLiteral("singlePage"), s.singlePage},
+            {QStringLiteral("pageStrip"), s.pageStrip},
+            {QStringLiteral("pagesWindow"), s.pagesWindow},
+            {QStringLiteral("autosaveSeconds"), s.autosaveSeconds},
+            {QStringLiteral("quietSeconds"), s.quietSeconds},
+            {QStringLiteral("pushOnQuit"), s.pushOnQuit},
+            {QStringLiteral("bootstrap"), s.bootstrap},
+            {QStringLiteral("discovery"), s.discovery},
+            {QStringLiteral("stun"), s.stun},
+            {QStringLiteral("turn"), s.turn},
+            {QStringLiteral("systemFonts"), s.systemFonts},
+            {QStringLiteral("allowDownloads"), s.allowDownloads},
+            {QStringLiteral("aiTool"), s.aiTool},
+            {QStringLiteral("aiCommand"), s.aiCommand},
+            {QStringLiteral("listHintShown"), s.listHintShown},
+            {QStringLiteral("sidePanelWidth"), s.sidePanelWidth},
+            {QStringLiteral("bugReports"), s.bugReports}};
 }
 
 void saveSettings(const QString &folder, const Settings &s) {
-    const QJsonObject o{{QStringLiteral("name"), s.name},
-                        {QStringLiteral("email"), s.email},
-                        {QStringLiteral("editorFontSize"), s.editorFontSize},
-                        {QStringLiteral("wrapLines"), s.wrapLines},
-                        {QStringLiteral("closeBrackets"), s.closeBrackets},
-                        {QStringLiteral("spellCheck"), s.spellCheck},
-                        {QStringLiteral("authorMargin"), s.authorMargin},
-                        {QStringLiteral("cursorNames"), s.cursorNames},
-                        {QStringLiteral("cursorsInPages"), s.cursorsInPages},
-                        {QStringLiteral("oneSide"), s.oneSide},
-                        {QStringLiteral("singlePage"), s.singlePage},
-                        {QStringLiteral("pageStrip"), s.pageStrip},
-                        {QStringLiteral("pagesWindow"), s.pagesWindow},
-                        {QStringLiteral("autosaveSeconds"), s.autosaveSeconds},
-                        {QStringLiteral("quietSeconds"), s.quietSeconds},
-                        {QStringLiteral("pushOnQuit"), s.pushOnQuit},
-                        {QStringLiteral("bootstrap"), s.bootstrap},
-                        {QStringLiteral("discovery"), s.discovery},
-                        {QStringLiteral("stun"), s.stun},
-                        {QStringLiteral("turn"), s.turn},
-                        {QStringLiteral("systemFonts"), s.systemFonts},
-                        {QStringLiteral("allowDownloads"), s.allowDownloads},
-                        {QStringLiteral("aiTool"), s.aiTool},
-                        {QStringLiteral("aiCommand"), s.aiCommand},
-                        {QStringLiteral("listHintShown"), s.listHintShown},
-                        {QStringLiteral("sidePanelWidth"), s.sidePanelWidth}};
-    writeJson(QDir(folder).filePath(QStringLiteral("settings.json")), QJsonDocument(o));
+    writeJson(QDir(folder).filePath(QStringLiteral("settings.json")),
+              QJsonDocument(settingsJson(s)));
 }
 
 std::vector<RecentProject> loadRecents(const QString &folder) {

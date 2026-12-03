@@ -7,6 +7,7 @@ import PeerType
 // made.
 T.Popup {
     id: dialog
+    objectName: "settingsDialog"
     property string page: "collaboration"
     readonly property var s: Workspace.settings
     function openPage(name) { page = name; open() }
@@ -136,6 +137,9 @@ T.Popup {
                 SpellingSetting { Layout.fillWidth: true; settings: dialog.s }
                 Field { text: "In the margin" }
                 PCheckBox { Layout.fillWidth: true; text: "Colour lines by who wrote them"; checked: dialog.s.authorMargin; onToggled: dialog.s.authorMargin = checked }
+                Field { text: "Bug reports" }
+                PCheckBox { Layout.fillWidth: true; objectName: "bugReportsBox"; text: "Show a Record button: record what goes wrong, then describe it"; checked: dialog.s.bugReports; onToggled: dialog.s.bugReports = checked }
+                Note { text: "Reports stay on this computer, in the bug-reports folder of PeerType's data folder (Help → Show bug reports)." }
             }
 
             GridLayout {

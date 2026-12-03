@@ -43,6 +43,9 @@ build/linux/bin/peertype
 - The `deps` preset downloads p2p-discovery-connect at the commit in `cmake/P2pdcSource.cmake`
   and builds its dependencies and Yrs into `build/prefix-linux`. Run it again when `deps/` or that
   commit changes.
+- A build is a development build unless configured with `-DPEERTYPE_RELEASE_BUILD=ON`, as the
+  release workflow does: development builds have bug reports on by default
+  ([bug-reports.md](bug-reports.md)). Each build records the commit it was built from.
 - The `linux` preset builds the Typst engine with Cargo (into `engine/target`, shared by every
   build folder: it is large), the app, and runs the tests.
 

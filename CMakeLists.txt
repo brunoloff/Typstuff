@@ -26,6 +26,9 @@ endif()
 include(CTest)
 include(GNUInstallDirs)
 
+# A release (the release workflow sets it) leaves bug reports off by default; development
+# builds have them on (docs/bug-reports.md).
+option(PEERTYPE_RELEASE_BUILD "Build a release rather than a development build" OFF)
 option(PEERTYPE_WERROR "Treat compiler warnings as errors in PeerType targets" ON)
 set(peertype_warning_flags -Wall -Wextra -Wpedantic)
 if(PEERTYPE_WERROR)

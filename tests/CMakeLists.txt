@@ -60,6 +60,14 @@ target_compile_options(peertype_update_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
 gtest_discover_tests(peertype_update_tests)
 
+# Bug reports (docs/bug-reports.md): recording, the project's state, the report folder.
+add_executable(peertype_report_tests report_events_test.cpp report_files_test.cpp
+    report_repro_test.cpp)
+target_link_libraries(peertype_report_tests PRIVATE peertype_report Qt6::Test GTest::gtest)
+target_compile_options(peertype_report_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
+gtest_discover_tests(peertype_report_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 add_executable(peertype_ui_tests file_undo_test.cpp snippet_stops_test.cpp page_images_test.cpp page_carets_test.cpp typst_highlighter_test.cpp updater_test.cpp ai_test.cpp)
 target_link_libraries(peertype_ui_tests PRIVATE peertype_ui Qt6::Test GTest::gtest)
 target_compile_options(peertype_ui_tests PRIVATE

@@ -347,3 +347,15 @@ over a local DHT node.
 | SL-07 | `tst_slides` test_reveal_from_step_in_the_dock, test_reveal_has_nothing_to_do_on_a_slides_own_line; `tests/qml/tst_slides.qml` test_reveal_*; `tests/qml/tst_reveal.qml` (uncover in code, arguments wrapped alone, list items after their marker, #pause steps moved by pauses, nested content after a pause); `tests/qml/tst_reveal.qml` test_the_uncover_around_a_call_is_the_captions, test_the_step_typed_is_checked |
 | SL-08 | `tst_slides` test_footnote_hint_on_animated_slides; `tests/qml/tst_slides.qml` test_animated_slides; manual: the footnote button's tip |
 
+### 23. Bug reports
+
+`report_*_test.cpp` make `peertype_report_tests`.
+
+| ID | Tests |
+|---|---|
+| BR-01 | `tst_bug_report` test_setting_shows_the_button, test_settings_checkbox, `authorship_test` Settings.MissingFieldsComeFromTheDefaults |
+| BR-02 | `tst_bug_report` test_record_type_click_and_save, test_shortcut, test_snapshot |
+| BR-03 | `tst_bug_report` test_recording_across_a_file_switch, `report_events_test` Recording.*, PasswordField.*, LogCapture.* |
+| BR-04 | `tst_bug_report` test_record_type_click_and_save, test_discard_writes_nothing |
+| BR-05 | `tst_bug_report` test_record_type_click_and_save, `report_files_test` (ProjectState, ProjectGit, ReportWriter, ReportText, Environment), `report_repro_test` ReproTest.*; manual: a generated `tst_repro.qml` runs with `peertype_app_tests -input`, and Show bug reports opens the folder |
+| BR-06 | `tst_bug_report` test_opening_another_project_stops_it, `report_events_test` Recording.KeepsAtMostItsLimit…, LogCapture.KeepsAtMostItsLimit…, `report_files_test` ReportWriter.LeavesNothingWhenItFails |

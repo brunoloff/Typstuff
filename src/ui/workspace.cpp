@@ -101,6 +101,7 @@ Workspace::Workspace(const QString &dataFolder, const session::DeviceKeys &keys,
             extra[shared->first] = shared->second;
         return extra;
     });
+    bugs_ = std::make_unique<BugRecorder>(dataFolder, *project_, *settings_);
     if (qEnvironmentVariable("PEERTYPE_NETWORK") != QStringLiteral("off"))
         QTimer::singleShot(0, updater_.get(), &update::Updater::check); // once the window is up
     localMe_ = session::localPerson(keys);
@@ -158,6 +159,7 @@ void Workspace::setMainFile(const QString &path) {
 }
 
 bool Workspace::openFolder(const QString &folderOrUrl) {
+    bugs_->stop(QStringLiteral("another project was opened"));
     if (isOpen())
         emit aboutToOpen(); // the open project's last state is kept first
     session_->leave();

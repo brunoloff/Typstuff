@@ -51,7 +51,7 @@ jobs:
         run: cmake --workflow --preset deps
       - name: Build
         run: |
-          cmake --preset linux
+          cmake --preset linux -DPEERTYPE_RELEASE_BUILD=ON
           cmake --build --preset linux
       - name: Package
         run: deploy/linux/package.sh

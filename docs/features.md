@@ -32,6 +32,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 20. [Performance guarantees](#20-performance-guarantees)
 21. [AI assistant](#21-ai-assistant)
 22. [Slide decks](#22-slide-decks)
+23. [Bug reports](#23-bug-reports)
 
 ---
 
@@ -475,3 +476,17 @@ the next. Steps are `#pause`, `#uncover(…)[…]` and `#only(…)[…]`.
 | SL-06 | Steps you can see | A slide with `#pause`, `#uncover`, `#only` | A small numbered marker just outside the page's left edge where each step starts (where its text first shows), its number the step's; steps starting at one height share one marker ("2,4", "2–5"; the tip lists them). Steps a slide asks for past its pages (an `#only("4")` inside `#uncover("3-")`: typslides counts only the steps of the `#pause` lines and the top-level `#uncover`/`#only`) get one amber marker "4?" at the top of the slide's last page, whose tip says they never show and to give the slide `subslides:` |
 | SL-07 | Reveal from step | Dock, cursor on a bullet or paragraph of a slide: the "Reveal from step" field, Enter | Shows the step it appears at: the `uncover`/`only` around it, in markup (`#uncover("4-")[…]`) or in code (`uncover("4-", bullet[…])`, `uncover("4-")[…]`), else one more than the slide's `#pause` lines before it. A number changes that wrapper's step; in a slide of `#pause` lines, one of its own bullets or paragraphs moves by the `#pause` lines right above it (more for a later step, fewer for an earlier one; what follows moves with it, and no bullet is left showing); anything else is wrapped where it is, in the syntax valid there: `- #uncover("N-")[…]` after a list item's marker, `#uncover("N-")[…]` around a paragraph, `uncover("N-", …)` around an argument in code (a `#stack`'s bullet). Cleared, a wrapper goes and its text stays (a `[…]` block in code, a `#` call in markup). Disabled on a slide's own lines, a `#pause`, a statement (`#let`, `#set`) and a named argument. The nearest `uncover`/`only` counts at any depth when it wraps the thing alone (a caption in `uncover("2-", portrait("a.png", [Caption]))`), not when the thing is one of several arguments in it. The step typed is checked: a number up to one past the slide's last step; else a short message beside the field says why, and nothing changes |
 | SL-08 | Footnotes on animated slides | Footnote button's tip, the footnote card, in a slide with steps | Says that the footnote is numbered again on each step's page (Typst's and the package's doing) |
+
+## 23. Bug reports
+
+For finding what goes wrong while using PeerType, and reproducing it later (by a person or an
+agent). The report's folder is described in [bug-reports.md](bug-reports.md).
+
+| ID | Feature | How | Expected |
+|---|---|---|---|
+| BR-01 | The setting | Settings → Editor → Bug reports | Shows the Record button in the top bar and the Help menu's entries. On by default in development builds, off in releases |
+| BR-02 | Record | Record (top bar) or Ctrl+Shift+B; Help → Report a bug now for a snapshot without recording | A red dot and the time show while recording; Stop (or Ctrl+Shift+B again) opens Report bug |
+| BR-03 | What is recorded | Keys, clicks, drags, the wheel, file and panel switches | Every window's input (one filter on the application), with times, window pixels and the item under the pointer or with the keyboard; keys in a password field are kept without saying which |
+| BR-04 | Report bug | The dialog after a stop | A message field, what was recorded (time, events, files, screenshots, log lines), where it is kept; Save writes the folder, Discard (or closing) writes nothing |
+| BR-05 | The report | `<data folder>/bug-reports/<date-time>/` | The message, build (version, commit, release or not), Qt, system, screens and windows, scrubbed settings, the interface's state, the project at the start (and its git commit and patch), the events, the log, screenshots, the changed texts at the end and a diff, and a Qt Quick Test skeleton. Help → Show bug reports opens the folder |
+| BR-06 | Robustness | Open another project while recording | The recording stops and waits in Report bug, saying why; at most 20 000 events, 5000 log lines and 30 screenshots; the report is written off the interface thread and appears whole or not at all |
