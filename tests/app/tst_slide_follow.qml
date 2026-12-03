@@ -126,6 +126,21 @@ AppCase {
         place(at("First point"))
         tryCompare(preview, "shownPage", 0, 3000)
     }
+    // Typing on the blank line before a slide, another page looked at: until the next compile
+    // the slides' places are those of the text before the typing, and the cursor one character
+    // on was taken for "in" the next slide, the page looked at going to it (tst_switching: a slide
+    // typed after another while looking at a later one).
+    function test_typing_before_a_slide_leaves_the_page_looked_at() {
+        place(at("\n#slide(title: [Three]"))
+        preview.showPage(0) // looked at by the thumbnails
+        settle()
+        typeRaw("x")
+        settle()
+        verify(text().indexOf("]\nx\n#slide(title: [Three]") >= 0, "typed on the blank line: " + JSON.stringify(text()))
+        compare(preview.shownPage, 0, "the page looked at stays")
+        place(at("Closing words"))
+        tryCompare(preview, "shownPage", 4, 3000, "a move into Three still takes the page there")
+    }
     // Duplicated from the outline then undone: the counter is the cursor's slide's, not the last
     // one's (round 25: "Slide 7 of 7" with the cursor in slide 6).
     function test_undo_of_a_duplicate_shows_the_cursors_slide() {

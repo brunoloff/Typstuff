@@ -22,6 +22,9 @@ AppCase {
             openFile("main.typ")
         toSource()
     }
+    // A message left (a folder that cannot be made says why) outlives this file's window and its
+    // timer: over the next file's source, it took the clicks meant for a toast's Undo.
+    function cleanup() { Workspace.dismissMessage() }
 
     // PR-02, PR-12, PR-17
     function test_opens_with_its_files() {

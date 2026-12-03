@@ -13,6 +13,9 @@ QtObject {
     required property var preview // PreviewPane
     // [{start, end, pages}] the slides that show, each with its pages in order.
     property var slides: []
+    // The text the slides were found in: after an edit, until the next compile, their places
+    // are those of this text, not the editor's.
+    property string source: ""
     // [{page, x, y, number, numbers, label}] in points: where steps start showing, those at
     // one height made one marker (SlideText.mergedMarks).
     property var stepPlaces: []
@@ -35,6 +38,7 @@ QtObject {
                     places.push({ page: caret.page, x: 2, y: caret.top, number: step.number })
             }
         }
+        source = t
         slides = found
         stepPlaces = SlideText.mergedMarks(places, nearPt)
     }

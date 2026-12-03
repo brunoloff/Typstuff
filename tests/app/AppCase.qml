@@ -26,6 +26,9 @@ TestCase {
         Workspace.settings.pagesWindow = false
         Workspace.settings.wrapLines = true
         Workspace.settings.editorFontSize = 14
+        // A message from another file's tests would stay: the timer that takes it away went
+        // with that file's window.
+        Workspace.dismissMessage()
         const component = Qt.createComponent("PeerType", "Main")
         verify(component.status === Component.Ready, component.errorString())
         win = component.createObject(null, { width: 1400, height: 900 })

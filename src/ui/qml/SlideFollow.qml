@@ -51,8 +51,12 @@ QtObject {
         return true
     }
     // The cursor's slide shown, one page at a time with the source active, when the cursor has
-    // gone into another slide (always, when the slides changed in number: an Undo).
+    // gone into another slide (always, when the slides changed in number: an Undo). Typed text
+    // moves the slides' places until the next compile: meanwhile the cursor is in no other slide
+    // (typing on the line before one put it "in" that slide, and the page looked at went).
     function followSource(always) {
+        if (slides.source !== editor.textRange(0, editor.length))
+            return
         const c = editor.cursorPosition
         const i = slides.slides.findIndex(s => s.start <= c && c <= s.end)
         const moved = always || i !== cursorSlide
