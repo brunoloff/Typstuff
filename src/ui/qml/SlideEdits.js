@@ -22,8 +22,8 @@ const commands = [
     { text: "Slide: select it", icon: "file", action: "slide-select" },
     { text: "Slide: duplicate it", icon: "copy", action: "slide-duplicate" },
     { text: "Slide: delete it", icon: "trash", action: "slide-delete" },
-    { text: "Slide: move it up", icon: "chevronUp", action: "slide-up" },
-    { text: "Slide: move it down", icon: "chevronDown", action: "slide-down" },
+    { text: "Slide: move it up", icon: "chevronUp", action: "slide-up", keys: "Ctrl+Alt+Up" },
+    { text: "Slide: move it down", icon: "chevronDown", action: "slide-down", keys: "Ctrl+Alt+Down" },
     { text: "Next slide (past its steps)", icon: "chevronRight", action: "slide-next", keys: "Ctrl+PgDown" },
     { text: "Previous slide", icon: "arrowLeft", action: "slide-previous", keys: "Ctrl+PgUp" }
 ]

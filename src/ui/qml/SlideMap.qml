@@ -17,14 +17,15 @@ QtObject {
     // are those of this text, not the editor's.
     property string source: ""
     // [{page, x, y, number, numbers, label}] in points: where steps start showing, those at
-    // one height made one marker (SlideText.mergedMarks).
+    // one height made one marker (SlideText.mergedMarks); and for a slide with steps past its
+    // pages, which never show, one more marker, with `past` (stepsPast).
     property var stepPlaces: []
     readonly property real nearPt: 9 // closer than a line of text
 
     function refresh() {
         const path = editor.path
         const t = path.endsWith(".typ") && Workspace.previewing === "" ? editor.textRange(0, editor.length) : ""
-        const found = [], places = []
+        const found = [], places = [], past = []
         for (const s of SlideText.slides(t)) {
             const pages = []
             for (const a of Workspace.carets.areasOf(path, s.start, s.end))
@@ -32,15 +33,31 @@ QtObject {
                     pages.push(a.page)
             if (pages.length > 0)
                 found.push({ start: s.start, end: s.end, pages: pages.sort((a, b) => a - b) })
-            for (const step of SlideText.steps(t, s)) {
+            const steps = SlideText.steps(t, s)
+            const missing = stepsPast(steps, pages)
+            for (const step of steps) {
                 const caret = Workspace.carets.caretAt(path, step.shown)
-                if (caret.page !== undefined)
+                if (caret.page !== undefined && (!missing || step.number <= pages.length))
                     places.push({ page: caret.page, x: 2, y: caret.top, number: step.number })
             }
+            if (missing)
+                past.push(missing)
         }
         source = t
         slides = found
-        stepPlaces = SlideText.mergedMarks(places, nearPt)
+        stepPlaces = SlideText.mergedMarks(places, nearPt).concat(past)
+    }
+    // The steps a slide asks for past its pages (as compiled without errors), which never show:
+    // typslides counts a slide's steps from its #pause lines and the #uncover and #only at its
+    // top level, not those inside another #uncover or #only (`subslides:` on the slide sets the
+    // count). One marker at the top of its last page, {..., past: its count}; null when none.
+    function stepsPast(steps, pages) {
+        const numbers = steps.map(x => x.number).filter(n => n > pages.length)
+        if (pages.length === 0 || numbers.length === 0 || Workspace.errorCount > 0)
+            return null
+        const mark = SlideText.mergedMarks(numbers.map(n => ({ page: pages[pages.length - 1], x: 2, y: 0, number: n })), nearPt)[0]
+        mark.past = pages.length
+        return mark
     }
     // Where a page is in the deck: {slide, slides, step, steps} counted from 1, or null.
     function placeOf(page) {

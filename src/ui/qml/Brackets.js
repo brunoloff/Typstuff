@@ -79,3 +79,19 @@ function backspaced(text, at) {
     const closer = closerOf[text[at - 1]]
     return closer !== undefined && text[at] === closer ? { from: at - 1, to: at + 1 } : null
 }
+
+// Backspace on the pages at `at` (no selection), where brackets show nothing: right after
+// closing brackets (`#only(5)[probe]|`) what shows before the cursor goes, inside them ("e"),
+// never a closer alone, which would leave the call unclosed; after an empty pair, or a formula's
+// or a call's end inside them, the cursor only steps in. Right inside an empty pair both go, as
+// in the source. {from, to, cursor} (from === to: nothing goes); null with no bracket there.
+function pageBackspaced(text, at) {
+    let inside = at
+    while (text[inside - 1] === "]" && text[inside - 2] !== "\\")
+        --inside
+    const empty = text[inside - 1] === "[" && text[inside] === "]"
+    if (inside === at)
+        return empty ? { from: at - 1, to: at + 1, cursor: at - 1 } : null
+    const shown = !empty && inside > 0 && "$)}\n".indexOf(text[inside - 1]) < 0
+    return shown ? { from: inside - 1, to: inside, cursor: inside - 1 } : { from: inside, to: inside, cursor: inside }
+}

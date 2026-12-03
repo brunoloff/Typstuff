@@ -161,6 +161,78 @@ fn packages_come_from_the_cache_folder() {
     std::fs::remove_dir_all(dir).unwrap();
 }
 
+/// A project with a package "@preview/checks:0.1.0" in a cache folder of its own, whose lib.typ
+/// is `lib`, and main.typ `main`.
+fn with_package(name: &str, lib: &str, main: &str) -> (Project, std::path::PathBuf) {
+    let dir = std::env::temp_dir().join(format!("peertype-{name}-{}", std::process::id()));
+    let package = dir.join("preview/checks/0.1.0");
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::write(
+        package.join("typst.toml"),
+        "[package]\nname = \"checks\"\nversion = \"0.1.0\"\nentrypoint = \"lib.typ\"\n",
+    )
+    .unwrap();
+    std::fs::write(package.join("lib.typ"), lib).unwrap();
+    let options = Options {
+        package_cache_dir: Some(dir.clone()),
+        allow_downloads: false,
+        ..Options::default()
+    };
+    let mut project = Project::new(&options);
+    project
+        .files
+        .set_text(project_file("main.typ").unwrap(), main);
+    (project, dir)
+}
+
+#[test]
+fn package_errors_point_at_the_projects_call() {
+    let main = "#import \"@preview/checks:0.1.0\": positive\nA #positive(-1) B";
+    let lib =
+        "#let positive(n) = {\n  assert(n > 0, message: \"needs a positive number\")\n  [#n]\n}";
+    let (mut project, dir) = with_package("package-errors", lib, main);
+    let compiled = compiled(&mut project);
+    std::fs::remove_dir_all(dir).unwrap();
+    let error = compiled
+        .diagnostics
+        .iter()
+        .find(|d| d.is_error)
+        .expect("an error");
+    assert!(
+        error.message.contains("needs a positive"),
+        "{}",
+        error.message
+    );
+    let call = main.find("positive(-1)").unwrap();
+    assert_eq!(error.path, "main.typ", "{error:?}");
+    assert!(error.start <= call && error.end > call, "{error:?}");
+    assert!(
+        error.hints.contains("@preview/checks:0.1.0/lib.typ"),
+        "{}",
+        error.hints
+    );
+}
+
+#[test]
+fn package_warnings_without_a_call_stay_in_the_package() {
+    // A template's warning comes while laying out, with no call of the project in its trace.
+    let main = "#import \"@preview/checks:0.1.0\": template\n#show: template\nHi";
+    let lib = "#let template(body) = {\n  set text(font: \"No Such Font PeerType\")\n  body\n}";
+    let (mut project, dir) = with_package("package-warnings", lib, main);
+    let compiled = compiled(&mut project);
+    std::fs::remove_dir_all(dir).unwrap();
+    assert!(compiled.document.is_some(), "{:?}", compiled.diagnostics);
+    let warning = compiled
+        .diagnostics
+        .iter()
+        .find(|d| !d.is_error)
+        .expect("a warning");
+    assert!(
+        warning.path.starts_with("@preview/checks:0.1.0/"),
+        "{warning:?}"
+    );
+}
+
 #[test]
 fn a_compile_lists_the_files_it_used() {
     let mut project = Project::new(&Options::default());

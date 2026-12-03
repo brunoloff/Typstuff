@@ -42,7 +42,8 @@ struct SearchHit {
 
 // The replacement as it goes in place of `match` when letter case is not matched: in capitals
 // for a match in capitals ("HITTING"), with a capital first letter for a capitalised one
-// ("Hitting", a heading's first word), else as typed.
+// ("Hitting", a heading's first word), in lowercase for a lowercase one ("designer-prover")
+// unless it has capitals past its first letter ("LaTeX", kept), else as typed.
 [[nodiscard]] QString caseLike(const QString &match, const QString &replacement);
 
 // The edits that replace the matches of query starting at positions with replacement, last

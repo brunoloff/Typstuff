@@ -77,8 +77,8 @@ RowLayout {
     SlideButton { objectName: "slideSelect"; text: "Select"; font.pixelSize: Theme.small; implicitWidth: implicitContentWidth + 12; command: "slide-select"; tip: "Select the whole slide in the source (its call or heading to its end)" }
     SlideButton { objectName: "slideDuplicate"; iconName: "copy"; command: "slide-duplicate"; tip: "Duplicate the slide: a copy goes after it" }
     SlideButton { objectName: "slideDelete"; iconName: "trash"; command: "slide-delete"; tip: "Delete the slide" }
-    SlideButton { objectName: "slideUp"; iconName: "chevronUp"; command: "slide-up"; tip: "Move the slide up (before the one above)" }
-    SlideButton { objectName: "slideDown"; iconName: "chevronDown"; command: "slide-down"; tip: "Move the slide down (after the one below)" }
+    SlideButton { objectName: "slideUp"; iconName: "chevronUp"; command: "slide-up"; tip: "Move the slide up (before the one above) · Ctrl+Alt+Up" }
+    SlideButton { objectName: "slideDown"; iconName: "chevronDown"; command: "slide-down"; tip: "Move the slide down (after the one below) · Ctrl+Alt+Down" }
     PButton {
         objectName: "slideNotesMark"
         visible: bar.here !== null && bar.here.notes

@@ -292,6 +292,16 @@ AppCase {
         verify(text().indexOf("A matrix, tensors.") >= 0, "match case: as typed: " + text())
         finder.matchCase = false
     }
+    // NV-12: a capitalised replacement goes in lowercase in place of a lowercase match
+    // ("designer-prover" stays lowercase when Prover becomes Refuter), capitalised elsewhere.
+    function test_replace_lowercases_for_a_lowercase_match() {
+        findOpen("tensor")
+        bar.replaceShown = true
+        bar.replaceField.text = "Matrix"
+        bar.replaceAll()
+        verify(text().indexOf("Alpha matrix words.\n\nA Matrix, matrixs.") >= 0, text())
+        verify(text().indexOf("The matrix end") >= 0, text())
+    }
     // NV-14: the project replace keeps each match's case, and its list shows what each becomes.
     function test_project_replace_keeps_the_case() {
         press(Qt.Key_F, Qt.ControlModifier | Qt.ShiftModifier)

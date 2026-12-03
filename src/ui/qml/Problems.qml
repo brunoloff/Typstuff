@@ -4,9 +4,11 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import PeerType
 import "ErrorHelp.js" as ErrorHelp
+import "ErrorSteps.js" as ErrorSteps
 
 // The compile's errors and warnings, over the status strip, each to go to or to ask the AI
-// assistant to fix.
+// assistant to fix. One in a package's file (no call of the project to show it at) says which
+// package, and is not gone to: a package's file is not opened.
 T.Popup {
     id: popup
     signal chosen(string path, int position)
@@ -24,6 +26,8 @@ T.Popup {
             id: row
             required property var modelData
             readonly property string hints: ErrorHelp.hints(modelData) // Typst's, and what to do
+            readonly property bool inPackage: ErrorSteps.inPackage(modelData.path)
+            readonly property bool placed: modelData.path !== "" && !inPackage
             width: ListView.view.width
             height: column.implicitHeight + 10
             radius: Theme.rowRadius
@@ -38,9 +42,9 @@ T.Popup {
                     spacing: 6
                     Icon { name: row.modelData.error ? "alertCircle" : "alertTriangle"; size: 14; color: row.modelData.error ? Theme.dangerText : Theme.warningText }
                     UiText { text: row.modelData.message; Layout.fillWidth: true; wrapMode: Text.Wrap; elide: Text.ElideNone }
-                    UiText { text: row.modelData.path !== "" ? row.modelData.path + ":" + row.modelData.line : ""; color: Theme.faint; font.pixelSize: Theme.small }
+                    UiText { text: row.inPackage ? "in " + row.modelData.path : row.placed ? row.modelData.path + ":" + row.modelData.line : ""; color: Theme.faint; font.pixelSize: Theme.small }
                     PButton {
-                        visible: row.modelData.path !== ""
+                        visible: row.placed
                         variant: "ghost"
                         iconName: "sparkles"
                         implicitHeight: 22
@@ -64,10 +68,10 @@ T.Popup {
                     Layout.leftMargin: 20
                 }
             }
-            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: hover; cursorShape: row.placed ? Qt.PointingHandCursor : Qt.ArrowCursor }
             TapHandler {
                 onTapped: {
-                    if (row.modelData.path !== "")
+                    if (row.placed)
                         popup.chosen(row.modelData.path, row.modelData.start)
                     popup.close()
                 }

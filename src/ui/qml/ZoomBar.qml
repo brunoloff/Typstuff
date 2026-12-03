@@ -63,11 +63,13 @@ Row {
         visible: bar.preview.single
         variant: "ghost"; iconName: "chevronUp"; implicitWidth: 28
         enabled: bar.preview.shownPage > 0
+        objectName: "previousPage"
         onClicked: bar.slides.look(-1) // looking: in a deck, the cursor keeps to the slide shown
         Accessible.name: "Previous page"
         ToolTip.visible: hovered
         ToolTip.delay: 500
-        ToolTip.text: bar.place ? "Previous page (Ctrl+PgUp: previous slide)" : "Previous page"
+        readonly property string tip: bar.place ? "Previous page (Ctrl+PgUp: previous slide)" : "Previous page"
+        ToolTip.text: tip
     }
     // The page shown; a click turns it into a field to type the page (in a deck, the slide) to go to.
     Item {
@@ -144,11 +146,13 @@ Row {
         visible: bar.preview.single
         variant: "ghost"; iconName: "chevronDown"; implicitWidth: 28
         enabled: bar.preview.shownPage < bar.preview.pageList.count - 1
+        objectName: "nextPage"
         onClicked: bar.slides.look(1)
         Accessible.name: "Next page"
         ToolTip.visible: hovered
         ToolTip.delay: 500
-        ToolTip.text: bar.place ? "Next page (Ctrl+PgDn: next slide)" : "Next page"
+        readonly property string tip: bar.place ? "Next page (Ctrl+PgDown: next slide)" : "Next page"
+        ToolTip.text: tip
     }
     Rectangle { width: 1; height: 16; color: Theme.border; anchors.verticalCenter: parent.verticalCenter }
     PButton { variant: "ghost"; iconName: "minus"; implicitWidth: 28; onClicked: bar.preview.zoomBy(-1); Accessible.name: "Zoom out" }

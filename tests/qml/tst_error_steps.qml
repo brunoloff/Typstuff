@@ -30,4 +30,14 @@ TestCase {
         compare([first.path, first.start], ["main.typ", 10])
         compare(ErrorSteps.first([{ path: "a.typ", start: 3, error: false }]).start, 3, "no errors: the first warning")
     }
+    // A package's file is never gone to (F8); the status bar still names its problem.
+    function test_package_files_are_not_gone_to() {
+        verify(ErrorSteps.inPackage("@preview/typslides:1.4.0/typslides.typ"))
+        verify(!ErrorSteps.inPackage("main.typ"))
+        verify(!ErrorSteps.inPackage("@notes/draft.typ"), "a project folder named with an @")
+        const withPackage = diagnostics.concat([{ path: "@preview/a:1.0.0/lib.typ", start: 1, error: true }])
+        compare(ErrorSteps.next(withPackage, "main.typ", 40, 1).path, "ch.typ", "past the last: not the package's")
+        compare(ErrorSteps.next([withPackage[4]], "main.typ", 0, 1), null)
+        compare(ErrorSteps.first([withPackage[4]]).path, "@preview/a:1.0.0/lib.typ", "the status bar names it")
+    }
 }

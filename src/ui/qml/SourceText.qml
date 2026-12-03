@@ -108,6 +108,17 @@ QtObject {
         area.remove(at - run, at)
         return true
     }
+    // Backspace on the pages next to brackets, which show nothing there: never a closer alone
+    // (Brackets.pageBackspaced).
+    function closerBackspace() {
+        const edit = Brackets.pageBackspaced(area.text, area.cursorPosition)
+        if (!edit)
+            return false
+        if (edit.to > edit.from)
+            area.remove(edit.from, edit.to)
+        area.cursorPosition = edit.cursor
+        return true
+    }
     // Backspace on the pages after a symbol Typst draws from several characters (`--` as –,
     // `...` as …): the whole symbol goes, as it shows as one. (Math is edited in its own field.)
     readonly property var textShorthands: ["---", "--", "...", "-?"]
@@ -163,7 +174,7 @@ QtObject {
             return shift ? breakLine() : listEnter()
         if (side === "page" && markup && event.key === Qt.Key_Backspace && event.modifiers === Qt.NoModifier
                 && area.selectionStart === area.selectionEnd)
-            return markerBackspace() || shorthandBackspace() || pageBackspace()
+            return closerBackspace() || markerBackspace() || shorthandBackspace() || pageBackspace()
         if (event.key === Qt.Key_Escape && area.selectionStart !== area.selectionEnd) {
             area.cursorPosition = area.cursorPosition
             return true

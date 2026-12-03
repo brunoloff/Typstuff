@@ -374,6 +374,7 @@ Rectangle {
                 TextArea {
                     id: area
                     enabled: binding.path !== ""
+                    readOnly: !binding.hasText
                     font.family: Theme.monoFont
                     font.pixelSize: Workspace.settings.editorFontSize
                     font.features: Theme.codeFeatures

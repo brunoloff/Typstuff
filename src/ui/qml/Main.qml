@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import PeerType
+import "ErrorSteps.js" as ErrorSteps
 
 ApplicationWindow {
     id: window
@@ -128,7 +129,8 @@ ApplicationWindow {
         }
         const from = here()
         const position = definition.kind === "place" ? definition.start : 0
-        openFile(definition.path, position)
+        if (!openFile(definition.path, position))
+            return
         Qt.callLater(() => editor.flashAt(position))
         editor.showToast("From " + from.file + ", line " + from.line + " · Alt+Left to go back")
     }
@@ -140,7 +142,13 @@ ApplicationWindow {
     property bool navigating: false // going back or forward: not a jump of its own
     // From the outline (toText): a place that shows nothing on the pages, as a #slide( call's
     // start, gives way to the first text after it, so the cursor and the pages are on that slide.
+    // A package's file is never opened (it is not the project's, there is nothing to type in):
+    // false then.
     function openFile(path, position, clicked, toText) {
+        if (ErrorSteps.inPackage(path)) {
+            editor.showToast(path + " is a file of a package: it is not opened here")
+            return false
+        }
         if (!navigating && Workspace.isOpen && (path !== currentFile || position !== undefined))
             places.jumped(here(), { file: path, position: position === undefined ? -1 : position,
                                     line: position === undefined ? undefined : Workspace.lineOf(path, position) })
@@ -157,6 +165,7 @@ ApplicationWindow {
             Qt.callLater(() => editor.showPosition(shown))
             Qt.callLater(() => preview.showPlace(path, shown)) // the pages go there too
         }
+        return true
     }
     // The AI panel (docs/ai.md, "The conversation"): a message sent at once with the cursor and
     // the selection, or the box with a draft to finish.
@@ -257,6 +266,7 @@ ApplicationWindow {
         editor: editor
         active: Workspace.isOpen && window.panel !== "history" && window.currentFile !== ""
     }
+    SlideKeys { editor: editor; active: Workspace.isOpen && window.panel !== "history" && window.currentFile.endsWith(".typ") }
     Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.ZoomIn, "Ctrl+="]; enabled: Workspace.isOpen; onActivated: window.menuAction("zoom-in") }
     Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.ZoomOut]; enabled: Workspace.isOpen; onActivated: window.menuAction("zoom-out") }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+0"; enabled: Workspace.isOpen; onActivated: window.menuAction("zoom-reset") }

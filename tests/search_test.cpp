@@ -118,11 +118,26 @@ TEST(Search, ReplacementsTakeTheMatchsCase) {
     EXPECT_EQ(exact[0].text, QStringLiteral("passage times"));
 }
 
+// A lowercase match takes a plain replacement in lowercase ("designer-prover" stays lowercase
+// when "Prover" becomes "Refuter"); a replacement with capitals inside is a name, kept as typed.
+TEST(Search, CaseLikeLowercaseMatch) {
+    EXPECT_EQ(caseLike(QStringLiteral("prover"), QStringLiteral("Refuter")),
+              QStringLiteral("refuter"));
+    EXPECT_EQ(caseLike(QStringLiteral("walk"), QStringLiteral("Path")), QStringLiteral("path"));
+    EXPECT_EQ(caseLike(QStringLiteral("prover"), QStringLiteral("refuter")),
+              QStringLiteral("refuter"));
+    EXPECT_EQ(caseLike(QStringLiteral("tex"), QStringLiteral("LaTeX")), QStringLiteral("LaTeX"));
+    EXPECT_EQ(caseLike(QStringLiteral("circuits"), QStringLiteral("AC")), QStringLiteral("AC"));
+    EXPECT_EQ(caseLike(QStringLiteral("prover"), QStringLiteral("42")), QStringLiteral("42"));
+    EXPECT_EQ(caseLike(QStringLiteral("Prover"), QStringLiteral("refuter")),
+              QStringLiteral("Refuter"));
+}
+
 TEST(Search, CaseLikeEdgeCases) {
     EXPECT_EQ(caseLike(QStringLiteral("A"), QStringLiteral("the")), QStringLiteral("The"));
     EXPECT_EQ(caseLike(QStringLiteral("$x$"), QStringLiteral("$y$")), QStringLiteral("$y$"));
     EXPECT_EQ(caseLike(QStringLiteral("_Walk"), QStringLiteral("_path")), QStringLiteral("_Path"));
-    EXPECT_EQ(caseLike(QStringLiteral("walk"), QStringLiteral("Path")), QStringLiteral("Path"));
+    EXPECT_EQ(caseLike(QStringLiteral("iPhone"), QStringLiteral("Path")), QStringLiteral("Path"));
     EXPECT_EQ(caseLike(QStringLiteral("Walk"), QStringLiteral("42")), QStringLiteral("42"));
     EXPECT_EQ(caseLike(QStringLiteral("Walk"), QString()), QString());
 }

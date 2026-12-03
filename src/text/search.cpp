@@ -1,6 +1,7 @@
 #include "text/search.hpp"
 
 #include <algorithm>
+#include <cstdint>
 
 namespace peertype::text {
 namespace {
@@ -80,6 +81,42 @@ void searchText(const QString &path, const QString &text, const QString &query, 
     }
 }
 
+// The letter case a text is written in, for a replacement to follow.
+enum class CaseShape : std::uint8_t {
+    NoLetters,
+    Lower,       // "prover"
+    Capitalised, // "Prover", "A", "Hitting Times"
+    Capitals,    // "PROVER"
+    Mixed,       // "iPhone"
+};
+
+CaseShape caseShapeOf(const QString &text) {
+    qsizetype letters = 0;
+    qsizetype capitals = 0;
+    bool firstCapital = false;
+    for (const QChar c : text)
+        if (c.isLetter()) {
+            firstCapital = letters == 0 ? c.isUpper() : firstCapital;
+            ++letters;
+            capitals += c.isUpper() ? 1 : 0;
+        }
+    if (letters == 0)
+        return CaseShape::NoLetters;
+    if (capitals == 0)
+        return CaseShape::Lower;
+    if (letters > 1 && capitals == letters)
+        return CaseShape::Capitals;
+    return firstCapital ? CaseShape::Capitalised : CaseShape::Mixed;
+}
+
+// The text with its first letter a capital.
+QString capitalised(QString text) {
+    const auto at = std::find_if(text.begin(), text.end(), [](QChar c) { return c.isLetter(); });
+    if (at != text.end())
+        *at = at->toUpper();
+    return text;
+}
+
 } // namespace
 
 std::vector<qsizetype> matchesIn(const QString &text, const QString &query, SearchOptions options,
@@ -123,24 +160,21 @@ std::map<QString, int> matchCounts(const std::map<QString, QString> &texts, cons
 }
 
 QString caseLike(const QString &match, const QString &replacement) {
-    qsizetype letters = 0;
-    qsizetype capitals = 0;
-    for (const QChar c : match)
-        if (c.isLetter()) {
-            ++letters;
-            capitals += c.isUpper() ? 1 : 0;
-        }
-    if (letters > 1 && capitals == letters)
+    switch (caseShapeOf(match)) {
+    case CaseShape::Capitals:
         return replacement.toUpper();
-    const auto first = std::find_if(match.cbegin(), match.cend(), [](QChar c) { return c.isLetter(); });
-    if (first == match.cend() || !first->isUpper())
+    case CaseShape::Capitalised:
+        return capitalised(replacement);
+    case CaseShape::Lower: {
+        // A plain word ("Refuter") follows a lowercase match; one with capitals inside it
+        // ("LaTeX", "AC") is a name and stays as typed.
+        const QString lower = replacement.toLower();
+        const bool plain = replacement == lower || replacement == capitalised(lower);
+        return plain ? lower : replacement;
+    }
+    default:
         return replacement;
-    QString capitalised = replacement;
-    const auto at = std::find_if(capitalised.begin(), capitalised.end(),
-                                 [](QChar c) { return c.isLetter(); });
-    if (at != capitalised.end())
-        *at = at->toUpper();
-    return capitalised;
+    }
 }
 
 std::vector<TextEdit> replacementEdits(const QString &text, std::vector<qsizetype> positions,

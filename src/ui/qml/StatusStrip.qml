@@ -51,9 +51,14 @@ Rectangle {
             elide: Text.ElideRight
             font.pixelSize: Theme.small
             color: strip.firstError && strip.firstError.error ? Theme.dangerText : Theme.warningText
-            text: strip.firstError ? ErrorHelp.message(strip.firstError) + " (" + strip.firstError.path + ":" + strip.firstError.line + ")" : ""
+            // One in a package's file (no call of the project to show it at) says which package,
+            // and a click lists the problems: the package's file is not opened.
+            readonly property bool inPackage: strip.firstError !== null && ErrorSteps.inPackage(strip.firstError.path)
+            text: !strip.firstError ? ""
+                  : ErrorHelp.message(strip.firstError) + (inPackage ? " (in " + strip.firstError.path + ")"
+                                                                     : " (" + strip.firstError.path + ":" + strip.firstError.line + ")")
             HoverHandler { id: firstHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: strip.errorChosen(strip.firstError.path, strip.firstError.start) }
+            TapHandler { onTapped: parent.inPackage ? strip.problemsRequested() : strip.errorChosen(strip.firstError.path, strip.firstError.start) }
             ToolTip.visible: firstHover.hovered
             ToolTip.delay: 500
             ToolTip.text: "Go to it (F8: the next error, Shift+F8: the one before)"

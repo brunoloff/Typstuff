@@ -13,6 +13,8 @@ PMenu {
     PMenuSeparator {}
     PMenuItem { text: "Move line, item or section up"; iconName: "chevronUp"; shortcutText: "Alt+Up"; onTriggered: menu.action("move-up") }
     PMenuItem { text: "Move line, item or section down"; iconName: "chevronDown"; shortcutText: "Alt+Down"; onTriggered: menu.action("move-down") }
+    PMenuItem { objectName: "slideUpItem"; text: "Move the slide up"; iconName: "chevronUp"; shortcutText: "Ctrl+Alt+Up"; onTriggered: menu.action("slide-up") }
+    PMenuItem { text: "Move the slide down"; iconName: "chevronDown"; shortcutText: "Ctrl+Alt+Down"; onTriggered: menu.action("slide-down") }
     PMenuItem { text: "Parameters of the call"; iconName: "adjustmentsHorizontal"; shortcutText: "Ctrl+Space"; onTriggered: menu.action("parameters") }
     PMenuItem { objectName: "spellingNextItem"; text: "Next misspelt word"; iconName: "chevronDown"; shortcutText: "F7"; onTriggered: menu.action("spelling-next") }
     PMenuItem { text: "Previous misspelt word"; iconName: "chevronUp"; shortcutText: "Shift+F7"; onTriggered: menu.action("spelling-previous") }

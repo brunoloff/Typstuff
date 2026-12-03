@@ -100,4 +100,17 @@ TestCase {
         compare(Brackets.backspaced("()", 0), null, "at the start")
         compare(Brackets.backspaced("(]", 1), null, "not each other's")
     }
+    // On the pages: never a closer alone. After `]` what shows before it goes, inside; after an
+    // empty pair, a formula's or a call's end the cursor only steps in; right inside an empty pair
+    // both go; an escaped `\]` shows, and goes as any character.
+    function test_page_backspace_next_to_brackets() {
+        const t = "#only(5)[probe] x"
+        compare(Brackets.pageBackspaced(t, 15), { from: 13, to: 14, cursor: 13 })
+        compare(Brackets.pageBackspaced("#a[#b[xy]]", 10), { from: 7, to: 8, cursor: 7 }, "nested")
+        compare(Brackets.pageBackspaced("#only(5)[]", 10), { from: 9, to: 9, cursor: 9 }, "after an empty pair")
+        compare(Brackets.pageBackspaced("#only(5)[]", 9), { from: 8, to: 10, cursor: 8 }, "inside one")
+        compare(Brackets.pageBackspaced("#a[$x$]", 7), { from: 6, to: 6, cursor: 6 }, "a formula's end")
+        compare(Brackets.pageBackspaced("a \\]", 4), null, "escaped")
+        compare(Brackets.pageBackspaced("plain", 5), null)
+    }
 }

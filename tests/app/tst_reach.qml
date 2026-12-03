@@ -42,6 +42,53 @@ AppCase {
         keyClick(Qt.Key_F8, Qt.ShiftModifier)
         tryCompare(editor, "cursorPosition", at("<nope"), 3000, "Shift+F8: before the first, the last")
     }
+    // CP-18: a package's problems. One a call of the project's leads to is at that call (F8 goes
+    // there); one with no such call (a template's warning) says which package, and neither the
+    // status bar, F8 nor openFile opens the package's file (it had opened, empty, and taken typing).
+    function writePackage() {
+        const root = "packages/preview/checks/0.1.0/"
+        AppTest.writeFile(AppTest.dataFolder(), root + "typst.toml",
+                          "[package]\nname = \"checks\"\nversion = \"0.1.0\"\nentrypoint = \"lib.typ\"\n")
+        AppTest.writeFile(AppTest.dataFolder(), root + "lib.typ",
+                          "#let template(body) = {\n  set text(font: \"No Such Font PeerType\")\n  body\n}\n"
+                          + "#let positive(n) = {\n  assert(n > 0, message: \"needs a positive number\")\n  [#n]\n}\n")
+    }
+    function test_a_packages_problems_are_never_opened_in_the_package() {
+        writePackage()
+        const first = findChild(editor, "firstError")
+        setText("#import \"@preview/checks:0.1.0\": template, positive\n#show: template\n" + mainText, 0)
+        tryVerify(() => first.visible && first.text.indexOf("(in @preview/checks:0.1.0/lib.typ)") >= 0, 8000, first.text)
+        mouseClick(first)
+        compare(editor.path, "main.typ", "the click lists the problems, it opens no package")
+        keyClick(Qt.Key_Escape)
+        place(0)
+        keyClick(Qt.Key_F8)
+        settle()
+        compare(editor.path, "main.typ", "F8 never goes into a package")
+        verify(!win.openFile("@preview/checks:0.1.0/lib.typ", 3), "a package's file is not opened")
+        compare(editor.path, "main.typ")
+        setText(text().replace("First paragraph", "First #positive(-1) paragraph"), 0)
+        tryVerify(() => Workspace.errorCount > 0, 8000)
+        const error = Workspace.diagnostics.find(d => d.error)
+        compare(error.path, "main.typ", JSON.stringify(error))
+        verify(error.start <= at("positive(-1)") && error.end > at("positive(-1)"), "at the call: " + JSON.stringify(error))
+        keyClick(Qt.Key_F8)
+        tryVerify(() => cursor() === error.start, 3000, "F8: the call, in main.typ")
+    }
+    // A path the project has no text for, shown all the same (a package's, a file just removed):
+    // nothing is typed into it.
+    function test_no_typing_into_a_file_the_project_has_not() {
+        win.currentFile = "@preview/checks:0.1.0/lib.typ"
+        tryCompare(editor, "path", "@preview/checks:0.1.0/lib.typ", 3000)
+        verify(editor.textArea.readOnly, "read only")
+        editor.forceEditorFocus()
+        keyClick(Qt.Key_A)
+        settle()
+        compare(text(), "", "nothing typed")
+        win.currentFile = "main.typ"
+        tryCompare(editor, "path", "main.typ", 3000)
+        verify(!editor.textArea.readOnly, "a project file takes typing again")
+    }
     // CP-19: a stray $ takes the next formula's $ as its closer, and Typst finds the last $
     // unclosed, two paragraphs on: the error is marked at the stray one.
     function test_a_stray_dollar_is_marked_where_it_is() {

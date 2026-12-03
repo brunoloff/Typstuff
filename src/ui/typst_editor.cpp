@@ -105,7 +105,12 @@ void TypstEditor::load() {
     QTextDocument *text = textDocument();
     if (project == nullptr || text == nullptr)
         return;
-    shadow_ = project->doc().text(path_).value_or(QString());
+    const std::optional<QString> projectText = project->doc().text(path_);
+    shadow_ = projectText.value_or(QString());
+    if (hasText_ != projectText.has_value()) {
+        hasText_ = projectText.has_value();
+        emit hasTextChanged();
+    }
     applying_ = true;
     undo_.load(path_, text, shadow_); // with its undo steps from before, if it is as it was
     observeViewport();

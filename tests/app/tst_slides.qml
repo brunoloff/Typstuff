@@ -278,9 +278,62 @@ AppCase {
         tryVerify(() => grip.visible && handle.block !== null, 2000, "the handle beside the bullet")
         const markRight = mark.mapToItem(grip.parent, mark.width, 0).x
         verify(grip.x >= markRight, "the handle right of the mark: " + grip.x + " vs " + markRight)
-        setText(doc.replace("#uncover(\"3-\")[- Fifth point.]", "#uncover(\"3-\")[- Fifth #uncover(\"4-\")[point.]]"), 0)
+        setText(doc.replace("steps: 3", "steps: 4").replace("#uncover(\"3-\")[- Fifth point.]", "#uncover(\"3-\")[- Fifth #uncover(\"4-\")[point.]]"), 0)
         tryVerify(() => slideMap().stepPlaces.length === 2 && slideMap().stepPlaces[1].label === "3,4", 3000,
                   JSON.stringify(slideMap().stepPlaces))
+    }
+
+    // SL-06: a step the slide never reaches (typslides counts only the #uncover and #only at the
+    // slide's top level: one inside another asks for steps it never makes) is marked apart, as a
+    // warning, at the top of the slide's last page; none when every step shows.
+    function test_steps_past_the_slides_pages_are_marked() {
+        setText(doc.replace("#uncover(\"3-\")[- Fifth point.]", "#uncover(\"3-\")[- Fifth point. #uncover(\"5-\")[Sixth.]]"), 0)
+        tryVerify(() => slideMap().stepPlaces.some(p => p.past !== undefined), 3000, JSON.stringify(slideMap().stepPlaces))
+        const past = slideMap().stepPlaces.filter(p => p.past !== undefined)
+        compare(past.length, 1)
+        compare([past[0].numbers, past[0].past, past[0].page], [[5], 3, 3], "step 5 of a slide of 3, on its last page")
+        compare(slideMap().stepPlaces.filter(p => p.past === undefined).map(p => p.label), ["2", "3"], "the others as they were")
+        toPage()
+        tryVerify(() => findChild(preview.pageList.itemAtIndex(3), "stepMark") !== null, 3000)
+        const mark = findChild(preview.pageList.itemAtIndex(3), "stepMark")
+        verify(mark.past && mark.pastTip.indexOf("subslides: 5") >= 0, mark.pastTip)
+        setText(doc, 0)
+        tryVerify(() => slideMap().stepPlaces.length === 2 && slideMap().stepPlaces.every(p => p.past === undefined), 3000)
+    }
+
+    // SL-04: the arrows under the pages say which way they go.
+    function test_page_arrows_say_their_way() {
+        Workspace.settings.singlePage = true
+        toPage()
+        place(at("Fourth point", 2))
+        const previous = findChild(preview.pageDock, "previousPage")
+        const next = findChild(preview.pageDock, "nextPage")
+        tryVerify(() => previous.visible && next.visible, 3000)
+        compare(previous.tip, "Previous page (Ctrl+PgUp: previous slide)")
+        compare(next.tip, "Next page (Ctrl+PgDown: next slide)")
+    }
+
+    // SL-01: Ctrl+Alt+Up and Ctrl+Alt+Down move the slide at the cursor, from either side, as
+    // the Edit menu's rows; outside a slide nothing moves.
+    function test_ctrl_alt_arrows_move_the_slide_data() {
+        return [{ tag: "source", side: "source" }, { tag: "pages", side: "page" }]
+    }
+    function test_ctrl_alt_arrows_move_the_slide(data) {
+        if (data.side === "page")
+            toPage()
+        place(at("Third point", 3))
+        keyClick(Qt.Key_Down, Qt.ControlModifier | Qt.AltModifier)
+        compare(titles(), ["One", "Three", "Two"])
+        compare(text().slice(cursor(), cursor() + 8), "rd point", "the cursor stays in the slide")
+        keyClick(Qt.Key_Up, Qt.ControlModifier | Qt.AltModifier)
+        keyClick(Qt.Key_Up, Qt.ControlModifier | Qt.AltModifier)
+        compare(titles(), ["Two", "One", "Three"])
+        findChild(win, "slideUpItem").triggered()
+        compare(titles(), ["Two", "One", "Three"], "the first stays first")
+        setText(doc, 0)
+        place(at("#let pause"))
+        keyClick(Qt.Key_Up, Qt.ControlModifier | Qt.AltModifier)
+        compare(text(), doc, "outside a slide nothing moves")
     }
 
     // SL-01: the dock's Delete keeps the pages where the slide was, the cursor on the first text

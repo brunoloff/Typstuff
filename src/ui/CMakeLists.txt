@@ -27,7 +27,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         qml/FindBar.qml qml/FindMatches.qml qml/FindKeys.qml qml/SourceFindMarks.qml qml/PageFindMarks.qml qml/OptionToggle.qml qml/SearchHitRow.qml
         qml/Inserts.qml qml/InsertTexts.js qml/InsertMenu.qml qml/BibEntryDialog.qml qml/Brackets.js
         qml/SlideText.js qml/SlideEdits.js qml/Snippets.js qml/CompletionTriggers.js qml/ClickPlaces.js qml/TextPlaces.js qml/RevealEdits.js qml/RevealPlaces.js qml/RevealPauses.js qml/SlideCommands.qml qml/SlideMap.qml qml/SlideFollow.qml qml/SlideBar.qml
-        qml/StepMark.qml qml/PageMarks.qml qml/OutlineSlides.qml
+        qml/StepMark.qml qml/SlideKeys.qml qml/PageMarks.qml qml/OutlineSlides.qml
         qml/PageContextMenu.qml qml/BlockMoves.js qml/BlockPlaces.js qml/SectionMoves.js qml/Sentences.js qml/PageHover.qml qml/CardMarks.qml qml/BlockHandle.qml
         qml/ListHint.qml qml/LinkPopover.qml qml/TableGrid.qml qml/ShortcutsDialog.qml qml/Shortcuts.js qml/PaletteCommands.js
         qml/PageZoom.qml qml/PageStrip.qml qml/StaleBadge.qml qml/ImageImport.qml qml/DrawingClicks.qml

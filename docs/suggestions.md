@@ -29,8 +29,11 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   were placed in the next file's shorter text, out of its range: Qt's "Position out of range").
   A match in text shown on several pages (a slide's title on each step) is marked just there on
   each: the pages it showed on were taken as one selection running on from page to page, so the
-  first ran to the line's end and those between covered the whole title.
-  - Raised by: A, the designer, round 16, round 24 and round 25 (round 16 renamed `phi` to `psi` by ten rounds of click and
+  first ran to the line's end and those between covered the whole title. Unless Match case is
+  on, a replacement takes each match's case: capitalised, in capitals, and in lowercase for a
+  lowercase match (replacing "Prover" with "Refuter" turned "designer-prover" into
+  "designer-Refuter": round 27); one with capitals past its first letter ("LaTeX") stays as typed.
+  - Raised by: A, the designer, round 16, round 24, round 25 and round 27 (round 16 renamed `phi` to `psi` by ten rounds of click and
     retype; a project-wide replace, with a preview of each change, would have been one step).
 - **Done – Text in the command palette.** Ctrl+K now ends its list with "Search the project for
   '…'", so text that names no command still leads somewhere.
@@ -119,9 +122,20 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   slide with a formula, after the cursor's slide; Tab goes through a new slide's places and then
   out of it, after its closing `]` (it typed a tab after the last place), then Tab is a tab. In a
   deck Insert and the palette leave out an article's theorems and proof (an equation, citations
-  and references stay). Raised by: round 14 (and C), round 25.
+  and references stay). Ctrl+Alt+Up and Ctrl+Alt+Down move the slide at the cursor up or down
+  from either side (Edit → Move the slide up / down, the palette and the dock's tips name them;
+  Alt+Up / Alt+Down still move lines, items and sections). Raised by: round 14 (and C), round 25,
+  round 27.
 - **Done – Steps you can see.** A small numbered marker at the page's left edge where each step
-  starts (`#pause`, `#uncover`, `#only`), its number the step's. Raised by: round 18.
+  starts (`#pause`, `#uncover`, `#only`), its number the step's. Steps a slide asks for that its
+  pages never reach get an amber "4?" marker at the top of the slide's last page, whose tip says
+  so and suggests `subslides:`. Raised by: round 18, round 27.
+- **Known limitation (typslides) – Steps inside another `#uncover` or `#only`.** typslides counts
+  a slide's pages from its `#pause` lines and the `#uncover` / `#only` at the slide's top level:
+  those inside another one's body are not seen, so `#only("4")` and `#only("5-")` inside
+  `#uncover("3-")` make a slide of 3 pages (the Typst CLI makes the same 3), and their formulas
+  never show; the counter's "step 3 of 3" is right. Give the slide `subslides: 5`, or put them
+  at its top level. PeerType marks such steps (above). Raised by: round 27.
 - **Done – Speaker notes.** Insert → Speaker note puts `// NOTE: ` on a line of its own (in a
   slide, at the end of its body before its closing `]`, not in the middle of a list), and the
   source draws such comments in amber on a pale ground, apart from other comments. The dock's
@@ -141,7 +155,8 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   in it goes to that slide. Ctrl+PgDown / Ctrl+PgUp (on the pages, in the source or the
   outline), and Ctrl+K "Next slide" / "Previous slide", go to the next or previous slide past its
   steps; from the source the cursor goes to its first text. The arrows under the pages (their
-  tips name Ctrl+PgDn) take the cursor along onto another slide, so the counter and the cursor
+  tips name Ctrl+PgUp on the previous one, Ctrl+PgDown on the next: round 27 read the next's tip
+  as the previous's, which it is not, it shows above the next) take the cursor along onto another slide, so the counter and the cursor
   agree. A past version's pages (History) are counted as pages, "Page 3 of 29". Only for a deck
   in the file open in the editor. One page at a time with the source active, the page follows
   the cursor into another slide (a click in the source, Ctrl+G, an Undo of a duplicated slide,
@@ -166,7 +181,11 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Done – Closing brackets typed for you.** In the source, `(` `[` `{` `"` and `$` type their
   closer too; typing the closer right before it steps over it, Backspace right after the opener
   takes both, a selection goes between them; not before a word. Settings → Editor → Brackets turns
-  it off. Raised by: round 13 (designer).
+  it off. On the pages, where brackets show nothing, Backspace right after a `]` takes what
+  shows before it inside the brackets (`#only(5)[probe]` → `probe` loses its "e"), never the `]`
+  alone (it left "Unclosed delimiter": round 27, after Ctrl+Enter from the source with the
+  cursor after the `]`); right inside an empty `[]` both go, as in the source. Raised by: round 13
+  (designer), round 27.
 - **Done – The parameter card beside the code.** Ctrl+Space's card goes to the right of the
   line when the lines it lies beside leave room (narrower, down to 300 px, if need be), else
   under the line as before. Raised by: round 13 (designer).
@@ -302,7 +321,13 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   count ("Unclosed delimiter (main.typ:3)"), a click going to it; F8 and Shift+F8 go to the next
   and previous error or warning (a label's references, when listed, keep F8). A stray `$` that
   took the next formula's `$` as its closer is marked where it is (the first paragraph with an
-  odd number of `$`), its hint naming the line Typst reported. Raised by: round 15 (designer).
+  odd number of `$`), its hint naming the line Typst reported. A problem inside a package's
+  file is placed at the project's call that led to it (its hint names the package's file); one
+  with no such call (typslides' "Unknown font family" warning) reads "(in @preview/…)" and a
+  click lists the problems. A package's file is never opened (a click on that warning had opened
+  `@preview/typslides:1.4.0/typslides.typ` as an empty editor that took typing: round 27), and
+  the editor takes no typing in a file the project has no text for. Raised by: round 15
+  (designer), round 27.
 - **Done – Where the cursor is, in a multi-file document.** The top bar shows the heading the
   cursor is under after the file's name, and going to another file (Files, Ctrl+Tab, Back)
   takes the pages to its cursor's place. Raised by: round 15 (designer).

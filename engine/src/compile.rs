@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use typst::diag::{Severity, SourceDiagnostic, Warned};
-use typst::syntax::{FileId, Source};
+use typst::syntax::{DiagSpan, FileId, Source, VirtualRoot};
 use typst::{World, WorldExt};
 use typst_layout::PagedDocument;
 
@@ -184,8 +184,17 @@ fn compile_once(project: &mut Project) -> Result<Compiled> {
 }
 
 fn diagnostic(project: &Project, diag: &SourceDiagnostic) -> Diagnostic {
-    let hints: Vec<&str> = diag.hints.iter().map(|hint| hint.v.as_str()).collect();
-    let (path, start, end) = place(project, diag);
+    let mut hints: Vec<String> = diag.hints.iter().map(|hint| hint.v.to_string()).collect();
+    let span = project_span(diag);
+    if span != diag.span
+        && let Some(id) = diag.span.id()
+    {
+        hints.push(format!(
+            "It comes from the package's file {}.",
+            paths::display(id)
+        ));
+    }
+    let (path, start, end) = place(project, span);
     Diagnostic {
         is_error: diag.severity == Severity::Error,
         message: diag.message.to_string(),
@@ -196,9 +205,30 @@ fn diagnostic(project: &Project, diag: &SourceDiagnostic) -> Diagnostic {
     }
 }
 
-/// Where a diagnostic points: its file and UTF-16 range, or ("", 0, 0) when it has no place.
-fn place(project: &Project, diag: &SourceDiagnostic) -> (String, usize, usize) {
-    let (Some(id), Some(range)) = (diag.span.id(), project.range(diag.span)) else {
+/// Whether a span points into a package's file.
+fn in_package(span: DiagSpan) -> bool {
+    span.id()
+        .is_some_and(|id| matches!(id.root(), VirtualRoot::Package(_)))
+}
+
+/// The span to show a diagnostic at. One in a package's file goes where the project calls
+/// into the package (the innermost call of its trace in a project file): the project's text is
+/// what can be changed, and a package's file is not opened. Without such a call (a template's
+/// warning has no trace), it stays in the package's file.
+fn project_span(diag: &SourceDiagnostic) -> DiagSpan {
+    if !in_package(diag.span) {
+        return diag.span;
+    }
+    diag.trace
+        .iter()
+        .map(|point| DiagSpan::from(point.span))
+        .find(|span| span.id().is_some() && !in_package(*span))
+        .unwrap_or(diag.span)
+}
+
+/// Where a span points: its file and UTF-16 range, or ("", 0, 0) when it has no place.
+fn place(project: &Project, span: DiagSpan) -> (String, usize, usize) {
+    let (Some(id), Some(range)) = (span.id(), project.range(span)) else {
         return (String::new(), 0, 0);
     };
     let start = project.utf16_position(id, range.start);

@@ -23,6 +23,9 @@ class TypstEditor : public QObject {
     QML_ELEMENT
     Q_PROPERTY(QQuickTextDocument *document READ document WRITE setDocument NOTIFY documentChanged)
     Q_PROPERTY(QString path READ path WRITE setPath NOTIFY pathChanged)
+    // Whether the project has a text file at path: nothing is typed into one it has not (a
+    // package's file, a file just removed).
+    Q_PROPERTY(bool hasText READ hasText NOTIFY hasTextChanged)
     // The margin's colour for each line ("" where nobody is known to have written it).
     Q_PROPERTY(QVariantList lineColors READ lineColors NOTIFY lineColorsChanged)
     // Merge conflicts in this file: [{start, end, line, oursLabel, ours, theirsLabel, theirs}].
@@ -35,6 +38,7 @@ class TypstEditor : public QObject {
     [[nodiscard]] QQuickTextDocument *document() const { return document_; }
     void setDocument(QQuickTextDocument *document);
     [[nodiscard]] QString path() const { return path_; }
+    [[nodiscard]] bool hasText() const { return hasText_; }
     void setPath(const QString &path);
 
     // Replaces [from, to) with a completion in Typst's snippet syntax; returns where the
@@ -83,6 +87,7 @@ class TypstEditor : public QObject {
     // Another file is about to be loaded: the text changes (its undo steps read back, then the
     // other file's text) before pathChanged; positions in this text are no longer good.
     void pathChanging();
+    void hasTextChanged();
     void lineColorsChanged();
     void conflictsChanged();
     void stylesFound(const QVariantMap &styles);
@@ -105,6 +110,7 @@ class TypstEditor : public QObject {
     QString shadow_; // the text as the project last had it
     bool applying_{false};
     bool loaded_{false}; // a file came in: the next redraw drops all that was drawn
+    bool hasText_{false};
     TypstHighlighter *highlighter_{nullptr};
     QMetaObject::Connection contents_;
     QVariantList lineColors_;
