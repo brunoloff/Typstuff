@@ -32,18 +32,27 @@ bool Workspace::offersLabels(const typst::Completions &completions) {
 QVariantList Workspace::completionItems(const typst::Completions &completions,
                                         const std::vector<typst::LabelReading> &readings) const {
     std::map<QString, QString> reads;
+    std::map<QString, QString> titles; // a .bib key's title, its completion's detail
     for (const typst::LabelReading &label : readings)
         reads[label.name] = label.reading;
     if (offersLabels(completions))
-        for (const QVariant &entry : bibEntries())
-            reads[entry.toMap().value(QStringLiteral("key")).toString()] = QStringLiteral("Citation");
+        for (const QVariant &entry : bibEntries()) {
+            const QVariantMap e = entry.toMap();
+            const QString key = e.value(QStringLiteral("key")).toString();
+            const QString read = text::citationReading(e.value(QStringLiteral("author")).toString(),
+                                                       e.value(QStringLiteral("year")).toString());
+            reads[key] = read.isEmpty() ? QStringLiteral("Citation") : read;
+            titles[key] = e.value(QStringLiteral("title")).toString();
+        }
     QVariantList items;
     for (const typst::Completion &item : completions.items) {
         const auto read = reads.find(item.label);
         const bool label = item.kind == PT_COMPLETION_LABEL && read != reads.end();
+        const auto title = titles.find(item.label);
+        const bool titled = label && title != titles.end() && !title->second.isEmpty();
         items.append(QVariantMap{{QStringLiteral("label"), item.label},
                                  {QStringLiteral("apply"), item.apply},
-                                 {QStringLiteral("detail"), item.detail},
+                                 {QStringLiteral("detail"), titled ? title->second : item.detail},
                                  {QStringLiteral("kind"), item.kind},
                                  {QStringLiteral("reading"), label ? read->second : QString()}});
     }
@@ -57,8 +66,7 @@ QVariantMap Workspace::articleSetup() const {
         helpers.insert(name, QVariantMap{{QStringLiteral("before"), helper.before},
                                          {QStringLiteral("kind"), helper.kind},
                                          {QStringLiteral("capitalKind"), helper.capitalKind},
-                                         {QStringLiteral("referable"), helper.referable},
-                                         {QStringLiteral("named"), helper.named}});
+                                         {QStringLiteral("referable"), helper.referable}});
     return {{QStringLiteral("theorems"), setup.theorems},
             {QStringLiteral("helpers"), helpers},
             {QStringLiteral("equationNumbering"), setup.equationNumbering},

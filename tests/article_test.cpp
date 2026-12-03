@@ -72,7 +72,6 @@ TEST(ArticleSetup, HowTheProjectsOwnTheoremsAreCalled) {
     EXPECT_TRUE(theorem.before.isEmpty());
     EXPECT_TRUE(theorem.kind.isEmpty()) << "a theorem's name is not its kind";
     EXPECT_FALSE(theorem.referable) << "a block: no number to refer to";
-    EXPECT_EQ(theorem.named, QStringLiteral("name")) << "its own name, for Tab to go to";
     const TheoremHelper lemma = setup.helpers.at(QStringLiteral("lemma"));
     EXPECT_EQ(lemma.before, QStringList{QStringLiteral("title")});
     EXPECT_TRUE(lemma.referable);
@@ -80,8 +79,6 @@ TEST(ArticleSetup, HowTheProjectsOwnTheoremsAreCalled) {
     EXPECT_EQ(corollary.kind, QStringLiteral("kind"));
     EXPECT_FALSE(corollary.capitalKind);
     EXPECT_TRUE(corollary.before.isEmpty()) << "named parameters are not before the statement";
-    EXPECT_TRUE(corollary.named.isEmpty()) << "a fill is not a name";
-    EXPECT_TRUE(setup.helpers.at(QStringLiteral("proof")).named.isEmpty());
 }
 
 // Packages' theorems (an alias, an import) are called plainly and can be referred to.

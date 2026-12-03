@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import PeerType
 import "ParamPlace.js" as ParamPlace
 import "Snippets.js" as Snippets
+import "BlockPlaces.js" as BlockPlaces
 import "CompletionTriggers.js" as CompletionTriggers
 
 // The editor for one file: the margin with line numbers and authors, the text with others'
@@ -179,8 +180,12 @@ Rectangle {
         sourceText.setStops(stops, at, text.length)
         area.forceActiveFocus()
     }
-    // On a paragraph of its own: a blank line before (unless at a paragraph's start) and after.
+    // On a paragraph of its own: a blank line before (unless at a paragraph's start) and after;
+    // after the cursor's paragraph or heading, never inside it (BlockPlaces.js).
     function insertBlock(text, cursor, stops) {
+        const place = BlockPlaces.place(area.text, area.selectionStart, area.selectionEnd)
+        if (place !== area.selectionStart)
+            area.cursorPosition = place
         const t = area.text
         const at = area.selectionStart
         const before = at === 0 || t.substring(at - 2, at) === "\n\n" ? "" : t[at - 1] === "\n" ? "\n" : "\n\n"
@@ -512,7 +517,8 @@ Rectangle {
 
                     RemoteCursors { anchors.fill: parent; editor: area; path: binding.path }
                     BracketMatch { anchors.fill: parent; area: area; active: pane.side === "source" }
-                    SourceSpelling { id: spellMarks; anchors.fill: parent; area: area; path: binding.path; flick: pane.flick; onDictionaryMissing: message => toast.show(message) }
+                    SourceSpelling { id: spellMarks; anchors.fill: parent; area: area; path: binding.path; flick: pane.flick; onDictionaryMissing: message => toast.show(message)
+                                     onNoneMisspelt: toast.show(spellMarks.on ? "No misspelt words in this file" : "Spelling is not checked (Settings, or no dictionary)") }
                     SourceErrors {
                         id: errorMarks
                         anchors.fill: parent

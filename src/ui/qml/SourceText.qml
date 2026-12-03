@@ -1,6 +1,7 @@
 import QtQuick
 import PeerType
 import "LineMoves.js" as LineMoves
+import "SectionMoves.js" as SectionMoves
 import "Brackets.js" as Brackets
 import "Sentences.js" as Sentences
 
@@ -214,12 +215,17 @@ QtObject {
     function inString() { return Brackets.closesOnLine(area.text, area.cursorPosition, "\"") }
     // Alt+Up and Alt+Down: the cursor's line, or the selected lines (on the pages its paragraph
     // or list item), moved past the line above or below, or past the paragraph beyond a blank
-    // line (LineMoves.js); the selection moves with them, one step to undo.
+    // line (LineMoves.js); on a heading's line its whole section, past the next section of its
+    // level (SectionMoves.js). The selection moves with them, one step to undo.
+    function lineMove(text, from, to, direction, paragraph) {
+        return SectionMoves.at(text, from, to) ? SectionMoves.move(text, from, to, direction)
+                                               : LineMoves.move(text, from, to, direction, paragraph)
+    }
     function moveLines(direction, paragraph) {
         const cursor = area.cursorPosition
         const anchor = area.selectionStart === cursor ? area.selectionEnd : area.selectionStart
         const before = area.text
-        const edit = LineMoves.move(before, area.selectionStart, area.selectionEnd, direction, paragraph)
+        const edit = lineMove(before, area.selectionStart, area.selectionEnd, direction, paragraph)
         if (!edit)
             return
         replaceRange(edit.from, edit.to, edit.text)

@@ -1,6 +1,6 @@
 # The interface: C++ items and the QML, as the static PeerType module (imported in main.cpp
 # with Q_IMPORT_QML_PLUGIN).
-set_source_files_properties(qml/Theme.qml qml/Icons.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/Theme.qml qml/Icons.qml qml/Tips.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_library(peertype_ui STATIC)
 qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
     OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml/PeerType"
@@ -15,7 +15,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         qml/ConflictBanner.qml qml/ConflictCard.qml qml/DiffRow.qml qml/EditMenu.qml qml/FormatBar.qml qml/FormatShortcuts.qml
         qml/EditorPane.qml qml/FileMenu.qml qml/FilesPanel.qml qml/HelpMenu.qml
         qml/HistoryPanel.qml qml/Icons.qml qml/JoinDialog.qml qml/Main.qml
-        qml/MenuButton.qml qml/NewFileDialog.qml qml/OutlinePanel.qml qml/PageCursors.qml qml/PageImage.qml qml/PageLens.qml qml/LinkLens.qml qml/PageMotion.qml qml/PagesWindow.qml qml/UpdateStatus.qml qml/PageMouse.qml
+        qml/MenuButton.qml qml/NewFileDialog.qml qml/OutlinePanel.qml qml/OutlineSections.qml qml/Tips.qml qml/PageCursors.qml qml/PageImage.qml qml/PageLens.qml qml/LinkLens.qml qml/PageMotion.qml qml/PagesWindow.qml qml/UpdateStatus.qml qml/PageMouse.qml
         qml/PreviewPane.qml qml/Problems.qml qml/PushPopover.qml qml/Rail.qml
         qml/RemoteCursors.qml qml/SearchPanel.qml qml/SessionMenu.qml
         qml/SaveIcon.qml qml/SettingsDialog.qml qml/SourceLens.qml qml/SourceText.qml qml/ShareDialog.qml qml/SidePanel.qml qml/StatusStrip.qml
@@ -28,7 +28,7 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         qml/Inserts.qml qml/InsertTexts.js qml/InsertMenu.qml qml/BibEntryDialog.qml qml/Brackets.js
         qml/SlideText.js qml/SlideEdits.js qml/Snippets.js qml/CompletionTriggers.js qml/ClickPlaces.js qml/TextPlaces.js qml/RevealEdits.js qml/RevealPlaces.js qml/RevealPauses.js qml/SlideCommands.qml qml/SlideMap.qml qml/SlideFollow.qml qml/SlideBar.qml
         qml/StepMark.qml qml/PageMarks.qml qml/OutlineSlides.qml
-        qml/PageContextMenu.qml qml/BlockMoves.js qml/Sentences.js qml/PageHover.qml qml/CardMarks.qml qml/BlockHandle.qml
+        qml/PageContextMenu.qml qml/BlockMoves.js qml/BlockPlaces.js qml/SectionMoves.js qml/Sentences.js qml/PageHover.qml qml/CardMarks.qml qml/BlockHandle.qml
         qml/ListHint.qml qml/LinkPopover.qml qml/TableGrid.qml qml/ShortcutsDialog.qml qml/Shortcuts.js qml/PaletteCommands.js
         qml/PageZoom.qml qml/PageStrip.qml qml/StaleBadge.qml qml/ImageImport.qml qml/DrawingClicks.qml
         qml/ErrorSteps.js qml/KeyReach.qml qml/PanelResizer.qml qml/GreyedTip.qml qml/StyleScopes.js qml/StyleRuleCard.qml qml/ParamPlace.js qml/TableIcon.qml

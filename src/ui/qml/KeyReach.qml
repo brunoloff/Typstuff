@@ -7,7 +7,8 @@ import "ErrorSteps.js" as ErrorSteps
 // panel, the source and the pages. Alt and a menu's letter opens that menu of the top bar (Alt+F
 // File, Alt+E Edit, Alt+V View, Alt+I Insert, Alt+S Session, Alt+H Help). F8 and Shift+F8 go to
 // the next and the previous error or warning, except while a label's references are listed
-// under the cursor, which F8 steps through instead. Ctrl+N and Ctrl+Q are the File menu's New
+// under the cursor, which F8 steps through instead; F7 and Shift+F7 to the next and the previous
+// misspelt word (SourceSpelling), from either side. Ctrl+N and Ctrl+Q are the File menu's New
 // file and Quit.
 Item {
     id: keys
@@ -71,4 +72,6 @@ Item {
     readonly property bool errorKeys: active && Workspace.diagnostics.length > 0 && !editor.navigation.references.opened
     Shortcut { context: Qt.ApplicationShortcut; sequence: "F8"; enabled: keys.errorKeys; onActivated: keys.stepErrors(1) }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Shift+F8"; enabled: keys.errorKeys; onActivated: keys.stepErrors(-1) }
+    Shortcut { context: Qt.ApplicationShortcut; sequence: "F7"; enabled: keys.active; onActivated: keys.window.menuAction("spelling-next") }
+    Shortcut { context: Qt.ApplicationShortcut; sequence: "Shift+F7"; enabled: keys.active; onActivated: keys.window.menuAction("spelling-previous") }
 }

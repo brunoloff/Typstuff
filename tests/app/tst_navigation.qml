@@ -208,7 +208,8 @@ AppCase {
         verify(row("Ctrl+G").some(t => /line/.test(t)), "Ctrl+G listed")
         for (const keys of ["Ctrl+PgDown, Ctrl+PgUp", "Tab", "F6, Shift+F6", "F8, Shift+F8"])
             verify(row(keys).length === 1, keys + " listed")
-        verify(row("Alt+Up").some(t => /line or item/.test(t)), "Alt+Up moves a line or an item: " + row("Alt+Up"))
+        verify(row("Alt+Up").some(t => /line, item or section/.test(t)), "Alt+Up moves a line, an item or a section: " + row("Alt+Up"))
+        verify(row("F7").some(t => /misspelt/.test(t)) && row("Shift+F7").length === 1, "F7 and Shift+F7 listed: " + row("F7"))
         dialog.close()
     }
     // Edit → Go to line opens the source's line box (on the pages, the page field).

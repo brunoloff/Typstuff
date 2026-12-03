@@ -37,10 +37,11 @@ T.AbstractButton {
         }
     }
 
-    // Once used, its tip has said what it needed to: it goes until the mouse comes back.
+    // Once used, its tip has said what it needed to: it goes until the mouse comes back. A hover
+    // given back by a menu closing over it is no coming back (Tips).
     property bool used: false
     onPressed: used = true
-    onHoveredChanged: if (!hovered) used = false
+    onHoveredChanged: used = hovered && Tips.fromClosing()
     ToolTip.visible: hovered && !used && tip !== ""
     ToolTip.delay: 600
     ToolTip.text: tip

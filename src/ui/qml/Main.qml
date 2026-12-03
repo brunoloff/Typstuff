@@ -544,6 +544,7 @@ ApplicationWindow {
         case "find": case "replace": window.setCursorSide("source"); editor.findBar.open(action === "replace"); break
         case "move-up": editor.sourceText.moveLines(-1, window.cursorSide === "page"); break
         case "move-down": editor.sourceText.moveLines(1, window.cursorSide === "page"); break
+        case "spelling-next": case "spelling-previous": editor.spelling.step(action === "spelling-next" ? 1 : -1); break
         case "parameters": if (window.cursorSide === "source") editor.paramCard.toggle(); break
         case "close": closer.ask(); break
         case "quit": Qt.quit(); break

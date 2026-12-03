@@ -47,22 +47,32 @@ AppCase {
         compare(menu.itemAt(0).text, "Theorem")
         verify(menu.itemAt(0).parent !== null, "in the menu's list")
     }
-    // ED-30: Tab goes through an insert's places: a project's theorem's statement, then its name
-    // (none, made a name by a quote), then out of it; then Tab is a tab again.
+    // ED-30: Tab goes through an insert's places: a project's theorem's statement (its name
+    // parameter left out: no `name: none`), then out of it; then Tab is a tab again.
     function test_tab_through_the_projects_theorem() {
-        Workspace.settings.closeBrackets = true // the quote typed over `none` goes round it
         setText("#let theorem(name: none, body) = block[*Theorem.* #if name != none [(#name)] #body]\n\nText.\n", 0)
         place(text().length)
         win.menuAction("insert-theorem")
         typeRaw("All of it.")
         keyClick(Qt.Key_Tab)
-        compare(editor.selectedText, "none", "the name's place")
-        typeRaw("\"Kac")
-        keyClick(Qt.Key_Tab)
         typeRaw("X")
-        verify(text().indexOf("#theorem(name: \"Kac\")[All of it.]X") > 0, JSON.stringify(text()))
+        verify(text().indexOf("#theorem[All of it.]X") > 0, JSON.stringify(text()))
         keyClick(Qt.Key_Tab)
         verify(text().indexOf("]X\t") > 0, "no place left: a tab " + JSON.stringify(text()))
+    }
+    // ED-25: a block insert never splits a heading or a paragraph: on a heading's line it goes
+    // on a line of its own after it, from inside a paragraph after the paragraph.
+    function test_block_inserts_go_after_the_heading_or_the_paragraph() {
+        place(at("Intro", 2))
+        win.menuAction("insert-proof")
+        typeRaw("P.")
+        verify(text().indexOf("= Intro <intro>\n\n#block(width: 100%)[_Proof._ P.") > 0, JSON.stringify(text()))
+        compilesClean()
+        setText(doc, 0)
+        place(at("text."))
+        win.menuAction("insert-equation")
+        verify(text().indexOf("Some text.\n\n#[#set math.equation") > 0, "after the paragraph: " + JSON.stringify(text()))
+        compilesClean()
     }
     // ED-30: a proof's statement, then out of it.
     function test_tab_out_of_a_proof() {
@@ -125,7 +135,7 @@ AppCase {
         place(text().length)
         win.menuAction("insert-theorem")
         type("Mine.")
-        verify(text().indexOf("#theorem(name: none)[Mine.]") > 0 && text().indexOf("<thm:") < 0, "no label: " + JSON.stringify(text()))
+        verify(text().indexOf("#theorem[Mine.]") > 0 && text().indexOf("<thm:") < 0, "no label: " + JSON.stringify(text()))
         place(text().length)
         win.menuAction("insert-lemma")
         settle()
@@ -166,7 +176,8 @@ AppCase {
         compare(popup.items.find(i => i.label === "intro").reading, "Section 1")
         keyClick(Qt.Key_Escape)
     }
-    // ED-26: Insert → Citation completes the bibliography's keys only, closing the citation.
+    // ED-26, SY-08: Insert → Citation completes the bibliography's keys only (each with its
+    // authors and year, and its title), closing the citation.
     function test_citation_completes_bib_keys() {
         setText(doc + "\n#bibliography(\"refs.bib\")\n", 0)
         compilesClean()
@@ -175,8 +186,9 @@ AppCase {
         const popup = editor.completionPopup
         tryVerify(() => popup.visible, 5000, "completions open")
         compare(popup.items[0].label, "knuth")
-        verify(popup.items.every(i => i.reading === "Citation"), "only the bibliography's keys: "
-               + JSON.stringify(popup.items.map(i => i.label)))
+        verify(popup.items.every(i => i.reading === "Knuth 1968"), "only the bibliography's keys: "
+               + JSON.stringify(popup.items.map(i => i.label + " " + i.reading)))
+        compare(popup.items[0].detail, "TAOCP", "its title")
         keyClick(Qt.Key_Return)
         settle()
         verify(text().indexOf("The end.#cite(<knuth>)") > 0, text())

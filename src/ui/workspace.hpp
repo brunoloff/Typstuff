@@ -270,7 +270,8 @@ class Workspace : public QObject {
     void takeResult(const std::shared_ptr<typst::Result> &result, qint64 milliseconds);
     [[nodiscard]] QVariantMap describe(const typst::Diagnostic &diagnostic) const;
     // Whether completions include labels; then completionItems gives each label's reading
-    // ("Equation 2", or "Citation" for a key of the project's .bib files).
+    // ("Equation 2"; for a key of the project's .bib files its authors and year, "Knuth 1968",
+    // its title the detail).
     [[nodiscard]] static bool offersLabels(const typst::Completions &completions);
     [[nodiscard]] QVariantList completionItems(const typst::Completions &completions,
                                                const std::vector<typst::LabelReading> &readings) const;

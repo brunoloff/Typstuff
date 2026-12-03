@@ -47,18 +47,22 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   do nothing, and once an empty menu, after a save: items made without a parent were
   garbage-collected; round 24's log said items made with the menu as parent were outside any
   scene), and its order (a deck's or an article's) changes only while it is shut. Tab goes
-  through each insert's places and then out of it (a project's theorem: its statement, then its
-  `name: none` to type a quoted name over, then after it; a proof's statement; a numbered
+  through each insert's places and then out of it (a project's theorem: its statement, then after
+  it, written `#theorem[…]` without the `name: none` round 26 found noisy; a proof's statement; a numbered
   equation's label; a table's cells row by row), after which Tab is a tab again. In an article
   Ctrl+K shows no deck's inserts or slide commands, and a query naming an insert ("proof",
-  "equation") lists the inserts first.
-  - Raised by: round 12, round 24.
+  "equation") lists the inserts first. A block insert (theorem, proof, numbered equation, table,
+  figure) never splits a heading or a paragraph: on an empty line it goes at the cursor, a
+  selection becomes its content, and on a line with text it goes after the cursor's paragraph (on
+  a heading's line, after the heading: round 26 saw a theorem land inside a heading's title),
+  with a blank line around it.
+  - Raised by: round 12, round 24, round 26.
 - **Done – What a reference will read.** The `@` completions show beside each label what a
   reference to it reads ("Equation 15", "Table 1"), worked out from the latest compile as Typst's
   own reference is (counters set by the document included). Raised by: round 20.
 - **Done – Citations and bibliography entries.** The `@` completions list the .bib keys with their
   titles beside the labels (Typst gave them once a `#bibliography` is compiled), each marked
-  "Citation"; Insert → Citation offers the keys alone. Insert → New bibliography entry… asks type,
+  with its authors and year ("Levin et al. 2009", from the .bib; round 26) before its title; Insert → Citation offers the keys alone. Insert → New bibliography entry… asks type,
   key, author, title and year, appends the BibTeX to the file `#bibliography` reads (else to a
   .bib named in the form, made when new, adding `#bibliography` at the end of the main file) and
   cites it at the cursor; a key in use is refused. The citation never runs into the words around
@@ -194,6 +198,13 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   shut, and the next arrow passes the formula whole; a click on the formula or Enter opens the
   field, and an arrow out of it closes it. Raised by: round 17 (designer).
 
+- **Done – Moving whole sections.** Alt+Up and Alt+Down with the cursor on a heading's line (in
+  the source or on the pages) move the whole section, the heading to the line before the next
+  heading of its level or higher, past the neighbouring section of the same level, never out of
+  its parent section; one step to undo (it moved the heading alone, its paragraphs falling into
+  the section before). In an article the outline does the same: a heading's row dragged among its
+  siblings, and a right click's Go to, Move section up and Move section down, each said in a
+  toast with Undo ("Moved section “…” · Undo"), as a deck's slides. Raised by: round 26.
 - **Done – The same structural keys on both sides.** Alt+Up and Alt+Down move the paragraph (or
   list item) on the pages and the line in the source; a whole paragraph passes the next one with
   the blank line kept. The dock's steps moved to Alt+Shift+Up and Alt+Shift+Down. In a list
@@ -235,7 +246,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   one is installed, else en_US. A right click on one offers corrections and "Add to the
   dictionary" (the user's word list, `words.txt` in the data folder); Settings → Editor →
   Spelling turns it off. Without Hunspell at build time, or a dictionary, it is simply off.
-  Raised by: B.
+  F7 and Shift+F7 (Edit → Next / Previous misspelt word, listed in Help → Keyboard shortcuts)
+  select the next or the previous misspelt word, from the source or the pages, round the ends.
+  Raised by: B, round 26.
 - **Done – Triple-click a bullet or sentence.** Help → Mouse on the pages lists the clicks (double:
   a word, triple: a line or bullet, Shift, Ctrl, a mark's card, the drag handle, a formula), and
   Alt+click selects the sentence (dragging on extends by sentences). Ctrl+click already goes to the
@@ -315,6 +328,11 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Done – Pages behind an error.** While the pages are the last good compile's (an error even
   marked code cannot compile), a small "Not up to date" badge shows at their top right, its
   tooltip saying why. Raised by: round 13 (designer).
+- **Done – Tips that go away.** A tip goes when a menu or a dialog opens, and a hover that a menu
+  closing gives back without the mouse moving shows none until the mouse leaves and comes back:
+  the toolbar's "Strikethrough" came back over the menu bar after the Insert menu (opened by its
+  key, the mouse resting on the button), and an outline row's whole title after a View menu item
+  clicked over the outline, each staying while the user typed. Raised by: round 26.
 - **Done – Why the toolbar is greyed.** A greyed button's tip says why: "Bold: formatting is for
   text; the cursor is in code", "…: not available inside math" (raw text and files that are not
   Typst likewise). Raised by: round 13 (designer).
@@ -338,7 +356,9 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Done – Link and table tools.** The link button opens a popover with Address and Text (the
   selection), Tab between them, Enter writing `#link("…")[…]` (https:// added, a `<label>` kept);
   in a link it takes the link off, and Ctrl+Shift+K still wraps at once. The table button opens a
-  size grid up to 8 × 8 (the mouse or the arrows, a click or Enter). Both are drawn on a card
+  size grid up to 8 × 8 (the mouse or the arrows, a click or Enter), with larger cells, the
+  column numbers along its top and the rows' down its left, reading "3 columns × 4 rows" ("4 × 3
+  table" read either way: round 26). Both are drawn on a card
   of their size under their button (they had no size: see-through, their rows crushed). Raised by:
   round 19 (designer), round 24.
 - **Done – A list of the keyboard shortcuts.** Help → Keyboard shortcuts shows them grouped, read

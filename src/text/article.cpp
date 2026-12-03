@@ -50,8 +50,6 @@ TheoremHelper helperAt(const QString &text, qsizetype open) {
             helper.kind = name;
             const auto letter = std::find_if(value.cbegin(), value.cend(), [](QChar c) { return c.isLetter(); });
             helper.capitalKind = value.startsWith(QStringLiteral("none")) || letter == value.cend() || letter->isUpper();
-        } else if ((name == QStringLiteral("name") || name == QStringLiteral("title")) && helper.named.isEmpty()) {
-            helper.named = name;
         }
     }
     helper.before = positional.mid(0, std::max<qsizetype>(0, positional.size() - 1));

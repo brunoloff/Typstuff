@@ -1,11 +1,10 @@
 import QtQuick
 import PeerType
-import "LineMoves.js" as LineMoves
 import "SlideText.js" as SlideText
 
 // The right button's menu on the pages: a misspelt word's corrections and the edit menu's
-// commands (EditContextMenu), then what the pages know of
-// the place clicked: Show in source, the paragraph or list item moved up or down (Alt+Up and
+// commands (EditContextMenu), then what the pages know of the place clicked: Show in source,
+// the paragraph or list item (on a heading, its section) moved up or down (Alt+Up and
 // Alt+Down), and in a slide, Duplicate slide and Delete slide (SlideCommands).
 EditContextMenu {
     id: menu
@@ -20,7 +19,7 @@ EditContextMenu {
     function movable(direction) {
         const e = menu.editor
         return e.path.endsWith(".typ")
-               && LineMoves.move(e.textRange(0, e.length), e.selectionStart, e.selectionEnd, direction, true) !== null
+               && e.sourceText.lineMove(e.textRange(0, e.length), e.selectionStart, e.selectionEnd, direction, true) !== null
     }
     onAboutToShow: {
         canMoveUp = movable(-1)

@@ -19,10 +19,15 @@ T.Popup {
     padding: 0
     implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
+    onAboutToShow: column.closeTip() // a tip shown goes (as PMenu's)
+    onVisibleChanged: Tips.open += visible ? 1 : -1
     T.Overlay.modal: Rectangle { color: Theme.dim }
     enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 120 } }
     background: Card {}
     contentItem: ColumnLayout {
+        id: column
+        // The tip shared by the window's items (attached to an item, as ToolTip must be).
+        function closeTip() { T.ToolTip.toolTip.close() }
         spacing: 0
         RowLayout {
             Layout.fillWidth: true

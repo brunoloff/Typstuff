@@ -64,10 +64,12 @@ AppCase {
         settle()
         verify(text().indexOf("- Item two\n- Item one") >= 0, "a list item moves alone: " + JSON.stringify(text()))
     }
+    // The heading moves its whole section (ED-31): the only one has no sibling to pass either way
+    // (its line alone moved down into its own text before).
     function test_nothing_to_move_at_the_start() {
         const menu = menuAt(at("Menu", 2))
         verify(!row(menu, "pageMoveUp").enabled, "the first line cannot go up")
-        verify(row(menu, "pageMoveDown").enabled)
+        verify(!row(menu, "pageMoveDown").enabled, "the only section has no sibling below")
         verify(!row(menu, "pageDuplicateSlide").visible, "no slide commands outside a slide")
     }
     function test_slide_commands_in_a_slide() {

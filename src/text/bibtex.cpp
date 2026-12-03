@@ -99,6 +99,21 @@ std::vector<BibEntry> bibEntries(const QString &text) {
 
 bool isBibKey(const QString &key) { return isLabelName(key); }
 
+QString citationReading(const QString &author, const QString &year) {
+    static const QRegularExpression andWord(QStringLiteral("\\s+and\\s+"));
+    QStringList surnames;
+    for (const QString &name : author.split(andWord, Qt::SkipEmptyParts)) {
+        const QString trimmed = name.trimmed();
+        surnames.append(trimmed.contains(QLatin1Char(','))
+                            ? trimmed.section(QLatin1Char(','), 0, 0).trimmed()
+                            : trimmed.section(QLatin1Char(' '), -1, -1, QString::SectionSkipEmpty));
+    }
+    const QString who = surnames.size() > 2    ? surnames.first() + QStringLiteral(" et al.")
+                        : surnames.size() == 2 ? surnames.join(QStringLiteral(" and "))
+                                               : surnames.value(0);
+    return QStringList{who, year.trimmed()}.filter(QRegularExpression(QStringLiteral("\\S"))).join(QLatin1Char(' '));
+}
+
 QString bibtexOf(const BibEntry &entry) {
     const QString type = entry.type.trimmed().isEmpty() ? QStringLiteral("misc")
                                                         : entry.type.trimmed().toLower();

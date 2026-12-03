@@ -95,7 +95,7 @@ Rectangle {
         FormatButton { iconName: "bold"; on: bar.s.bold === true; enabled: bar.markup; tip: "Bold (Ctrl+B)"; onClicked: bar.editor.format("bold") }
         FormatButton { iconName: "italic"; on: bar.s.italic === true; enabled: bar.markup; tip: "Italic (Ctrl+I)"; onClicked: bar.editor.format("italic") }
         FormatButton { iconName: "underline"; on: bar.s.underline === true; enabled: bar.markup; tip: "Underline (Ctrl+U)"; onClicked: bar.editor.format("underline") }
-        FormatButton { iconName: "strikethrough"; on: bar.s.strike === true; enabled: bar.markup; tip: "Strikethrough (Ctrl+Shift+X)"; onClicked: bar.editor.format("strike") }
+        FormatButton { objectName: "strikeButton"; iconName: "strikethrough"; on: bar.s.strike === true; enabled: bar.markup; tip: "Strikethrough (Ctrl+Shift+X)"; onClicked: bar.editor.format("strike") }
         Separator {}
         FormatButton { iconName: "code"; on: bar.s.code === true; enabled: bar.markup || bar.mode === "raw" && bar.s.code; tip: "Code (Ctrl+Shift+C)"; onClicked: bar.editor.format("code") }
         FormatButton { iconName: "highlight"; on: bar.s.highlight === true; enabled: bar.markup; tip: "Highlight"; onClicked: bar.editor.format("highlight") }

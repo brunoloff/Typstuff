@@ -81,17 +81,15 @@ function labelAfter(name, labels, given) {
 
 // A theorem-like part (name as in `theorems`), the selection (if any) as its statement, with a
 // label to refer to it by when what makes it can be referred to (labels: the project's). A
-// project's function with a parameter for the part's name has it as `none`, which Tab goes to
-// after the statement (typing a quote there makes it a name: `name: "Kac"`).
+// parameter the function has a default for (a name: `theorem(name: none, body)`) is left out:
+// `#theorem[...]`, Tab after the statement going out of it.
 function theorem(name, setup, selected, labels) {
     const own = ownCall(name, setup)
     if (own !== null) {
-        const named = own.helper.named && !selected ? own.helper.named + ": ${2:none}" : ""
-        const args = [own.kind, named].filter(a => a !== "")
         const before = (own.helper.before || []).map(() => "[" + (selected ? "" : "${}") + "]").join("")
         const label = own.helper.referable === false ? "" : labelAfter(name, labels || [], selected !== "")
-        return placed("#" + own.name + (args.length > 0 ? "(" + args.join(", ") + ")" : "") + before
-                      + "[" + (selected || (named ? "${1:}" : "${}")) + "]" + label)
+        return placed("#" + own.name + (own.kind !== "" ? "(" + own.kind + ")" : "") + before
+                      + "[" + (selected || "${}") + "]" + label)
     }
     const body = selected || "${}"
     const t = theorems[name]

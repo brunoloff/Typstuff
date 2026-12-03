@@ -24,6 +24,18 @@ TEST(BibTeX, ReadsKeysTitlesAuthorsAndYears) {
     EXPECT_TRUE(bibEntries(QString()).empty());
 }
 
+// SY-08: a citation's key reads as its authors and year in completions.
+TEST(BibTeX, CitationReadingIsAuthorsAndYear) {
+    EXPECT_EQ(citationReading(QStringLiteral("Knuth, Donald"), QStringLiteral("1968")), QStringLiteral("Knuth 1968"));
+    EXPECT_EQ(citationReading(QStringLiteral("Peter G. Doyle and Snell, J. Laurie"), QStringLiteral("1984")),
+              QStringLiteral("Doyle and Snell 1984"));
+    EXPECT_EQ(citationReading(QStringLiteral("Levin, David A. and Peres, Yuval and Wilmer, Elizabeth L."), QStringLiteral("2009")),
+              QStringLiteral("Levin et al. 2009"));
+    EXPECT_EQ(citationReading(QString(), QStringLiteral(" 2001 ")), QStringLiteral("2001")) << "no author";
+    EXPECT_EQ(citationReading(QStringLiteral("Anon"), QString()), QStringLiteral("Anon")) << "no year";
+    EXPECT_TRUE(citationReading(QString(), QString()).isEmpty()) << "nothing to say";
+}
+
 TEST(BibTeX, WritesAnEntryThatReadsBack) {
     const BibEntry entry{QStringLiteral("loff26"), QStringLiteral("Article"),
                          QStringLiteral("Gaps in {S}pectra"), QStringLiteral("Bruno  Loff and A. B."),

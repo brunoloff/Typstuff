@@ -67,15 +67,15 @@ TestCase {
         compare(scoped.text, "#[#set math.equation(numbering: \"(1)\"); $ x = 1 $ <eq-1>]",
                 "numbered by a set rule kept to it when the project numbers no equations")
     }
-    // A project's theorem with a name parameter: the statement first, then the name (none, to
-    // type over), then out.
-    function test_a_theorems_name_after_its_statement() {
-        const named = { theorems: ["theorem"], helpers: { theorem: { before: [], kind: "", capitalKind: true, referable: false, named: "name" } } }
+    // A project's theorem with a name parameter (`theorem(name: none, body)`): called without
+    // it, no `name: none` written; Tab after the statement goes out.
+    function test_a_theorems_name_is_left_out() {
+        const named = { theorems: ["theorem"], helpers: { theorem: { before: [], kind: "", capitalKind: true, referable: false } } }
         const t = InsertTexts.theorem("theorem", named, "", [])
-        compare(t.text, "#theorem(name: none)[]")
+        compare(t.text, "#theorem[]")
         compare(t.cursor, t.text.length - 1, "the statement first")
-        compare(t.stops, [{ start: 15, end: 19 }, { start: t.text.length, end: t.text.length }], "then `none`, then out")
-        compare(InsertTexts.theorem("theorem", named, "Given.", []).text, "#theorem[Given.]", "a statement given: no name")
+        compare(t.stops, [{ start: t.text.length, end: t.text.length }], "then out")
+        compare(InsertTexts.theorem("theorem", named, "Given.", []).text, "#theorem[Given.]", "a statement given: as it was")
     }
     // A new entry's citation: apart from the words around it; not in math, code or raw text.
     function test_a_new_entrys_citation() {

@@ -57,31 +57,44 @@ T.Popup {
                 return
             event.accepted = true
         }
+        // The cells, with the column numbers along the top edge and the rows' down the left,
+        // the picked ones marked; a cell of 22 pixels is easy to hit.
         Grid {
-            columns: grid.maxColumns
+            columns: grid.maxColumns + 1
             spacing: 3
             Repeater {
-                model: grid.maxRows * grid.maxColumns
+                model: (grid.maxRows + 1) * (grid.maxColumns + 1)
                 delegate: Rectangle {
                     id: cell
                     required property int index
-                    readonly property int row: Math.floor(index / grid.maxColumns) + 1
-                    readonly property int column: index % grid.maxColumns + 1
+                    readonly property int row: Math.floor(index / (grid.maxColumns + 1))
+                    readonly property int column: index % (grid.maxColumns + 1)
+                    readonly property bool edge: row === 0 || column === 0
                     readonly property bool picked: row <= grid.rows && column <= grid.columns
-                    width: 18
-                    height: 18
+                    width: column === 0 ? 14 : 22
+                    height: row === 0 ? 14 : 22
                     radius: 3
-                    color: picked ? Theme.accentBg : Theme.surface
-                    border.width: 1
+                    color: edge ? "transparent" : picked ? Theme.accentBg : Theme.surface
+                    border.width: edge ? 0 : 1
                     border.color: picked ? Theme.accent : Theme.borderStrong
-                    HoverHandler { onHoveredChanged: if (hovered) grid.choose(cell.row, cell.column) }
-                    TapHandler { onTapped: grid.insert() }
+                    UiText {
+                        anchors.centerIn: parent
+                        visible: cell.edge && cell.row + cell.column > 0
+                        text: cell.row + cell.column // the one that is not 0
+                        color: cell.picked ? Theme.accentText : Theme.faint
+                        font.pixelSize: Theme.small - 1
+                    }
+                    HoverHandler { enabled: !cell.edge; onHoveredChanged: if (hovered) grid.choose(cell.row, cell.column) }
+                    TapHandler { enabled: !cell.edge; onTapped: grid.insert() }
                 }
             }
         }
+        // Columns first, as a table's are given (`columns: 3`), each word spelt out: "4 × 3"
+        // read either way.
         UiText {
             objectName: "tableSize"
-            text: grid.rows + " × " + grid.columns + " table"
+            text: grid.columns + (grid.columns === 1 ? " column" : " columns") + " × "
+                  + grid.rows + (grid.rows === 1 ? " row" : " rows")
             color: Theme.muted
             font.pixelSize: Theme.small
         }

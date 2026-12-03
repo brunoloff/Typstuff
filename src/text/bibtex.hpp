@@ -36,4 +36,10 @@ struct BibEntry {
 // then `}` and a newline. The type is lowercased; "misc" when empty.
 [[nodiscard]] QString bibtexOf(const BibEntry &entry);
 
+// How an entry reads beside its key in completions: the first author's surname (both, for two
+// authors; "et al." after the first for more) and the year, "Levin et al. 2009"; each surname
+// the part before a comma ("Levin, David A."), else the last word ("David A. Levin"). Empty when
+// the entry has neither author nor year.
+[[nodiscard]] QString citationReading(const QString &author, const QString &year);
+
 } // namespace peertype::text

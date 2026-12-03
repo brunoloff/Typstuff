@@ -16,9 +16,6 @@ struct TheoremHelper {
     // capitalised (then a lemma is "Lemma", else "lemma").
     QString kind;
     bool capitalKind{true};
-    // A named parameter for the part's own name ("name" or "title", as in
-    // `theorem(name: none, body)`: "Theorem (Kac)."), or "" for none.
-    QString named{};
     // What it makes can be referred to (@label): a figure, as theorem packages make; not a
     // function of the project's whose body makes no figure (a block, say).
     bool referable{true};

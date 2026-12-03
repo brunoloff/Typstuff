@@ -6,8 +6,8 @@ import "TextPlaces.js" as TextPlaces
 // Misspelt words in the source (Workspace.spelling, when the settings check spelling and a
 // dictionary is installed): a wavy line under each in view, the text checked again a moment
 // after it changes. The same words are marked on the pages (pageAreas) and offered corrections
-// on a right click (wordAt). When the text's language has no dictionary, it says so once
-// (dictionaryMissing) for each language.
+// on a right click (wordAt), and gone to with F7 and Shift+F7 (step). When the text's language
+// has no dictionary, it says so once (dictionaryMissing) for each language.
 Item {
     id: spelling
     required property var area      // the source's text area (this item fills it)
@@ -33,6 +33,19 @@ Item {
     function wordAt(position) {
         const w = words.find(w => w.start <= position && position <= w.end)
         return w ? { start: w.start, end: w.end, word: area.getText(w.start, w.end) } : null
+    }
+    // F7 (1) and Shift+F7 (-1): the next or the previous misspelt word after (before) the
+    // selection's start selected, round the text's end; said when there is none.
+    signal noneMisspelt()
+    function step(direction) {
+        if (!on || words.length === 0) {
+            noneMisspelt()
+            return
+        }
+        const from = area.selectionStart
+        const w = direction > 0 ? words.find(w => w.start > from) ?? words[0]
+                                : words.filter(w => w.start < from).pop() ?? words[words.length - 1]
+        area.select(w.start, w.end)
     }
     function recheck() {
         if (!on || path === "") {

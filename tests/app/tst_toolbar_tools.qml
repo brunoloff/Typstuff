@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtTest
 import PeerType
 
@@ -26,6 +27,26 @@ AppCase {
         settle()
     }
 
+    // LY-25: a button's tip goes when a menu opens (by its key, the mouse still on the button):
+    // it stayed over the menu bar while the menu was in use.
+    function test_a_tip_goes_when_a_menu_opens() {
+        const strike = button("strikeButton")
+        mouseMove(win.contentItem, 5, win.height - 5)
+        mouseMove(strike, 10, 10)
+        tryVerify(() => strike.ToolTip.visible && strike.ToolTip.toolTip.opened, 3000, "the tip shows")
+        keyClick(Qt.Key_I, Qt.AltModifier)
+        const menu = findChild(win, "insertMenu")
+        tryVerify(() => menu.opened, 2000, "the Insert menu")
+        tryVerify(() => !strike.ToolTip.toolTip.visible, 1000, "the tip gone")
+        keyClick(Qt.Key_Escape)
+        tryVerify(() => !menu.opened, 2000)
+        wait(900) // longer than the tip's delay
+        verify(!strike.ToolTip.toolTip.visible, "not back once the menu closed, the mouse still there")
+        mouseMove(win.contentItem, 5, win.height - 5)
+        mouseMove(strike, 10, 10)
+        tryVerify(() => strike.ToolTip.toolTip.opened, 3000, "back when the mouse comes back")
+        mouseMove(win.contentItem, 5, win.height - 5)
+    }
     // FM-08: paragraphs made a list make a tight one; taken off, paragraphs again.
     function test_a_tight_list_from_paragraphs() {
         editor.select(at("Plain"), after("Third one."))
@@ -101,15 +122,31 @@ AppCase {
         click("tableButton")
         const grid = findChild(bar, "tableGrid")
         tryVerify(() => grid.opened, 2000)
-        compare(findChild(grid.contentItem, "tableSize").text, "2 × 2 table")
+        const size = findChild(grid.contentItem, "tableSize")
+        compare(size.text, "2 columns × 2 rows", "columns first, each named")
         keyClick(Qt.Key_Right)
         keyClick(Qt.Key_Down)
         compare(grid.rows, 3)
         compare(grid.columns, 3)
+        compare(size.text, "3 columns × 3 rows")
         keyClick(Qt.Key_Return)
         settle()
         verify(text().indexOf("#table(\n  columns: 3,\n  [], [], [],\n  [], [], [],\n  [], [], [],\n)") >= 0, JSON.stringify(text()))
         compare(text().slice(cursor() - 1, cursor() + 1), "[]", "the cursor in the first cell")
+    }
+    // FM-14: the mouse over the cell of the third column and the fourth row picks 3 × 4, said
+    // columns first; the numbers along the edges pick nothing.
+    function test_table_grid_by_the_mouse() {
+        click("tableButton")
+        const grid = findChild(bar, "tableGrid")
+        tryVerify(() => grid.opened, 2000)
+        const cellAt = (row, column) => [14 + 3 + (column - 1) * 25 + 11, 14 + 3 + (row - 1) * 25 + 11]
+        mouseMove(grid.contentItem, ...cellAt(4, 3))
+        tryCompare(findChild(grid.contentItem, "tableSize"), "text", "3 columns × 4 rows", 2000)
+        mouseMove(grid.contentItem, 7, cellAt(6, 1)[1]) // the rows' numbers
+        compare(grid.rows, 4, "an edge's number picks nothing")
+        keyClick(Qt.Key_Escape)
+        tryVerify(() => !grid.opened, 2000)
     }
     function test_table_grid_stays_in_bounds() {
         click("tableButton")
@@ -118,6 +155,7 @@ AppCase {
         grid.choose(0, 40)
         compare(grid.rows, 1)
         compare(grid.columns, grid.maxColumns)
+        compare(findChild(grid.contentItem, "tableSize").text, grid.maxColumns + " columns × 1 row", "one row, singular")
         keyClick(Qt.Key_Escape)
         tryVerify(() => !grid.opened, 2000)
         compare(text(), doc, "Esc inserts nothing")

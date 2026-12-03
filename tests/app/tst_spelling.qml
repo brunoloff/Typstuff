@@ -56,6 +56,35 @@ AppCase {
         type(" Anothr")
         tryVerify(() => misspelt().indexOf("Anothr") >= 0, 5000, JSON.stringify(misspelt()))
     }
+    // ED-29: F7 and Shift+F7 select the next and the previous misspelt word, round the text's
+    // ends; from the pages too (the cursor is shared).
+    function test_f7_goes_through_the_misspelt_words() {
+        setText("= Notes\n\nOne mistaek here and anothr there.\n")
+        tryVerify(() => spelling().words.length === 2, 5000, JSON.stringify(misspelt()))
+        place(0)
+        press(Qt.Key_F7)
+        compare(editor.selectedText, "mistaek")
+        press(Qt.Key_F7)
+        compare(editor.selectedText, "anothr")
+        press(Qt.Key_F7)
+        compare(editor.selectedText, "mistaek", "round the end")
+        press(Qt.Key_F7, Qt.ShiftModifier)
+        compare(editor.selectedText, "anothr", "Shift+F7: back round the start")
+        toPage()
+        press(Qt.Key_F7)
+        compare(editor.selectedText, "mistaek", "from the pages")
+        toSource()
+    }
+    // With no misspelt word F7 leaves the cursor and says so.
+    function test_f7_with_no_misspelt_word() {
+        setText("= Notes\n\nAll is right here.\n")
+        tryVerify(() => spelling().checkedText === text() && spelling().words.length === 0, 5000, JSON.stringify(misspelt()))
+        place(at("right"))
+        press(Qt.Key_F7)
+        compare(cursor(), at("right"), "nowhere to go")
+        compare(editor.selectedText, "")
+        compare(findChild(editor, "toast").text, "No misspelt words in this file")
+    }
     // The right button on a misspelt word offers corrections; one replaces the word.
     function test_correct_from_the_menu() {
         setText(start)
