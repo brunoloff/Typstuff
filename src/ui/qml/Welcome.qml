@@ -35,11 +35,11 @@ Rectangle {
         anchors.centerIn: parent
         width: Math.min(640, parent.width - 64)
         spacing: 0
-        UiText { text: "typstuff"; font.pixelSize: Theme.display; font.weight: Font.Medium }
+        Logo { inkHeight: 34 }
         UiText {
             text: "Write Typst together, peer to peer. Your projects stay plain git repositories."
             color: Theme.muted
-            Layout.topMargin: 4
+            Layout.topMargin: 10
             Layout.bottomMargin: 22
         }
         RowLayout {

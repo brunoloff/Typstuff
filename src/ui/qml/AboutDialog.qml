@@ -4,9 +4,16 @@ import Typstuff
 
 PDialog {
     id: dialog
-    title: "typstuff"
-    subtitle: "Write Typst together, peer to peer. Your projects stay plain git repositories."
+    title: "About typstuff"
     cardWidth: 400
+    Logo { inkHeight: 28; Layout.topMargin: 4 }
+    UiText {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        elide: Text.ElideNone
+        color: Theme.muted
+        text: "Write Typst together, peer to peer. Your projects stay plain git repositories."
+    }
     UpdateStatus { Layout.fillWidth: true }
     UiText {
         Layout.fillWidth: true

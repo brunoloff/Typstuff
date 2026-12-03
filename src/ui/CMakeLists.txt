@@ -33,7 +33,7 @@ qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
         qml/ListHint.qml qml/LinkPopover.qml qml/TableGrid.qml qml/ShortcutsDialog.qml qml/Shortcuts.js qml/PaletteCommands.js
         qml/PageZoom.qml qml/PageStrip.qml qml/StaleBadge.qml qml/ImageImport.qml qml/DrawingClicks.qml
         qml/ErrorSteps.js qml/KeyReach.qml qml/PanelResizer.qml qml/GreyedTip.qml qml/StyleScopes.js qml/StyleRuleCard.qml qml/ParamPlace.js qml/TableIcon.qml
-        qml/Toast.qml qml/PdfExport.qml qml/SaveNotice.qml qml/FolderRefresh.qml qml/CloseProject.qml
+        qml/Logo.qml qml/Toast.qml qml/PdfExport.qml qml/SaveNotice.qml qml/FolderRefresh.qml qml/CloseProject.qml
         qml/Wave.qml qml/SourceSpelling.qml qml/SpellingSetting.qml qml/GoToLine.qml
         qml/controls/Avatar.qml qml/controls/Badge.qml qml/controls/Card.qml qml/controls/FormatButton.qml
         qml/controls/Hairline.qml qml/controls/Icon.qml qml/controls/ListRow.qml
@@ -43,6 +43,9 @@ qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
         qml/controls/SectionTitle.qml qml/controls/Segmented.qml qml/controls/UiText.qml
     RESOURCES fonts/InterVariable.ttf fonts/JetBrainsMono-Variable.ttf
         fonts/tabler-icons-subset.ttf)
+# The wordmark (deploy/logo) for the welcome screen and the About box (Logo.qml).
+qt_add_resources(typstuff_ui "typstuff_logo" PREFIX "/logo" BASE "${CMAKE_SOURCE_DIR}/deploy/logo"
+    FILES "${CMAKE_SOURCE_DIR}/deploy/logo/typstuff.png" "${CMAKE_SOURCE_DIR}/deploy/logo/typstuff-dark.png")
 target_include_directories(typstuff_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(typstuff_ui PUBLIC typstuff_project typstuff_session typstuff_update typstuff_report Qt6::Network Qt6::Quick Qt6::QuickControls2
     PRIVATE typstuff_typst_engine)
