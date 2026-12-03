@@ -5,11 +5,18 @@ import "SlideText.js" as SlideText
 // After an edit of whole slides (one duplicated, moved, deleted or added, a speaker note:
 // SlideCommands), the pages show the slide the cursor is now in as soon as they show it,
 // whichever side is active (from the outline, the source is): not the slide that was in view.
+// One page at a time, while the source is active, the page follows the cursor into another
+// slide (Ctrl+G, a click, the keys, an Undo that takes slides away), as the outline's clicks and
+// Ctrl+PgDown take it; moving within a slide leaves the page shown alone, so that looking at
+// other pages (the arrows, the thumbnails) is not undone by typing.
 QtObject {
     id: follow
     required property var editor  // EditorPane
     required property var preview // PreviewPane
+    required property SlideMap slides
     property bool pending: false
+    // The slide (an index into slides.slides) the cursor was last in, -1 outside them.
+    property int cursorSlide: -1
 
     // The pages a slide's text shows on.
     function pagesOf(slide) {
@@ -40,8 +47,36 @@ QtObject {
         else if (preview.single)
             preview.showPage(Math.min(...pages))
         else
-            preview.pageList.positionViewAtIndex(Math.min(...pages), ListView.Beginning)
+            slides.showAtTop(Math.min(...pages))
         return true
+    }
+    // The cursor's slide shown, one page at a time with the source active, when the cursor has
+    // gone into another slide (always, when the slides changed in number: an Undo).
+    function followSource(always) {
+        const c = editor.cursorPosition
+        const i = slides.slides.findIndex(s => s.start <= c && c <= s.end)
+        const moved = always || i !== cursorSlide
+        cursorSlide = i
+        if (!moved || i < 0 || pending || !preview.single || preview.side !== "source")
+            return
+        const pages = slides.slides[i].pages
+        if (pages.indexOf(preview.shownPage) >= 0)
+            return
+        const mine = preview.myCarets.filter(m => pages.indexOf(m.page) >= 0).sort((a, b) => a.page - b.page)
+        preview.showPage(mine.length > 0 ? mine[0].page : pages[0])
+    }
+    property int slideCount: 0
+    readonly property Connections cursor: Connections {
+        target: Workspace.carets
+        function onCaretsChanged() { follow.followSource(false) }
+    }
+    readonly property Connections map: Connections {
+        target: follow.slides
+        function onSlidesChanged() {
+            const n = follow.slides.slides.length
+            follow.followSource(n !== follow.slideCount && follow.slideCount > 0)
+            follow.slideCount = n
+        }
     }
     readonly property Connections edits: Connections {
         target: follow.editor

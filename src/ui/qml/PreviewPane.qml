@@ -517,12 +517,12 @@ Rectangle {
         onPressedOnPage: preview.editor.forceEditorFocus()
         // The right button on the pages: outside the selection, the cursor goes there first; on a
         // misspelt word, its corrections as in the source.
-        onContextRequested: (found, x, y) => {
+        onContextRequested: (found, x, y, page) => {
             const editor = preview.editor
             const inside = found && found.path === editor.path && editor.hasSelection
                            && found.position >= editor.selectionStart && found.position <= editor.selectionEnd
             if (found && found.path === editor.path && !inside)
-                editor.setCursor(found.position)
+                preview.motion.moveTo(found.position, false, page) // on the copy clicked: the view stays
             preview.sideRequested("page")
             pageMenu.openAt(pageMouse, x, y, found && found.path === editor.path ? editor.spelling.wordAt(found.position) : null)
         }

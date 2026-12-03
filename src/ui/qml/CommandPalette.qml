@@ -4,17 +4,24 @@ import QtQuick.Templates as T
 import PeerType
 import "InsertTexts.js" as InsertTexts
 import "SlideEdits.js" as SlideEdits
+import "SlideText.js" as SlideText
 import "PaletteCommands.js" as PaletteCommands
 
 // Ctrl+K: headings, labels (each with what it marks: "Table 3: Spectral gaps"), files, what
-// can be inserted and commands (in a deck, those on slides too), found by typing; what can be
-// inserted first when the query names it ("proof", "equation").
+// can be inserted and commands (in a deck, those on slides too, greyed while the cursor is not
+// in a slide), found by typing; what can be inserted first when the query names it ("proof",
+// "equation").
 T.Popup {
     id: commandPalette
     signal fileChosen(string path, int position)
     signal command(string action)
     // The last entry for any text typed: that text searched for in the project.
     signal searchWanted(string text)
+    required property var editor // EditorPane: whether its cursor is in a slide
+    // Whether the cursor was in a slide as the palette opened: the commands on the slide at the
+    // cursor do nothing elsewhere.
+    property bool inSlide: false
+    function onSlideCommand(action) { return action.startsWith("slide-") && SlideEdits.commands.some(c => c.action === action && !c.keys) }
     parent: T.Overlay.overlay
     x: (parent.width - width) / 2
     y: 80
@@ -63,13 +70,16 @@ T.Popup {
         const inserts = InsertTexts.ordered(deck).filter(c => !c.separator && (matches(c.text) || matches("Insert " + c.text)))
                                    .map(c => ({ group: "Insert", text: c.text, icon: c.icon, detail: "", action: c.action }))
         const actions = commands.concat(deck ? SlideEdits.commands : []).filter(c => matches(c.text))
-                                .map(c => ({ group: "Commands", text: c.text, icon: c.icon, detail: c.keys ?? "", action: c.action }))
+                                .map(c => ({ group: "Commands", text: c.text, icon: c.icon, detail: c.keys ?? "", action: c.action,
+                                             disabled: !inSlide && onSlideCommand(c.action) }))
         const out = PaletteCommands.ranked(q, places, inserts, actions)
         results = out.slice(0, 59).concat(q === "" ? [] : [{ group: "Search", text: "Search the project for “" + query.text.trim() + "”",
                                                              icon: "search", detail: "Ctrl+Shift+F", search: query.text.trim() }])
         current = 0
     }
     function choose(item) {
+        if (item.disabled)
+            return
         close()
         if (item.search)
             searchWanted(item.search)
@@ -78,6 +88,7 @@ T.Popup {
         else
             fileChosen(item.path, item.position)
     }
+    onAboutToShow: inSlide = SlideText.slideAt(SlideText.slides(editor.textRange(0, editor.length)), editor.cursorPosition) >= 0
     onOpened: { query.text = ""; refresh(); query.forceActiveFocus(); Workspace.requestLabels() }
 
     contentItem: ColumnLayout {
@@ -146,8 +157,8 @@ T.Popup {
                     anchors.leftMargin: 8
                     anchors.rightMargin: 8
                     spacing: 8
-                    Icon { name: row.modelData.icon; size: 15; color: Theme.muted }
-                    UiText { text: row.modelData.text; Layout.fillWidth: !row.modelData.note }
+                    Icon { name: row.modelData.icon; size: 15; color: row.modelData.disabled ? Theme.faint : Theme.muted }
+                    UiText { text: row.modelData.text; Layout.fillWidth: !row.modelData.note; color: row.modelData.disabled ? Theme.faint : Theme.ink }
                     UiText {
                         visible: !!row.modelData.note
                         text: row.modelData.note ?? ""
@@ -155,7 +166,7 @@ T.Popup {
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
-                    UiText { text: row.modelData.detail; color: Theme.faint; font.pixelSize: Theme.small }
+                    UiText { text: row.modelData.disabled ? "the cursor is not in a slide" : row.modelData.detail; color: Theme.faint; font.pixelSize: Theme.small }
                 }
                 HoverHandler { onHoveredChanged: if (hovered) commandPalette.current = row.index }
                 TapHandler { onTapped: commandPalette.choose(row.modelData) }

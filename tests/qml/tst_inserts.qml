@@ -129,17 +129,19 @@ TestCase {
         const l = InsertTexts.link("x.org", "t")
         compare(l.cursor, l.text.length)
     }
-    // In a deck its new slides (and the speaker note) come first, an article's parts after a
-    // line; an article has only its own.
+    // In a deck its new slides (and the speaker note) come first, after a line what both have
+    // (no theorems nor proofs, round 25); an article has only its own.
     function test_menu_order_for_a_deck_and_an_article() {
         const deck = InsertTexts.ordered(true)
         compare(deck[0].action, "slide-new")
         const line = deck.findIndex(i => i.separator)
         verify(deck.slice(0, line).every(i => InsertTexts.forDecks(i)), "the deck's first")
-        compare(deck[line + 1].action, "insert-theorem")
+        compare(deck[line + 1].action, "insert-equation")
+        verify(!deck.some(i => /theorem|lemma|corollary|definition|proof/.test(i.action ?? "")), "no article's own in a deck")
+        verify(deck.some(i => i.action === "insert-citation"), "citations in a deck too")
         const article = InsertTexts.ordered(false)
         compare(article[0].action, "insert-theorem")
-        compare(deck.length, InsertTexts.items.length + 1, "every insert in a deck")
+        compare(deck.length, InsertTexts.items.filter(i => !InsertTexts.forArticles(i)).length + 1, "the rest in a deck")
         compare(article.filter(i => i.separator || InsertTexts.forDecks(i)).length, 0, "no slides, no notes, no line")
         compare(article.length, InsertTexts.items.filter(i => !InsertTexts.forDecks(i)).length)
     }

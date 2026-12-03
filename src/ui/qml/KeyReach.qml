@@ -7,7 +7,8 @@ import "ErrorSteps.js" as ErrorSteps
 // panel, the source and the pages. Alt and a menu's letter opens that menu of the top bar (Alt+F
 // File, Alt+E Edit, Alt+V View, Alt+I Insert, Alt+S Session, Alt+H Help). F8 and Shift+F8 go to
 // the next and the previous error or warning, except while a label's references are listed
-// under the cursor, which F8 steps through instead.
+// under the cursor, which F8 steps through instead. Ctrl+N and Ctrl+Q are the File menu's New
+// file and Quit.
 Item {
     id: keys
     required property var window   // Main: cursorSide, setCursorSide(), openFile(), currentFile
@@ -54,6 +55,8 @@ Item {
             window.openFile(d.path, d.start)
     }
 
+    Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.New]; enabled: keys.active; onActivated: keys.window.menuAction("new") }
+    Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+Q"; onActivated: keys.window.menuAction("quit") }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "F6"; enabled: keys.active; onActivated: keys.cycle(1) }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Shift+F6"; enabled: keys.active; onActivated: keys.cycle(-1) }
     Repeater {

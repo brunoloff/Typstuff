@@ -38,6 +38,11 @@ class AppFixture : public QObject {
     // A picture of a window as shown, popups included, saved to a file (for looking at a
     // layout). Returns whether it was saved.
     Q_INVOKABLE bool grabWindow(QObject *window, const QString &file) const;
+    // The keys of every Shortcut under root (its sequence or sequences, standard keys as this
+    // platform binds them), each as keySequence writes it.
+    Q_INVOKABLE QStringList shortcutKeys(QObject *root) const;
+    // A key sequence as Qt reads text ("Ctrl+PgDown"), written the one way ("" when not one).
+    Q_INVOKABLE QString keySequence(const QString &text) const;
 
   private:
     std::vector<std::unique_ptr<QTemporaryDir>> folders_;

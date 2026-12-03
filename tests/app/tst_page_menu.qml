@@ -180,4 +180,32 @@ AppCase {
         menu = menuAt(at("Last", 1))
         compare(menu.itemAt(0).text, "Cut", "no corrections off a misspelt word")
     }
+    // A right click on text an animated slide shows on several pages, the cursor on another of
+    // its copies and the keyboard in the dock's field: the cursor goes to the copy clicked and the
+    // pages stay where they are (round 25: they scrolled to the copy the cursor had been on).
+    function test_right_click_on_another_copy_keeps_the_view() {
+        const steps = "#set page(width: 16cm, height: 9cm)\n"
+            + "#let slide(title: none, steps: 1, body) = for k in range(1, steps + 1) [#pagebreak(weak: true)\n== #title\n\n#body]\n\n"
+            + "#slide(title: [One])[\nWords of one.\n]\n\n#slide(title: [Two], steps: 3)[\nThe algorithm Designer.\n]\n"
+        setText(steps, steps.indexOf("algorithm") + 2)
+        toPage()
+        tryVerify(() => preview.pageList.count === 4, 5000)
+        const list = preview.pageList
+        list.contentY = list.itemAtIndex(1).y
+        settle()
+        place(at("algorithm", 2))
+        tryVerify(() => myCaret() !== null && myCaret().page !== 3, 2000, "the cursor on an earlier copy")
+        tryVerify(() => preview.pageCards.isOpen && findChild(preview.pageCards.cardItem, "revealField") !== null, 3000)
+        mouseClick(findChild(preview.pageCards.cardItem, "revealField"))
+        const c = Workspace.carets.caretNear(editor.path, at("algorithm", 4), 3)
+        compare(c.page, 3, "the last step's copy")
+        const p = pagePoint(3, c.x + 0.3, c.top + c.height / 2)
+        const y = list.contentY
+        mouseClick(preview.pageMouseArea, p.x, p.y, Qt.RightButton)
+        settle()
+        tryVerify(() => preview.pageMenu.visible, 2000)
+        compare(cursor(), at("algorithm", 4))
+        compare(myCaret().page, 3, "on the copy clicked")
+        compare(list.contentY, y, "the pages did not move")
+    }
 }

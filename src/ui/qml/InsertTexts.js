@@ -20,24 +20,27 @@ const items = [
     { text: "New bibliography entry…", icon: "plus", action: "insert-bib-entry" },
     { text: "Speaker note", icon: "notes", action: "insert-note" },
     // A deck's (SlideCommands.qml): after the slide the cursor is in.
-    { text: "New slide", icon: "file", action: "slide-new" },
+    { text: "New slide", icon: "filePlus", action: "slide-new" },
     { text: "New slide with a list revealed step by step", icon: "list", action: "slide-new-steps" },
     { text: "New slide with a formula", icon: "mathFunction", action: "slide-new-formula" }
 ]
 
 // Whether an insert is a deck's (new slides, a speaker note) rather than an article's.
 function forDecks(item) { return item.action.startsWith("slide-") || item.action === "insert-note" }
+// Whether an insert is an article's alone (theorems and proofs), which a deck does not offer.
+function forArticles(item) {
+    return ["insert-theorem", "insert-lemma", "insert-corollary", "insert-definition", "insert-proof"].indexOf(item.action) >= 0
+}
 
 // The inserts in the Insert menu's order. In a deck its own come first, new slides before the
-// speaker note, then a {separator: true} and an article's; in an article only an article's
-// (new slides and notes are a deck's).
+// speaker note, then a {separator: true} and what both have (an equation, citations,
+// references); in an article only an article's (new slides and notes are a deck's).
 function ordered(deck) {
-    const articles = items.filter(i => !forDecks(i))
     if (!deck)
-        return articles
+        return items.filter(i => !forDecks(i))
     const decks = items.filter(forDecks)
     decks.sort((a, b) => b.action.startsWith("slide-") - a.action.startsWith("slide-"))
-    return decks.concat([{ separator: true }], articles)
+    return decks.concat([{ separator: true }], items.filter(i => !forDecks(i) && !forArticles(i)))
 }
 
 // The theorem-like parts: their function's name, the word shown, whether the statement is set

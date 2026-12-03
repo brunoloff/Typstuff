@@ -7,8 +7,8 @@ import "SlideText.js" as SlideText
 import "RevealEdits.js" as RevealEdits
 
 // In the dock, while the cursor is in a slide: the commands on the whole slide (select,
-// duplicate, delete, move up or down: SlideCommands), a mark when it has speaker notes, and the
-// step the bullet or paragraph at the cursor is revealed from, which writes, changes or (cleared)
+// duplicate, delete, move up or down: SlideCommands), a button to its speaker note when it has
+// one, and the step the bullet or paragraph at the cursor is revealed from, which writes, changes or (cleared)
 // takes away the `#uncover("N-")[...]` around it, or moves the #pause lines above it
 // (RevealEdits.js).
 RowLayout {
@@ -31,15 +31,33 @@ RowLayout {
     }
     visible: here !== null
     spacing: 2
-    onHereChanged: if (!field.activeFocus) field.text = here ? here.step : ""
+    onHereChanged: if (!field.activeFocus) { field.text = here ? here.step : ""; problem = "" }
+    // Why what was typed in the field was not taken (not a number, past the slide's steps), shown
+    // beside it until it is typed again; "" when nothing is wrong.
+    property string problem: ""
 
-    function reveal(step) {
-        const edit = here ? RevealEdits.reveal(editor.textRange(0, editor.length), here.slide, editor.cursorPosition, step) : null
+    function reveal(typed) {
+        const t = editor.textRange(0, editor.length)
+        const checked = here ? RevealEdits.checkStep(t, here.slide, typed) : { step: NaN }
+        problem = checked.error ?? ""
+        if (problem !== "")
+            return // the keyboard stays in the field, to type another
+        const edit = here ? RevealEdits.reveal(t, here.slide, editor.cursorPosition, checked.step) : null
         if (edit) {
             host.applyEdit(edit)
             editor.setCursor(edit.cursor)
         }
         host.done()
+    }
+    // The slide's speaker note in the source: its `// NOTE:` line, the cursor after the words.
+    function goToNote() {
+        const t = editor.textRange(here.slide.start, here.slide.end)
+        const found = /\/\/ NOTE:[ \t]*/.exec(t)
+        if (!found)
+            return
+        editor.sideRequested("source")
+        editor.setCursor(here.slide.start + found.index + found[0].length)
+        editor.forceEditorFocus()
     }
 
     component SlideButton: PButton {
@@ -55,24 +73,39 @@ RowLayout {
         onClicked: bar.commands.run(command)
     }
     UiText { text: "Slide"; color: Theme.muted; font.pixelSize: Theme.small; rightPadding: 4 }
-    SlideButton { objectName: "slideSelect"; iconName: "file"; command: "slide-select"; tip: "Select the slide" }
-    SlideButton { objectName: "slideDuplicate"; iconName: "copy"; command: "slide-duplicate"; tip: "Duplicate the slide" }
+    // Selecting has a word, not an icon: no icon says it apart from a new slide's or a file's.
+    SlideButton { objectName: "slideSelect"; text: "Select"; font.pixelSize: Theme.small; implicitWidth: implicitContentWidth + 12; command: "slide-select"; tip: "Select the whole slide in the source (its call or heading to its end)" }
+    SlideButton { objectName: "slideDuplicate"; iconName: "copy"; command: "slide-duplicate"; tip: "Duplicate the slide: a copy goes after it" }
     SlideButton { objectName: "slideDelete"; iconName: "trash"; command: "slide-delete"; tip: "Delete the slide" }
-    SlideButton { objectName: "slideUp"; iconName: "chevronUp"; command: "slide-up"; tip: "Move the slide up" }
-    SlideButton { objectName: "slideDown"; iconName: "chevronDown"; command: "slide-down"; tip: "Move the slide down" }
-    Icon {
+    SlideButton { objectName: "slideUp"; iconName: "chevronUp"; command: "slide-up"; tip: "Move the slide up (before the one above)" }
+    SlideButton { objectName: "slideDown"; iconName: "chevronDown"; command: "slide-down"; tip: "Move the slide down (after the one below)" }
+    PButton {
         objectName: "slideNotesMark"
         visible: bar.here !== null && bar.here.notes
-        name: "notes"
-        size: 14
-        color: Theme.muted
-        Layout.leftMargin: 6
-        HoverHandler { id: notesHover }
-        ToolTip.visible: notesHover.hovered
+        variant: "ghost"
+        iconName: "notes"
+        implicitWidth: 26
+        implicitHeight: 24
+        Layout.leftMargin: 4
+        Accessible.name: "Go to the speaker note"
+        ToolTip.visible: hovered
         ToolTip.delay: 500
-        ToolTip.text: "Has speaker notes (// NOTE: lines)"
+        ToolTip.text: "Speaker note: go to its // NOTE: line in the source"
+        onClicked: bar.goToNote()
     }
     Item { Layout.fillWidth: true }
+    UiText {
+        objectName: "revealProblem"
+        visible: bar.problem !== ""
+        Layout.maximumWidth: Math.max(80, bar.width * 0.4)
+        text: bar.problem
+        color: Theme.dangerText
+        font.pixelSize: Theme.small
+        elide: Text.ElideRight
+        ToolTip.visible: problemHover.hovered && truncated
+        ToolTip.text: bar.problem
+        HoverHandler { id: problemHover }
+    }
     UiText {
         text: "Reveal from step"
         color: bar.here && bar.here.possible ? Theme.muted : Theme.faint
@@ -85,17 +118,17 @@ RowLayout {
         implicitHeight: 26
         enabled: bar.here !== null && bar.here.possible
         horizontalAlignment: Text.AlignHCenter
-        validator: IntValidator { bottom: 1; top: 99 }
         placeholderText: "—"
         text: bar.here ? bar.here.step : "" // kept up by onHereChanged once typed in
         Accessible.name: "Reveal from step"
         ToolTip.visible: hovered && !activeFocus
         ToolTip.delay: 500
         ToolTip.text: bar.here && bar.here.by === "pause"
-                      ? "The step the bullet or paragraph shows from, by the #pause lines before it: another step adds or takes away #pause lines above it (what follows moves too)"
-                      : "The step the bullet or paragraph at the cursor shows from (#uncover); empty: always"
+                      ? "The step the bullet or paragraph shows from, by the #pause lines before it: another step adds or takes away #pause lines above it (what follows moves too); at most one past the slide's last step"
+                      : "The step the bullet or paragraph at the cursor shows from (#uncover); empty: always; at most one past the slide's last step"
         Keys.onReturnPressed: bar.reveal(text)
         Keys.onEnterPressed: bar.reveal(text)
-        Keys.onEscapePressed: { text = bar.here ? bar.here.step : ""; bar.host.done() }
+        Keys.onEscapePressed: { text = bar.here ? bar.here.step : ""; bar.problem = ""; bar.host.done() }
+        onTextEdited: bar.problem = ""
     }
 }

@@ -8,7 +8,7 @@
 
 // The new slides: a call as the deck's slides are made (typslides' #slide by default), or a
 // heading in a deck of headings; "${}" is where the cursor goes, the title, and Tab goes on to
-// the body's places (Snippets.js).
+// the body's places (Snippets.js), then out of the slide.
 const kinds = {
     plain: { body: "${}\n", heading: "${}\n" },
     steps: { body: "- ${First point}\n#pause\n- ${Second point}\n#pause\n- ${Third point}\n",
@@ -98,7 +98,8 @@ function move(t, list, i, direction, cursor) {
 function newSlide(t, list, at, kind) {
     const k = kinds[kind] || kinds.plain
     const headings = list.length > 0 && list[0].heading
-    const written = Snippets.parse(headings ? "== ${}\n\n" + k.heading : "#slide(title: [${}])[\n" + k.body + "]")
+    // The last place just after it: Tab out of the slide, then a plain Tab (as Insert's).
+    const written = Snippets.parse((headings ? "== ${}\n\n" + k.heading : "#slide(title: [${}])[\n" + k.body + "]") + "${}")
     const i = SlideText.slideAt(list, at)
     if (i < 0)
         return { block: true, text: written.text, cursor: written.cursor, stops: written.stops }

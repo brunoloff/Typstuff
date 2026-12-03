@@ -47,12 +47,34 @@ function paragraphOf(lines, i) {
     return [a, b]
 }
 
+// A list revealed by #pause lines (`- One` `#pause` `- Two`): a list item moving trades places
+// with the next item past the #pause lines (and blank lines) between them, which stay where they
+// are. The steps stay in place and the items go through them in their new order, as a #pause
+// list reads: moving the #pause line instead would show two items at one step.
+const pauseLine = /^[ \t]*#pause[ \t]*$/
+function pastPauses(lines, i, j, direction) {
+    const near = direction > 0 ? j + 1 : i - 1
+    if (!item(lines[i]) || !pauseLine.test(lines[near]))
+        return null
+    let g = near
+    while (g >= 0 && g < lines.length && (pauseLine.test(lines[g]) || blank(lines[g])))
+        g += direction
+    const alone = k => k + 1 >= lines.length || bounds(lines[k + 1]) || pauseLine.test(lines[k + 1])
+    if (g < 0 || g >= lines.length || !item(lines[g]) || !alone(g) || !alone(j))
+        return null // an item of more than a line, or no item there: a line at a time
+    return { gap: direction > 0 ? [near, g - 1] : [g + 1, near], other: [g, g] }
+}
+
 // The lines the block [i, j] trades places with, going direction (-1 up, 1 down): the next line;
-// or, past blank lines, the paragraph there, with those blank lines as the gap. Null at an end.
+// or, past blank lines, the paragraph there, with those blank lines as the gap; or, past #pause
+// lines, the next item (pastPauses). Null at an end.
 function neighbour(lines, i, j, direction) {
     const near = direction > 0 ? j + 1 : i - 1
     if (near < 0 || near >= lines.length)
         return null
+    const paused = pastPauses(lines, i, j, direction)
+    if (paused)
+        return paused
     const inside = k => k >= 0 && k < lines.length
     let text = false
     for (let k = i; k <= j; ++k) text = text || !blank(lines[k])

@@ -27,7 +27,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   count ("15 matches on 13 lines": a line of two is one row, marked "×2"; replacing lists each),
   and the replace preview reads "~~old~~ → new". The find bar's marks go with their file (they
   were placed in the next file's shorter text, out of its range: Qt's "Position out of range").
-  - Raised by: A, the designer, round 16 and round 24 (who renamed `phi` to `psi` by ten rounds of click and
+  A match in text shown on several pages (a slide's title on each step) is marked just there on
+  each: the pages it showed on were taken as one selection running on from page to page, so the
+  first ran to the line's end and those between covered the whole title.
+  - Raised by: A, the designer, round 16, round 24 and round 25 (round 16 renamed `phi` to `psi` by ten rounds of click and
     retype; a project-wide replace, with a preview of each change, would have been one step).
 - **Done – Text in the command palette.** Ctrl+K now ends its list with "Search the project for
   '…'", so text that names no command still leads somewhere.
@@ -102,16 +105,23 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Done – Slide commands.** With the cursor in a slide (a `#slide`-like call, or a touying
   deck's heading), Ctrl+K "Slide: select it / duplicate it / delete it / move it up / move it
   down", and the same buttons in the dock above the slide's properties; each is one edit of the
-  whole call, one step to undo. Insert (menu and palette) has New slide, New slide with a list
-  revealed step by step and New slide with a formula, after the cursor's slide. Raised by:
-  round 14 (and C).
+  whole call, one step to undo, and says what it did in a toast with Undo, as the outline's do.
+  Outside a slide the palette shows them greyed ("the cursor is not in a slide") and they do
+  nothing. The dock's Select is a word (no icon said it apart from New slide's), its other
+  buttons' tips say what they do to the source; New slide has its own icon (a page with a plus).
+  Insert (menu and palette) has New slide, New slide with a list revealed step by step and New
+  slide with a formula, after the cursor's slide; Tab goes through a new slide's places and then
+  out of it, after its closing `]` (it typed a tab after the last place), then Tab is a tab. In a
+  deck Insert and the palette leave out an article's theorems and proof (an equation, citations
+  and references stay). Raised by: round 14 (and C), round 25.
 - **Done – Steps you can see.** A small numbered marker at the page's left edge where each step
   starts (`#pause`, `#uncover`, `#only`), its number the step's. Raised by: round 18.
 - **Done – Speaker notes.** Insert → Speaker note puts `// NOTE: ` on a line of its own (in a
   slide, at the end of its body before its closing `]`, not in the middle of a list), and the
   source draws such comments in amber on a pale ground, apart from other comments. The dock's
-  slide row shows a small notes mark on a slide that has some. They stay comments: nothing shows
-  them in a presenter view. Raised by: round 14, round 23.
+  slide row shows a notes button on a slide that has some, which goes to its `// NOTE:` line in
+  the source (it looked like a button and did nothing). They stay comments: nothing shows them
+  in a presenter view. Raised by: round 14, round 23, round 25.
 
 - **Done – Reorder, duplicate and delete slides from the outline.** A slide's row is dragged to
   another place (a line shows where; it goes before the first slide from that row on), and a
@@ -127,7 +137,14 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   steps; from the source the cursor goes to its first text. The arrows under the pages (their
   tips name Ctrl+PgDn) take the cursor along onto another slide, so the counter and the cursor
   agree. A past version's pages (History) are counted as pages, "Page 3 of 29". Only for a deck
-  in the file open in the editor. Raised by: B, C, the designer and round 23.
+  in the file open in the editor. One page at a time with the source active, the page follows
+  the cursor into another slide (a click in the source, Ctrl+G, an Undo of a duplicated slide,
+  which left "Slide 7 of 7" with the cursor in slide 6); moving within a slide, or looking at
+  other pages with the arrows or the thumbnails, leaves the page alone. With continuous pages
+  and the cursor on them, Ctrl+PgDown also takes the caret to the next slide's first text (it only
+  scrolled), and a page gone to keeps the gap above it instead of sitting flush with the top.
+  The counter keeps one width, the longest it can read, so the arrows beside it stay put. Raised
+  by: B, C, the designer, round 23 and round 25.
 - **Done – Slides of one title in the outline.** They read "Title (2/3)", with the first words
   of each slide's body after the title (and on hover). Raised by: A, B, C and the designer.
 - **Done – Footnotes on animated slides.** On a slide with steps, the footnote card says the
@@ -159,7 +176,13 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   would leave the bullet's marker showing at the steps before, as Typst's `hide` does for list
   markers. Anything else is wrapped where it is, in the syntax valid there: `- #uncover("N-")[…]`
   after a list item's marker, `#uncover("N-")[…]` around a paragraph, `uncover("N-", …)` around
-  one argument in code. Raised by: round 17 (designer), round 23.
+  one argument in code. The nearest `uncover`/`only` around the cursor counts at any depth when
+  it wraps the thing alone (a caption in `uncover("2-", portrait("a.png", [Caption]))` shows 2
+  and edits it; a new uncover nested around the caption before), but not when the thing is one
+  of several arguments inside it (a bullet of `only("2-", stack(…))`). The step typed is
+  checked: a number, at most one past the slide's last step (99 wrote 98 `#pause` lines); else
+  the field says why beside it and keeps the keyboard. Raised by: round 17 (designer), round 23,
+  round 25.
 - **Done – Display math by a click, and Enter after it.** A click on a display equation's own
   area opens its field as on inline math, also at its right edge, where the place found was after
   its closing `$` (the equation's area counts, a little round it; a click well beside it still
@@ -173,8 +196,12 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 
 - **Done – The same structural keys on both sides.** Alt+Up and Alt+Down move the paragraph (or
   list item) on the pages and the line in the source; a whole paragraph passes the next one with
-  the blank line kept. The dock's steps moved to Alt+Shift+Up and Alt+Shift+Down.
-  - Raised by: the designer and round 12.
+  the blank line kept. The dock's steps moved to Alt+Shift+Up and Alt+Shift+Down. In a list
+  revealed by `#pause` lines a list item trades places with the next item past the pauses, which
+  stay where they are: the steps stay in place and the items go through them in their new order
+  (Alt+Up moved the `#pause` line, and a drag left two items at one step). Plain lines move as
+  before.
+  - Raised by: the designer, round 12 and round 25.
 - **Done – Moving a paragraph with the mouse.** A handle shows in the pages' left margin beside
   the paragraph or list item under the mouse; dragged, a line shows where it goes, and dropped on
   another block it moves after it (down) or before it (up), by Alt+Up / Alt+Down's steps (never out
@@ -184,7 +211,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   ends the list and Tab indents; the settings remember it was shown. Raised by: round 12.
 - **Done – A context menu that knows the pages.** Right-click on the pages adds Show in source,
   Move item up and Move item down (Alt+Up / Alt+Down, greyed where the item cannot move) and, in a
-  slide, Duplicate slide and Delete slide. Raised by: B and the designer.
+  slide, Duplicate slide and Delete slide. The place under the pointer is read before the
+  keyboard comes back to the text, and on text an animated slide shows on several pages the
+  cursor goes onto the copy clicked: a right click just after typing in the dock's field scrolled
+  the pages to the copy the cursor had been on. Raised by: B, the designer and round 25.
 - **Done – Parameters only on request.** The parameter card showed whenever the cursor rested
   in a call and covered the code being read. It now shows on Ctrl+Space in a call's parentheses
   (Ctrl+Space again, Esc or leaving the calls puts it away).
@@ -313,7 +343,11 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   round 19 (designer), round 24.
 - **Done – A list of the keyboard shortcuts.** Help → Keyboard shortcuts shows them grouped, read
   from the menus (the mouse's too) and the palette's commands, with the toolbar's and the text's
-  own keys; it opened the palette before. Raised by: round 24.
+  own keys; it opened the palette before. Edit has "Go to line (on the pages: page)… Ctrl+G" and
+  "Command palette… Ctrl+K" (it said "Go to… Ctrl+K"), and "Move line or item up/down"; the
+  list has F6 / Shift+F6, F8 (errors, or a label's references), Tab through an insert's places.
+  A test reads every Shortcut in the window and checks each listed key is one (Ctrl+N and Ctrl+Q
+  were listed and bound nowhere: they now are). Raised by: round 24, round 25.
 - **Done – The outline's field.** It filters the outline as you type ("Filter the outline"; Enter
   still searches the project for it), and figure captions read as plain text ("The cycle C_8",
   not `$C_8$`, emphasis and calls as their text). Raised by: round 24.

@@ -61,4 +61,13 @@ TestCase {
         const b = Sentences.bounds(t, end)
         compare(t.slice(b.from, b.to), "First one.", "right after its end mark: the sentence it ends")
     }
+    // Dragged in a list revealed by #pause lines: the items trade places, the pauses staying,
+    // so no two items end up at one step (round 25, h3).
+    function test_a_paused_item_dragged_keeps_the_steps() {
+        const text = "#slide[\n- Define\n#pause\n- Prove\n#pause\n#pause\n- Wrap up\n]\n"
+        compare(moved(text, text.indexOf("Prove"), text.indexOf("Define")),
+                "#slide[\n- Prove\n#pause\n- Define\n#pause\n#pause\n- Wrap up\n]\n")
+        compare(moved(text, text.indexOf("Define"), text.indexOf("Wrap")),
+                "#slide[\n- Prove\n#pause\n- Wrap up\n#pause\n#pause\n- Define\n]\n", "past two items")
+    }
 }

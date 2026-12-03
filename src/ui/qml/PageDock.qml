@@ -22,7 +22,7 @@ Rectangle {
     readonly property alias toolArea: area
     // The deck's slides on the pages: the counter's, the steps' markers and Ctrl+PgDown's.
     readonly property SlideMap slideMap: SlideMap { editor: dock.editor; preview: dock.preview }
-    readonly property SlideFollow slideFollow: SlideFollow { editor: dock.editor; preview: dock.preview }
+    readonly property SlideFollow slideFollow: SlideFollow { editor: dock.editor; preview: dock.preview; slides: dock.slideMap }
 
     color: Theme.surface
     // Its height: what the tool shown needs. It grows at once, but shrinks only once the cursor
@@ -49,6 +49,8 @@ Rectangle {
     Component.onCompleted: heldHeight = wantedHeight
     Timer { id: shrink; interval: 450; onTriggered: dock.heldHeight = dock.wantedHeight }
     readonly property real maxToolHeight: preview.height * 0.4
+    // Edit → Go to on the pages: the page (the slide) to go to typed under them, as Ctrl+G.
+    function typePage() { zoomBar.typePage() }
     // The bar along the bottom (the path, the page arrows, the zoom), which always shows.
     readonly property real barHeight: header.height
 
@@ -249,7 +251,7 @@ Rectangle {
             text: offer ? "Go to the definition in " + offer.definitionPath.replace(/^.*\//, "") : ""
             onClicked: dock.preview.drawing.goToDefinition()
         }
-        ZoomBar { preview: dock.preview; slides: dock.slideMap }
+        ZoomBar { id: zoomBar; preview: dock.preview; slides: dock.slideMap }
         PButton {
             objectName: "dockFold"
             variant: "ghost"

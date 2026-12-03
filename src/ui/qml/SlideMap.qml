@@ -65,12 +65,11 @@ QtObject {
         return ways.length === 0 ? -1 : direction > 0 ? ways[0] : ways[ways.length - 1]
     }
     // The next (1) or the previous (-1) slide shown, past the steps: on the pages from the one
-    // in view, from the source (or the outline) from the cursor's. One page at a time, or from
-    // the source, the cursor goes to its first text, as PgDown takes it to the next page's.
+    // shown (my cursor's, when in view), from the source (or the outline) from the cursor's. The cursor goes to its first
+    // text, as PgDown takes it to the next page's.
     function go(direction) {
-        const list = preview.pageList
         const fromPages = preview.side === "page"
-        const page = preview.single ? preview.shownPage : list.indexAt(list.width / 2, list.contentY + list.height / 2)
+        const page = preview.single ? preview.shownPage : pageInView()
         const target = fromPages ? pageFrom(Math.max(0, page), direction) : firstPage(slideFromCursor(direction) + 1)
         if (target < 0)
             return
@@ -78,9 +77,21 @@ QtObject {
             preview.stepPage(target - preview.shownPage, !fromPages)
             return
         }
-        list.positionViewAtIndex(target, ListView.Beginning)
-        if (!fromPages)
-            cursorTo(target)
+        showAtTop(target)
+        cursorTo(target) // from the pages too: the caret on the slide shown, as one page at a time
+    }
+    // Continuous pages: the page my cursor is on when it is in view, else the one in the middle.
+    function pageInView() {
+        const list = preview.pageList
+        const mine = preview.myCarets.length > 0 ? preview.myCaret(preview.myCarets) : null
+        return mine && preview.inView(mine, 0) ? mine.page : list.indexAt(list.width / 2, list.contentY + list.height / 2)
+    }
+    // Continuous pages: a page shown from its top, the gap between pages above it as above the
+    // first (not flush with the view's edge).
+    function showAtTop(page) {
+        const list = preview.pageList
+        list.positionViewAtIndex(page, ListView.Beginning)
+        list.contentY = Math.max(list.originY - list.topMargin, list.contentY - list.spacing)
     }
     // The cursor to a page's first text.
     function cursorTo(page) {

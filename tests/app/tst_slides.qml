@@ -60,18 +60,52 @@ AppCase {
         compare(text(), doc)
     }
     function test_palette_lists_the_slide_commands() {
+        place(at("Fourth"))
         win.paletteItem.open()
-        verify(win.paletteItem.results.some(r => r.action === "slide-duplicate"))
+        verify(win.paletteItem.results.some(r => r.action === "slide-duplicate" && !r.disabled))
         verify(win.paletteItem.results.some(r => r.action === "slide-new-steps" && r.group === "Insert"))
         win.paletteItem.close()
     }
-    // SL-02, ED-25: in a deck, Insert lists the new slides first, an article's parts after a line.
+    // SL-01: outside a slide the palette's commands on the slide are greyed and do nothing; the
+    // others (next slide) are not.
+    function test_palette_greys_slide_commands_outside_a_slide() {
+        place(at("#let pause"))
+        win.paletteItem.open()
+        const dup = win.paletteItem.results.find(r => r.action === "slide-duplicate")
+        verify(dup.disabled, "greyed")
+        verify(!win.paletteItem.results.find(r => r.action === "slide-next").disabled, "next slide still goes")
+        win.paletteItem.choose(dup)
+        verify(win.paletteItem.opened, "a greyed one is not chosen")
+        compare(text(), doc)
+        win.paletteItem.close()
+    }
+    // SL-01: the palette's and the dock's commands say what they did with Undo, as the outline's.
+    function test_slide_commands_say_so_with_undo() {
+        place(at("Fourth"))
+        win.menuAction("slide-duplicate")
+        const toast = findChild(editor, "toastAction")
+        tryVerify(() => toast !== null && toast.visible && toast.text === "Undo", 2000)
+        compare(findChild(editor, "toast").text, "Duplicated slide “Two”")
+        mouseClick(toast)
+        compare(text(), doc, "undone")
+        toPage()
+        place(at("Fourth", 2))
+        tryVerify(() => preview.pageCards.isOpen && findChild(preview.pageCards.cardItem, "slideUp") !== null, 3000)
+        mouseClick(findChild(preview.pageCards.cardItem, "slideUp"))
+        tryCompare(findChild(editor, "toast"), "text", "Moved up slide “Two”", 2000)
+        editor.undo()
+        compare(text(), doc)
+    }
+    // SL-02, ED-25: in a deck, Insert lists the new slides first, after a line what an article
+    // has too (no theorems nor proofs).
     function test_insert_menu_puts_the_slides_first() {
         const menu = findChild(win, "insertMenu")
         tryCompare(menu.itemAt(0), "text", "New slide", 3000)
         const line = [...Array(menu.count).keys()].find(i => menu.itemAt(i).text === undefined)
         verify(line > 0, "a line between")
-        compare(menu.itemAt(line + 1).text, "Theorem")
+        compare(menu.itemAt(line + 1).text, "Numbered equation, with a label")
+        for (let i = 0; i < menu.count; ++i)
+            verify(!/Theorem|Lemma|Corollary|Definition|Proof/.test(menu.itemAt(i).text ?? ""), "an article's: " + menu.itemAt(i).text)
     }
     function test_new_slide_with_steps_goes_after_the_slide() {
         place(at("First point"))
@@ -93,9 +127,13 @@ AppCase {
         compare(editor.selectedText, "Second point")
         press(Qt.Key_Tab)
         compare(editor.selectedText, "Third point")
+        typeRaw("Wrap up")
         const before = text()
         press(Qt.Key_Tab)
-        verify(text() !== before && editor.selectedText === "", "after the last, Tab types as it does")
+        compare(text(), before, "after the last place, Tab goes out of the slide (round 25: it typed a tab)")
+        compare(text().slice(cursor() - "- Wrap up\n]".length, cursor()), "- Wrap up\n]", "after the new slide")
+        press(Qt.Key_Tab)
+        verify(text() !== before && editor.selectedText === "", "then Tab types as it does")
         verify(text().indexOf("#slide(title: [Plan])[\n- Alpha\n#pause\n- Second point") >= 0, JSON.stringify(text()))
     }
     // SL-02: the cursor gone elsewhere, Tab no longer jumps into the new slide.

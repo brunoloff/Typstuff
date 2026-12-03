@@ -60,6 +60,29 @@ fn a_selection_over_lines_covers_the_full_width_between() {
 }
 
 #[test]
+fn text_shown_on_several_pages_is_selected_alone_on_each() {
+    // A slide's title on each of its steps: the same source, whole on every page.
+    let main = "#set page(width: 12cm, height: 4cm, margin: 1cm)\n\
+        #let title = [So what is a top-down lower-bound against it?]\n\
+        #title\n#pagebreak()\n#title\n#pagebreak()\n#title";
+    let (document, source) = compiled(main);
+    let start = main.find("lower-bound").unwrap();
+    let found = selection(&document, &source, start..start + "lower-bound".len());
+    let one = |c: &str| {
+        let at = main.find(c).unwrap();
+        selection(&document, &source, at..at + c.len())[0].width
+    };
+    let width = one("lower") + one("-bound");
+    assert_eq!(found.len(), 3, "an area on each page: {found:?}");
+    for area in &found {
+        assert!(
+            (area.width - width).abs() < 1.0,
+            "just the word, not to the line's end: {found:?}, {width}"
+        );
+    }
+}
+
+#[test]
 fn a_selection_over_a_page_break_fills_both_pages() {
     let main = "First page text\n#pagebreak()\nSecond page text";
     let found = areas(main, "page text", "Second");

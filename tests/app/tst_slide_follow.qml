@@ -104,6 +104,74 @@ AppCase {
         settle()
         compare(cursor(), kept, "a step of the same slide: the cursor stays")
     }
+    // One page at a time, the source active: the page follows the cursor into another slide (a
+    // click, Ctrl+G), and leaves alone a page looked at while the cursor stays in its slide.
+    function test_the_page_follows_the_source_cursor_to_another_slide() {
+        place(at("First point"))
+        tryCompare(preview, "shownPage", 0, 3000)
+        place(at("Closing words"))
+        tryCompare(preview, "shownPage", 4, 3000, "a click on another slide in the source")
+        tryCompare(findChild(win, "pageCounter"), "text", "Slide 3 of 3", 2000)
+        win.menuAction("go-to")
+        const box = findChild(win, "goToLine")
+        tryVerify(() => box.opened, 2000)
+        box.field.text = String(text().slice(0, at("Third point")).split("\n").length)
+        keyClick(Qt.Key_Return)
+        tryCompare(preview, "shownPage", 1, 3000, "Ctrl+G to a line of Two")
+        preview.showPage(3) // looked at by the thumbnails
+        place(at("Third point", 3))
+        typeRaw("x")
+        settle()
+        compare(preview.shownPage, 3, "typing in the same slide leaves the page looked at")
+        place(at("First point"))
+        tryCompare(preview, "shownPage", 0, 3000)
+    }
+    // Duplicated from the outline then undone: the counter is the cursor's slide's, not the last
+    // one's (round 25: "Slide 7 of 7" with the cursor in slide 6).
+    function test_undo_of_a_duplicate_shows_the_cursors_slide() {
+        place(at("Third point"))
+        win.showPanel("outline")
+        tryVerify(() => entry("Two") !== undefined, 5000)
+        win.sidePanelItem.outlinePanel.slideMenu.runOn(entry("Two"), "slide-duplicate")
+        tryCompare(preview.pageList, "count", 8, 5000)
+        tryCompare(findChild(win, "pageCounter"), "text", "Slide 3 of 4 · step 1 of 3", 3000)
+        preview.showPage(7)
+        editor.undo()
+        tryCompare(preview.pageList, "count", 5, 5000)
+        verify(cursor() > at("#slide(title: [Two]") && cursor() < at("#slide(title: [Three]"), "the cursor in Two: " + cursor())
+        tryVerify(() => counter().startsWith("Slide 2 of 3"), 3000, counter())
+    }
+    // The counter keeps one width (as wide as it can read), so the arrows beside it stay put.
+    function test_the_arrows_stay_put_as_the_counter_changes() {
+        place(at("First point"))
+        const box = findChild(win, "pageCounter").parent
+        tryCompare(preview, "shownPage", 0, 3000)
+        const width = box.width, x = box.x
+        preview.showPage(2)
+        tryCompare(findChild(win, "pageCounter"), "text", "Slide 2 of 3 · step 2 of 3", 2000)
+        compare(box.width, width, "the same width with a step to say")
+        compare(box.x, x)
+        verify(findChild(win, "pageCounter").implicitWidth <= box.width, "the longest fits")
+    }
+    // Continuous pages, the cursor on them: Ctrl+PgDown takes it to the next slide's first text,
+    // the page shown with the gap above it (round 25: only scrolled, the page flush at the top).
+    function test_next_slide_on_continuous_pages_moves_the_caret() {
+        Workspace.settings.singlePage = false
+        settle()
+        toPage()
+        place(at("First point", 2))
+        preview.pageList.positionViewAtIndex(0, ListView.Beginning)
+        const page = () => preview.pageList.indexAt(preview.pageList.width / 2, preview.pageList.contentY + preview.pageList.height / 2)
+        keyClick(Qt.Key_PageDown, Qt.ControlModifier)
+        tryVerify(() => cursor() > at("#slide(title: [Two]") && cursor() < at("#slide(title: [Three]"), 3000,
+                  "on Two: " + cursor() + " of " + at("#slide(title: [Two]") + " page in view " + page() + " side " + win.cursorSide)
+        keyClick(Qt.Key_PageDown, Qt.ControlModifier)
+        tryVerify(() => cursor() > at("#slide(title: [Three]"), 3000, "on Three, past Two's steps: " + cursor())
+        const list = preview.pageList
+        const item = list.itemAtIndex(4)
+        tryVerify(() => item !== null && item.y - list.contentY >= 8, 2000, "a gap above the page: " + (item ? item.y - list.contentY : "none"))
+        compare(win.cursorSide, "page")
+    }
     // Insert → Speaker note in the middle of a list: at the end of the slide, before its "]".
     function test_speaker_note_at_the_end_of_the_slide() {
         place(at("First point"))
@@ -115,6 +183,13 @@ AppCase {
         tryVerify(() => findChild(preview.pageCards.cardItem, "slideNotesMark").visible, 3000, "the slide has notes")
         place(at("Closing words"))
         tryVerify(() => !findChild(preview.pageCards.cardItem, "slideNotesMark").visible, 3000, "this one has none")
+        // The mark is a button: to the note's line in the source (round 25: it did nothing).
+        place(at("First point", 2))
+        const mark = findChild(preview.pageCards.cardItem, "slideNotesMark")
+        tryVerify(() => mark.visible, 3000)
+        mouseClick(mark)
+        tryCompare(win, "cursorSide", "source", 2000)
+        compare(text().slice(cursor() - 9, cursor() + 2), "// NOTE: \n]", "the cursor on the note")
     }
     function test_speaker_note_outside_a_slide() {
         place(at("#let pause"))
@@ -148,7 +223,7 @@ AppCase {
     // and a compile) leaves them all, and one still acts at the editor's cursor.
     function test_insert_menu_items_survive_garbage_collection() {
         const menu = findChild(win, "insertMenu")
-        tryVerify(() => menu.count > 10, 3000)
+        tryVerify(() => menu.count > 5 && menu.itemAt(0).text === "New slide", 3000, "the deck's order")
         const n = menu.count
         menu.open()
         tryVerify(() => menu.opened, 2000)

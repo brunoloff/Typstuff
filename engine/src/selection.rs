@@ -50,7 +50,7 @@ pub fn selection_with(
         (Some(start), Some(end)) if start <= end => start..=end,
         _ => 0..=usize::MAX,
     };
-    let pages: Vec<(usize, Vec<Line>, Column)> = document
+    let pages: Vec<(usize, Vec<Line>, Column, Range<usize>)> = document
         .pages()
         .iter()
         .enumerate()
@@ -62,18 +62,36 @@ pub fn selection_with(
                 .filter(|glyph| selected(glyph, &range))
                 .cloned()
                 .collect();
+            let bytes = selected.iter().map(|g| g.bytes.start).min()?
+                ..selected.iter().map(|g| g.bytes.end).max()?;
             let lines = lines(selected);
             let column = column(&all, &lines)?;
-            Some((page, lines, column))
+            Some((page, lines, column, bytes))
         })
         .collect();
-    let (Some(first), Some(last)) = (pages.first(), pages.last()) else {
+    // The selected text as a whole: what the pages show of it, from its first byte to its last.
+    let Some(whole) = pages
+        .iter()
+        .map(|p| p.3.start)
+        .min()
+        .zip(pages.iter().map(|p| p.3.end).max())
+    else {
         return Vec::new();
     };
-    let (first, last) = (first.0, last.0);
+    // It goes on from the page before only where this page lacks its start, and on to the next
+    // only where it lacks its end: text shown again on several pages (a slide's title on each
+    // of its steps) is whole on each, not run together across them.
     pages
         .iter()
-        .flat_map(|(page, lines, column)| shape(*page, lines, *column, *page > first, *page < last))
+        .flat_map(|(page, lines, column, bytes)| {
+            shape(
+                *page,
+                lines,
+                *column,
+                bytes.start > whole.0,
+                bytes.end < whole.1,
+            )
+        })
         .collect()
 }
 

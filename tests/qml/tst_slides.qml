@@ -124,12 +124,15 @@ TestCase {
         compare(titles(after).length, 4)
         compare(after.slice(edit.cursor - "#slide(title: [".length, edit.cursor + 2), "#slide(title: [])")
         compare(SlideText.steps(after, SlideText.slides(after)[3]).length, 2)
-        compare(edit.stops.map(p => edit.text.slice(p.start, p.end)), ["First point", "Second point", "Third point"],
+        compare(edit.stops.map(p => edit.text.slice(p.start, p.end)), ["First point", "Second point", "Third point", ""],
                 "Tab's places, in the text written")
+        compare(edit.stops[3].start, edit.text.length, "the last just after the slide: Tab out of it")
         const outside = SlideEdits.newSlide(deck, list, deck.indexOf("= Part"), "formula")
         verify(outside.block, "outside a slide, a paragraph at the cursor")
         verify(outside.text.indexOf("$ a^2") >= 0)
-        compare(outside.stops.map(p => outside.text.slice(p.start, p.end)), ["a^2 + b^2 = c^2"])
+        compare(outside.stops.map(p => outside.text.slice(p.start, p.end)), ["a^2 + b^2 = c^2", ""])
+        const plain = SlideEdits.newSlide(deck, list, deck.indexOf("- B"), "plain")
+        compare(plain.stops.map(p => p.start - plain.text.length), [-2, 0], "a plain one's body, then after it")
         const headings = "#import \"@preview/touying:0.6.1\": *\n\n== First\n\nText.\n"
         const h = SlideEdits.newSlide(headings, SlideText.slides(headings), headings.indexOf("Text"), "plain")
         compare(applied(headings, h).slice(h.cursor - 3, h.cursor), "== ")

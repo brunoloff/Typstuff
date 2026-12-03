@@ -186,6 +186,40 @@ AppCase {
         verify(!dialog.rows.some(r => r.group === "Commands" && r.keys === "Ctrl+Z"), "each key once")
         dialog.close()
     }
+    // LY-11: every key the list gives is a key the app has: a Shortcut's (read from the window),
+    // or one of those the text itself takes (its key handlers, listed here); Ctrl+K is the
+    // palette, Ctrl+G goes to a line or page (round 25: "Go to… Ctrl+K").
+    readonly property var keysOfTheText: ["Ctrl+Z", "Ctrl+Shift+Z", "Ctrl+X", "Ctrl+C", "Ctrl+V", "Alt+Up", "Alt+Down",
+        "Ctrl+Space", "Tab", "F12", "Ctrl+Up", "Ctrl+Down"]
+    function test_the_listed_keys_are_the_apps() {
+        findChild(win, "shortcutsItem").triggered()
+        const dialog = findChild(win, "shortcutsDialog")
+        tryVerify(() => dialog.opened, 2000)
+        const real = new Set(AppTest.shortcutKeys(win).concat(keysOfTheText.map(k => AppTest.keySequence(k))))
+        verify(real.has("Ctrl+G") && real.has("F6") && real.has("Ctrl+PgDown"), "the window's shortcuts read: " + [...real])
+        const unknown = []
+        for (const r of dialog.rows.filter(r => r.group !== "Mouse on the pages"))
+            for (const k of r.keys.split(/, | or /).filter(k => !/click|drag/i.test(k)))
+                if (!real.has(AppTest.keySequence(k.replace("−", "-"))))
+                    unknown.push(r.text + ": " + k)
+        compare(unknown, [], "listed but bound nowhere")
+        const row = keys => dialog.rows.filter(r => r.keys === keys).map(r => r.text)
+        verify(row("Ctrl+K").every(t => /palette/i.test(t)), "Ctrl+K is the palette: " + row("Ctrl+K"))
+        verify(row("Ctrl+G").some(t => /line/.test(t)), "Ctrl+G listed")
+        for (const keys of ["Ctrl+PgDown, Ctrl+PgUp", "Tab", "F6, Shift+F6", "F8, Shift+F8"])
+            verify(row(keys).length === 1, keys + " listed")
+        verify(row("Alt+Up").some(t => /line or item/.test(t)), "Alt+Up moves a line or an item: " + row("Alt+Up"))
+        dialog.close()
+    }
+    // Edit → Go to line opens the source's line box (on the pages, the page field).
+    function test_edit_go_to_opens_the_line_box() {
+        toSource()
+        findChild(win, "goToItem").triggered()
+        const box = findChild(win, "goToLine")
+        tryVerify(() => box.opened, 2000, "the line box")
+        keyClick(Qt.Key_Escape)
+        tryVerify(() => !box.opened, 2000)
+    }
     // NV-19: the outline's field filters it as typed (its placeholder says so).
     function test_the_outline_is_filtered() {
         win.showPanel("outline")

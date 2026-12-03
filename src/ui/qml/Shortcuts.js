@@ -15,11 +15,12 @@ const toolbar = [
 ]
 const inText = [
     { text: "Completions; in a call, its parameters", keys: "Ctrl+Space" },
-    { text: "The next place to fill in an insert", keys: "Tab" },
+    { text: "The next place to fill in an insert or a new slide, then out of it", keys: "Tab" },
     { text: "Go to the definition", keys: "F12 or Ctrl+click" },
-    { text: "The next and the previous reference to a label", keys: "F8, Shift+F8" },
+    { text: "The next and the previous error (while a label's references are listed: reference)", keys: "F8, Shift+F8" },
     { text: "A paragraph up or down", keys: "Ctrl+Up, Ctrl+Down" },
-    { text: "The next or the previous slide", keys: "Ctrl+PgDown, Ctrl+PgUp" },
+    { text: "The next or the previous slide, past its steps", keys: "Ctrl+PgDown, Ctrl+PgUp" },
+    { text: "The next or the previous area: rail, panel, source, pages", keys: "F6, Shift+F6" },
     { text: "Back, forward", keys: "Alt+Left, Alt+Right" }
 ]
 

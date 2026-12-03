@@ -30,8 +30,9 @@ Row {
         context: Qt.ApplicationShortcut
         sequence: "Ctrl+G"
         enabled: bar.preview.side === "page" && bar.preview.pageList.count > 0
-        onActivated: field.begin()
+        onActivated: bar.typePage()
     }
+    function typePage() { field.begin() }
     // A page by its index, the cursor on its first text: shown alone (one page at a time, as
     // Ctrl+PgDown goes), else scrolled to the top of the view.
     function goTo(index) {
@@ -40,7 +41,7 @@ Row {
             return
         }
         const page = Math.max(0, Math.min(index, bar.preview.pageList.count - 1))
-        bar.preview.pageList.positionViewAtIndex(page, ListView.Beginning)
+        bar.slides.showAtTop(page)
         const found = Workspace.carets.positionAt(page, 0, 0)
         if (found.path === bar.preview.editor.path)
             bar.preview.motion.moveTo(found.position, false, page)
@@ -74,7 +75,19 @@ Row {
         // Typing a page: shown with continuous pages too (Ctrl+G).
         property bool typing: false
         visible: bar.preview.single || typing
-        width: Math.max(typing ? 88 : 56, counter.implicitWidth + 12)
+        // As wide as the longest the counter can read for these pages, so that the arrows on
+        // either side stay put as it changes (a page with steps, "1 / 9" then "10 / 9").
+        width: Math.max(typing ? 88 : 56, widest.width + 12)
+        TextMetrics {
+            id: widest
+            font: counter.font
+            readonly property string most: String(bar.preview.pageList.count).replace(/\d/g, "8")
+            readonly property int steps: Math.max(1, ...bar.slides.slides.map(s => s.pages.length))
+            readonly property string stepsText: String(steps).replace(/\d/g, "8")
+            text: Workspace.previewing !== "" ? "Page " + most + " of " + most
+                  : !bar.place ? most + " / " + most
+                  : "Slide " + most + " of " + most + (steps > 1 ? " · step " + stepsText + " of " + stepsText : "")
+        }
         height: 24
         anchors.verticalCenter: parent.verticalCenter
         UiText {

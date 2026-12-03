@@ -78,4 +78,23 @@ TestCase {
     function test_blank_lines_only_swap_with_a_line() {
         compare(moved("a\n\nb", 2, 2, 1, false).text, "a\nb\n", "a blank line passes one line")
     }
+    // In a list revealed by #pause lines an item trades places with the next item past them; the
+    // pauses stay, so each step still shows one more item (round 25, a1: Alt+Up moved the #pause).
+    readonly property string paused: "#slide[\n- Define\n#pause\n- Prove\n#pause\n\n- Wrap up\n]\n"
+    function test_an_item_passes_the_pauses_to_the_next_item() {
+        const prove = paused.indexOf("Prove")
+        const up = moved(paused, prove, prove, -1, false)
+        compare(up.text, "#slide[\n- Prove\n#pause\n- Define\n#pause\n\n- Wrap up\n]\n")
+        compare(up.shift, -"- Define\n#pause\n".length)
+        compare(moved(paused, prove, prove, 1, true).text, "#slide[\n- Define\n#pause\n- Wrap up\n#pause\n\n- Prove\n]\n",
+                "down, on the pages too, past a blank line as well")
+        const last = paused.indexOf("Wrap")
+        compare(moved(paused, last, last, 1, false).text, "#slide[\n- Define\n#pause\n- Prove\n#pause\n\n]\n- Wrap up\n",
+                "no item past it: a line at a time, as before")
+        const plain = "Text.\n#pause\nMore.\n"
+        compare(moved(plain, 1, 1, 1, false).text, "#pause\nText.\nMore.\n", "plain lines move as before")
+        const long = "- One\n#pause\n- Two\n  goes on\n"
+        compare(moved(long, long.indexOf("Two"), long.indexOf("Two"), -1, false).text, "- One\n- Two\n#pause\n  goes on\n",
+                "an item of two lines: a line at a time")
+    }
 }

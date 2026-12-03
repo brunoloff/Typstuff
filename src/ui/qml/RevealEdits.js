@@ -46,13 +46,53 @@ function wrapperAt(t, slide, position) {
     return found
 }
 
-// What is at position to reveal: {wrapper, unit, pauses}. The wrapper around it counts unless
-// the unit is an argument inside the wrapper's own (a bullet of a #stack the #only shows).
+// Whether the wrapper w wraps the unit (an argument in code inside its body) alone: no call
+// between them has another argument of content. A caption in `uncover("2-", portrait("a.png",
+// [Caption]))` is revealed by that uncover; a bullet of `only("2-", stack([A], [B]))` is one of
+// several, revealed on its own.
+function wrapsAlone(t, slide, w, unit, position) {
+    const between = RevealPlaces.framesAt(t, slide.start, position)
+                    .filter(f => f.code && !f.hash && t[f.open] === "(" && f.open > w.paren && f.open <= unit.frame)
+    return between.every(f => RevealPlaces.argumentsOf(t, f).filter(a => RevealPlaces.contentArgument(t.slice(a.from, a.to))).length <= 1)
+}
+
+// What is at position to reveal: {wrapper, unit, pauses}. The nearest wrapper around it counts
+// unless the unit is an argument in code inside it that is one of several (wrapsAlone).
 function placeAt(t, slide, position) {
     const w = wrapperAt(t, slide, position)
     const unit = RevealPlaces.unitAt(t, slide, position)
     const inner = w && unit && unit.code && unit.frame !== w.paren && unit.from >= w.body[0] && unit.to <= w.body[1]
+                  && !wrapsAlone(t, slide, w, unit, position)
     return { wrapper: inner ? null : w, unit: unit, pauses: RevealPauses.pausesOf(t, slide) }
+}
+
+// The steps the slide has now: the last its #pause lines and its uncover and only calls (in
+// markup or code: every number of their steps, "2-7" has 7) reach.
+function stepsIn(t, slide) {
+    let most = Math.max(1, ...SlideText.steps(t, slide).map(s => s.number))
+    const pattern = /\b(uncover|only)\(/g
+    pattern.lastIndex = slide.start
+    for (let m = pattern.exec(t); m && m.index < slide.end; m = pattern.exec(t)) {
+        const w = callAt(t, m)
+        for (const n of w ? t.slice(w.spec[0], w.spec[1]).match(/\d+/g) || [] : [])
+            most = Math.max(most, parseInt(n))
+    }
+    return most
+}
+
+// What is typed in the field, checked: {step} (NaN for nothing: always shown), or {error} that
+// says why not. A step goes at most one past the slide's last (a new step at its end): 99 typed
+// for 2 would write 97 #pause lines, or a run of empty pages.
+function checkStep(t, slide, typed) {
+    const s = String(typed).trim()
+    if (s === "")
+        return { step: NaN }
+    if (!/^\d+$/.test(s) || parseInt(s) < 1)
+        return { error: "Type a step's number (1, 2, …), or nothing for always" }
+    const most = stepsIn(t, slide) + 1
+    if (parseInt(s) > most)
+        return { error: "At most " + most + ": the slide has " + (most - 1) + (most === 2 ? " step" : " steps") + ", and " + most + " adds one at its end" }
+    return { step: parseInt(s) }
 }
 
 // The step the thing at position shows from ("" when always), whether there is something there

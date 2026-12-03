@@ -264,7 +264,7 @@ ApplicationWindow {
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+K"; enabled: Workspace.isOpen; onActivated: palette.open() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+E"; enabled: Workspace.isOpen; onActivated: pdfDialog.open() }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+,"; onActivated: settingsDialog.open() }
-    FindKeys { findBar: editor.findBar; searchPanel: sidePanel.searchPanelItem; active: Workspace.isOpen; onAction: name => window.menuAction(name) }
+    FindKeys { id: findKeys; findBar: editor.findBar; searchPanel: sidePanel.searchPanelItem; active: Workspace.isOpen; onAction: name => window.menuAction(name) }
     KeyReach { window: window; rail: rail; sidePanel: sidePanel; editor: editor; topBar: topBar; active: Workspace.isOpen }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+\\"; enabled: Workspace.isOpen; onActivated: window.menuAction("next-layout") }
     Shortcut { context: Qt.ApplicationShortcut; sequences: ["Ctrl+Return", "Ctrl+Enter"]; enabled: Workspace.isOpen; onActivated: window.toggleCursorSide() }
@@ -472,6 +472,7 @@ ApplicationWindow {
     SettingsDialog { id: settingsDialog }
     CommandPalette {
         id: palette
+        editor: editor
         onFileChosen: (path, position) => window.openFile(path, position)
         onCommand: action => window.menuAction(action)
         onSearchWanted: text => window.find(text)
@@ -506,6 +507,7 @@ ApplicationWindow {
         case "files": window.showPanel("files"); break
         case "sidebar": window.sidebarOpen = !window.sidebarOpen; break
         case "palette": palette.open(); break
+        case "go-to": window.cursorSide === "page" ? preview.pageDock.typePage() : findKeys.goToLine.open(); break
         case "reveal": window.setCursorSide("page"); break
         case "format-bullet": case "format-numbered": case "format-heading1": case "format-heading2":
         case "format-heading3": case "format-paragraph": editor.format(action.slice("format-".length)); break

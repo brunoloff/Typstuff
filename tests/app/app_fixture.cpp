@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QKeySequence>
 #include <QProcess>
 #include <QQuickWindow>
 
@@ -130,6 +131,41 @@ bool AppFixture::grabWindow(QObject *window, const QString &file) const {
         return false;
     }
     return quick->grabWindow().save(file);
+}
+
+namespace {
+
+// A Shortcut's sequence property: text ("Ctrl+G") or a standard key (its bindings here).
+QList<QKeySequence> sequencesOf(const QVariant &value) {
+    if (value.typeId() == QMetaType::QString)
+        return {QKeySequence(value.toString(), QKeySequence::PortableText)};
+    if (value.canConvert<int>() && value.typeId() != QMetaType::QKeySequence)
+        return QKeySequence::keyBindings(static_cast<QKeySequence::StandardKey>(value.toInt()));
+    return {value.value<QKeySequence>()};
+}
+
+} // namespace
+
+QStringList AppFixture::shortcutKeys(QObject *root) const {
+    QStringList out;
+    if (root == nullptr)
+        return out;
+    for (QObject *child : root->findChildren<QObject *>()) {
+        if (!child->inherits("QQuickShortcut")) // a QML type made of Shortcut too
+            continue;
+        QVariantList values = child->property("sequences").toList();
+        values.append(child->property("sequence"));
+        for (const QVariant &value : values)
+            for (const QKeySequence &keys : sequencesOf(value))
+                if (!keys.isEmpty())
+                    out.append(keys.toString(QKeySequence::PortableText));
+    }
+    out.removeDuplicates();
+    return out;
+}
+
+QString AppFixture::keySequence(const QString &text) const {
+    return QKeySequence(text, QKeySequence::PortableText).toString(QKeySequence::PortableText);
 }
 
 QString AppFixture::dataFolder() const { return qEnvironmentVariable("PEERTYPE_DATA_DIR"); }

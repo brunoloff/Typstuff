@@ -95,4 +95,30 @@ TestCase {
         verify(applied(paused, reveal(paused, "Inside", "4")).indexOf("  #uncover(\"4-\")[Inside a frame.]") >= 0)
         compare(reveal(paused, "Inside", "2"), null)
     }
+    // As the tester's talk: a caption inside a call that an uncover wraps (round 25, u2/u3): the
+    // field shows that uncover's step and edits it, not a new uncover around the caption.
+    readonly property string portraits: head + "#slide(title: [Game])[\n  #grid(columns: 2,\n"
+        + "    uncover(\"2-\",portrait(\"knuth.png\", [The algorithm Designer]))\n"
+        + "    + uncover(\"5-\", say(blue)[A claim]),\n"
+        + "    uncover(\"4-\", stack([Left], [Right])),\n  )\n]\n"
+    function test_the_uncover_around_a_call_is_the_captions() {
+        compare(step(portraits, "algorithm"), { step: "2", possible: true, by: "uncover" })
+        const after = applied(portraits, reveal(portraits, "algorithm", "3"))
+        compare(after, portraits.replace("uncover(\"2-\",portrait", "uncover(\"3-\",portrait"))
+        compare(step(portraits, "A claim").step, "5", "the nearest uncover, inside the sum")
+        compare(step(portraits, "Right]").step, "", "one of a stack's several: its own")
+    }
+    // The step typed is checked: a number, at most one past the slide's last step (99 wrote
+    // 98 #pause lines); nothing is "always".
+    function test_the_step_typed_is_checked() {
+        compare(RevealEdits.checkStep(paused, slide(paused), "4"), { step: 4 }, "one past the last (3)")
+        compare(RevealEdits.checkStep(paused, slide(paused), " 2 "), { step: 2 })
+        verify(isNaN(RevealEdits.checkStep(paused, slide(paused), "").step), "nothing: always")
+        const tooMany = RevealEdits.checkStep(paused, slide(paused), "99")
+        verify(tooMany.error.indexOf("At most 4") === 0, tooMany.error)
+        verify(RevealEdits.checkStep(paused, slide(paused), "abc").error.indexOf("number") >= 0)
+        verify(RevealEdits.checkStep(paused, slide(paused), "0").error !== undefined, "no step 0")
+        compare(RevealEdits.checkStep(stacked, slide(stacked), "8"), { step: 8 }, "only(\"2-7\") reaches 7, in code too")
+        verify(RevealEdits.checkStep(stacked, slide(stacked), "9").error !== undefined)
+    }
 }

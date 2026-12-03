@@ -108,11 +108,12 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-17 | `tst_page_mouse` test_ctrl_enter_switches_sides (name shown, then hidden after 2 s) |
 | ED-18, ED-19 | `tst_file_switcher` (test_a_file_seen_first_opens_at_its_top) |
 | ED-20, ED-21, ED-22 | `tst_go_to`, `ffi.rs` definitions_of_names_files_labels_and_typst_s_own_functions |
+| ED-23 | `tests/qml/tst_line_moves.qml` (lines, paragraphs, list items, on the pages; test_an_item_passes_the_pauses_to_the_next_item) |
 | ED-24 | `tst_source_editor` test_closing_brackets, test_closing_bracket_after_a_completion_list; `tst_typing_pairs` (`$[0, 1]$` typed a key at a time in several places, and on the pages); `tests/qml/tst_brackets.qml`; `authorship_test` Settings.RoundTripAndClamp |
 | ED-25 | `tst_insert` test_inserts_without_packages, test_the_projects_own_theorem_function, test_palette_insert_with_a_selection; `tests/qml/tst_inserts.qml` (test_the_projects_own_functions_with_their_parameters, test_menu_order_for_a_deck_and_an_article); `article_test` ArticleSetup.* (HowTheProjectsOwnTheoremsAreCalled); `text_test` Outline.TheoremFiguresAreNamedByTheirKind; `tst_insert` test_insert_menu_puts_the_articles_parts_first, `tst_slides` test_insert_menu_puts_the_slides_first, `tests/qml/tst_inserts.qml` test_menu_order_for_a_deck_and_an_article; `tst_slide_follow` test_insert_menu_items_survive_garbage_collection, test_insert_menu_keeps_its_items_while_open |
 | ED-26 | `tst_insert` test_citation_completes_bib_keys, test_reference_completions_say_what_they_read |
 | ED-27 | `tst_insert` test_new_bibliography_entry, test_new_entry_cited_inside_a_footnote; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked, JournalBooktitlePublisherAndPages; `tests/qml/tst_inserts.qml` test_a_bibliography_key_from_author_and_year; `tst_citations` test_not_cited_in_math, test_cited_apart_from_a_word, test_undo_takes_back_both, test_refusals_are_marked_in_place, test_the_key_from_the_first_keys; `tests/qml/tst_inserts.qml` test_a_new_entrys_citation |
-| ED-28 | `tst_insert` test_speaker_note; `tests/qml/tst_inserts.qml` test_a_speaker_note_on_a_line_of_its_own; `tst_slide_follow` test_speaker_note_at_the_end_of_the_slide, test_speaker_note_outside_a_slide; `tests/qml/tst_slides.qml` test_speaker_note_at_a_slides_end |
+| ED-28 | `tst_insert` test_speaker_note; `tests/qml/tst_inserts.qml` test_a_speaker_note_on_a_line_of_its_own; `tst_slide_follow` test_speaker_note_at_the_end_of_the_slide, test_speaker_note_outside_a_slide; `tests/qml/tst_slides.qml` test_speaker_note_at_a_slides_end; `tst_slide_follow` test_speaker_note_at_the_end_of_the_slide (the dock's notes button goes to the note) |
 | ED-29 | `spelling_test` Spelling.LanguageFromTheSetRule, WhetherADictionaryCoversTheLanguage; `tst_spelling` test_a_missing_dictionary_is_said_once; `tst_page_menu` test_corrections_on_the_pages; `tst_spelling` (skipped without Hunspell or en_US; test_many_words_on_the_pages: placed on the pages a few at a time), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed; `tst_spelling` test_wavy_line_follows_a_new_wrap, `tst_layouts` test_source_marks_follow_a_new_wrap |
 | ED-30 | `tst_insert` test_tab_through_the_projects_theorem, test_tab_out_of_a_proof, test_tab_through_a_tables_cells, test_insert_menu_items_are_made_in_the_menu; `tests/qml/tst_inserts.qml` (the stops of each insert), test_a_theorems_name_after_its_statement; `tests/qml/tst_typing_helpers.qml` test_places_in_their_order; `article_test` ArticleSetup.HowTheProjectsOwnTheoremsAreCalled |
 
@@ -184,7 +185,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PG-07 | `tst_page_motion` test_shift_selects…, test_shift_home_end, `tst_page_motion_hard` test_shift_down_stops_at_the_included_file |
 | PG-08 | `tst_page_mouse` test_drag_selects, test_drag_backwards_selects, test_shift_click_extends |
 | PG-09 | `tst_page_mouse` test_double_click_selects_a_word, test_triple_click_selects_a_line, test_double_click_and_drag_by_words |
-| PG-10 | `tst_page_mouse` test_right_click_outside/inside_the_selection…, `tst_page_menu` test_show_in_source, test_move_item_down_and_up, test_nothing_to_move_at_the_start, test_slide_commands_in_a_slide |
+| PG-10 | `tst_page_mouse` test_right_click_outside/inside_the_selection…, `tst_page_menu` test_show_in_source, test_move_item_down_and_up, test_nothing_to_move_at_the_start, test_slide_commands_in_a_slide; `tst_page_menu` test_right_click_on_another_copy_keeps_the_view |
 | PG-11 | `tst_page_editing` test_copy_and_paste_use_the_source, test_cut_and_select_all |
 | PG-12 | `tst_page_editing` test_enter_*, `caret_breaks.rs` |
 | PG-13 | `tst_page_editing` test_shift_enter_breaks_the_line |
@@ -192,7 +193,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PG-15 | `tst_page_mouse` test_drag_across_files_selects_nothing |
 | PG-16 | `tst_page_editing` test_backspace_* |
 | PG-17 | `tst_page_menu` test_alt_click_selects_a_sentence, test_help_says_what_the_mouse_does; `tests/qml/tst_block_moves.qml` test_sentences |
-| PG-18 | `tst_page_menu` test_drag_a_paragraph_down, test_drag_an_item_up_and_a_paragraph_to_the_end, test_dropped_on_itself_nothing_moves; `tests/qml/tst_block_moves.qml`; `tst_slides` test_step_marks_clear_of_the_handle |
+| PG-18 | `tst_page_menu` test_drag_a_paragraph_down, test_drag_an_item_up_and_a_paragraph_to_the_end, test_dropped_on_itself_nothing_moves; `tests/qml/tst_block_moves.qml`; `tst_slides` test_step_marks_clear_of_the_handle; `tests/qml/tst_block_moves.qml` test_a_paused_item_dragged_keeps_the_steps |
 | PG-20 | `tst_drawing_click`, `drawings_test` (the function around a place, the call in a range) |
 
 ### 7. Math lens, 8. Link card
@@ -236,7 +237,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-08 | `tst_layouts` test_zoom_in_every_layout, `tst_page_mouse` test_zoom_shortcuts… |
 | LY-09 | Manual: the window and the task bar show PeerType's icon at small and large sizes |
 | LY-10 | `tst_app_misc` test_edit_menu_actions, test_dialogs_open, `tst_layouts` test_left_and_right_walk_the_menus; manual: each menu opens and shows its shortcuts |
-| LY-11, LY-12 | `tst_app_misc` test_dialogs_open, `tst_navigation` test_keyboard_shortcuts_are_listed, `tests/qml/tst_typing_helpers.qml` test_the_shortcuts_list; manual: read them |
+| LY-11, LY-12 | `tst_app_misc` test_dialogs_open, `tst_navigation` test_keyboard_shortcuts_are_listed, `tests/qml/tst_typing_helpers.qml` test_the_shortcuts_list; manual: read them; `tst_navigation` test_the_listed_keys_are_the_apps, test_edit_go_to_opens_the_line_box (AppTest.shortcutKeys) |
 | LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser |
 | LY-15 | `tst_single_page` |
 | LY-16 | `tst_single_page` test_a_page_sits_in_the_middle |
@@ -258,7 +259,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | NV-05, NV-06 | `tst_navigation` test_search, test_ctrl_shift_f_takes_the_selection, test_search_escape_goes_back |
 | NV-07 | `tst_navigation` test_palette, test_palette_files_and_commands |
 | NV-09 | `tst_source_editor` test_line_and_column |
-| NV-10, NV-11 | `tst_find` test_ctrl_f_finds_in_the_file, test_typing_finds_from_the_cursor, test_find_options, test_matches_marked_in_source_and_pages; `search_test` Search.MatchCaseAndWholeWord, MatchesDoNotOverlap, test_find_marks_go_with_their_file |
+| NV-10, NV-11 | `tst_find` test_ctrl_f_finds_in_the_file, test_typing_finds_from_the_cursor, test_find_options, test_matches_marked_in_source_and_pages; `search_test` Search.MatchCaseAndWholeWord, MatchesDoNotOverlap, test_find_marks_go_with_their_file; `tests/selection.rs` text_shown_on_several_pages_is_selected_alone_on_each |
 | NV-12 | `tst_find` test_replace_in_the_file, test_replace_with_no_match, test_replace_bar_keyboard, test_replace_keeps_the_case; `search_test` Search.ReplacementsTakeTheMatchsCase, CaseLikeEdgeCases; `search_test` Search.ReplacementEdits*; `tst_find` test_undo_of_replace_all_goes_to_the_change |
 | NV-13 | `tst_find` test_project_search_options_and_counts; `search_test` Search.PreviewsAreCutAtWords, CountsPerFile, EveryMatchAndOptions, ALineOfSeveralCountsThem; `tst_find` test_project_counts_agree |
 | NV-14 | `tst_find` test_f3_steps_the_project_search, test_project_replace; `file_undo_test` FileUndo.ARecordedEdit*, RecordedStepsAreCapped; `tst_find` test_project_replace_undo_and_other_files, test_replace_toggle_focuses_its_field, test_project_replace_keeps_the_case |
@@ -334,12 +335,12 @@ over a local DHT node.
 
 | ID | Tests |
 |---|---|
-| SL-01 | `tst_slides` test_move_duplicate_and_delete_are_one_step_each, test_select_a_slide, test_outside_a_slide_nothing_changes, test_palette_lists_the_slide_commands; `tests/qml/tst_slides.qml` (slides read from the source, delete, duplicate, move); `tst_slides` test_dock_delete_stays_in_place, test_escape_after_a_page_menu; `tst_slide_follow` test_pages_follow_a_slide_duplicated_from_the_outline, test_pages_follow_a_new_slide_and_a_move |
-| SL-02 | `tst_slides` test_new_slide_with_steps_goes_after_the_slide; `tests/qml/tst_slides.qml` test_new_slides; `tst_slides` test_tab_goes_through_a_new_slides_places, test_tab_after_leaving_a_new_slide_is_tab; `snippet_stops_test` SnippetStops.* |
+| SL-01 | `tst_slides` test_move_duplicate_and_delete_are_one_step_each, test_select_a_slide, test_outside_a_slide_nothing_changes, test_palette_lists_the_slide_commands; `tests/qml/tst_slides.qml` (slides read from the source, delete, duplicate, move); `tst_slides` test_dock_delete_stays_in_place, test_escape_after_a_page_menu; `tst_slide_follow` test_pages_follow_a_slide_duplicated_from_the_outline, test_pages_follow_a_new_slide_and_a_move; `tst_slides` test_palette_greys_slide_commands_outside_a_slide, test_slide_commands_say_so_with_undo; `tests/qml/tst_inserts.qml` test_menu_order_for_a_deck_and_an_article; `tst_slides` test_insert_menu_puts_the_slides_first |
+| SL-02 | `tst_slides` test_new_slide_with_steps_goes_after_the_slide; `tests/qml/tst_slides.qml` test_new_slides; `tst_slides` test_tab_goes_through_a_new_slides_places, test_tab_after_leaving_a_new_slide_is_tab; `snippet_stops_test` SnippetStops.*; `tests/qml/tst_slides.qml` test_new_slides (the last stop after the slide) |
 | SL-03 | `tst_slides` test_outline_menu_moves_a_slide, test_outline_drag_moves_a_slide; `tests/qml/tst_slides.qml` test_move_to_the_end; `tst_slide_follow` test_outline_menu_marks_its_row_and_offers_undo |
-| SL-04 | `tst_slides` test_counter_shows_slide_and_step, test_next_slide_skips_the_steps, test_typing_a_number_goes_to_that_slide, test_ctrl_g_takes_the_cursor_to_the_slide; `tst_slide_follow` test_next_slide_from_the_source, test_next_slide_from_the_outline_with_continuous_pages, test_the_arrows_keep_the_cursor_in_the_slide_shown |
+| SL-04 | `tst_slides` test_counter_shows_slide_and_step, test_next_slide_skips_the_steps, test_typing_a_number_goes_to_that_slide, test_ctrl_g_takes_the_cursor_to_the_slide; `tst_slide_follow` test_next_slide_from_the_source, test_next_slide_from_the_outline_with_continuous_pages, test_the_arrows_keep_the_cursor_in_the_slide_shown; `tst_slide_follow` test_the_page_follows_the_source_cursor_to_another_slide, test_undo_of_a_duplicate_shows_the_cursors_slide, test_the_arrows_stay_put_as_the_counter_changes, test_next_slide_on_continuous_pages_moves_the_caret |
 | SL-05 | `text_test` Outline.SlidesMadeByCalls, Outline.RepeatedSlidesShowTheirFirstWords, Outline.EmptySlideTitleIsUntitled; `tst_slides` test_outline_tooltip_and_untitled_slide; `tst_feedback` (the commit tip under its row) |
 | SL-06 | `tst_slides` test_steps_are_marked_on_the_pages; `tests/qml/tst_slides.qml` test_steps_of_a_slide, test_step_marks_clear_of_the_handle; `tests/qml/tst_slides.qml` test_step_marks_at_one_height_merge |
-| SL-07 | `tst_slides` test_reveal_from_step_in_the_dock, test_reveal_has_nothing_to_do_on_a_slides_own_line; `tests/qml/tst_slides.qml` test_reveal_*; `tests/qml/tst_reveal.qml` (uncover in code, arguments wrapped alone, list items after their marker, #pause steps moved by pauses, nested content after a pause) |
+| SL-07 | `tst_slides` test_reveal_from_step_in_the_dock, test_reveal_has_nothing_to_do_on_a_slides_own_line; `tests/qml/tst_slides.qml` test_reveal_*; `tests/qml/tst_reveal.qml` (uncover in code, arguments wrapped alone, list items after their marker, #pause steps moved by pauses, nested content after a pause); `tests/qml/tst_reveal.qml` test_the_uncover_around_a_call_is_the_captions, test_the_step_typed_is_checked |
 | SL-08 | `tst_slides` test_footnote_hint_on_animated_slides; `tests/qml/tst_slides.qml` test_animated_slides; manual: the footnote button's tip |
 

@@ -29,9 +29,10 @@ MouseArea {
     property var scrollInPage: dy => false
     signal pageStep(int direction)
     property real wheelRest: 0
-    // Any press on the pages, and the right button's (with the source position under it).
+    // Any press on the pages, and the right button's (with the source position under it, and
+    // the page it is on: of text shown on several pages, the copy clicked).
     signal pressedOnPage()
-    signal contextRequested(var found, real x, real y)
+    signal contextRequested(var found, real x, real y, int page)
 
     property var anchorPlace: null // {path, position} where the drag started
     property bool dragging: false
@@ -142,9 +143,13 @@ MouseArea {
         ignored = event.button === Qt.LeftButton && offPage(event.x, event.y)
         if (ignored)
             return
+        // Read before the keyboard comes back to the text (from a field in the dock, say), which
+        // can move the pages under the pointer.
+        const place = event.button === Qt.RightButton ? placeAt(event.x, event.y) : null
+        const found = place ? sourceAt(event.x, event.y) : null
         pressedOnPage()
         if (event.button === Qt.RightButton) {
-            contextRequested(sourceAt(event.x, event.y), event.x, event.y)
+            contextRequested(found, event.x, event.y, place ? place.page : -1)
             return
         }
         // Shift+click: the selection runs from where it was anchored to here, and on with a drag.
