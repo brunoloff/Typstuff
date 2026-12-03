@@ -175,10 +175,10 @@ class Workspace : public QObject {
     Q_INVOKABLE int lineOf(const QString &path, int position) const;
     Q_INVOKABLE void dismissMessage();
     Q_INVOKABLE void copyToClipboard(const QString &text);
-    // Project-wide search: [{path, position, line, preview, matchStart, matchLength}], the
-    // matches in the file `first` (the one being edited) first. Options: {matchCase,
-    // wholeWord, everyMatch} (one per line unless everyMatch, which lists up to 1000, for
-    // replacing).
+    // Project-wide search: [{path, position, line, preview, matchStart, matchLength, onLine}],
+    // the matches in the file `first` (the one being edited) first. Options: {matchCase,
+    // wholeWord, everyMatch} (one per line, onLine counting those on it, unless everyMatch,
+    // which lists up to 1000, for replacing).
     Q_INVOKABLE QVariantList search(const QString &query, const QString &first = {},
                                     const QVariantMap &options = {}) const;
     // What replacement becomes in place of match when case is not matched (the replace
@@ -216,19 +216,24 @@ class Workspace : public QObject {
     Q_INVOKABLE void requestLabels();
     // What an article's inserts need to know of the project: {theorems: the names of theorem
     // functions it defines ("theorem", "lemma", ...), helpers: how those defined as functions
-    // of its own are called ({name: {before, kind, capitalKind, referable}}, text::TheoremHelper),
+    // of its own are called ({name: {before, kind, capitalKind, referable, named}}, text::TheoremHelper),
     // equationNumbering: whether equations are numbered, bibliography: the .bib file a
     // #bibliography reads ("" for none), bibFiles}.
     Q_INVOKABLE QVariantMap articleSetup() const;
     // A new entry ({type, key, author, title, year, and journal, booktitle, publisher, pages
     // when given}) appended to the bibliography file (the
     // one #bibliography reads, else `file`, made when new; then #bibliography is added at the
-    // end of the main file). Returns {path: the .bib file, edits: [{start, end, text}]}: the
-    // edits to the file the editor shows (editorPath), for the editor to make; the others are
-    // made here. Empty, with a message, when the entry cannot be added (a key that cannot be
-    // one or is in use, no .bib file).
+    // end of the main file). Returns {path: the .bib file, edits: [{start, end, text}]: the
+    // edits to the file the editor shows (editorPath), for the editor to make, elsewhere: those
+    // made here ([{path, at, text}], or {path, made: true} for a file made), for takeBack}; or,
+    // when the entry cannot be added, {error, field}: what is wrong and the form's field for it
+    // ("author", "key" or "file": no key and no author to make one, a key that cannot be one
+    // or is in use, no .bib file).
     Q_INVOKABLE QVariantMap addBibEntry(const QVariantMap &entry, const QString &file,
                                         const QString &editorPath);
+    // Undoes addBibEntry's edits made elsewhere (its result's `elsewhere`): each text taken out
+    // where it went if it is still there, a file made removed. False if any was not.
+    Q_INVOKABLE bool takeBack(const QVariantList &elsewhere);
     // Which screen to show first, for screenshots (PEERTYPE_SCREEN).
     Q_INVOKABLE QString startupScreen() const;
     // A session code to join at startup, for trying (PEERTYPE_JOIN).
@@ -269,9 +274,15 @@ class Workspace : public QObject {
     [[nodiscard]] static bool offersLabels(const typst::Completions &completions);
     [[nodiscard]] QVariantList completionItems(const typst::Completions &completions,
                                                const std::vector<typst::LabelReading> &readings) const;
-    // An edit of a file: made here, or returned (as {start, end, text}) for the editor's file.
+    // A new bibliography entry's edits: those for the editor to make ({start, end, text}) and
+    // those made here ({path, at, text}).
+    struct BibEdits {
+        QVariantList editor;
+        QVariantList elsewhere;
+    };
+    // An edit of a file: made here, or returned for the editor's file.
     void editOrReturn(const QString &path, qsizetype at, const QString &text,
-                      const QString &editorPath, QVariantList &returned);
+                      const QString &editorPath, BibEdits &edits);
 
     std::unique_ptr<project::Project> project_;
     std::unique_ptr<session::LiveSession> session_;

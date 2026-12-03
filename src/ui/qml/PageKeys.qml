@@ -5,7 +5,8 @@ import "Tables.js" as Tables
 // Keys on the pages that move as a word processor's: Tab and Shift+Tab in a table's cell go to
 // the next or the previous cell, its text selected (typing replaces it), Tab in the last cell
 // adding a row; Esc in a footnote's text goes back to the text after its mark; Enter in an
-// equation the arrows reached opens its source in the dock (the lens: PageLens).
+// equation the arrows reached opens its source in the dock (the lens: PageLens), and at a
+// display equation's end makes the new paragraph after its label, never between the two.
 QtObject {
     required property var editor // EditorPane
     signal equationWanted()
@@ -19,7 +20,19 @@ QtObject {
             equationWanted()
             return true
         }
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+            pastLabel()
         return false
+    }
+    // At a display equation's end, the cursor after its label (`$ ... $ <eq:x>`), if it has one.
+    function pastLabel() {
+        const at = editor.cursorPosition
+        const equation = at > 0 ? Workspace.carets.equationAt(editor.path, at - 1) : {}
+        if (!equation.block || equation.end !== at)
+            return
+        const label = /^[ \t]*<[\w\-.:]+>/.exec(editor.textRange(at, at + 200))
+        if (label)
+            editor.setCursor(at + label[0].length)
     }
 
     // True when the key was a table's (the cursor is in a cell of a #table).

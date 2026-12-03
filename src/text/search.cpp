@@ -68,8 +68,10 @@ void searchText(const QString &path, const QString &text, const QString &query, 
         if (static_cast<int>(hits.size()) >= limit)
             return;
         const qsizetype lineStart = at == 0 ? 0 : text.lastIndexOf(QLatin1Char('\n'), at - 1) + 1;
-        if (lineStart == lastLine && !everyMatch)
+        if (lineStart == lastLine && !everyMatch) {
+            ++hits.back().onLine;
             continue;
+        }
         lastLine = lineStart;
         line += static_cast<int>(
             QStringView(text).mid(counted, lineStart - counted).count(QLatin1Char('\n')));

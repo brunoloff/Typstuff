@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import PeerType
 
 // The document's headings, figures and labels, who is in which section, and where the errors
-// are; with a project-wide search at the top. A deck's slides are rearranged here: dragged to
+// are; filtered by what is typed at the top (Enter searches the project for it). A deck's slides are rearranged here: dragged to
 // another place, or with a right click's Move up, Move down, Duplicate and Delete (OutlineSlides).
 Item {
     id: panel
@@ -38,9 +38,11 @@ Item {
             }
         }
         PTextField {
+            objectName: "outlineFilter"
             Layout.fillWidth: true
             implicitHeight: 28
-            placeholderText: "Search the project"
+            placeholderText: "Filter the outline"
+            onTextChanged: panel.query = text.trim().toLowerCase()
             onAccepted: window.searchFor(text)
         }
         ListView {
@@ -50,7 +52,8 @@ Item {
             Layout.fillHeight: true
             clip: true
             spacing: 1
-            model: Workspace.outline.filter(e => e.kind !== "label" || labelsToggle.showLabels)
+            model: Workspace.outline.filter(e => (e.kind !== "label" || labelsToggle.showLabels)
+                                                 && (panel.query === "" || e.text.toLowerCase().indexOf(panel.query) >= 0))
             // The heading the cursor is under, in the file being edited.
             readonly property int hereIndex: {
                 let found = -1

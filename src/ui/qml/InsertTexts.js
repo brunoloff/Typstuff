@@ -49,11 +49,12 @@ const theorems = {
     definition: { word: "Definition", italic: false, prefix: "def:" }
 }
 
-// text with its first "${}" taken out as the cursor's place, the others as Tab's (Snippets.js).
-function placed(text) { return Snippets.parse(text) }
+// text with its first "${}" taken out as the cursor's place, the others as Tab's (Snippets.js),
+// the last one just after it: Tab out of the insert, then a plain Tab.
+function placed(text) { return Snippets.parse(text + "${}") }
 
 // How the project's own functions make this part: {name, helper, kind} (kind: the argument
-// that names it when another function makes it, as `theorem(kind: "Lemma")`), or null when
+// that names it when another function makes it, `kind: "Lemma"` in `theorem(kind: "Lemma")`), or null when
 // they do not (then a numbered figure of its kind does).
 function ownCall(name, setup) {
     const helpers = setup.helpers || {}
@@ -64,7 +65,7 @@ function ownCall(name, setup) {
     if (other === undefined)
         return null
     const h = helpers[other]
-    return { name: other, helper: h, kind: "(" + h.kind + ": \"" + (h.capitalKind ? t.word : name) + "\")" }
+    return { name: other, helper: h, kind: h.kind + ": \"" + (h.capitalKind ? t.word : name) + "\"" }
 }
 
 // The label after a part that can be referred to: its prefix and the first number free, the
@@ -76,15 +77,20 @@ function labelAfter(name, labels, given) {
 }
 
 // A theorem-like part (name as in `theorems`), the selection (if any) as its statement, with a
-// label to refer to it by when what makes it can be referred to (labels: the project's).
+// label to refer to it by when what makes it can be referred to (labels: the project's). A
+// project's function with a parameter for the part's name has it as `none`, which Tab goes to
+// after the statement (typing a quote there makes it a name: `name: "Kac"`).
 function theorem(name, setup, selected, labels) {
-    const body = selected || "${}"
     const own = ownCall(name, setup)
     if (own !== null) {
+        const named = own.helper.named && !selected ? own.helper.named + ": ${2:none}" : ""
+        const args = [own.kind, named].filter(a => a !== "")
         const before = (own.helper.before || []).map(() => "[" + (selected ? "" : "${}") + "]").join("")
         const label = own.helper.referable === false ? "" : labelAfter(name, labels || [], selected !== "")
-        return placed("#" + own.name + own.kind + before + "[" + body + "]" + label)
+        return placed("#" + own.name + (args.length > 0 ? "(" + args.join(", ") + ")" : "") + before
+                      + "[" + (selected || (named ? "${1:}" : "${}")) + "]" + label)
     }
+    const body = selected || "${}"
     const t = theorems[name]
     const statement = t.italic ? "#emph[" + body + "]" : body
     return placed("#figure(kind: \"" + name + "\", supplement: [" + t.word + "], block(width: 100%, align(left)[*"
@@ -134,6 +140,19 @@ function suggestedKey(author, year) {
     return letters === "" ? "" : letters + year.replace(/[^0-9]/g, "")
 }
 
+// A new entry's citation typed between `before` and `after` (a character each, or ""): a space
+// before it after a word ("see@knuth" reads as one word) and after it before one ("@knuthand"
+// would be another key).
+function citeBetween(before, after, key) {
+    const word = /[A-Za-z0-9_\u00C0-\uFFFF]/ // letters with accents too (no \p{L} in Qt's regexes)
+    return (word.test(before) ? " " : "") + "@" + key + (word.test(after) ? " " : "")
+}
+// Why a citation does not go at the cursor in this mode (the toolbar's: "markup", "math",
+// "code", "raw"), or "" where it can: `@key` in a formula or in code is not a citation.
+function notCitedIn(mode) {
+    return ({ math: "the cursor is in math", code: "the cursor is in code", raw: "the cursor is in raw text" })[mode] ?? ""
+}
+
 // The fields a new entry of each type is asked for besides author, title and year.
 const bibFields = {
     article: ["journal", "pages"],
@@ -152,13 +171,13 @@ function speakerNote(lineText) {
     return { text: "\n" + note, cursor: note.length + 1, replaceLine: false }
 }
 
-// A table of rows × columns empty cells (the toolbar's size grid), the cursor in the first.
+// A table of rows × columns empty cells (the toolbar's size grid), the cursor in the first, Tab
+// to the next one (row by row), then out of the table.
 function table(rows, columns) {
     if (rows < 1 || columns < 1)
         return null
-    const row = "  " + Array(columns).fill("[]").join(", ") + ",\n"
-    const text = "#table(\n  columns: " + columns + ",\n" + row.repeat(rows) + ")"
-    return { text: text, cursor: text.indexOf("[]") + 1 }
+    const row = "  " + Array(columns).fill("[${}]").join(", ") + ",\n"
+    return placed("#table(\n  columns: " + columns + ",\n" + row.repeat(rows) + ")")
 }
 
 // A link from the toolbar's link popover: to an address (https:// added to one typed without a

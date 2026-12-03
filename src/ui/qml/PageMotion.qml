@@ -1,5 +1,6 @@
 import QtQuick
 import PeerType
+import "ClickPlaces.js" as ClickPlaces
 
 // Moving the cursor while the pages are the active side, as the pages show the text rather than
 // as the source has it. Left and Right step to the next place the cursor visibly moves to (over
@@ -59,8 +60,18 @@ QtObject {
     property int onPage: -1
     // Where Up or Down went in another file, until the cursor is there: {path, position, page}.
     property var arriving: null
-    // A click on the pages: the page clicked, until the click's place is known.
+    // A click on the pages: the page clicked, until the click's place is known; and where it was
+    // ({page, x, y} in points).
     property int clickedPage: -1
+    property var clickedAt: null
+    function clicked(page, x, y) {
+        clickedPage = page
+        clickedAt = { page: page, x: x, y: y }
+    }
+    // Where the click's place puts the cursor (ClickPlaces.js: by an equation, or into one).
+    function clickTarget(path, position, onText) {
+        return ClickPlaces.target(Workspace.carets, path, position, onText, clickedAt)
+    }
     // The click's place: of text shown on several pages (an animated slide's), the copy clicked
     // is the one the cursor is on, for the view and for Up and Down.
     function clickedTo(path, position) {

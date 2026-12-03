@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import PeerType
 
-// ML-01…ML-10, CU-11, CU-12: the math lens over equations on the pages.
+// ML-01…ML-13, CU-11, CU-12: the math lens over equations on the pages.
 AppCase {
     name: "MathLens"
 
@@ -270,5 +270,51 @@ AppCase {
         const big = caretOf(at("sum") + 1)
         const small = caretOf(at("x_i") + 1)
         verify(big.height >= small.height, "a big operator's caret is at least as tall")
+    }
+
+    // ML-11: a click on a display equation's own area, just past its last glyph (where the place
+    // found is after its closing "$"), opens its field, as a click on inline math does; beside
+    // it (the test above) it does not.
+    function test_a_click_at_a_display_equations_edge_opens_it() {
+        const eq = { start: at("$ sum_"), end: after("(y + 2) $") }
+        const areas = Workspace.carets.areasOf(editor.path, eq.start, eq.end)
+        verify(areas.length > 0, "the equation shows")
+        const right = Math.max(...areas.map(a => a.x + a.width))
+        const a = areas.find(r => r.x + r.width === right)
+        clickPagePoint(a.page, right + 1, a.y + a.height / 2)
+        tryVerify(() => lens.isOpen, 2000, "its field opens: cursor at " + cursor() + " of " + eq.start + "-" + eq.end)
+        verify(cursor() > eq.start && cursor() < eq.end, "inside it")
+    }
+    // ML-12: Enter at a display equation's end makes the new paragraph after its label.
+    function test_enter_at_a_display_equations_end_keeps_its_label() {
+        place(after("(y + 2) $"))
+        verify(!lens.isOpen)
+        press(Qt.Key_Return)
+        verify(text().indexOf("(y + 2) $ <eq>") >= 0, "the formula and its label together: " + JSON.stringify(text()))
+        verify(cursor() > after("<eq>"), "after the label: " + cursor())
+    }
+    // ML-13: a formula fixed in the dock leaves the pages where they were: the view given back
+    // after the error does not jump to put the cursor a third of the way down.
+    function test_the_pages_stay_after_an_error_fixed_in_the_dock() {
+        let t = "= Long\n\n"
+        for (let i = 0; i < 40; ++i)
+            t += "Line " + i + " of text that goes on.\n\n"
+        setText(t + "Since $Q_k$ is regular.\n\n" + t, 0)
+        const l = preview.pageList
+        place(at("Q_k", 1))
+        toPage()
+        const c = myCaret()
+        const item = l.itemAtIndex(c.page)
+        l.contentY = item.y + c.top * item.pageScale - l.height * 0.7 // the formula low in the view
+        settle(300)
+        tryVerify(() => lens.isOpen, 2000)
+        const before = l.contentY
+        typeRaw("j")
+        tryVerify(() => Workspace.errorCount > 0, 3000, "an unknown variable")
+        keyClick(Qt.Key_Backspace)
+        tryVerify(() => Workspace.errorCount === 0, 3000)
+        keyClick(Qt.Key_Escape)
+        settle(500)
+        verify(Math.abs(l.contentY - before) < 20, "the pages moved by " + (l.contentY - before))
     }
 }

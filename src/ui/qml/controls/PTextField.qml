@@ -2,10 +2,11 @@ import QtQuick
 import QtQuick.Templates as T
 import PeerType
 
-// A single-line field: hairline border, accent ring when focused.
+// A single-line field: hairline border, accent ring when focused, red when invalid.
 T.TextField {
     id: field
     property bool mono: false
+    property bool invalid: false // what it holds is refused: a form says why beside it
     implicitHeight: 32
     implicitWidth: 200
     leftPadding: 10
@@ -20,8 +21,9 @@ T.TextField {
     background: Rectangle {
         radius: Theme.radius
         color: field.readOnly ? Theme.neutral : Theme.surface
-        border.width: field.activeFocus && !field.readOnly ? 2 : 1
-        border.color: field.activeFocus && !field.readOnly ? Theme.accent : field.readOnly ? Theme.neutral : Theme.borderStrong
+        border.width: (field.activeFocus || field.invalid) && !field.readOnly ? 2 : 1
+        border.color: field.invalid ? Theme.dangerText : field.activeFocus && !field.readOnly ? Theme.accent
+                      : field.readOnly ? Theme.neutral : Theme.borderStrong
     }
     Text {
         x: field.leftPadding

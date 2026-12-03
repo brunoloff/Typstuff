@@ -57,7 +57,8 @@ QVariantMap Workspace::articleSetup() const {
         helpers.insert(name, QVariantMap{{QStringLiteral("before"), helper.before},
                                          {QStringLiteral("kind"), helper.kind},
                                          {QStringLiteral("capitalKind"), helper.capitalKind},
-                                         {QStringLiteral("referable"), helper.referable}});
+                                         {QStringLiteral("referable"), helper.referable},
+                                         {QStringLiteral("named"), helper.named}});
     return {{QStringLiteral("theorems"), setup.theorems},
             {QStringLiteral("helpers"), helpers},
             {QStringLiteral("equationNumbering"), setup.equationNumbering},
@@ -66,13 +67,16 @@ QVariantMap Workspace::articleSetup() const {
 }
 
 void Workspace::editOrReturn(const QString &path, qsizetype at, const QString &text,
-                             const QString &editorPath, QVariantList &returned) {
-    if (path == editorPath)
-        returned.append(QVariantMap{{QStringLiteral("start"), static_cast<int>(at)},
-                                    {QStringLiteral("end"), static_cast<int>(at)},
-                                    {QStringLiteral("text"), text}});
-    else
-        project_->edit(path, at, 0, text);
+                             const QString &editorPath, BibEdits &edits) {
+    if (path == editorPath) {
+        edits.editor.append(QVariantMap{{QStringLiteral("start"), static_cast<int>(at)},
+                                        {QStringLiteral("end"), static_cast<int>(at)},
+                                        {QStringLiteral("text"), text}});
+    } else if (project_->edit(path, at, 0, text)) {
+        edits.elsewhere.append(QVariantMap{{QStringLiteral("path"), path},
+                                           {QStringLiteral("at"), static_cast<int>(at)},
+                                           {QStringLiteral("text"), text}});
+    }
 }
 
 namespace {
@@ -86,19 +90,34 @@ text::BibEntry entryOf(const QVariantMap &entry) {
             field("pages")};
 }
 
-// Why an entry cannot be added to these texts, or "" when it can.
-QString refusal(const text::BibEntry &entry, const doc::Texts &texts, const QString &target) {
+// Why an entry cannot be added to these texts, with the form's field that is wrong ({error,
+// field}), or an empty map when it can.
+QVariantMap refusal(const text::BibEntry &entry, const doc::Texts &texts, const QString &target) {
+    const auto refused = [](const QString &field, const QString &error) {
+        return QVariantMap{{QStringLiteral("field"), field}, {QStringLiteral("error"), error}};
+    };
+    if (entry.key.isEmpty())
+        return refused(entry.author.isEmpty() ? QStringLiteral("author") : QStringLiteral("key"),
+                       entry.author.isEmpty() ? QStringLiteral("An author (or a key) is needed.")
+                                              : QStringLiteral("A key is needed."));
     if (!text::isBibKey(entry.key))
-        return QStringLiteral("“%1” cannot be a key: use letters, digits, -, _ and :, no spaces.")
-            .arg(entry.key);
+        return refused(QStringLiteral("key"),
+                       QStringLiteral("Letters, digits, -, _ and : only, no spaces."));
     for (const auto &[path, text] : texts)
         if (path.endsWith(QStringLiteral(".bib")))
             for (const text::BibEntry &known : text::bibEntries(text))
                 if (known.key == entry.key)
-                    return QStringLiteral("The key “%1” is in %2 already.").arg(entry.key, path);
+                    return refused(QStringLiteral("key"), QStringLiteral("In %1 already.").arg(path));
     if (!target.endsWith(QStringLiteral(".bib")))
-        return QStringLiteral("Choose a .bib file for the entry.");
+        return refused(QStringLiteral("file"), QStringLiteral("Choose a .bib file."));
     return {};
+}
+
+// What goes before a new entry at the end of a .bib text: a blank line after the last.
+QString gapBefore(const QString &text) {
+    return text.isEmpty() || text.endsWith(QStringLiteral("\n\n")) ? QString()
+           : text.endsWith(QLatin1Char('\n'))                     ? QStringLiteral("\n")
+                                                                    : QStringLiteral("\n\n");
 }
 
 } // namespace
@@ -109,23 +128,19 @@ QVariantMap Workspace::addBibEntry(const QVariantMap &entry, const QString &file
     const doc::Texts texts = project_->doc().texts();
     const text::ArticleSetup setup = text::articleSetup(texts);
     const QString target = setup.bibliography.isEmpty() ? file.trimmed() : setup.bibliography;
-    if (const QString why = refusal(bib, texts, target); !why.isEmpty()) {
-        showMessage(why);
-        return {};
-    }
-    QVariantList edits;
+    if (QVariantMap why = refusal(bib, texts, target); !why.isEmpty())
+        return why;
+    BibEdits edits;
     const auto old = texts.find(target);
-    if (old == texts.end() && !project_->addFile(target, text::bibtexOf(bib))) {
-        showMessage(QStringLiteral("“%1” cannot be made.").arg(target));
-        return {};
-    }
-    if (old != texts.end()) {
-        const QString &text = old->second;
-        const QString gap = text.isEmpty() || text.endsWith(QStringLiteral("\n\n")) ? QString()
-                            : text.endsWith(QLatin1Char('\n'))                     ? QStringLiteral("\n")
-                                                                                    : QStringLiteral("\n\n");
-        editOrReturn(target, text.size(), gap + text::bibtexOf(bib), editorPath, edits);
-    }
+    if (old == texts.end() && !project_->addFile(target, text::bibtexOf(bib)))
+        return {{QStringLiteral("field"), QStringLiteral("file")},
+                {QStringLiteral("error"), QStringLiteral("“%1” cannot be made.").arg(target)}};
+    if (old == texts.end())
+        edits.elsewhere.append(QVariantMap{{QStringLiteral("path"), target},
+                                           {QStringLiteral("made"), true}});
+    else
+        editOrReturn(target, old->second.size(), gapBefore(old->second) + text::bibtexOf(bib),
+                     editorPath, edits);
     // No list of references yet: one at the end of the main file, as LaTeX's \bibliography.
     const auto main = texts.find(project_->mainFile());
     if (setup.bibliography.isEmpty() && main != texts.end()) {
@@ -134,7 +149,27 @@ QVariantMap Workspace::addBibEntry(const QVariantMap &entry, const QString &file
         editOrReturn(main->first, main->second.size(),
                      gap + QStringLiteral("#bibliography(\"%1\")\n").arg(named), editorPath, edits);
     }
-    return {{QStringLiteral("path"), target}, {QStringLiteral("edits"), edits}};
+    return {{QStringLiteral("path"), target},
+            {QStringLiteral("edits"), edits.editor},
+            {QStringLiteral("elsewhere"), edits.elsewhere}};
+}
+
+bool Workspace::takeBack(const QVariantList &elsewhere) {
+    bool all = true;
+    for (auto it = elsewhere.crbegin(); it != elsewhere.crend(); ++it) {
+        const QVariantMap edit = it->toMap();
+        const QString path = edit.value(QStringLiteral("path")).toString();
+        const std::optional<QString> now = project_->doc().text(path);
+        const QString text = edit.value(QStringLiteral("text")).toString();
+        const qsizetype at = edit.value(QStringLiteral("at")).toInt();
+        if (edit.value(QStringLiteral("made")).toBool())
+            all = now.has_value() && project_->removeFile(path) && all;
+        else if (now && now->mid(at, text.size()) == text)
+            all = project_->edit(path, at, text.size(), QString()) && all;
+        else
+            all = false;
+    }
+    return all;
 }
 
 } // namespace peertype::ui

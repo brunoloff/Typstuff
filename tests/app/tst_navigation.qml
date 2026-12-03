@@ -2,7 +2,8 @@ import QtQuick
 import QtTest
 import PeerType
 
-// NV-01…NV-09, CP-13: the outline, search, the command palette and the problems list.
+// NV-01…NV-09, NV-19, CP-13, LY-11: the outline (filtered), search, the command palette, the
+// problems list and the list of keyboard shortcuts.
 AppCase {
     name: "Navigation"
 
@@ -167,5 +168,36 @@ AppCase {
         editor.replaceRange(at(" #oops"), after(" #oops"), "")
         tryCompare(Workspace, "errorCount", 0, 5000)
         tryVerify(() => !editor.problemsPopup.visible, 2000, "an empty list stays open")
+    }
+
+    // LY-11: Help → Keyboard shortcuts lists the keys, grouped: the menus' (the mouse's too),
+    // the palette's, the toolbar's; not the palette itself.
+    function test_keyboard_shortcuts_are_listed() {
+        const item = findChild(win, "shortcutsItem")
+        item.triggered()
+        const dialog = findChild(win, "shortcutsDialog")
+        tryVerify(() => dialog.opened, 2000, "the list opens")
+        verify(!win.paletteItem.visible, "not the palette")
+        const has = (group, text, keys) => dialog.rows.some(r => r.group === group && r.text === text && r.keys === keys)
+        verify(has("Edit", "Undo", "Ctrl+Z"), JSON.stringify(dialog.rows.slice(0, 8)))
+        verify(has("Mouse on the pages", "Select a word", "Double-click"))
+        verify(has("Formatting", "Bold", "Ctrl+B"))
+        verify(dialog.rows.some(r => r.group === "Commands" && r.keys === "Alt+Shift+Up"), "the palette's own")
+        verify(!dialog.rows.some(r => r.group === "Commands" && r.keys === "Ctrl+Z"), "each key once")
+        dialog.close()
+    }
+    // NV-19: the outline's field filters it as typed (its placeholder says so).
+    function test_the_outline_is_filtered() {
+        win.showPanel("outline")
+        const panel = win.sidePanelItem.outlinePanel
+        const field = findChild(panel, "outlineFilter")
+        compare(field.placeholderText, "Filter the outline")
+        const rows = findChild(panel, "outlineRows")
+        const all = rows.count
+        field.text = "part"
+        tryVerify(() => rows.count === 1, 2000, "one row: " + rows.count + " of " + all)
+        field.text = ""
+        tryCompare(rows, "count", all)
+        win.showPanel("files")
     }
 }

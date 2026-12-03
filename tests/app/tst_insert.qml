@@ -2,8 +2,8 @@ import QtQuick
 import QtTest
 import PeerType
 
-// ED-25…ED-28, SY-08, NV-15: Insert's article parts, what references read in the completions and the
-// palette, new bibliography entries, and speaker notes.
+// ED-25…ED-28, ED-30, SY-08, NV-15: Insert's article parts (Tab through them), what references
+// read in the completions and the palette, new bibliography entries, and speaker notes.
 AppCase {
     name: "Insert"
 
@@ -37,6 +37,55 @@ AppCase {
         compare(menu.itemAt(menu.count - 1).text, "New bibliography entry\u2026")
         for (let i = 0; i < menu.count; ++i)
             verify(!/slide|note/i.test(menu.itemAt(i).text ?? ""), "a deck's: " + menu.itemAt(i).text)
+    }
+    // ED-25: the menu's items, made again for the project, are made in its list of rows (not
+    // outside any scene, which Qt warned of).
+    function test_insert_menu_items_are_made_in_the_menu() {
+        failOnWarning(/not placed in the graphics scene/)
+        const menu = findChild(win, "insertMenu")
+        menu.fill()
+        compare(menu.itemAt(0).text, "Theorem")
+        verify(menu.itemAt(0).parent !== null, "in the menu's list")
+    }
+    // ED-30: Tab goes through an insert's places: a project's theorem's statement, then its name
+    // (none, made a name by a quote), then out of it; then Tab is a tab again.
+    function test_tab_through_the_projects_theorem() {
+        Workspace.settings.closeBrackets = true // the quote typed over `none` goes round it
+        setText("#let theorem(name: none, body) = block[*Theorem.* #if name != none [(#name)] #body]\n\nText.\n", 0)
+        place(text().length)
+        win.menuAction("insert-theorem")
+        typeRaw("All of it.")
+        keyClick(Qt.Key_Tab)
+        compare(editor.selectedText, "none", "the name's place")
+        typeRaw("\"Kac")
+        keyClick(Qt.Key_Tab)
+        typeRaw("X")
+        verify(text().indexOf("#theorem(name: \"Kac\")[All of it.]X") > 0, JSON.stringify(text()))
+        keyClick(Qt.Key_Tab)
+        verify(text().indexOf("]X\t") > 0, "no place left: a tab " + JSON.stringify(text()))
+    }
+    // ED-30: a proof's statement, then out of it.
+    function test_tab_out_of_a_proof() {
+        place(after("Some text."))
+        win.menuAction("insert-proof")
+        typeRaw("Easy.")
+        keyClick(Qt.Key_Tab)
+        typeRaw("Y")
+        verify(/Easy\. #h\(1fr\) \$square\$\]Y/.test(text()), JSON.stringify(text()))
+    }
+    // ED-30: the toolbar's table: Tab to the next cell, row by row, then out of the table.
+    function test_tab_through_a_tables_cells() {
+        place(after("The end."))
+        const grid = findChild(win.contentItem, "tableGrid")
+        grid.openFor()
+        grid.choose(2, 2)
+        grid.insert()
+        for (const cell of ["a", "b", "c", "d"]) {
+            typeRaw(cell)
+            keyClick(Qt.Key_Tab)
+        }
+        typeRaw("Z")
+        verify(text().indexOf("  [a], [b],\n  [c], [d],\n)Z") > 0, JSON.stringify(text()))
     }
     // ED-25: theorems, a proof and a numbered equation without any package: they compile, and
     // references to the theorem and the equation read "Theorem 1" and "Equation 1".
@@ -76,7 +125,7 @@ AppCase {
         place(text().length)
         win.menuAction("insert-theorem")
         type("Mine.")
-        verify(text().indexOf("#theorem[Mine.]") > 0 && text().indexOf("<thm:") < 0, "no label: " + JSON.stringify(text()))
+        verify(text().indexOf("#theorem(name: none)[Mine.]") > 0 && text().indexOf("<thm:") < 0, "no label: " + JSON.stringify(text()))
         place(text().length)
         win.menuAction("insert-lemma")
         settle()
@@ -158,9 +207,9 @@ AppCase {
         findChild(dialog.contentItem, "bibKey").text = "knuth"
         dialog.add()
         verify(dialog.visible, "a key in use is refused")
-        verify(Workspace.message.indexOf("knuth") >= 0, Workspace.message)
+        verify(findChild(dialog.contentItem, "bibKey").invalid, "marked")
+        verify(findChild(dialog.contentItem, "bibKeyWhy").text.indexOf("refs.bib") >= 0, "said where it is")
         dialog.close()
-        Workspace.dismissMessage()
     }
     // ED-27: from the palette, with the cursor before a footnote's "]": the entry's key follows
     // its author and year, an article asks for its journal and pages, and the citation goes
@@ -202,6 +251,30 @@ AppCase {
         dialog.add()
         tryVerify(() => !dialog.visible, 2000, Workspace.message)
         verify(text().indexOf("A claim.(@mine#footnote") > 0, JSON.stringify(text()))
+    }
+    // NV-15: in an article the palette has no deck's inserts or slide commands; a query that
+    // names an insert ("proof") puts the inserts first, before a heading of that name.
+    function paletteFor(query) {
+        press(Qt.Key_K, Qt.ControlModifier)
+        const palette = win.paletteItem
+        tryVerify(() => palette.visible, 2000)
+        typeRaw(query)
+        palette.refresh()
+        const results = palette.results
+        keyClick(Qt.Key_Escape)
+        return results
+    }
+    function test_palette_in_an_article() {
+        setText("= Proof of the bound\n\nText.\n", 0)
+        compilesClean()
+        for (const q of ["slide", "note"]) {
+            const results = paletteFor(q)
+            verify(!results.some(r => /^(New slide|Slide:|Speaker note|Next slide|Previous slide)/.test(r.text)),
+                   q + ": " + JSON.stringify(results.map(r => r.text)))
+        }
+        const results = paletteFor("proof")
+        compare(results[0].group, "Insert", JSON.stringify(results.map(r => r.group + ":" + r.text)))
+        verify(results.some(r => r.group === "Headings"), "the heading too")
     }
     // NV-15: the palette's labels say what they mark.
     function test_palette_labels_say_what_they_mark() {

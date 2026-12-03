@@ -23,8 +23,11 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   Esc back to the text); Ctrl+H shows its replace field (Replace, All, each one step to undo). The
   project search moved to Ctrl+Shift+F and replaces too: every match listed with what it
   becomes, ticked or not, then one Replace whose edits go to everyone and can be undone in each
-  file (Edit, View and the palette say so).
-  - Raised by: A, the designer and round 16 (who renamed `phi` to `psi` by ten rounds of click and
+  file (Edit, View and the palette say so). The panel's headline counts what the files' headings
+  count ("15 matches on 13 lines": a line of two is one row, marked "×2"; replacing lists each),
+  and the replace preview reads "~~old~~ → new". The find bar's marks go with their file (they
+  were placed in the next file's shorter text, out of its range: Qt's "Position out of range").
+  - Raised by: A, the designer, round 16 and round 24 (who renamed `phi` to `psi` by ten rounds of click and
     retype; a project-wide replace, with a preview of each change, would have been one step).
 - **Done – Text in the command palette.** Ctrl+K now ends its list with "Search the project for
   '…'", so text that names no command still leads somewhere.
@@ -37,10 +40,16 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   and a proof ending in a square, with no package; a selection goes inside. Completions of
   functions already inserted Typst's snippet with the cursor in the first placeholder; a name
   the project does not define (`#theo` in a plain article) still completes bare, as Typst knows no
-  such function. The menu's items belong to the menu (round 23 saw a click on one do nothing,
-  and once an empty menu, after a save: items made without a parent were garbage-collected), and
-  its order (a deck's or an article's) changes only while it is shut.
-  - Raised by: round 12.
+  such function. The menu's items belong to the menu's list of rows (round 23 saw a click on one
+  do nothing, and once an empty menu, after a save: items made without a parent were
+  garbage-collected; round 24's log said items made with the menu as parent were outside any
+  scene), and its order (a deck's or an article's) changes only while it is shut. Tab goes
+  through each insert's places and then out of it (a project's theorem: its statement, then its
+  `name: none` to type a quoted name over, then after it; a proof's statement; a numbered
+  equation's label; a table's cells row by row), after which Tab is a tab again. In an article
+  Ctrl+K shows no deck's inserts or slide commands, and a query naming an insert ("proof",
+  "equation") lists the inserts first.
+  - Raised by: round 12, round 24.
 - **Done – What a reference will read.** The `@` completions show beside each label what a
   reference to it reads ("Equation 15", "Table 1"), worked out from the latest compile as Typst's
   own reference is (counters set by the document included). Raised by: round 20.
@@ -49,13 +58,23 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   "Citation"; Insert → Citation offers the keys alone. Insert → New bibliography entry… asks type,
   key, author, title and year, appends the BibTeX to the file `#bibliography` reads (else to a
   .bib named in the form, made when new, adding `#bibliography` at the end of the main file) and
-  cites it at the cursor; a key in use is refused.
-  - Raised by: round 12.
+  cites it at the cursor; a key in use is refused. The citation never runs into the words around
+  it (a space before and after when they are words), and is not typed in math, code or raw text,
+  where `@key` is no citation: the toast says "Added doe2020 to refs.bib — not cited: the cursor
+  is in math". The toast has Undo, which takes back the citation, the entry and a
+  `#bibliography` added (the editor's Ctrl+Z reaches only the citation, the entry being in
+  another file). The form marks a refused field in red with why under it (no author or key, a key
+  in use or not a key, no .bib file), and the author has the keyboard from the start (keys typed
+  as it faded in were lost); the empty key field shows the key it will use. `@` typed at a word's
+  start in markup opens the references (as `#` opens functions), narrowed as you type (`eq:` too);
+  not in math, code, strings or raw text, nor in an address (`a@b`).
+  - Raised by: round 12, round 24.
 - **Done – Go to a slide.** The page counter under the pages takes a number (click it, or Ctrl+G
   on the pages, in continuous pages too; type, Enter). One page at a time, a strip of the pages'
-  thumbnails runs above them (View → Hide / Show page thumbnails), the page shown outlined, a
-  click showing another; they are drawn small, only as the strip comes to them.
-  - Raised by: B and round 14.
+  thumbnails runs above them (View → Hide / Show page thumbnails, which in continuous pages is
+  not greyed but says "(single page)" and sets it for then), the page shown outlined, a click
+  showing another; they are drawn small, only as the strip comes to them.
+  - Raised by: B, round 14 and round 24.
 - **Done – Left and Right in menus.** In an open menu of the top bar, Left and Right open the
   menu beside it (round from Help to File); Right on a submenu's row opens the submenu.
   - Raised by: the designer.
@@ -141,6 +160,13 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   markers. Anything else is wrapped where it is, in the syntax valid there: `- #uncover("N-")[…]`
   after a list item's marker, `#uncover("N-")[…]` around a paragraph, `uncover("N-", …)` around
   one argument in code. Raised by: round 17 (designer), round 23.
+- **Done – Display math by a click, and Enter after it.** A click on a display equation's own
+  area opens its field as on inline math, also at its right edge, where the place found was after
+  its closing `$` (the equation's area counts, a little round it; a click well beside it still
+  stays out). Enter with the cursor at a display equation's end makes the new paragraph after
+  its label, never between `$` and `<eq:…>`. Fixing a formula's error in the dock no longer
+  scrolls the pages to put the cursor a third of the way down when it was in view (the view
+  given back after an error moved them some 300 px). Raised by: round 24.
 - **Done – The math field opening by itself.** The arrows stop in a formula with the math field
   shut, and the next arrow passes the formula whole; a click on the formula or Enter opens the
   field, and an arrow out of it closes it. Raised by: round 17 (designer).
@@ -215,7 +241,10 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Done – History labels.** A commit's title shows in full on hover; a push is named by its
   authors, as its rows are (it said the scribe's committer, the device's git name, which can be
   another name for the same person); saves in a row by one author with one message are one row,
-  "3 saves", showing what they changed together. Raised by: C and the designer.
+  "3 saves", showing what they changed together, its lines added and removed being that change's
+  (they were each save's summed: "+8 −2" over a diff of "+6 −0"). The welcome's recent cards
+  are read again when the project closes: "last commit" was the one it opened at. Raised by: C,
+  the designer and round 24.
 - **Done – Files made by other programs.** An exported PDF appeared in the Files panel only after
   the project was opened again. The panel's refresh button now reads the folder again, and a
   file that is not part of the project (not text, and not in the commit opened: neither shared
@@ -279,8 +308,15 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
 - **Done – Link and table tools.** The link button opens a popover with Address and Text (the
   selection), Tab between them, Enter writing `#link("…")[…]` (https:// added, a `<label>` kept);
   in a link it takes the link off, and Ctrl+Shift+K still wraps at once. The table button opens a
-  size grid up to 8 × 8 (the mouse or the arrows, a click or Enter). Raised by: round 19
-  (designer).
+  size grid up to 8 × 8 (the mouse or the arrows, a click or Enter). Both are drawn on a card
+  of their size under their button (they had no size: see-through, their rows crushed). Raised by:
+  round 19 (designer), round 24.
+- **Done – A list of the keyboard shortcuts.** Help → Keyboard shortcuts shows them grouped, read
+  from the menus (the mouse's too) and the palette's commands, with the toolbar's and the text's
+  own keys; it opened the palette before. Raised by: round 24.
+- **Done – The outline's field.** It filters the outline as you type ("Filter the outline"; Enter
+  still searches the project for it), and figure captions read as plain text ("The cycle C_8",
+  not `$C_8$`, emphasis and calls as their text). Raised by: round 24.
 - **Done – Explain the small markers.** The dot by the main file says it is the one compiled
   (and how to compile another); the ↕ marker's tip shows beside it at its height; greyed
   toolbar buttons say why (above). Raised by: the designer.

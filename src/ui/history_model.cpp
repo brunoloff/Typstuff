@@ -115,6 +115,8 @@ void HistoryModel::refresh() {
         for (const project::HistoryEntry &entry : group.entries) {
             QVariantMap row = describe(entry.commit);
             row[QStringLiteral("repeats")] = entry.repeats;
+            if (entry.repeats > 1 && where)
+                countTogether(row, *where, entry);
             commits.append(row);
             since_[entry.commit.hash] = entry.since;
         }
@@ -122,6 +124,22 @@ void HistoryModel::refresh() {
                                    {QStringLiteral("commits"), commits}});
     }
     emit groupsChanged();
+}
+
+// Saves in a row are one row, showing what they changed together (select): its lines added and
+// removed are that change's, from before the first to after the last. Summed save by save,
+// they counted twice the lines a later save changed again ("+8 −2" over a change of "+6 −0").
+void HistoryModel::countTogether(QVariantMap &row, const project::Target &where,
+                                 const project::HistoryEntry &entry) {
+    int added = 0;
+    int removed = 0;
+    for (const project::FileDiff &diff :
+         project::commitDiff(where.repository, where.prefix, entry.since, entry.commit.hash, 0)) {
+        added += diff.added;
+        removed += diff.removed;
+    }
+    row[QStringLiteral("added")] = added;
+    row[QStringLiteral("removed")] = removed;
 }
 
 QVariantList HistoryModel::describeDiffs(const std::vector<project::FileDiff> &diffs) {

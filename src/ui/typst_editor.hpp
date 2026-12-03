@@ -80,6 +80,9 @@ class TypstEditor : public QObject {
   signals:
     void documentChanged();
     void pathChanged();
+    // Another file is about to be loaded: the text changes (its undo steps read back, then the
+    // other file's text) before pathChanged; positions in this text are no longer good.
+    void pathChanging();
     void lineColorsChanged();
     void conflictsChanged();
     void stylesFound(const QVariantMap &styles);

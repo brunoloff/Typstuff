@@ -53,6 +53,8 @@ class HistoryModel : public QObject {
     [[nodiscard]] std::optional<project::Target> target() const;
     [[nodiscard]] QVariantMap describe(const git::CommitInfo &commit) const;
     [[nodiscard]] static QVariantList describeDiffs(const std::vector<project::FileDiff> &diffs);
+    static void countTogether(QVariantMap &row, const project::Target &where,
+                              const project::HistoryEntry &entry);
 
     project::Project &project_;
     QVariantList groups_;

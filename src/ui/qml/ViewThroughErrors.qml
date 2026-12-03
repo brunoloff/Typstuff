@@ -55,7 +55,11 @@ QtObject {
         const mine = Workspace.carets.carets.filter(c => c.mine) // as now, not a binding behind
         if (holding === "caret" && mine.length > 0) {
             holding = ""
-            preview.scrollTo(preview.myCaret(mine), "third")
+            // Where it was in view, the view stays: scrolled to a third, the pages jumped as
+            // the error went (a formula fixed in the dock, its field closed).
+            const caret = preview.myCaret(mine)
+            if (!preview.inView(caret, 0))
+                preview.scrollTo(caret, "third")
         }
         record()
     }

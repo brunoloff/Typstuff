@@ -5,7 +5,7 @@ PMenu {
     id: menu
     signal action(string name)
     PMenuItem { text: "Typst documentation"; iconName: "externalLink"; onTriggered: menu.action("docs") }
-    PMenuItem { text: "Keyboard shortcuts"; iconName: "keyboard"; shortcutText: "Ctrl+K"; onTriggered: menu.action("palette") }
+    PMenuItem { objectName: "shortcutsItem"; text: "Keyboard shortcuts"; iconName: "keyboard"; onTriggered: menu.action("shortcuts") }
     // What the mouse does on the pages, which no menu or shortcut list shows otherwise.
     PMenu {
         objectName: "mouseHelp"

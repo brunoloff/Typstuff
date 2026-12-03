@@ -27,9 +27,11 @@ struct SearchHit {
     int line{0};
     QString preview;         // the line around the match, cut at words ("…" where cut)
     qsizetype matchStart{0}; // where the match is in the preview
+    int onLine{1};           // the matches on its line it stands for (listed one per line)
 };
 // Matches of query in the texts, at most `limit`: those in the file `first` (the one being
-// edited) first, then the others by path. One per line, or every one (for replacing).
+// edited) first, then the others by path. One per line (counting those it stands for), or
+// every one (for replacing).
 [[nodiscard]] std::vector<SearchHit> search(const std::map<QString, QString> &texts,
                                             const QString &query, int limit = 200,
                                             const QString &first = {}, SearchOptions options = {},

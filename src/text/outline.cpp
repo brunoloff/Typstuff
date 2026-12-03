@@ -21,7 +21,7 @@ const QRegularExpression levelPattern(QStringLiteral("level\\s*:\\s*(\\d+)"));
 // A call with no text in it, such as #h(0.8em) between a heading's number and its words.
 const QRegularExpression spacingCallPattern(QStringLiteral("#\\w+\\([^()\\[\\]]*\\)"));
 const QRegularExpression figurePattern(QStringLiteral("#figure\\s*\\("));
-const QRegularExpression captionPattern(QStringLiteral("caption\\s*:\\s*\\[([^\\]]*)\\]"));
+const QRegularExpression captionPattern(QStringLiteral("caption\\s*:\\s*\\["));
 // A label's name starts with a letter or "_" (math's <-> and <=> are arrows, not labels).
 const QRegularExpression labelPattern(QStringLiteral("<([\\p{L}_][\\w:.-]*)>"));
 
@@ -52,8 +52,48 @@ std::optional<std::pair<int, QString>> headingCall(const QString &line) {
     return std::pair(level.hasMatch() ? level.captured(1).toInt() : 1, text.simplified());
 }
 
-// A figure's caption, which is often lines after its #figure( (up to the next figure, or a
-// few lines on); else what it is (a theorem made as a figure: its supplement, "Lemma", or its
+// Markup as plain text, for the outline's rows: math without its dollars (its source kept,
+// "C_8"), strong and emphasis without their marks, a call's content without the call
+// (#emph[x]: "x") and a call with none left out, escapes as the characters they stand for.
+QString plainMarkup(const QString &markup) {
+    static const QRegularExpression call(QStringLiteral("#[\\w.-]+(\\([^()]*\\))?"));
+    QString out;
+    bool math = false;
+    for (qsizetype i = 0; i < markup.size(); ++i) {
+        const QChar c = markup[i];
+        if (c == QLatin1Char('\\') && i + 1 < markup.size())
+            out += markup[++i];
+        else if (c == QLatin1Char('$'))
+            math = !math;
+        else if (math)
+            out += c;
+        else if (c == QLatin1Char('#'))
+            i += std::max<qsizetype>(0, call.matchView(markup, i, QRegularExpression::NormalMatch,
+                                                         QRegularExpression::AnchorAtOffsetMatchOption)
+                                            .capturedLength() - 1);
+        else if (!QStringLiteral("*_[]").contains(c))
+            out += c;
+    }
+    return out.simplified();
+}
+
+// The content of the brackets opened just before `from`, up to the one that closes them (the
+// rest of the text if none does).
+QString bracketed(const QString &text, qsizetype from) {
+    int depth = 1;
+    for (qsizetype i = from; i < text.size(); ++i) {
+        if (text[i] == QLatin1Char('\\'))
+            ++i;
+        else if (text[i] == QLatin1Char('[') || text[i] == QLatin1Char(']'))
+            depth += text[i] == QLatin1Char('[') ? 1 : -1;
+        if (depth == 0)
+            return text.mid(from, i - from);
+    }
+    return text.mid(from);
+}
+
+// A figure's caption (as plain text), which is often lines after its #figure( (up to the next
+// figure, or a few lines on); else what it is (a theorem made as a figure: its supplement, "Lemma", or its
 // kind), else "Figure".
 QString figureText(const QString &text, qsizetype from) {
     static const QRegularExpression supplement(QStringLiteral("^#figure\\s*\\([^\\n]*?supplement\\s*:\\s*\\[([^\\]]+)\\]"));
@@ -62,9 +102,9 @@ QString figureText(const QString &text, qsizetype from) {
     const qsizetype next = text.indexOf(figurePattern, from + 1);
     const QString span = text.mid(from, (next < 0 ? from + reach : std::min(next, from + reach)) - from);
     if (const auto caption = captionPattern.match(span); caption.hasMatch())
-        return caption.captured(1).simplified();
+        return plainMarkup(bracketed(span, caption.capturedEnd()));
     if (const auto named = supplement.match(span); named.hasMatch())
-        return named.captured(1).simplified();
+        return plainMarkup(named.captured(1));
     if (const auto kinded = kind.match(span); kinded.hasMatch())
         return kinded.captured(1).left(1).toUpper() + kinded.captured(1).mid(1);
     return QStringLiteral("Figure");

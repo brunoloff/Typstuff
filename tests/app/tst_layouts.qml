@@ -2,7 +2,8 @@ import QtQuick
 import QtTest
 import PeerType
 
-// LY-01…LY-08, LY-10, LY-14, FM-15, CU-05: the three layouts, and the page side working in each.
+// LY-01…LY-08, LY-10, LY-14, LY-24, FM-15, CU-05: the three layouts, and the page side working in
+// each.
 AppCase {
     name: "Layouts"
 
@@ -252,5 +253,28 @@ AppCase {
         verify(Workspace.settings.oneSide)
         const saved = AppTest.readFile(AppTest.dataFolder(), "settings.json")
         verify(JSON.parse(saved).oneSide === true, "saved: " + saved)
+    }
+
+    // LY-24: View's page thumbnails item works in both page modes, its label saying what it
+    // will do and, in continuous pages, that it is single page's.
+    function test_page_thumbnails_item_in_both_modes() {
+        const item = findChild(win, "pageStripItem")
+        const was = Workspace.settings.pageStrip
+        try {
+            Workspace.settings.singlePage = false
+            Workspace.settings.pageStrip = true
+            verify(item.enabled, "not greyed in continuous pages")
+            compare(item.text, "Hide page thumbnails (single page)")
+            item.triggered()
+            verify(!Workspace.settings.pageStrip, "toggled from there too")
+            compare(item.text, "Show page thumbnails (single page)")
+            Workspace.settings.singlePage = true
+            compare(item.text, "Show page thumbnails")
+            item.triggered()
+            verify(Workspace.settings.pageStrip)
+        } finally {
+            Workspace.settings.singlePage = false
+            Workspace.settings.pageStrip = was
+        }
     }
 }

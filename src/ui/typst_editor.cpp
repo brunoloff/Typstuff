@@ -89,6 +89,7 @@ void TypstEditor::setDocument(QQuickTextDocument *document) {
 void TypstEditor::setPath(const QString &path) {
     if (path_ == path)
         return;
+    emit pathChanging();
     applying_ = true; // reading the steps back undoes them: nothing to send
     undo_.keep(path_, textDocument());
     applying_ = false;

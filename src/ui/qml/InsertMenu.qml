@@ -16,15 +16,16 @@ PMenu {
     onClosed: if (stale) fill()
     Component.onCompleted: fill()
 
-    // The items made again in the order for the project as it is. They belong to the menu: made
-    // without a parent, the garbage collector could take them while the menu shows (an empty
-    // menu, a click on nothing).
+    // The items made again in the order for the project as it is. They belong to the menu's list
+    // of rows: made without a parent, the garbage collector could take them while the menu shows
+    // (an empty menu, a click on nothing); made with the menu (no item) as theirs, they were
+    // items outside any scene until added.
     function fill() {
         stale = false
         while (count > 0)
             takeItem(0).destroy()
         for (const entry of InsertTexts.ordered(deck))
-            addItem(entry.separator ? separatorMaker.createObject(menu) : itemMaker.createObject(menu, { entry: entry }))
+            addItem(entry.separator ? separatorMaker.createObject(contentItem) : itemMaker.createObject(contentItem, { entry: entry }))
     }
     readonly property Component itemMaker: Component {
         PMenuItem {

@@ -38,7 +38,8 @@ PMenu {
     }
     PMenuSeparator {}
     // How the pages are laid out: one after another, or one at a time (slides), then with a
-    // strip of thumbnails or not.
+    // strip of thumbnails or not: a setting of one page at a time, which can be set from the
+    // continuous pages too (the label says so).
     PMenuItem {
         text: "Continuous pages"
         radio: true
@@ -54,9 +55,9 @@ PMenu {
     }
     PMenuItem {
         objectName: "pageStripItem"
-        text: Workspace.settings.pageStrip ? "Hide page thumbnails" : "Show page thumbnails"
+        text: (Workspace.settings.pageStrip ? "Hide page thumbnails" : "Show page thumbnails")
+              + (Workspace.settings.singlePage ? "" : " (single page)")
         iconName: "stack2"
-        enabled: Workspace.settings.singlePage
         onTriggered: Workspace.settings.pageStrip = !Workspace.settings.pageStrip
     }
     PMenuSeparator {}

@@ -1,8 +1,9 @@
 import QtQuick
 import PeerType
 
-// One match in the search panel: its line number and the line around it, the match in bold.
-// While replacing, a box to leave it out and the match struck through, its replacement after.
+// One match in the search panel: its line number and the line around it, the match in bold,
+// and "×2" when it stands for more on its line. While replacing, a box to leave it out and the
+// match struck through, an arrow, then its replacement.
 Rectangle {
     id: row
     objectName: "searchHitRow"
@@ -26,7 +27,7 @@ Rectangle {
     readonly property string matched: p.substring(a, b)
     readonly property string replacedBy: matchCase ? replacement : Workspace.caseLike(matched, replacement)
     readonly property string match: replacing
-        ? "<s>" + escaped(matched) + "</s><b>" + escaped(replacedBy) + "</b>"
+        ? "<s>" + escaped(matched) + "</s> → <b>" + escaped(replacedBy) + "</b>"
         : "<b>" + escaped(matched) + "</b>"
 
     PCheckBox {
@@ -51,8 +52,19 @@ Rectangle {
         text: row.hit.line
     }
     UiText {
-        anchors.left: lineNumber.right
+        id: more
+        objectName: "searchHitMore"
         anchors.right: parent.right
+        anchors.rightMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        visible: (row.hit.onLine ?? 1) > 1
+        text: "×" + row.hit.onLine
+        font.pixelSize: Theme.small
+        color: Theme.faint
+    }
+    UiText {
+        anchors.left: lineNumber.right
+        anchors.right: more.visible ? more.left : parent.right
         anchors.rightMargin: 6
         anchors.verticalCenter: parent.verticalCenter
         font.family: Theme.monoFont

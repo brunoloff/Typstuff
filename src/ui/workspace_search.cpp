@@ -20,7 +20,8 @@ QVariantList Workspace::search(const QString &query, const QString &first,
                                 {QStringLiteral("line"), hit.line},
                                 {QStringLiteral("preview"), hit.preview},
                                 {QStringLiteral("matchStart"), static_cast<int>(hit.matchStart)},
-                                {QStringLiteral("matchLength"), static_cast<int>(query.size())}});
+                                {QStringLiteral("matchLength"), static_cast<int>(query.size())},
+                                {QStringLiteral("onLine"), hit.onLine}});
     return hits;
 }
 

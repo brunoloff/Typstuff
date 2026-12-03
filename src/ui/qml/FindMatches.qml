@@ -53,6 +53,13 @@ Item {
         pageAreas = areas
     }
     function textChanged() { if (active && query !== "") refreshTimer.restart() }
+    // Another file about to be loaded: the matches go at once, before the text changes under
+    // their marks (which were placed out of a shorter text's range).
+    function forget() {
+        matches = []
+        current = -1
+        pageAreas = []
+    }
 
     onQueryChanged: { refresh(origin); show() }
     onOptionsChanged: { refresh(origin); show() }
@@ -67,6 +74,10 @@ Item {
         target: finder.editor
         function onContentChanged() { finder.textChanged() }
         function onPathChanged() { finder.refresh(0) }
+    }
+    Connections {
+        target: finder.editor.source
+        function onPathChanging() { finder.forget() }
     }
     Connections {
         target: Workspace

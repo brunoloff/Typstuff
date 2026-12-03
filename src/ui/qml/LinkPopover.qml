@@ -36,6 +36,9 @@ T.Popup {
     y: parent ? parent.height + 6 : 0
     width: 320
     padding: 12
+    // A template popup has no height of its own: without one its card was not drawn (the
+    // fields see-through over the text, their rows crushed).
+    implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
     focus: true
     closePolicy: T.Popup.CloseOnPressOutside | T.Popup.CloseOnEscape
     background: Card { border.color: Theme.borderStrong }

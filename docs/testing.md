@@ -82,6 +82,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PR-27 | `tst_project` test_refresh_shows_files_added_outside, `tst_feedback` test_refresh_says_no_changes |
 | PR-29 | `tst_feedback` test_refresh_when_the_window_is_back |
 | PR-30 | `tst_feedback` test_files_outside_the_project_are_marked |
+| PR-31 | `tst_feedback` test_recent_cards_read_again_on_close |
 | PR-28 | `tst_hints` test_the_main_files_dot_explains_itself |
 | ST-09, ST-10 | `release_test` Release.* (versions, release parsing, checksums, names, launchers), `updater_test` UpdaterTest.* (install end to end from file URLs, damaged download, same version, non-AppImage); manual: Restart now starts the new AppImage |
 | PR-21, PR-22 | `file_tree_test` FileTree.EmptyFoldersShowWithTheirParents, `tst_project` test_new_folder_and_a_file_in_it, test_file_tree_folds_folders; manual: a folder's row buttons (hover) and right-click menu |
@@ -110,9 +111,10 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-24 | `tst_source_editor` test_closing_brackets, test_closing_bracket_after_a_completion_list; `tst_typing_pairs` (`$[0, 1]$` typed a key at a time in several places, and on the pages); `tests/qml/tst_brackets.qml`; `authorship_test` Settings.RoundTripAndClamp |
 | ED-25 | `tst_insert` test_inserts_without_packages, test_the_projects_own_theorem_function, test_palette_insert_with_a_selection; `tests/qml/tst_inserts.qml` (test_the_projects_own_functions_with_their_parameters, test_menu_order_for_a_deck_and_an_article); `article_test` ArticleSetup.* (HowTheProjectsOwnTheoremsAreCalled); `text_test` Outline.TheoremFiguresAreNamedByTheirKind; `tst_insert` test_insert_menu_puts_the_articles_parts_first, `tst_slides` test_insert_menu_puts_the_slides_first, `tests/qml/tst_inserts.qml` test_menu_order_for_a_deck_and_an_article; `tst_slide_follow` test_insert_menu_items_survive_garbage_collection, test_insert_menu_keeps_its_items_while_open |
 | ED-26 | `tst_insert` test_citation_completes_bib_keys, test_reference_completions_say_what_they_read |
-| ED-27 | `tst_insert` test_new_bibliography_entry, test_new_entry_cited_inside_a_footnote; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked, JournalBooktitlePublisherAndPages; `tests/qml/tst_inserts.qml` test_a_bibliography_key_from_author_and_year |
+| ED-27 | `tst_insert` test_new_bibliography_entry, test_new_entry_cited_inside_a_footnote; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked, JournalBooktitlePublisherAndPages; `tests/qml/tst_inserts.qml` test_a_bibliography_key_from_author_and_year; `tst_citations` test_not_cited_in_math, test_cited_apart_from_a_word, test_undo_takes_back_both, test_refusals_are_marked_in_place, test_the_key_from_the_first_keys; `tests/qml/tst_inserts.qml` test_a_new_entrys_citation |
 | ED-28 | `tst_insert` test_speaker_note; `tests/qml/tst_inserts.qml` test_a_speaker_note_on_a_line_of_its_own; `tst_slide_follow` test_speaker_note_at_the_end_of_the_slide, test_speaker_note_outside_a_slide; `tests/qml/tst_slides.qml` test_speaker_note_at_a_slides_end |
 | ED-29 | `spelling_test` Spelling.LanguageFromTheSetRule, WhetherADictionaryCoversTheLanguage; `tst_spelling` test_a_missing_dictionary_is_said_once; `tst_page_menu` test_corrections_on_the_pages; `tst_spelling` (skipped without Hunspell or en_US; test_many_words_on_the_pages: placed on the pages a few at a time), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed; `tst_spelling` test_wavy_line_follows_a_new_wrap, `tst_layouts` test_source_marks_follow_a_new_wrap |
+| ED-30 | `tst_insert` test_tab_through_the_projects_theorem, test_tab_out_of_a_proof, test_tab_through_a_tables_cells, test_insert_menu_items_are_made_in_the_menu; `tests/qml/tst_inserts.qml` (the stops of each insert), test_a_theorems_name_after_its_statement; `tests/qml/tst_typing_helpers.qml` test_places_in_their_order; `article_test` ArticleSetup.HowTheProjectsOwnTheoremsAreCalled |
 
 ### 3. Syntax colouring and completion
 
@@ -126,6 +128,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | SY-08 | `tst_insert` test_reference_completions_say_what_they_read; `label_reading.rs`; `typst_world_test` World.SaysWhatReferencesToLabelsRead |
 | SY-09 | `typst_highlighter_test` SpeakerNotesHaveAColourOfTheirOwn |
 | SY-10 | `tst_hints` test_the_parameter_card_goes_beside_the_code, `tests/qml/tst_param_place.qml` |
+| SY-11 | `tst_citations` test_at_asks_for_references; `tests/qml/tst_typing_helpers.qml` test_what_asks_for_completions, test_what_narrows_the_list |
 
 ### 4. Compiling and the preview
 
@@ -197,6 +200,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ID | Tests |
 |---|---|
 | ML-01…ML-10 | `tst_math_lens` (one or more tests each, named by ID in comments; ML-09 test_the_dollars_stay, ML-10 test_arrows_do_not_open_the_field), `tst_page_motion` test_lens_opens_on_enter_and_closes_with_arrows, `math_positions.rs` |
+| ML-11…ML-13 | `tst_math_lens` test_a_click_at_a_display_equations_edge_opens_it, test_enter_at_a_display_equations_end_keeps_its_label, test_the_pages_stay_after_an_error_fixed_in_the_dock; `tests/qml/tst_typing_helpers.qml` test_where_a_click_by_an_equation_goes |
 | PD-01…PD-08 | `tst_page_dock` (PD-08: test_12_switching_sides_keeps_the_dock), `tst_errors` (PD-06) |
 | LK-01, LK-02 | `tst_link_card` test_opens_on_links, test_field_shows_destination, test_edit_destination_then_come_back, test_field_follows_source_edits, test_edit_label_destination, test_escape_restores; `inspect_test` FindsTheLinkAround…; `link_positions.rs` |
 | LK-03 | Manual: the Open button opens the address in the browser |
@@ -214,11 +218,11 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | FM-06, FM-07 | `tst_formatting` test_lit_and_faded_buttons, test_format_in_code_does_not_apply |
 | FM-08 | `tst_formatting` test_lists_toggle, `tst_toolbar_tools` test_a_tight_list_from_paragraphs, `format.rs` lists_from_paragraphs_are_tight |
 | FM-09 | `tst_formatting` test_inline_shortcuts (math), test_display_math |
-| FM-10 | `tst_formatting` test_link, test_link_on_an_address, `tst_toolbar_tools` test_link_popover, test_link_needs_an_address, `tests/qml/tst_inserts.qml` test_a_link_from_address_and_text |
+| FM-10 | `tst_formatting` test_link, test_link_on_an_address, `tst_toolbar_tools` test_link_popover, test_link_needs_an_address, `tests/qml/tst_inserts.qml` test_a_link_from_address_and_text, `tst_toolbar_tools` test_popovers_have_a_card_under_their_button |
 | FM-11 | `tst_formatting` test_inline_shortcuts (footnote) |
 | FM-12 | `tst_formatting` test_reference_offers_labels |
 | FM-13 | `tst_formatting` test_figure, test_image_size_choice; manual: the image file dialog |
-| FM-14 | `tst_formatting` test_table, `tst_toolbar_tools` test_table_grid, test_table_grid_stays_in_bounds, `tests/qml/tst_inserts.qml` test_a_table_of_any_size |
+| FM-14 | `tst_formatting` test_table, `tst_toolbar_tools` test_table_grid, test_table_grid_stays_in_bounds, `tests/qml/tst_inserts.qml` test_a_table_of_any_size, `tst_toolbar_tools` test_popovers_have_a_card_under_their_button |
 | FM-15 | `tst_layouts` test_format_shortcut_in_every_layout |
 | FM-16 | `tst_toolbar_tools` test_the_list_hint_shows_once, test_no_hint_in_a_list_already; `authorship_test` Settings.RoundTripAndClamp |
 | FM-17 | `tst_hints` test_greyed_buttons_say_why |
@@ -232,13 +236,14 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-08 | `tst_layouts` test_zoom_in_every_layout, `tst_page_mouse` test_zoom_shortcuts… |
 | LY-09 | Manual: the window and the task bar show PeerType's icon at small and large sizes |
 | LY-10 | `tst_app_misc` test_edit_menu_actions, test_dialogs_open, `tst_layouts` test_left_and_right_walk_the_menus; manual: each menu opens and shows its shortcuts |
-| LY-11, LY-12 | `tst_app_misc` test_dialogs_open; manual: read them |
+| LY-11, LY-12 | `tst_app_misc` test_dialogs_open, `tst_navigation` test_keyboard_shortcuts_are_listed, `tests/qml/tst_typing_helpers.qml` test_the_shortcuts_list; manual: read them |
 | LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser |
 | LY-15 | `tst_single_page` |
 | LY-16 | `tst_single_page` test_a_page_sits_in_the_middle |
 | LY-17…LY-19 | `tst_go_to` test_ctrl_g_on_the_pages_moves_the_cursor (continuous pages: the cursor and the source follow); `tst_slides` test_ctrl_g_takes_the_cursor_to_the_slide, test_typing_a_number_goes_to_that_slide (the hint); `tst_single_page_long` test_the_page_strip, test_ctrl_g_goes_to_a_page, test_shift_wheel_turns_five_pages; `authorship_test` Settings.RoundTripAndClamp (the strip remembered) |
 | LY-20…LY-22 | `tst_reach` test_f6_goes_round_the_areas, test_alt_letters_open_the_menus; manual: Tab from the rail to the toolbar shows the ring |
 | LY-23 | `tst_reach` test_one_width_for_the_side_panels, `authorship_test` Settings.RoundTripAndClamp |
+| LY-24 | `tst_layouts` test_page_thumbnails_item_in_both_modes |
 | AI-01…AI-05 | `tst_ai` (a stand-in agent, `tests/app/data/fake_agent.py`, through the relay and the MCP server), `ai_test` (the commands, the MCP answers), `ai_library.rs`, `text_test` AiCalls; manual: with Claude Code installed, `#ai[…]`, Send |
 | AI-06…AI-08 | `tst_ai` test_7…test_9c (the thread, the box and its context, Accept then Ctrl+Z, Reject, the refusal of an `old_text` that occurs twice), `ai_test` AiEdit.OldTextOccursOnce; manual: with Claude Code installed, ask for a change in the AI panel |
 | AI-09…AI-11 | `tst_ai` test_9d (marks and the source's card, Accept all), test_9z (edits kept across a reopening, Reject all), test_9f (Stop), test_9g (Ctrl+Shift+A with the selection, the right button's Improve the writing, Ask AI to fix on an error's card); manual: the Problems list's sparkles |
@@ -253,13 +258,14 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | NV-05, NV-06 | `tst_navigation` test_search, test_ctrl_shift_f_takes_the_selection, test_search_escape_goes_back |
 | NV-07 | `tst_navigation` test_palette, test_palette_files_and_commands |
 | NV-09 | `tst_source_editor` test_line_and_column |
-| NV-10, NV-11 | `tst_find` test_ctrl_f_finds_in_the_file, test_typing_finds_from_the_cursor, test_find_options, test_matches_marked_in_source_and_pages; `search_test` Search.MatchCaseAndWholeWord, MatchesDoNotOverlap |
+| NV-10, NV-11 | `tst_find` test_ctrl_f_finds_in_the_file, test_typing_finds_from_the_cursor, test_find_options, test_matches_marked_in_source_and_pages; `search_test` Search.MatchCaseAndWholeWord, MatchesDoNotOverlap, test_find_marks_go_with_their_file |
 | NV-12 | `tst_find` test_replace_in_the_file, test_replace_with_no_match, test_replace_bar_keyboard, test_replace_keeps_the_case; `search_test` Search.ReplacementsTakeTheMatchsCase, CaseLikeEdgeCases; `search_test` Search.ReplacementEdits*; `tst_find` test_undo_of_replace_all_goes_to_the_change |
-| NV-13 | `tst_find` test_project_search_options_and_counts; `search_test` Search.PreviewsAreCutAtWords, CountsPerFile, EveryMatchAndOptions |
+| NV-13 | `tst_find` test_project_search_options_and_counts; `search_test` Search.PreviewsAreCutAtWords, CountsPerFile, EveryMatchAndOptions, ALineOfSeveralCountsThem; `tst_find` test_project_counts_agree |
 | NV-14 | `tst_find` test_f3_steps_the_project_search, test_project_replace; `file_undo_test` FileUndo.ARecordedEdit*, RecordedStepsAreCapped; `tst_find` test_project_replace_undo_and_other_files, test_replace_toggle_focuses_its_field, test_project_replace_keeps_the_case |
-| NV-15 | `tst_insert` test_palette_labels_say_what_they_mark; `label_reading.rs` |
+| NV-15 | `tst_insert` test_palette_labels_say_what_they_mark; `label_reading.rs`; `tst_insert` test_palette_in_an_article; `tests/qml/tst_typing_helpers.qml` test_the_palettes_order |
 | NV-16, NV-17 | `tst_reach` test_the_top_bar_names_the_cursors_section, test_the_pages_follow_a_file_change |
 | NV-18 | `tst_go_to` test_ctrl_g_goes_to_a_line |
+| NV-19 | `tst_navigation` test_the_outline_is_filtered; `text_test` Outline.FigureCaptionsArePlainText |
 
 ### 12–15. Sessions, cursors, committing, conflicts
 
@@ -302,7 +308,7 @@ over a local DHT node.
 | HI-05 | `commit_diff_test` AFirstCommitListsItsFilesBySize |
 | HI-06 | `tst_project` test_preview_a_commit; `tst_slide_follow` test_history_preview_counts_pages |
 | HI-07, HI-08 | `tst_project` test_compare_and_restore, `project_test` ReplacedTextsReachTheEditors… |
-| HI-09 | `authorship_test` History.GroupsPushesAndLabelsTimes, History.CollapsesSavesInARow, `tst_feedback` test_history_rows |
+| HI-09 | `authorship_test` History.GroupsPushesAndLabelsTimes, History.CollapsesSavesInARow, `tst_feedback` test_history_rows, test_a_rows_numbers_are_its_diffs |
 | ST-01 | `tst_app_misc` test_dialogs_open; manual: each page of the dialog |
 | ST-02 | `authorship_test` Settings.RoundTripAndClamp, `tst_layouts` test_layout_is_remembered |
 | ST-03 | `tst_project` test_identity (PEERTYPE_NAME, PEERTYPE_EMAIL); every app test runs with PEERTYPE_NETWORK=off |

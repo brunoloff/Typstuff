@@ -344,6 +344,15 @@ TEST(Outline, FigureCaptionOnALaterLine) {
     EXPECT_EQ(entries[1].text, QStringLiteral("Figure")) << "not the caption of another figure";
 }
 
+// A caption's markup is not shown: its math as source, its emphasis and calls as their text.
+TEST(Outline, FigureCaptionsArePlainText) {
+    const auto entries = outlineOf(
+        QStringLiteral("m.typ"),
+        QStringLiteral("#figure(x, caption: [The cycle $C_8$; *all* of #emph[it] #h(1em)\\$5])\n"));
+    ASSERT_EQ(entries.size(), 1U);
+    EXPECT_EQ(entries[0].text, QStringLiteral("The cycle C_8; all of it $5"));
+}
+
 // A theorem made as a figure (Insert's when the project has no function for it) is named by
 // its supplement, else its kind; a supplement inside the figure's body is not its own.
 TEST(Outline, TheoremFiguresAreNamedByTheirKind) {

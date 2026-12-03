@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import PeerType
 import "ParamPlace.js" as ParamPlace
 import "Snippets.js" as Snippets
+import "CompletionTriggers.js" as CompletionTriggers
 
 // The editor for one file: the margin with line numbers and authors, the text with others'
 // cursors and any merge conflicts, completions, and the status strip under it. The cursor is
@@ -285,7 +286,7 @@ Rectangle {
         // A name goes on while it is a name; in a string (a font, a path), up to its end.
         const inString = area.getText(completions.from, completions.from + 1) === "\""
                          || completions.from > 0 && area.getText(completions.from - 1, completions.from) === "\""
-        const goesOn = typed !== null && (inString ? /^"?[^"\n]*$/.test(typed) : /^[A-Za-z0-9_.\-\u00C0-\uFFFF]*$/.test(typed))
+        const goesOn = CompletionTriggers.goesOn(typed, inString, area.getText(completions.from - 1, completions.from) === "@")
         if (goesOn && completions.narrow(typed))
             completions.askedAt = area.cursorPosition
         else
@@ -307,7 +308,7 @@ Rectangle {
             if (path !== binding.path || cursor < position)
                 return
             const since = area.getText(position, cursor)
-            if (cursor > position && !/^[A-Za-z0-9_.\-\u00C0-\uFFFF ]*$/.test(since))
+            if (cursor > position && !/^[A-Za-z0-9_.:\-\u00C0-\uFFFF ]*$/.test(since))
                 return
             const shown = completions.matching(items, area.getText(from, cursor))
             if (shown.length === 0)
@@ -496,18 +497,17 @@ Rectangle {
                             typingPause.restart()
                     }
                     // Typing a name (not the colouring's formatting passes, which also count as
-                    // text changes) narrows completions; anything else closes them, and a "#"
-                    // asks for them. The length can change a little after an edit made here (a
-                    // toolbar insert asking for completions): that keeps them while the cursor is
-                    // where they were asked for.
+                    // text changes) narrows completions; anything else closes them, and a "#" or
+                    // a reference's "@" asks for them (CompletionTriggers). The length can change
+                    // a little after an edit made here (a toolbar insert asking for completions):
+                    // that keeps them while the cursor is where they were asked for.
                     onLengthChanged: {
                         Qt.callLater(pane.followCompletions)
-                        // Asked once the edit has reached the compiler (it hears of it after
-                        // this), else the completions are for the text without the "#".
-                        if (pane.keysHere && cursorPosition > 0 && getText(cursorPosition - 1, cursorPosition) === "#") {
-                            const at = cursorPosition
-                            Qt.callLater(() => Workspace.complete(binding.path, at, false))
-                        }
+                        // Asked once the edit has reached the compiler (it hears of it next).
+                        const asked = pane.keysHere ? CompletionTriggers.asked(getText(Math.max(0, cursorPosition - 2), cursorPosition), pane.styles.mode) : ""
+                        const at = cursorPosition
+                        if (asked !== "")
+                            Qt.callLater(() => Workspace.complete(binding.path, at, asked === "@"))
                     }
 
                     RemoteCursors { anchors.fill: parent; editor: area; path: binding.path }

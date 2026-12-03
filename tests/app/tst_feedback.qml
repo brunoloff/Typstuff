@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import PeerType
 
-// PR-19, PR-26, PR-27, PR-29, PR-30, CM-12, HI-09: what the app says after the person's own
+// PR-19, PR-26, PR-27, PR-29…PR-31, CM-12, HI-09: what the app says after the person's own
 // commands (an export, the first save, a refresh that found nothing), closing a project with
 // uncommitted edits, the files that are not the project's, and the history's rows.
 AppCase {
@@ -215,5 +215,35 @@ AppCase {
                "under the row, not off the window's edge: " + JSON.stringify(place))
         mouseMove(win.contentItem, 10, win.height - 10)
         win.showPanel("files")
+    }
+
+    // HI-09: a row of saves counts the lines its diff shows (from before the first save to after
+    // the last), not each save's summed: a line changed by each save is one line changed.
+    function test_a_rows_numbers_are_its_diffs() {
+        editAndSave(" alpha", true)
+        editAndSave(" beta", true)
+        let row = null
+        tryVerify(() => {
+            Workspace.history.refresh()
+            row = Workspace.history.groups[0].commits[0]
+            return row.repeats >= 2 && row.subject.indexOf("main.typ") >= 0
+        }, 5000, "a row of saves")
+        Workspace.history.select(row.hash)
+        tryVerify(() => Workspace.history.selected.loading === false, 5000)
+        const files = Workspace.history.selected.files
+        compare(row.added, files.reduce((n, f) => n + f.added, 0), "added")
+        compare(row.removed, files.reduce((n, f) => n + f.removed, 0), "removed")
+        Workspace.history.clearSelection()
+    }
+    // PR-31: closing the project reads the welcome's cards again (its last commit is later than
+    // when it opened).
+    SignalSpy { id: recentsSpy; target: Workspace; signalName: "recentsChanged" }
+    function test_recent_cards_read_again_on_close() {
+        recentsSpy.clear()
+        Workspace.closeProject()
+        verify(recentsSpy.count >= 1, "read again")
+        const card = Workspace.recents.find(r => r.path === folder)
+        verify(card !== undefined && card.detail.indexOf("last commit") === 0, JSON.stringify(card))
+        reopen()
     }
 }

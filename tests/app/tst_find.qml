@@ -322,4 +322,37 @@ AppCase {
         verify(!search.replacing)
         tryVerify(() => search.searchField.activeFocus, 2000, "Replace off: the query")
     }
+
+    // NV-13: the headline counts what the files' counts count; a line of two is one row, "×2";
+    // replacing lists each, the old text and the new apart.
+    function test_project_counts_agree() {
+        press(Qt.Key_F, Qt.ControlModifier | Qt.ShiftModifier)
+        search.find("tensor")
+        tryVerify(() => search.hits.length === 4, 2000)
+        compare(findChild(search, "searchHeadline").text, "5 matches on 4 lines")
+        const two = rowsIn(search).find(r => r.hit.position === at("Tensor,"))
+        compare(two.hit.onLine, 2)
+        const more = findChild(two, "searchHitMore")
+        verify(more.visible && more.text === "×2", more.text)
+        search.replacing = true
+        search.replaceField.text = "psi"
+        tryVerify(() => search.hits.length === 5, 2000)
+        compare(findChild(search, "searchHeadline").text, "5 matches")
+        const row = rowsIn(search).find(r => r.hit.position === at("tensor words"))
+        verify(row.match.indexOf("</s> → <b>") > 0, "an arrow between: " + row.match)
+        search.replacing = false
+    }
+    // NV-10: the find bar's matches of one file are not placed in another's text (they were, out
+    // of its range, as the editor loaded a shorter file).
+    function test_find_marks_go_with_their_file() {
+        failOnWarning(/out of range/)
+        findOpen("tensor")
+        finder.step(-1)
+        settle()
+        verify(finder.current === finder.matches.length - 1 && finder.matches[finder.current].start > partText.length)
+        openFile("part.typ")
+        tryVerify(() => finder.matches.length === 1, 2000, "this file's own")
+        openFile("main.typ")
+        bar.close()
+    }
 }

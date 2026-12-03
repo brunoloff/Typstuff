@@ -48,6 +48,12 @@ Rectangle {
         from.walkTo(buttons[(buttons.indexOf(from) + direction + buttons.length) % buttons.length])
     }
     color: Theme.surface
+    // Help → Keyboard shortcuts: read from these menus.
+    ShortcutsDialog {
+        id: shortcuts
+        menus: [{ title: "File", menu: fileButton.menu }, { title: "Edit", menu: editButton.menu }, { title: "View", menu: viewButton.menu },
+                { title: "Session", menu: sessionButton.menu }, { title: "Help", menu: helpButton.menu }]
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -61,7 +67,7 @@ Rectangle {
         MenuButton { id: viewButton; text: "View"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: ViewMenu { sidebarOpen: bar.sidebarOpen; onAction: a => bar.menuAction(a) } }
         MenuButton { id: insertButton; text: "Insert"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: InsertMenu { objectName: "insertMenu"; onAction: a => bar.menuAction(a) } }
         MenuButton { id: sessionButton; text: "Session"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: SessionMenu { onAction: a => bar.menuAction(a) } }
-        MenuButton { id: helpButton; text: "Help"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: HelpMenu { onAction: a => bar.menuAction(a) } }
+        MenuButton { id: helpButton; text: "Help"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: HelpMenu { onAction: a => a === "shortcuts" ? shortcuts.open() : bar.menuAction(a) } }
 
         Item { Layout.fillWidth: true }
 

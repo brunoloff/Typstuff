@@ -4,9 +4,11 @@ import QtQuick.Templates as T
 import PeerType
 import "InsertTexts.js" as InsertTexts
 import "SlideEdits.js" as SlideEdits
+import "PaletteCommands.js" as PaletteCommands
 
 // Ctrl+K: headings, labels (each with what it marks: "Table 3: Spectral gaps"), files, what
-// can be inserted and commands (those on slides too), found by typing.
+// can be inserted and commands (in a deck, those on slides too), found by typing; what can be
+// inserted first when the query names it ("proof", "equation").
 T.Popup {
     id: commandPalette
     signal fileChosen(string path, int position)
@@ -25,38 +27,7 @@ T.Popup {
     T.Overlay.modal: Rectangle { color: "#14000000" }
     background: Card { border.color: Theme.borderStrong }
 
-    readonly property var commands: [
-        { text: "Save and push", icon: "cloudUpload", action: "push", keys: "Ctrl+S" },
-        { text: "Share…", icon: "share", action: "share" },
-        { text: "Show history", icon: "history", action: "history", keys: "Ctrl+Shift+H" },
-        { text: "Show history of this file", icon: "history", action: "historyFile" },
-        { text: "Next layout: side by side, one side at a time, separate windows", icon: "files", action: "next-layout", keys: "Ctrl+\\" },
-        { text: "Switch sides: type on the pages or in the source", icon: "currentLocation", action: "reveal", keys: "Ctrl+Enter" },
-        { text: "Bullet list", icon: "list", action: "format-bullet", keys: "Ctrl+Shift+8" },
-        { text: "Numbered list", icon: "listNumbers", action: "format-numbered", keys: "Ctrl+Shift+7" },
-        { text: "Heading 1", icon: "h1", action: "format-heading1", keys: "Ctrl+Alt+1" },
-        { text: "Heading 2", icon: "h2", action: "format-heading2", keys: "Ctrl+Alt+2" },
-        { text: "Heading 3", icon: "h3", action: "format-heading3", keys: "Ctrl+Alt+3" },
-        { text: "Body text (no heading or list)", icon: "pilcrow", action: "format-paragraph", keys: "Ctrl+Alt+0" },
-        { text: "Single page: the pages one at a time (slides)", icon: "file", action: "single-page" },
-        { text: "Continuous pages", icon: "files", action: "continuous-pages" },
-        { text: "Zoom in", icon: "zoomIn", action: "zoom-in", keys: "Ctrl++" },
-        { text: "Zoom out", icon: "zoomOut", action: "zoom-out", keys: "Ctrl+-" },
-        { text: "Zoom: actual size", icon: "zoomReset", action: "zoom-reset", keys: "Ctrl+0" },
-        { text: "Layout: source and pages side by side", icon: "files", action: "layout-split" },
-        { text: "Layout: one side at a time", icon: "files", action: "layout-one" },
-        { text: "Layout: pages in a separate window", icon: "files", action: "layout-windows" },
-        { text: "Dock: the step around this one", icon: "chevronUp", action: "dock-out", keys: "Alt+Shift+Up" },
-        { text: "Dock: the step inside this one", icon: "chevronDown", action: "dock-in", keys: "Alt+Shift+Down" },
-        { text: "Toggle author colours in margin", icon: "palette", action: "margin" },
-        { text: "Find in the file", icon: "search", action: "find", keys: "Ctrl+F" },
-        { text: "Replace in the file", icon: "pencil", action: "replace", keys: "Ctrl+H" },
-        { text: "Search the project", icon: "search", action: "search", keys: "Ctrl+Shift+F" },
-        { text: "Export PDF…", icon: "fileTypePdf", action: "pdf", keys: "Ctrl+E" },
-        { text: "New file", icon: "filePlus", action: "new" },
-        { text: "Open project…", icon: "folderOpen", action: "open", keys: "Ctrl+O" },
-        { text: "Settings", icon: "settings", action: "settings", keys: "Ctrl+," }
-    ]
+    readonly property var commands: PaletteCommands.commands
     property var results: []
     property int current: 0
     // What each label marks, from the latest compile ({name: "Table 3: Spectral gaps"}); asked
@@ -77,22 +48,23 @@ T.Popup {
     function refresh() {
         const q = query.text.trim().toLowerCase()
         const matches = s => q === "" || s.toLowerCase().indexOf(q) >= 0
-        const out = []
+        const places = []
         for (const e of Workspace.outline) {
             const note = e.kind === "label" ? labelNotes[e.text] ?? "" : ""
             if (e.kind !== "figure" && (matches(e.text) || note !== "" && matches(note)) && q !== "")
-                out.push({ group: e.kind === "heading" ? "Headings" : "Labels", text: e.kind === "label" ? "<" + e.text + ">" : e.text,
-                           note: note, icon: e.kind === "heading" ? "hash" : "tag", detail: e.path + ":" + e.line, path: e.path, position: e.position })
+                places.push({ group: e.kind === "heading" ? "Headings" : "Labels", text: e.kind === "label" ? "<" + e.text + ">" : e.text,
+                              note: note, icon: e.kind === "heading" ? "hash" : "tag", detail: e.path + ":" + e.line, path: e.path, position: e.position })
         }
         for (const f of Workspace.files)
             if (matches(f) && q !== "")
-                out.push({ group: "Files", text: f, icon: "fileText", detail: "", path: f, position: 0 })
-        for (const c of InsertTexts.items)
-            if (matches(c.text) || matches("Insert " + c.text))
-                out.push({ group: "Insert", text: c.text, icon: c.icon, detail: "", action: c.action })
-        for (const c of commands.concat(SlideEdits.commands))
-            if (matches(c.text))
-                out.push({ group: "Commands", text: c.text, icon: c.icon, detail: c.keys ?? "", action: c.action })
+                places.push({ group: "Files", text: f, icon: "fileText", detail: "", path: f, position: 0 })
+        // A deck's inserts and slide commands only in a deck (as the Insert menu has them).
+        const deck = Workspace.outline.some(e => e.slide)
+        const inserts = InsertTexts.ordered(deck).filter(c => !c.separator && (matches(c.text) || matches("Insert " + c.text)))
+                                   .map(c => ({ group: "Insert", text: c.text, icon: c.icon, detail: "", action: c.action }))
+        const actions = commands.concat(deck ? SlideEdits.commands : []).filter(c => matches(c.text))
+                                .map(c => ({ group: "Commands", text: c.text, icon: c.icon, detail: c.keys ?? "", action: c.action }))
+        const out = PaletteCommands.ranked(q, places, inserts, actions)
         results = out.slice(0, 59).concat(q === "" ? [] : [{ group: "Search", text: "Search the project for “" + query.text.trim() + "”",
                                                              icon: "search", detail: "Ctrl+Shift+F", search: query.text.trim() }])
         current = 0

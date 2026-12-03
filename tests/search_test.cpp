@@ -35,6 +35,17 @@ TEST(Search, EveryMatchAndOptions) {
     EXPECT_EQ(search(texts, QStringLiteral("x"), 200, {}, {.matchCase = true}, true).size(), 2U);
 }
 
+// One hit per line counts the matches it stands for, so that the rows add up to the counts.
+TEST(Search, ALineOfSeveralCountsThem) {
+    const std::map<QString, QString> texts{{QStringLiteral("a.typ"), QStringLiteral("x X x\nx")}};
+    const auto hits = search(texts, QStringLiteral("x"));
+    ASSERT_EQ(hits.size(), 2U);
+    EXPECT_EQ(hits[0].onLine, 3);
+    EXPECT_EQ(hits[1].onLine, 1);
+    for (const SearchHit &hit : search(texts, QStringLiteral("x"), 200, {}, {}, true))
+        EXPECT_EQ(hit.onLine, 1) << "every match listed: each stands for itself";
+}
+
 // The preview is cut at words: before the match (not inside "look") and after it.
 TEST(Search, PreviewsAreCutAtWords) {
     const QString longLine = QStringLiteral("a long line before the word we look for: tensor ") +

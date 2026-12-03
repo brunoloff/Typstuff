@@ -533,7 +533,7 @@ Rectangle {
                 preview.editor.setCursor(marker.start + 1)
             } else if ((control || !pageHover.cards.open(page, x, y)) // a mark's card, else the place
                        && (control || !preview.drawing.take(page, x, y))) { // or a drawing's call here
-                preview.motion.clickedPage = page
+                preview.motion.clicked(page, x, y)
                 Workspace.jumpFromClick(page, x, y)
             }
             preview.sideRequested(control ? "source" : "page")

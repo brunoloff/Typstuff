@@ -59,6 +59,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PR-27 | Refresh the files | Files panel's refresh button | The folder is read again: files other programs added (an exported PDF, a picture, a `.typ`) join the project, those removed leave it (a text changed in PeerType since stays, and saving writes it back), changed texts are merged in; "No changes in the folder" when it found nothing |
 | PR-29 | Refresh on coming back | Switch to another program and back | The folder is read again, as by the refresh button, a moment after the window is active again (not again within five seconds) |
 | PR-30 | Files not part of the project | A file in the folder that is not text and not in the commit opened (an exported PDF) | Listed greyer in Files, "not part of the project", with a tip: it is neither shared in a session nor committed |
+| PR-31 | Recent projects up to date | Close a project | The welcome's cards are read again: "last commit" is the project's latest, not the one it opened at |
 | PR-28 | The main file's dot | Hover the dot by a file in Files | A tip: the main file is the one compiled into the pages, and another `.typ` file's right-click menu can make it the one compiled |
 | PR-12 | Default main file | Open a project for the first time | `main.typ` if present, else a sensible first file |
 | PR-13 | Edits reach the disk | Type, wait for autosave | The files in the folder are rewritten with the session's text |
@@ -100,9 +101,10 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ED-24 | Closing brackets | Type `(` `[` `{` `"` `$` in the source; Settings → Editor → Brackets | The closer is typed too, the cursor between; typing the closer right before it steps over it; Backspace right after the opener takes both; a selection goes between them; not before a word, nor (quotes and `$`) after a word, an escape or an open one on the line. Typed a key at a time, `$[0, 1]$` comes out as typed (in prose, before a block's `]`, after math on the line, before a word, on the pages) |
 | ED-25 | Insert an article's parts | Insert menu (top bar, and Insert ▾ in the toolbar), palette's Insert section | Theorem, Lemma, Corollary, Definition, Proof, Numbered equation with a label (`eq-1`, `eq-2`, … not yet used); the project's own `theorem`, `proof`, … functions when it defines or imports them, called with their parameters (those before the statement get brackets of their own; a lemma by the project's `theorem` when that has a `kind:`-like parameter), else a numbered figure of that kind (a reference reads "Lemma 1", the outline says "Lemma") and a proof ending in a square, needing no package; the statement's place is the cursor (no `__`), and a label (`<lem:1>`, `<thm:1>`, …: Tab selects its number to name it) follows what can be referred to (not a project function that makes a block); equations numbered by a set rule kept to the one when the project numbers none; a selection goes inside. In a deck (a slide in the outline) the menu lists the new slides and the speaker note first, the article's parts after a line; an article's lists only its parts. The menu's items are always there and act at the editor's cursor (its order changes only while it is shut). After a numbered equation, Tab selects its label to rename it |
 | ED-26 | Insert a citation or reference | Insert → Citation, Reference to a label | `#cite(<` with the bibliography's keys to complete (choosing one closes it); `@` with the labels and keys |
-| ED-27 | New bibliography entry | Insert → New bibliography entry… | Type, author, title, year, and as its type has them journal, booktitle ("In"), publisher, pages; the key suggested from the first author's surname and the year (until one is typed); written as BibTeX at the end of the .bib file `#bibliography` reads (else one named in the form, made if new, and `#bibliography(...)` added at the end of the main file), then `@key` where the cursor was (inside a footnote's brackets too), a space first after a word; a key in use or not a key is refused with a message |
+| ED-27 | New bibliography entry | Insert → New bibliography entry… | Type, author, title, year, and as its type has them journal, booktitle ("In"), publisher, pages; the key suggested from the first author's surname and the year (until one is typed); written as BibTeX at the end of the .bib file `#bibliography` reads (else one named in the form, made if new, and `#bibliography(...)` added at the end of the main file), then `@key` where the cursor was (inside a footnote's brackets too), a space before it after a word and after it before one; not in math, code or raw text (the toast says it was added, not cited, and why); the toast's Undo takes back the citation, the entry and a `#bibliography` added; no author and no key, a key in use or not a key, a file that is not .bib: the field marked red, why under it; the author has the keyboard from the start; the empty key field shows the key it will use |
 | ED-28 | Speaker note | Insert → Speaker note | `// NOTE: ` on a line of its own: in a slide at the end of its body (before its closing `]`, indented as its last line), elsewhere the cursor's line when empty, else the next; the dock's slide row shows a small notes mark on a slide that has some |
 | ED-29 | Spell checking | Type prose; Settings → Editor → Spelling | Misspelt words of the prose (not code, math, raw text, labels, references, links, comments) get a wavy line in the source and on the pages, a moment after typing; the dictionary is the language's of `#set text(lang: …)` (with `region:`, or as `"en-gb"`; the file's, else the main file's) when Hunspell has it (beside the app, in the data folder's `hunspell`, `~/.local/share/hunspell`, the system's), else en_US, and then a toast says so once ("No en-GB dictionary is installed: spelling uses en-US"), as Settings → Spelling does. Right-click one, in the source or on the pages: corrections, and "Add to the dictionary" (kept in the data folder's `words.txt`). Off without Hunspell or a dictionary. The wavy lines (as every mark over the source: find matches, the bracket pair, errors, others' cursors) follow the text when its lines wrap anew, as when a wider side panel opens |
+| ED-30 | Tab through an insert | Tab after an insert (Insert menu, palette, the table grid) | To its next place: a project's theorem's statement, then its name (`name: none`, a quote typed over it makes a name), then after it; a proof's statement then after it; an equation's label; a table's cells row by row then after it. With none left, Tab is a tab |
 
 ## 3. Syntax colouring and completion
 
@@ -118,6 +120,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | SY-09 | Speaker notes coloured | `// NOTE: …` comments | Drawn in amber on a pale amber ground, apart from other comments |
 | SY-07 | Parameter card | Ctrl+Space in a call's parentheses (Typst's own functions), source side; Ctrl+Space again, Esc, or leaving every call puts it away | Under the cursor: the parameter it is on (positional or named, required or its default, the types and values it takes, what it does from Typst's docs), or the function's summary between arguments; every parameter's name below, those in the call green; hovering a name shows it; it follows the cursor from call to call; hidden while completions are open |
 | SY-10 | Parameter card beside the code | Ctrl+Space in a call's parentheses | To the right of the line when the lines it lies beside leave room (narrower, down to 300 px, if need be), so that it covers no code; else under the line (above it at the foot of the view) |
+| SY-11 | `@` asks for references | Type `@` at a word's start in markup | The completions of labels and the bibliography's keys open, narrowed as you type (`eq:` too); not in math, code, strings or raw text, nor after a letter (`a@b`) or a backslash |
 
 ## 4. Compiling and the preview
 
@@ -201,6 +204,9 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ML-08 | Remote edits | Someone edits the equation | Lens shows the new text |
 | ML-09 | The dollars stay | Lens open | It edits what is between the `$`s; emptied, `$$` stays; Backspace in the empty field takes the formula away |
 | ML-10 | Arrows pass formulas | Page side, Right or Left onto an equation | The cursor stops in it with the lens shut; the next press goes past it; Enter opens the lens |
+| ML-11 | A click opens display math | Click on a display equation, at its right edge too | Its field opens in the dock, as for inline math (its area counts, a little round it); a click well beside it leaves the cursor after it |
+| ML-12 | Enter after display math | Enter at a display equation's end on the pages | The new paragraph goes after its label (`$ … $ <eq:x>`), never between the two |
+| ML-13 | Pages still after a fixed formula | An error typed in the dock's math field, fixed, the field closed | The pages stay where they were when the cursor was in view (they no longer scroll it to a third of the way down) |
 
 ## 8. Link card
 
@@ -231,7 +237,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | FM-11 | Footnote | Ctrl+Alt+F | Wraps in `#footnote[…]` |
 | FM-12 | Reference | @ button | Inserts `@` and offers labels (after a heading's or item's marker at a line's start; spaced from a word before or after it) |
 | FM-13 | Figure | Image button | Pick an image; copied into the project; then how wide: Small (30%), Medium (60%, Enter) or Full width (Esc: nothing inserted); the figure inserted with `image("…", width: …)` |
-| FM-14 | Table | Table button | A size grid (up to 8 × 8; the mouse or the arrows pick, a click or Enter inserts) makes an empty table of that size, the cursor in its first cell |
+| FM-14 | Table | Table button | A size grid (up to 8 × 8; the mouse or the arrows pick, a click or Enter inserts) makes an empty table of that size, the cursor in its first cell (Tab: the next cell, ED-30); the grid (as the link popover) on a card of its size under its button |
 | FM-15 | Both windows | Separate-windows layout | Both windows' toolbars and shortcuts work |
 | FM-16 | List hint | The list button (or the style menu) first making a list of a paragraph | A note under the button: Enter splits an item, an empty item's Enter ends the list, Tab indents; shown once (kept in the settings) |
 | FM-17 | Why a button is greyed | Hover a greyed toolbar button | Its tip says why: "Bold: formatting is for text; the cursor is in code", "…: not available inside math" (in raw text, or a file that is not Typst, likewise) |
@@ -251,7 +257,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | LY-08 | Zoom the active side | Ctrl+plus/minus/0, View menu | Font size or page zoom, whichever side is active |
 | LY-09 | Window icon | Desktop | PeerType's icon at every size |
 | LY-10 | Menus | File, Edit, View, Insert, Session, Help | Every item works; shortcuts shown; in an open menu Left and Right open the menu beside it (round from Help to File; Right on a submenu's row opens the submenu) |
-| LY-11 | Keyboard shortcuts help | Help → Keyboard shortcuts | Lists them |
+| LY-11 | Keyboard shortcuts help | Help → Keyboard shortcuts | A list of every key, grouped: the menus' (the mouse's too), the palette's commands, the toolbar's and the text's (it opened the palette before) |
 | LY-12 | About | Help → About PeerType | Version and licenses |
 | LY-13 | Typst documentation | Help menu | Opens the docs in the browser |
 | LY-15 | Single page | View → Continuous pages / Single page | The pages one at a time (for slides), each fitted to the view and centred; PgDn / PgUp on the page side step a page, the cursor with it; the wheel (a page a notch) and the arrows by the page counter show another page and leave the cursor where it is; the cursor going to another page (typing, arrows, search, the outline) shows that page; remembered |
@@ -263,6 +269,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | LY-21 | Menus by keyboard | Alt+F, Alt+E, Alt+V, Alt+I, Alt+S, Alt+H | Opens File, Edit, View, Insert, Session or Help |
 | LY-22 | Focus shown | Tab or F6 to the rail or the toolbar | A ring on the rail button or toolbar button that has the keyboard (a click never gives the toolbar the keyboard) |
 | LY-23 | One side panel width | Drag the line between the side panel and the text | Files, Outline, Search, Style and History share one width (180–480 px), kept in the settings; the AI panel is never narrower than 320 |
+| LY-24 | Page thumbnails from either mode | View → Show / Hide page thumbnails | In single page it shows or hides the strip; in continuous pages it is not greyed, says "(single page)" and sets it for then |
 
 ## 11. Navigation: outline, search, palette, problems
 
@@ -280,12 +287,13 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | NV-10 | Find in the file | Ctrl+F, Edit → Find | A bar over the source's top right; a one-line selection becomes the query; typing finds the first match after the cursor; "N of M"; Enter / Shift+Enter and F3 / Shift+F3 step, round the ends; the matches marked in the source and on the pages, the current one stronger; Esc (from any of its fields and buttons) closes it, back to the text |
 | NV-11 | Find options | Aa and ab by the find field (both searches) | Match case; whole word (not inside a longer run of letters, digits and _) |
 | NV-12 | Replace in the file | Ctrl+H, Edit → Replace | The keyboard goes to "Replace with" for a selection made the query, else to the query (an earlier one selected); Tab goes from the query to "Replace with" (its old text selected, to type over), then to Replace and All. Unless Match case is on, the replacement takes each match's case (capitalised, in capitals, else as typed). Enter in the replace field (or Replace) replaces the current match and goes on; All replaces every one in one step to undo; undoing it puts the cursor on the first change, not at the top of the file |
-| NV-13 | Search counts and snippets | Search panel | Each file's heading says how many matches it has; each line is cut at words around the match |
+| NV-13 | Search counts and snippets | Search panel | Each file's heading says how many matches it has, the headline the total ("15 matches on 13 lines": a line with more is one row, "×2"); each line is cut at words around the match; replacing, "~~old~~ → new" |
 | NV-14 | Replace across the project | Search panel → the → toggle | Every match listed with what it becomes (in the match's case unless Match case is on, as NV-12), ticked; untick to leave one; Replace N applies them as edits that go to everyone, each file's undoable there (Ctrl+Z once it is shown); F3 / Shift+F3 step through the project's matches from the text; the toast says which other files' replacements are undone in those files. Turning the toggle on gives the keyboard to "Replace with" (off, back to the query); undone in the file shown, the cursor goes to its first change |
 | NV-15 | Labels say what they mark | Ctrl+K, a label | Beside `<tab:gaps>`, what it marks from the latest compile: "Table 3: Spectral gaps" (its reference and caption or title); typing the caption finds it |
 | NV-16 | The section in the top bar | Move the cursor | After the file's name, the heading the cursor is under in that file |
 | NV-17 | The pages follow a file change | Files panel, Ctrl+Tab, Back | Going to another file shows its cursor's place on the pages too |
 | NV-18 | Go to a line | Ctrl+G with the source active | A box over the source's top right for the line's number ("1–N"); Enter takes the cursor to that line's start (the last line for a larger number), in view; Esc leaves it where it was; the keyboard back in the text |
+| NV-19 | Filter the outline | Type in the outline's field | Its rows narrow to those with the text (Enter searches the project for it); figure captions read as plain text (`$C_8$` as C_8) |
 
 ## 12. Live sessions
 
@@ -359,7 +367,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | HI-06 | Preview at a commit | Select a commit | The pages show the document as it was ("Showing …", Back to now); one page at a time its counter reads "Page 3 of 29" (a past version's pages are not read as slides) |
 | HI-07 | Compare with now | Button | Diff from that commit to the current text |
 | HI-08 | Restore | Button (with confirmation) | The session's text becomes the commit's, as your edit |
-| HI-09 | Rows and groups | History panel | A commit's title in full on hover; a push named by its authors (as its rows are); saves in a row by one author with one message shown as one row ("3 saves"), showing what they changed together |
+| HI-09 | Rows and groups | History panel | A commit's title in full on hover; a push named by its authors (as its rows are); saves in a row by one author with one message shown as one row ("3 saves"), showing what they changed together, its "+N −M" that change's (not each save's summed) |
 
 ## 18. Settings, environment and launch
 

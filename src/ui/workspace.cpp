@@ -264,6 +264,9 @@ void Workspace::closeProject() {
     compileStatus_.clear();
     emit opened();
     emit compiled();
+    // The welcome's cards read again: the project's last commit is a later one than when it
+    // opened (its saves were commits).
+    emit recentsChanged();
 }
 
 bool Workspace::removeFile(const QString &path) { return project_->removeFile(path); }

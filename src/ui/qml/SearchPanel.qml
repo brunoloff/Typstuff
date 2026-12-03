@@ -38,6 +38,15 @@ Item {
         counts = Workspace.searchCounts(field.text, options)
     }
     function keyOf(hit) { return hit.path + ":" + hit.position }
+    // The matches as the files' counts have them (a line with two is one row, "×2"), and on how
+    // many lines when that is fewer.
+    function headline() {
+        const total = Object.values(counts).reduce((sum, n) => sum + n, 0)
+        if (hits.length === 0 || total === 0)
+            return "No matches"
+        const lines = hits.length < total && !replacing ? " on " + hits.length + " lines" : ""
+        return total + (total === 1 ? " match" : " matches") + lines
+    }
     function toggle(hit) {
         const s = Object.assign({}, skipped)
         if (s[keyOf(hit)])
@@ -129,8 +138,9 @@ Item {
             font.pixelSize: Theme.small
         }
         SectionTitle {
+            objectName: "searchHeadline"
             visible: field.text.length > 0
-            text: panel.hits.length === 0 ? "No matches" : panel.hits.length + (panel.hits.length === 1 ? " match" : " matches")
+            text: panel.headline()
         }
         ListView {
             Layout.fillWidth: true

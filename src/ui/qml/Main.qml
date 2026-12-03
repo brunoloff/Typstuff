@@ -225,10 +225,8 @@ ApplicationWindow {
         }
         function onJumpTo(path, position) { window.openFile(path, position) }
         function onClickedTo(path, position, onText) {
-            // A click beside the text (empty slide space) whose nearest place is in an equation:
-            // just after the equation, not into it (its editor would open for no reason).
-            const equation = onText ? ({}) : Workspace.carets.equationAt(path, position)
-            const at = equation.end !== undefined ? equation.end : position
+            // By an equation: after it, or into it (ClickPlaces.js).
+            const at = preview.motion.clickTarget(path, position, onText)
             preview.motion.clickedTo(path, at)
             window.openFile(path, at, true)
         }

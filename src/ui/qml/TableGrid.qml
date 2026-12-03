@@ -7,7 +7,7 @@ import "InsertTexts.js" as InsertTexts
 
 // The toolbar's table tool: a grid of cells under its button; the mouse (or the arrows) picks
 // how many rows and columns, a click (or Enter) inserts a table of that size, the cursor in its
-// first cell (InsertTexts.table).
+// first cell, Tab to the next (InsertTexts.table).
 T.Popup {
     id: grid
     objectName: "tableGrid"
@@ -29,11 +29,15 @@ T.Popup {
     function insert() {
         const table = InsertTexts.table(rows, columns)
         close()
-        editor.insertBlock(table.text, table.cursor)
+        editor.insertBlock(table.text, table.cursor, table.stops)
     }
 
     y: parent ? parent.height + 6 : 0
     padding: 10
+    // A template popup has no size of its own: without one its card was not drawn (the grid
+    // see-through over the text).
+    implicitWidth: contentItem.implicitWidth + leftPadding + rightPadding
+    implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
     focus: true
     closePolicy: T.Popup.CloseOnPressOutside | T.Popup.CloseOnEscape
     background: Card { border.color: Theme.borderStrong }

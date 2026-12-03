@@ -11,10 +11,11 @@ TestCase {
     readonly property var plain: ({ theorems: [], equationNumbering: false, bibliography: "", bibFiles: [] })
     readonly property var ctheorems: ({ theorems: ["theorem", "proof"], equationNumbering: true, bibliography: "", bibFiles: [] })
 
-    // A package's theorem (a figure): a call, then a label whose number Tab selects to name it.
+    // A package's theorem (a figure): a call, then a label whose number Tab selects to name it,
+    // then out of it.
     function test_the_projects_own_theorems_when_it_has_them() {
         compare(InsertTexts.theorem("theorem", ctheorems, "", ["thm:1"]),
-                { text: "#theorem[] <thm:2>", cursor: 9, stops: [{ start: 16, end: 17 }] })
+                { text: "#theorem[] <thm:2>", cursor: 9, stops: [{ start: 16, end: 17 }, { start: 18, end: 18 }] })
         compare(InsertTexts.proof(ctheorems, "it holds"), { text: "#proof[it holds]", cursor: 16 })
     }
     // The project's own functions, as defs.typ defines them: `theorem(name: none, body)` makes a
@@ -24,10 +25,10 @@ TestCase {
                                    helpers: { theorem: { before: [], kind: "", capitalKind: true, referable: false },
                                               proof: { before: [], kind: "", capitalKind: true, referable: false } } })
     function test_the_projects_own_functions_with_their_parameters() {
-        compare(InsertTexts.theorem("theorem", defs, "", []), { text: "#theorem[]", cursor: 9 })
+        compare(InsertTexts.theorem("theorem", defs, "", []), { text: "#theorem[]", cursor: 9, stops: [{ start: 10, end: 10 }] })
         const named = { theorems: ["lemma"], helpers: { lemma: { before: ["title"], kind: "", capitalKind: true, referable: true } } }
         compare(InsertTexts.theorem("lemma", named, "", []),
-                { text: "#lemma[][] <lem:1>", cursor: 7, stops: [{ start: 9, end: 9 }, { start: 16, end: 17 }] })
+                { text: "#lemma[][] <lem:1>", cursor: 7, stops: [{ start: 9, end: 9 }, { start: 16, end: 17 }, { start: 18, end: 18 }] })
         const kinds = { theorems: ["theorem"], helpers: { theorem: { before: [], kind: "kind", capitalKind: true, referable: true } } }
         compare(InsertTexts.theorem("lemma", kinds, "x", []).text, "#theorem(kind: \"Lemma\")[x] <lem:1>",
                 "a lemma by the theorem function, its kind named; the statement given: no stops")
@@ -44,7 +45,8 @@ TestCase {
         verify(t.text.indexOf("__") < 0, t.text)
         compare(t.text.substring(t.cursor - 6, t.cursor + 1), "#emph[]", "the cursor in the italic statement")
         verify(t.text.endsWith("])) <lem:2>"), t.text)
-        compare(t.stops, [{ start: t.text.length - 2, end: t.text.length - 1 }], "Tab: the label's number")
+        compare(t.stops, [{ start: t.text.length - 2, end: t.text.length - 1 }, { start: t.text.length, end: t.text.length }],
+                "Tab: the label's number, then out")
         const d = InsertTexts.theorem("definition", plain, "A set", [])
         verify(d.text.indexOf("#emph[A set]") < 0 && d.text.indexOf("A set") > 0, "definitions are upright: " + d.text)
         verify(d.text.endsWith(" <def:1>"), d.text)
@@ -58,11 +60,32 @@ TestCase {
     function test_a_numbered_equation_with_a_free_label() {
         compare(InsertTexts.equation(ctheorems, ["eq-1", "fig"], "").text, "$  $ <eq-2>")
         compare(InsertTexts.equation(ctheorems, [], "").cursor, 2)
-        compare(InsertTexts.equation(ctheorems, [], "").stops, [{ start: 6, end: 10 }], "Tab: the label")
-        compare(InsertTexts.proof(ctheorems, "").stops, undefined, "one place: no Tab stops")
+        compare(InsertTexts.equation(ctheorems, [], "").stops, [{ start: 6, end: 10 }, { start: 11, end: 11 }], "Tab: the label, then out")
+        compare(InsertTexts.proof(ctheorems, "").stops, [{ start: 8, end: 8 }], "Tab: out of the proof")
+        compare(InsertTexts.proof(ctheorems, "x").stops, undefined, "the statement given: no Tab stops")
         const scoped = InsertTexts.equation(plain, [], "x = 1")
         compare(scoped.text, "#[#set math.equation(numbering: \"(1)\"); $ x = 1 $ <eq-1>]",
                 "numbered by a set rule kept to it when the project numbers no equations")
+    }
+    // A project's theorem with a name parameter: the statement first, then the name (none, to
+    // type over), then out.
+    function test_a_theorems_name_after_its_statement() {
+        const named = { theorems: ["theorem"], helpers: { theorem: { before: [], kind: "", capitalKind: true, referable: false, named: "name" } } }
+        const t = InsertTexts.theorem("theorem", named, "", [])
+        compare(t.text, "#theorem(name: none)[]")
+        compare(t.cursor, t.text.length - 1, "the statement first")
+        compare(t.stops, [{ start: 15, end: 19 }, { start: t.text.length, end: t.text.length }], "then `none`, then out")
+        compare(InsertTexts.theorem("theorem", named, "Given.", []).text, "#theorem[Given.]", "a statement given: no name")
+    }
+    // A new entry's citation: apart from the words around it; not in math, code or raw text.
+    function test_a_new_entrys_citation() {
+        compare(InsertTexts.citeBetween("e", "b", "doe2020"), " @doe2020 ")
+        compare(InsertTexts.citeBetween(" ", ".", "doe2020"), "@doe2020")
+        compare(InsertTexts.citeBetween("(", "é", "x"), "@x ", "a letter with an accent is a word's")
+        compare(InsertTexts.citeBetween("", "", "x"), "@x")
+        compare(InsertTexts.notCitedIn("markup"), "")
+        compare(InsertTexts.notCitedIn("math"), "the cursor is in math")
+        compare(InsertTexts.notCitedIn("code"), "the cursor is in code")
     }
     function test_a_citation_to_complete() {
         compare(InsertTexts.citation(" "), { text: "#cite(<)", cursor: 7 })
@@ -89,9 +112,12 @@ TestCase {
     }
     // The toolbar's table grid and link popover.
     function test_a_table_of_any_size() {
-        compare(InsertTexts.table(1, 3), { text: "#table(\n  columns: 3,\n  [], [], [],\n)", cursor: 25 })
+        compare(InsertTexts.table(1, 3), { text: "#table(\n  columns: 3,\n  [], [], [],\n)", cursor: 25,
+                                            stops: [{ start: 29, end: 29 }, { start: 33, end: 33 }, { start: 37, end: 37 }] })
         const t = InsertTexts.table(3, 2)
         compare(t.text.split("[], []").length - 1, 3, "three rows of two")
+        compare(t.stops.length, 6, "Tab: the other five cells, row by row, then out")
+        compare(t.stops[5].start, t.text.length)
         compare(InsertTexts.table(0, 2), null, "no rows: nothing")
     }
     function test_a_link_from_address_and_text() {

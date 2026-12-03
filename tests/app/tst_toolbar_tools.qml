@@ -3,7 +3,7 @@ import QtTest
 import PeerType
 
 // FM-08, FM-10, FM-14, FM-16: the toolbar's list buttons (tight lists, the one-time hint), the
-// link tool's popover and the table tool's size grid.
+// link tool's popover and the table tool's size grid (each on its card, under its button).
 AppCase {
     name: "ToolbarTools"
 
@@ -121,5 +121,24 @@ AppCase {
         keyClick(Qt.Key_Escape)
         tryVerify(() => !grid.opened, 2000)
         compare(text(), doc, "Esc inserts nothing")
+    }
+
+    // FM-10, FM-14: the link popover and the size grid are drawn on a card of their size (not
+    // see-through), under their button.
+    function test_popovers_have_a_card_under_their_button_data() {
+        return [{ tag: "link", button: "linkButton", popup: "linkPopover" },
+                { tag: "table", button: "tableButton", popup: "tableGrid" }]
+    }
+    function test_popovers_have_a_card_under_their_button(data) {
+        click(data.button)
+        const popup = findChild(bar, data.popup)
+        tryVerify(() => popup.opened, 2000)
+        verify(popup.height >= popup.contentItem.implicitHeight && popup.width >= popup.contentItem.implicitWidth,
+               "as big as what it holds: " + popup.width + "×" + popup.height)
+        compare(popup.background.height, popup.height, "its card fills it")
+        const under = button(data.button).mapToItem(null, 0, button(data.button).height)
+        const top = popup.contentItem.mapToItem(null, 0, 0)
+        verify(top.y >= under.y && Math.abs(top.x - under.x) < 40, "under its button: " + JSON.stringify(top) + " " + JSON.stringify(under))
+        popup.close()
     }
 }
