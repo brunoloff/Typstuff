@@ -27,7 +27,8 @@ function highestStep(spec) {
 }
 
 // The slide's steps (SlideText.steps), each {kind, highest (the step it asks for at most),
-// nested (inside another #uncover or #only's body, which typslides does not look into)}.
+// nested (inside another #uncover or #only's body, which typslides does not look into: in its
+// parentheses or the content block after them)}.
 function reveals(t, slide) {
     const bodies = []
     return SlideText.steps(t, slide).map(step => {
@@ -36,9 +37,10 @@ function reveals(t, slide) {
             return { kind: step.kind, highest: step.number, nested: nested }
         const open = t.indexOf("(", step.position)
         const close = SlideText.closing(t, open)
-        if (close >= 0 && t[close] === "[")
-            bodies.push([close, SlideText.closing(t, close)])
-        const highest = close < 0 ? step.number : highestStep(t.slice(open + 1, close - 1))
+        if (close >= 0)
+            bodies.push([open, t[close] === "[" ? SlideText.closing(t, close) : close])
+        const spec = close < 0 ? null : parts(t, open, close - 1)[0]
+        const highest = spec ? highestStep(t.slice(spec[0], spec[1])) : step.number
         return { kind: step.kind, highest: Math.max(highest, step.number), nested: nested }
     })
 }

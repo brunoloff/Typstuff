@@ -166,27 +166,29 @@ function firstStep(spec) {
     return /^\s*"?\s*-/.test(spec) || !number ? 1 : parseInt(number[0])
 }
 
-// The steps of a slide, in order: {position (its "#"), number, kind ("pause", "uncover",
-// "only"), shown (where what it reveals starts)}. A pause starts the step after the pauses
-// before it; uncover and only start at the first step they name.
+// The steps of a slide, in order: {position (its "#", or its name called in code, as an
+// argument of #grid), number, kind ("pause", "uncover", "only"), shown (where what it reveals
+// starts)}. A pause starts the step after the pauses before it; uncover and only start at the
+// first step they name.
 function steps(t, slide) {
     const out = []
-    const pattern = /#(pause)\b|#(uncover|only)\(/g
+    const pattern = /#(pause)\b|(#|[^\w.#-])(uncover|only)\(/g
     pattern.lastIndex = slide.start
     let pauses = 0
     for (let m = pattern.exec(t); m && m.index < slide.end; m = pattern.exec(t)) {
-        if (t.slice(lineStart(t, m.index), m.index).indexOf("//") >= 0)
+        const position = m[2] && m[2] !== "#" ? m.index + 1 : m.index
+        if (t.slice(lineStart(t, position), position).indexOf("//") >= 0)
             continue // in a comment
         if (m[1]) {
             const after = /\S/g
             after.lastIndex = m.index + m[0].length
             const shown = after.exec(t)
-            out.push({ position: m.index, number: ++pauses + 1, kind: "pause", shown: shown ? shown.index : m.index })
+            out.push({ position: position, number: ++pauses + 1, kind: "pause", shown: shown ? shown.index : position })
         } else {
             const open = m.index + m[0].length - 1
             const close = closing(t, open)
             const spec = close < 0 ? "" : t.slice(open + 1, close - 1)
-            out.push({ position: m.index, number: firstStep(spec), kind: m[2], shown: close < 0 ? m.index : close + 1 })
+            out.push({ position: position, number: firstStep(spec), kind: m[3], shown: close < 0 ? position : close + 1 })
         }
     }
     return out

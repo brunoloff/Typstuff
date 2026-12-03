@@ -67,6 +67,14 @@ TestCase {
         compare(SlideText.firstStep("\"-3\""), 1)
         compare(SlideText.firstStep("(2, 4)"), 2)
     }
+    // Called in code (an argument of #grid) a reveal has no "#"; one of another name ending so,
+    // or a method, is not one.
+    function test_steps_called_in_code() {
+        const t = "#slide[\n#grid(columns: 2, uncover(\"2-\", [A]),\n  only(3)[B], my-only(4)[C], x.uncover(5)[D])\n]\n"
+        const steps = SlideText.steps(t, SlideText.slides(t)[0])
+        compare(steps.map(s => [s.kind, s.number]), [["uncover", 2], ["only", 3]])
+        compare(steps.map(s => s.position), [t.indexOf("uncover"), t.indexOf("only(3)")], "at the name")
+    }
 
     function test_animated_slides() {
         verify(SlideText.animatedAt(deck, deck.indexOf("- B")), "a slide with a pause")

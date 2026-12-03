@@ -38,6 +38,17 @@ TestCase {
         const top = head + "#slide[\n- A\n#pause\n- B\n#only(\"2-4\")[C]\n]\n"
         compare(SlideCount.needs(top, slideOf(top)), { highest: 4, auto: 4 }, "the top level's reveals and pauses")
     }
+    // A reveal's body given in its parentheses is as much its body: one inside it is nested (an
+    // #uncover left open swallows the next); the specification alone is read for its step.
+    function test_a_body_in_the_parentheses_nests_too() {
+        const open = head + "#slide[\n#grid(columns: 2,\n  uncover(\"2-\", text(size: 30pt)[A]) + uncover(\"5-\", [B]),\n"
+            + "  uncover(\"4-\", box[C]\n  + uncover(\"6-\", [D])),\n)\n]\n"
+        compare(SlideCount.needs(open, slideOf(open)), { highest: 6, auto: 5 })
+        compare(SlideCount.label(offerOf(open)), "Show all 6 steps")
+        const closed = open.replace("box[C]\n", "box[C])\n").replace("[D])),", "[D]),")
+        compare(SlideCount.needs(closed, slideOf(closed)), { highest: 6, auto: 6 }, "side by side: not nested")
+        compare(offerOf(closed), null)
+    }
     function test_show_all_steps_in_each_form_of_the_call_data() {
         return [
             { tag: "title", call: "#slide(title: [T])[", after: "#slide(title: [T], subslides: 5)[" },
