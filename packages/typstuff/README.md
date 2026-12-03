@@ -30,21 +30,40 @@ mkdir -p ~/.local/share/typst/packages/local/typstuff
 ln -s "$PWD/packages/typstuff" ~/.local/share/typst/packages/local/typstuff/0.1.0
 ```
 
-## Logo files and tests
+## Tests
 
 ```sh
-typst compile --root packages/typstuff packages/typstuff/examples/wordmark.typ typstuff.svg
-typst compile --root packages/typstuff --input theme=dark packages/typstuff/examples/wordmark.typ typstuff-dark.svg
 typst compile --root packages/typstuff packages/typstuff/tests/test.typ /dev/null --format pdf
 ```
 
-The app's icons in `deploy/icons/` come from `examples/icon.typ`: the SVGs as is, and
-each N-pixel PNG with `--ppi` set to N × 72 / 256:
+## Logo and icon files
+
+The logos in `deploy/logo/` come from `examples/wordmark.typ`, on a transparent page:
+`typstuff` for light backgrounds and `typstuff-dark` for dark ones, each as SVG and as a
+PNG at 144 ppi. Leave out `--input background=none` to set them on the theme's paper.
 
 ```sh
-typst compile --root packages/typstuff packages/typstuff/examples/icon.typ deploy/icons/peertype.svg
-for s in 16 22 24 32 48 64 128 256 512; do
-  typst compile --root packages/typstuff --ppi "$(echo "$s * 72 / 256" | bc -l)" \
-    packages/typstuff/examples/icon.typ "deploy/icons/peertype-$s.png"
+for theme in light dark; do
+  name=typstuff; [ "$theme" = dark ] && name=typstuff-dark
+  for ext in svg png; do
+    typst compile --root packages/typstuff --input theme=$theme --input background=none --ppi 144 \
+      packages/typstuff/examples/wordmark.typ "deploy/logo/$name.$ext"
+  done
+done
+```
+
+The icons in `deploy/icons/` come from `examples/icon.typ`: `peertype` on the light tile
+(the one the app uses) and `peertype-dark` on the dark tile, each as SVG and as N-pixel
+PNGs, with `--ppi` set to N × 72 / 256:
+
+```sh
+for theme in light dark; do
+  name=peertype; [ "$theme" = dark ] && name=peertype-dark
+  typst compile --root packages/typstuff --input theme=$theme \
+    packages/typstuff/examples/icon.typ "deploy/icons/$name.svg"
+  for s in 16 22 24 32 48 64 128 256 512; do
+    typst compile --root packages/typstuff --input theme=$theme --ppi "$(echo "$s * 72 / 256" | bc -l)" \
+      packages/typstuff/examples/icon.typ "deploy/icons/$name-$s.png"
+  done
 done
 ```

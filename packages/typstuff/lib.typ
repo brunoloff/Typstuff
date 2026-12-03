@@ -76,13 +76,14 @@
   })
 }
 
-// A page holding only the wordmark, for exporting logo files.
-#let logo(theme: "light", size: 96pt, body) = {
+// A page holding only the wordmark, for exporting logo files: on the theme's
+// paper, or with `background: false` on a transparent page.
+#let logo(theme: "light", size: 96pt, background: true, body) = {
   set page(
     width: auto,
     height: auto,
     margin: (x: 0.3 * size, y: 0.35 * size),
-    fill: palette.at(theme).paper,
+    fill: if background { palette.at(theme).paper } else { none },
   )
   set text(size: size)
   body
