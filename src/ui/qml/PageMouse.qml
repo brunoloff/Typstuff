@@ -118,6 +118,17 @@ MouseArea {
         return p.x < 0 || p.x > sheet.width
     }
     property bool ignored: false // this press was off the pages
+    // The step's mark beside the page (StepMark) with an offer of `subslides:` at mx, my in item
+    // (a page, and what it holds), which a press there takes; null when there is none.
+    function offerAt(item, mx, my) {
+        for (const child of item ? item.children : []) {
+            const mark = child.objectName === "stepMark" && child.offers ? child : null
+            const found = mark ? (mark.contains(mark.mapFromItem(mouse, mx, my)) ? mark : null) : offerAt(child, mx, my)
+            if (found)
+                return found
+        }
+        return null
+    }
     function sourceAt(mx, my) {
         const place = placeAt(mx, my)
         if (!place)
@@ -141,8 +152,12 @@ MouseArea {
             return
         }
         ignored = event.button === Qt.LeftButton && offPage(event.x, event.y)
-        if (ignored)
+        if (ignored) {
+            const mark = offerAt(list.itemAtIndex(list.indexAt(event.x + list.contentX, event.y + list.contentY)), event.x, event.y)
+            if (mark)
+                mark.taken()
             return
+        }
         // Read before the keyboard comes back to the text (from a field in the dock, say), which
         // can move the pages under the pointer.
         const place = event.button === Qt.RightButton ? placeAt(event.x, event.y) : null

@@ -130,12 +130,13 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   starts (`#pause`, `#uncover`, `#only`), its number the step's. Steps a slide asks for that its
   pages never reach get an amber "4?" marker at the top of the slide's last page, whose tip says
   so and suggests `subslides:`. Raised by: round 18, round 27.
-- **Known limitation (typslides) – Steps inside another `#uncover` or `#only`.** typslides counts
-  a slide's pages from its `#pause` lines and the `#uncover` / `#only` at the slide's top level:
-  those inside another one's body are not seen, so `#only("4")` and `#only("5-")` inside
-  `#uncover("3-")` make a slide of 3 pages (the Typst CLI makes the same 3), and their formulas
-  never show; the counter's "step 3 of 3" is right. Give the slide `subslides: 5`, or put them
-  at its top level. PeerType marks such steps (above). Raised by: round 27.
+- **Done – Steps inside another `#uncover` or `#only`.** typslides counts a slide's pages from its
+  `#pause` lines and the `#uncover` / `#only` at the slide's top level, so `#only("4")` and
+  `#only("5-")` inside `#uncover("3-")` make a slide of 3 pages (the Typst CLI makes the same 3).
+  In a typslides deck the amber "5?" marker and the dock's slide row offer "Show all 5 steps",
+  which writes `subslides: 5` in the slide's call (one step to undo); a `subslides:` larger than
+  the steps need is marked "+2" on the last page and offered lowered, or taken away when the
+  top-level count suffices. Raised by: round 27.
 - **Done – Speaker notes.** Insert → Speaker note puts `// NOTE: ` on a line of its own (in a
   slide, at the end of its body before its closing `]`, not in the middle of a list), and the
   source draws such comments in amber on a pale ground, apart from other comments. The dock's

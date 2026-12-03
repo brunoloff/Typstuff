@@ -466,7 +466,7 @@ Rectangle {
                     pageIndex: page.index
                     pageScale: page.pageScale
                     spacers: markers.places
-                    steps: pageDock.slideMap.stepPlaces
+                    slideMap: pageDock.slideMap
                     current: cards.isOpen && cards.call !== null ? cards.call.range.start : -1
                 }
                 PageErrors {

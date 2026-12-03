@@ -9,7 +9,7 @@ Item {
     required property int pageIndex
     required property real pageScale
     property var spacers: [] // SpacerMarkers' places
-    property var steps: []   // SlideMap's step places
+    property var slideMap: null // SlideMap: its step places, and their offers taken
     property int current: -1 // the start of the call the cursor is in
 
     Repeater {
@@ -22,11 +22,12 @@ Item {
         }
     }
     Repeater {
-        model: marks.steps.filter(p => p.page === marks.pageIndex)
+        model: marks.slideMap ? marks.slideMap.stepPlaces.filter(p => p.page === marks.pageIndex) : []
         delegate: StepMark {
             required property var modelData
             place: modelData
             pageScale: marks.pageScale
+            onTaken: marks.slideMap.commands.fitSteps(modelData.slide)
         }
     }
 }

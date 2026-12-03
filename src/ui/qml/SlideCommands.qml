@@ -2,6 +2,7 @@ import QtQuick
 import PeerType
 import "SlideText.js" as SlideText
 import "SlideEdits.js" as SlideEdits
+import "SlideCount.js" as SlideCount
 
 // The commands on whole slides (the palette's, the dock's, the Insert menu's and the outline's):
 // select, delete, duplicate or move the slide at the cursor (or at a position), and new slides.
@@ -99,6 +100,19 @@ QtObject {
             apply(edit)
             editor.sourceText.setStops(edit.stops, edit.from, edit.text.length)
         }
+    }
+    // The typslides slide at position given the `subslides:` that shows every step and no page
+    // more (written, changed or taken away: SlideCount.js), said with Undo; the cursor after it.
+    function fitSteps(position) {
+        const t = text()
+        const list = slides()
+        const i = SlideText.slideAt(list, position)
+        const wanted = i < 0 ? null : SlideCount.offer(t, list[i])
+        if (!wanted)
+            return
+        const pane = editor
+        pane.showToast(SlideCount.done(wanted), [{ text: "Undo", run: () => pane.undo() }])
+        apply(SlideCount.edit(t, list[i], wanted))
     }
     // An edit of slides, the cursor where it says; the pages then show the cursor's slide.
     function apply(edit) {

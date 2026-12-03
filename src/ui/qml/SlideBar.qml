@@ -5,10 +5,12 @@ import QtQuick.Layouts
 import PeerType
 import "SlideText.js" as SlideText
 import "RevealEdits.js" as RevealEdits
+import "SlideCount.js" as SlideCount
 
 // In the dock, while the cursor is in a slide: the commands on the whole slide (select,
 // duplicate, delete, move up or down: SlideCommands), a button to its speaker note when it has
-// one, and the step the bullet or paragraph at the cursor is revealed from, which writes, changes or (cleared)
+// one, in a typslides slide whose `subslides:` hides steps or makes pages too many the offer to
+// set it right (SlideCount.js), and the step the bullet or paragraph at the cursor is revealed from, which writes, changes or (cleared)
 // takes away the `#uncover("N-")[...]` around it, or moves the #pause lines above it
 // (RevealEdits.js).
 RowLayout {
@@ -16,8 +18,8 @@ RowLayout {
     required property var host // PageCards: editor, info (changes as the cursor moves), applyEdit, done
     readonly property var editor: host.editor
     readonly property SlideCommands commands: SlideCommands { editor: bar.editor }
-    // The slide at the cursor and what is there to reveal: {slide, step, possible, by, notes}, or
-    // null.
+    // The slide at the cursor and what is there to reveal: {slide, step, possible, by, notes,
+    // offer}, or null.
     readonly property var here: {
         void host.info // read again as the cursor moves or the text changes
         const t = editor.textRange(0, editor.length)
@@ -27,7 +29,7 @@ RowLayout {
             return null
         const reveal = RevealEdits.stepAt(t, list[i], editor.cursorPosition)
         return { slide: list[i], step: reveal.step, possible: reveal.possible, by: reveal.by,
-                 notes: /\/\/ NOTE:/.test(t.slice(list[i].start, list[i].end)) }
+                 notes: /\/\/ NOTE:/.test(t.slice(list[i].start, list[i].end)), offer: SlideCount.offer(t, list[i]) }
     }
     visible: here !== null
     spacing: 2
@@ -92,6 +94,21 @@ RowLayout {
         ToolTip.delay: 500
         ToolTip.text: "Speaker note: go to its // NOTE: line in the source"
         onClicked: bar.goToNote()
+    }
+    PButton {
+        objectName: "slideStepsOffer"
+        visible: bar.here !== null && bar.here.offer !== null
+        variant: "ghost"
+        text: visible ? SlideCount.label(bar.here.offer) : ""
+        font.pixelSize: Theme.small
+        implicitHeight: 24
+        Layout.leftMargin: 4
+        ToolTip.visible: hovered
+        ToolTip.delay: 500
+        ToolTip.text: "typslides counts the #pause lines and the #uncover and #only at the slide's top level, not those inside another: "
+                      + (visible && bar.here.offer.remove ? "they make its steps, so subslides: is not needed"
+                         : "writes subslides: in the slide's call, so that every step shows and no page more")
+        onClicked: bar.commands.fitSteps(bar.here.slide.start)
     }
     Item { Layout.fillWidth: true }
     UiText {

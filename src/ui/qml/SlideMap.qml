@@ -1,6 +1,7 @@
 import QtQuick
 import PeerType
 import "SlideText.js" as SlideText
+import "SlideCount.js" as SlideCount
 
 // What the pages show of the deck in the open file, as last compiled: on which pages each slide
 // shows (one per step: where its text is), and where its steps start (#pause, #uncover, #only).
@@ -18,8 +19,10 @@ QtObject {
     property string source: ""
     // [{page, x, y, number, numbers, label}] in points: where steps start showing, those at
     // one height made one marker (SlideText.mergedMarks); and for a slide with steps past its
-    // pages, which never show, one more marker, with `past` (stepsPast).
+    // pages, which never show, one more marker, with `past` (stepsPast); in a typslides deck one
+    // with what its `subslides:` should be (`offer`, `slide` its start; `extra` the pages too many).
     property var stepPlaces: []
+    readonly property SlideCommands commands: SlideCommands { editor: map.editor }
     readonly property real nearPt: 9 // closer than a line of text
 
     function refresh() {
@@ -40,8 +43,9 @@ QtObject {
                 if (caret.page !== undefined && (!missing || step.number <= pages.length))
                     places.push({ page: caret.page, x: 2, y: caret.top, number: step.number })
             }
-            if (missing)
-                past.push(missing)
+            const marked = offered(t, s, pages, missing)
+            if (marked)
+                past.push(marked)
         }
         source = t
         slides = found
@@ -57,6 +61,25 @@ QtObject {
             return null
         const mark = SlideText.mergedMarks(numbers.map(n => ({ page: pages[pages.length - 1], x: 2, y: 0, number: n })), nearPt)[0]
         mark.past = pages.length
+        return mark
+    }
+    // A typslides slide's offer to show every step and no page more (SlideCount.offer): on its
+    // steps past its pages, else on a mark of its own at the top of its last page ("+2": the
+    // pages that repeat its last step). The steps past its pages when it has none.
+    function offered(t, slide, pages, missing) {
+        const offer = pages.length > 0 && Workspace.errorCount === 0 ? SlideCount.offer(t, slide) : null
+        if (!offer)
+            return missing
+        const mark = missing ?? { page: pages[pages.length - 1], x: 2, y: 0, number: offer.count, numbers: [offer.count] }
+        if (!missing && offer.now !== null && offer.now > offer.count) {
+            mark.extra = offer.now - offer.count
+            mark.label = "+" + mark.extra
+        } else if (!missing) {
+            mark.past = pages.length
+            mark.label = String(offer.count)
+        }
+        mark.offer = offer
+        mark.slide = slide.start
         return mark
     }
     // Where a page is in the deck: {slide, slides, step, steps} counted from 1, or null.
