@@ -4,7 +4,7 @@
 #include "project/publish.hpp"
 #include "text/line_diff.hpp"
 
-namespace peertype::project {
+namespace typstuff::project {
 namespace {
 
 struct Blamed {
@@ -58,7 +58,7 @@ void Project::refreshAuthorship(const QByteArray &commit, int addedBy) {
                 for (const auto &[path, text] : blamed.texts)
                     blamed.lines[path] = target.repository.blame(commit, folder + path);
             } catch (const std::exception &error) {
-                qWarning("PeerType could not read git blame: %s", error.what());
+                qWarning("typstuff could not read git blame: %s", error.what());
             }
             return blamed;
         },
@@ -80,4 +80,4 @@ void Project::refreshAuthorship(const QByteArray &commit, int addedBy) {
         });
 }
 
-} // namespace peertype::project
+} // namespace typstuff::project

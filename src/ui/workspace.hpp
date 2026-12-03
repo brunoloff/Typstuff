@@ -26,7 +26,7 @@
 class QQmlEngine;
 class QJSEngine;
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // The Typst engine's options from the settings: fonts, and packages cached in the data folder.
 [[nodiscard]] typst::WorldOptions worldOptions(const QString &dataFolder,
@@ -52,18 +52,18 @@ class Workspace : public QObject {
     Q_PROPERTY(PageModel *pages READ pages CONSTANT)
     Q_PROPERTY(bool unsaved READ unsaved NOTIFY unsavedChanged)
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
-    Q_PROPERTY(peertype::session::LiveSession *session READ session CONSTANT)
-    Q_PROPERTY(peertype::session::Scribe *scribe READ scribe CONSTANT)
-    Q_PROPERTY(peertype::ui::HistoryModel *history READ history CONSTANT)
-    Q_PROPERTY(peertype::ui::PageCarets *carets READ carets CONSTANT)
+    Q_PROPERTY(typstuff::session::LiveSession *session READ session CONSTANT)
+    Q_PROPERTY(typstuff::session::Scribe *scribe READ scribe CONSTANT)
+    Q_PROPERTY(typstuff::ui::HistoryModel *history READ history CONSTANT)
+    Q_PROPERTY(typstuff::ui::PageCarets *carets READ carets CONSTANT)
     // This version, and newer ones from the project's releases (installed in place for an
     // AppImage).
-    Q_PROPERTY(peertype::update::Updater *updater READ updater CONSTANT)
-    Q_PROPERTY(peertype::ui::AiAssistant *ai READ ai CONSTANT)
-    Q_PROPERTY(peertype::ui::AppSettings *settings READ settings CONSTANT)
-    Q_PROPERTY(peertype::ui::SpellCheck *spelling READ spelling CONSTANT)
+    Q_PROPERTY(typstuff::update::Updater *updater READ updater CONSTANT)
+    Q_PROPERTY(typstuff::ui::AiAssistant *ai READ ai CONSTANT)
+    Q_PROPERTY(typstuff::ui::AppSettings *settings READ settings CONSTANT)
+    Q_PROPERTY(typstuff::ui::SpellCheck *spelling READ spelling CONSTANT)
     // Bug reports: recording what goes wrong (docs/bug-reports.md).
-    Q_PROPERTY(peertype::ui::BugRecorder *bugs READ bugs CONSTANT)
+    Q_PROPERTY(typstuff::ui::BugRecorder *bugs READ bugs CONSTANT)
     Q_PROPERTY(QString branch READ branch NOTIFY opened)
     Q_PROPERTY(QString repositoryName READ repositoryName NOTIFY opened)
     Q_PROPERTY(QVariantList outline READ outline NOTIFY outlineChanged)
@@ -197,7 +197,7 @@ class Workspace : public QObject {
     // Joins with an invite code: opens folder if it is a project, else clones the repository
     // the code names into it. False (with a message) if the code is not one.
     Q_INVOKABLE bool joinWithCode(const QString &code, const QString &folder);
-    // Where a new clone of url goes by default: ~/PeerType/<name>.
+    // Where a new clone of url goes by default: ~/typstuff/<name>.
     Q_INVOKABLE QString defaultCloneFolder(const QString &urlOrCode) const;
     // How a peer's base commit relates to ours, for the Share dialog ("" when the same).
     Q_INVOKABLE QString describeBase(const QString &base) const;
@@ -238,9 +238,9 @@ class Workspace : public QObject {
     // Undoes addBibEntry's edits made elsewhere (its result's `elsewhere`): each text taken out
     // where it went if it is still there, a file made removed. False if any was not.
     Q_INVOKABLE bool takeBack(const QVariantList &elsewhere);
-    // Which screen to show first, for screenshots (PEERTYPE_SCREEN).
+    // Which screen to show first, for screenshots (TYPSTUFF_SCREEN).
     Q_INVOKABLE QString startupScreen() const;
-    // A session code to join at startup, for trying (PEERTYPE_JOIN).
+    // A session code to join at startup, for trying (TYPSTUFF_JOIN).
     Q_INVOKABLE QString startupJoinCode() const;
 
   signals:
@@ -318,4 +318,4 @@ class Workspace : public QObject {
     doc::ClientInfo me_;      // with the settings' name and email
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

@@ -3,7 +3,7 @@
 #include <QJsonDocument>
 #include <QLocalSocket>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 namespace {
 
@@ -28,10 +28,10 @@ AiServer::AiServer(QJsonArray tools, Handler handler, QObject *parent)
 
 bool AiServer::listen(const QString &name) {
     server_.close();
-    QLocalServer::removeServer(name); // a stale socket left by a PeerType that did not quit
+    QLocalServer::removeServer(name); // a stale socket left by a typstuff that did not quit
     server_.setSocketOptions(QLocalServer::UserAccessOption);
     if (!server_.listen(name)) {
-        qWarning("PeerType's AI server could not listen as %s: %s", qPrintable(name),
+        qWarning("typstuff's AI server could not listen as %s: %s", qPrintable(name),
                  qPrintable(server_.errorString()));
         return false;
     }
@@ -66,10 +66,10 @@ QJsonObject AiServer::answer(const QJsonObject &message) const {
         const QString version = params.value(QStringLiteral("protocolVersion")).toString(QStringLiteral("2025-06-18"));
         return result(id, {{QStringLiteral("protocolVersion"), version},
                            {QStringLiteral("capabilities"), QJsonObject{{QStringLiteral("tools"), QJsonObject{}}}},
-                           {QStringLiteral("serverInfo"), QJsonObject{{QStringLiteral("name"), QStringLiteral("peertype")},
+                           {QStringLiteral("serverInfo"), QJsonObject{{QStringLiteral("name"), QStringLiteral("typstuff")},
                                                                       {QStringLiteral("version"), QStringLiteral("1")}}},
                            {QStringLiteral("instructions"),
-                            QStringLiteral("PeerType, a Typst editor: list_requests shows the AI requests "
+                            QStringLiteral("typstuff, a Typst editor: list_requests shows the AI requests "
                                            "written in the document; answer them with propose or reply.")}});
     }
     if (method == QStringLiteral("ping"))
@@ -87,4 +87,4 @@ QJsonObject AiServer::answer(const QJsonObject &message) const {
     return failure(id, -32601, QStringLiteral("unknown method: ") + method);
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

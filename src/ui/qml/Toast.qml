@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // A word along the bottom of the source that goes by itself: where a jump came from, what a
 // command did. It may offer actions ([{text, run}], "Open" after an export): then it stays a

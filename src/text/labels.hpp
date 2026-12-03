@@ -4,7 +4,7 @@
 
 #include <vector>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // A replacement in a text: [start, end) becomes text (UTF-16 positions).
 struct TextEdit {
@@ -24,4 +24,4 @@ struct TextEdit {
 [[nodiscard]] std::vector<TextEdit> labelRenames(const QString &text, const QString &from,
                                                  const QString &to);
 
-} // namespace peertype::text
+} // namespace typstuff::text

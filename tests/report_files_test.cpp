@@ -8,7 +8,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype::report;
+using namespace typstuff::report;
 
 namespace {
 
@@ -87,7 +87,7 @@ TEST(ProjectState, NoRepositoryOutsideGit) {
     EXPECT_FALSE(readGit(folder.path()).has_value());
 }
 
-class ProjectGit : public peertype::testing::GitFixture {};
+class ProjectGit : public typstuff::testing::GitFixture {};
 
 TEST_F(ProjectGit, TheCommitAndTheWorkingTreesChanges) {
     const QByteArray head =

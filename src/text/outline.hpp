@@ -5,7 +5,7 @@
 #include <map>
 #include <vector>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // A landmark in a Typst source: a heading, a figure, or a label.
 struct OutlineEntry {
@@ -36,4 +36,4 @@ struct OutlineEntry {
 [[nodiscard]] int sectionAt(const std::vector<OutlineEntry> &entries, const QString &path,
                             qsizetype position);
 
-} // namespace peertype::text
+} // namespace typstuff::text

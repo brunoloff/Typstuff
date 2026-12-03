@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // The link card: while the cursor is active on the pages and inside a link, a small card under
 // its line shows where the link goes. Typing on the page still edits the link's text; the field

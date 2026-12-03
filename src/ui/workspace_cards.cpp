@@ -3,7 +3,7 @@
 #include "text/labels.hpp"
 #include "ui/workspace.hpp"
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 QVariantList Workspace::bibEntries() const {
     QVariantList entries;
@@ -45,4 +45,4 @@ QVariantList Workspace::renameLabel(const QString &from, const QString &to,
     return mine;
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

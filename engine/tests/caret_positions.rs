@@ -3,7 +3,7 @@
 mod common;
 
 use common::{CHAPTER, Doc, RICH, at, boundaries_in, rich, same_place, text_leaves};
-use peertype_typst::caret::Caret;
+use typstuff_typst::caret::Caret;
 
 /// A place: `offset` bytes after where `needle` starts.
 type Place = (&'static str, usize);

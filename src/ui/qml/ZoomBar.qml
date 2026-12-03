@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import PeerType
+import Typstuff
 
 // Under the pages: back to the cursor, the page shown (in a deck, its slide and step), and the
 // zoom (a click on the percentage: Actual size, Fit width, Fit page). Ctrl+PgDown and Ctrl+PgUp,

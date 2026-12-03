@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // The frame the preview's cards (link, call inspector, table strip, references, ...) share: in
 // the dock along the bottom of the pages (dock set), shown while it is the dock's tool; or on

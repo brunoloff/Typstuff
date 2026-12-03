@@ -8,7 +8,7 @@
 #include <functional>
 #include <memory>
 
-namespace peertype::typst {
+namespace typstuff::typst {
 
 // Runs a project's Typst world on a thread of its own, so typing never waits for a compile.
 // Calls are queued in order. A compile request compiles as soon as the calls queued before it
@@ -34,7 +34,7 @@ class Compiler : public QObject {
     template <typename Work, typename Done> void withWorld(Work work, Done done);
 
   signals:
-    void compiled(std::shared_ptr<peertype::typst::Result> result, qint64 milliseconds);
+    void compiled(std::shared_ptr<typstuff::typst::Result> result, qint64 milliseconds);
     // The engine refused a call or could not compile at all.
     void engineFailed(const QString &message);
 
@@ -57,7 +57,7 @@ class Compiler::Worker : public QObject {
     void setMain(const QString &path);
 
   signals:
-    void compiled(std::shared_ptr<peertype::typst::Result> result, qint64 milliseconds);
+    void compiled(std::shared_ptr<typstuff::typst::Result> result, qint64 milliseconds);
     void engineFailed(const QString &message);
 
   private:
@@ -83,4 +83,4 @@ template <typename Work, typename Done> void Compiler::withWorld(Work work, Done
     });
 }
 
-} // namespace peertype::typst
+} // namespace typstuff::typst

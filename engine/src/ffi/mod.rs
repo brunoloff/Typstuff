@@ -1,4 +1,4 @@
-//! The C interface of engine/include/peertype_typst.h.
+//! The C interface of engine/include/typstuff_typst.h.
 //!
 //! Every function catches panics (they become PT_ERR_PANIC or NULL) and checks its arguments
 //! (null pointers, UTF-8, paths) before handing over to the safe modules.

@@ -8,7 +8,7 @@
 
 #include <vector>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 // A row of the history: a commit, or several in a row that one author saved with the same
 // message (each Ctrl+S makes one), shown as one. `commit` is the newest of them, with the lines
@@ -31,7 +31,7 @@ struct HistoryGroup {
                                                      const QDateTime &now);
 // "Today, 14:02", "Yesterday, 09:10", "26 Nov, 09:10", "26 Nov 2025".
 [[nodiscard]] QString timeLabel(qint64 seconds, const QDateTime &now);
-// Whether a session's scribe made the commit: PeerType marks its commits with a trailer, and a
+// Whether a session's scribe made the commit: typstuff marks its commits with a trailer, and a
 // commit whose committer is not its author was made for someone.
 [[nodiscard]] bool madeByScribe(const git::CommitInfo &commit);
 
@@ -49,4 +49,4 @@ struct FileDiff {
 [[nodiscard]] std::vector<FileDiff> diffTexts(const doc::Texts &before, const doc::Texts &after,
                                               int context = 3);
 
-} // namespace peertype::project
+} // namespace typstuff::project

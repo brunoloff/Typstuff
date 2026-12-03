@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import PeerType
+import Typstuff
 
 // One page at a time: the pages' thumbnails in a strip above them (View → Page thumbnails), the
 // page shown outlined; a click shows that page (looking: the cursor stays). Thumbnails are drawn

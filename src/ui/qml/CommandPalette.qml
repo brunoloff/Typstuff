@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 import "InsertTexts.js" as InsertTexts
 import "SlideEdits.js" as SlideEdits
 import "SlideText.js" as SlideText

@@ -1,7 +1,7 @@
 // Workspace: searching the project's texts.
 #include "ui/workspace.hpp"
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 text::SearchOptions searchOptions(const QVariantMap &options) {
     return {options.value(QStringLiteral("matchCase")).toBool(),
@@ -37,4 +37,4 @@ QVariantMap Workspace::searchCounts(const QString &query, const QVariantMap &opt
     return counts;
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

@@ -1,4 +1,4 @@
-# PeerType — testing
+# typstuff — testing
 
 How each feature in [features.md](features.md) is tested, and the manual checks for those that
 cannot be automated. Status: 2026-11-27.
@@ -17,12 +17,12 @@ Layers:
 | Engine | `engine/tests/*.rs` (shared fixtures in `engine/tests/common/`) | `cargo test` |
 | C++ | `tests/*_test.cpp` (GoogleTest) | `ctest` |
 | QML components | `tests/qml/tst_*.qml` (`qmltestrunner`) | `ctest` (`qml_tests`) |
-| The whole app | `tests/app/tst_*.qml` (Qt Quick Test, `peertype_app_tests`) | `ctest` (`app_tests`) |
+| The whole app | `tests/app/tst_*.qml` (Qt Quick Test, `typstuff_app_tests`) | `ctest` (`app_tests`) |
 | The app binary | `tests/screenshot_test.cmake` | `ctest` (`app_screenshot`) |
 
 ### The app tests (`tests/app`)
 
-`peertype_app_tests` runs PeerType's real main window (`Main.qml`) with the app's own
+`typstuff_app_tests` runs typstuff's real main window (`Main.qml`) with the app's own
 `Workspace`, in a temporary data folder with the network off, and drives it with keys and
 clicks. `AppCase.qml` is the base of every test file: it opens a project made for the test
 (`AppTest.makeProject`, optionally a git repository with a bare remote), waits for compiles and
@@ -34,7 +34,7 @@ through read-only aliases marked "for the app's tests" in `Main.qml`, `PreviewPa
 One file, or some of its functions:
 
 ```bash
-QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= build/linux/tests/peertype_app_tests \
+QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= build/linux/tests/typstuff_app_tests \
     -input tests/app/tst_page_motion.qml PageMotion::test_down_keeps_the_column
 ```
 
@@ -42,8 +42,8 @@ QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= build/linux/tests/peertype_app_t
 through a real document. It is skipped unless it is given one, and works on a copy:
 
 ```bash
-PEERTYPE_TEST_FOLDER=~/some/project PEERTYPE_TEST_FILE=main.typ QT_QPA_PLATFORM=offscreen \
-    build/linux/tests/peertype_app_tests -input tests/app/tst_real_document.qml
+TYPSTUFF_TEST_FOLDER=~/some/project TYPSTUFF_TEST_FILE=main.typ QT_QPA_PLATFORM=offscreen \
+    build/linux/tests/typstuff_app_tests -input tests/app/tst_real_document.qml
 ```
 
 Keys and clicks in a row are given the event loop between them, as a person's are
@@ -236,7 +236,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-01…LY-05, LY-14 | `tst_layouts` |
 | LY-06, LY-07 | `tst_layouts` test_side_panels |
 | LY-08 | `tst_layouts` test_zoom_in_every_layout, `tst_page_mouse` test_zoom_shortcuts… |
-| LY-09 | Manual: the window and the task bar show PeerType's icon at small and large sizes |
+| LY-09 | Manual: the window and the task bar show typstuff's icon at small and large sizes |
 | LY-10 | `tst_app_misc` test_edit_menu_actions, test_dialogs_open, `tst_layouts` test_left_and_right_walk_the_menus; manual: each menu opens and shows its shortcuts |
 | LY-11, LY-12 | `tst_app_misc` test_dialogs_open, `tst_navigation` test_keyboard_shortcuts_are_listed, `tests/qml/tst_typing_helpers.qml` test_the_shortcuts_list; manual: read them; `tst_navigation` test_the_listed_keys_are_the_apps, test_edit_go_to_opens_the_line_box (AppTest.shortcutKeys) |
 | LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser |
@@ -280,7 +280,7 @@ over a local DHT node.
 |---|---|
 | LS-01, LS-02, LS-09 | `tst_app_misc` test_session_offline, `session_test` Invites.* |
 | LS-03, LS-05, LS-06 | `session_test` TwoDevicesEditTogether |
-| LS-04 | Manual: `PEERTYPE_JOIN=<code> peertype <folder>` joins once the project opens |
+| LS-04 | Manual: `TYPSTUFF_JOIN=<code> typstuff <folder>` joins once the project opens |
 | LS-07 | `tst_app_misc` test_session_offline (leave); `session_test` TwoDevicesEditTogether (the other leaves) |
 | LS-08 | Manual (two devices on different commits): listed in Share, "On commit …", not synced |
 | LS-10 | Manual: Settings → Network fields are used on the next session (`mesh_config.cpp`) |
@@ -315,9 +315,9 @@ over a local DHT node.
 | HI-09 | `authorship_test` History.GroupsPushesAndLabelsTimes, History.CollapsesSavesInARow, `tst_feedback` test_history_rows, test_a_rows_numbers_are_its_diffs |
 | ST-01 | `tst_app_misc` test_dialogs_open; manual: each page of the dialog |
 | ST-02 | `authorship_test` Settings.RoundTripAndClamp, `tst_layouts` test_layout_is_remembered |
-| ST-03 | `tst_project` test_identity (PEERTYPE_NAME, PEERTYPE_EMAIL); every app test runs with PEERTYPE_NETWORK=off |
-| ST-04 | `page_carets_test` DataFolder.IsAdoptedFromTheOldNameOnce; the app tests use PEERTYPE_DATA_DIR |
-| ST-05 | Manual: the "PeerType (Dev)" desktop entry starts the local build |
+| ST-03 | `tst_project` test_identity (TYPSTUFF_NAME, TYPSTUFF_EMAIL); every app test runs with TYPSTUFF_NETWORK=off |
+| ST-04 | `page_carets_test` DataFolder.IsAdoptedFromTheOldNameOnce; the app tests use TYPSTUFF_DATA_DIR |
+| ST-05 | Manual: the "typstuff (Dev)" desktop entry starts the local build |
 | ST-06, ST-07 | `app_screenshot` |
 
 ### 19. Page-side widgets, 20. Performance
@@ -349,7 +349,7 @@ over a local DHT node.
 
 ### 23. Bug reports
 
-`report_*_test.cpp` make `peertype_report_tests`.
+`report_*_test.cpp` make `typstuff_report_tests`.
 
 | ID | Tests |
 |---|---|
@@ -357,5 +357,5 @@ over a local DHT node.
 | BR-02 | `tst_bug_report` test_record_type_click_and_save, test_shortcut, test_snapshot |
 | BR-03 | `tst_bug_report` test_recording_across_a_file_switch, `report_events_test` Recording.*, PasswordField.*, LogCapture.* |
 | BR-04 | `tst_bug_report` test_record_type_click_and_save, test_discard_writes_nothing |
-| BR-05 | `tst_bug_report` test_record_type_click_and_save, `report_files_test` (ProjectState, ProjectGit, ReportWriter, ReportText, Environment), `report_repro_test` ReproTest.*; manual: a generated `tst_repro.qml` runs with `peertype_app_tests -input`, and Show bug reports opens the folder |
+| BR-05 | `tst_bug_report` test_record_type_click_and_save, `report_files_test` (ProjectState, ProjectGit, ReportWriter, ReportText, Environment), `report_repro_test` ReproTest.*; manual: a generated `tst_repro.qml` runs with `typstuff_app_tests -input`, and Show bug reports opens the folder |
 | BR-06 | `tst_bug_report` test_opening_another_project_stops_it, `report_events_test` Recording.KeepsAtMostItsLimit…, LogCapture.KeepsAtMostItsLimit…, `report_files_test` ReportWriter.LeavesNothingWhenItFails |

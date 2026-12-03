@@ -7,7 +7,7 @@
 
 #include <stdexcept>
 
-namespace peertype::session {
+namespace typstuff::session {
 namespace {
 
 // PeerChalk's servers and the public ones it relies on (PeerChalk src/sync/network_defaults.hpp).
@@ -77,29 +77,29 @@ void addTurn(p2pdc::IceConfig &ice, const QString &turn) {
 
 NetworkConfig defaultNetwork(const NetworkOverrides &overrides) {
     NetworkConfig config;
-    config.enabled = qEnvironmentVariable("PEERTYPE_NETWORK") != QStringLiteral("off");
+    config.enabled = qEnvironmentVariable("TYPSTUFF_NETWORK") != QStringLiteral("off");
     // A fixed DHT port lets instances on one computer bootstrap from each other (for trying).
     config.discovery.bind_port =
-        static_cast<std::uint16_t>(qEnvironmentVariableIntValue("PEERTYPE_DHT_PORT"));
-    for (const QString &entry : setting("PEERTYPE_BOOTSTRAP", overrides.bootstrap, defaultBootstrap,
+        static_cast<std::uint16_t>(qEnvironmentVariableIntValue("TYPSTUFF_DHT_PORT"));
+    for (const QString &entry : setting("TYPSTUFF_BOOTSTRAP", overrides.bootstrap, defaultBootstrap,
                                         QStringLiteral(",\\n"))) {
         const HostPort server = hostPort(entry.trimmed(), "A bootstrap node");
         config.discovery.bootstrap_servers.push_back({server.host, server.port});
     }
     config.discovery.discovery_backends = backends(setting(
-        "PEERTYPE_DISCOVERY", overrides.discovery, defaultDiscovery, QStringLiteral(";\\n")));
+        "TYPSTUFF_DISCOVERY", overrides.discovery, defaultDiscovery, QStringLiteral(";\\n")));
     for (const QString &entry :
-         setting("PEERTYPE_STUN", overrides.stun, defaultStun, QStringLiteral(",\\n"))) {
+         setting("TYPSTUFF_STUN", overrides.stun, defaultStun, QStringLiteral(",\\n"))) {
         if (entry.trimmed() == QStringLiteral("none"))
             continue;
         const HostPort server = hostPort(entry.trimmed(), "A STUN server");
         config.ice.servers.emplace_back(p2pdc::StunServer{server.host, server.port});
     }
-    const QString turn = qEnvironmentVariable("PEERTYPE_TURN").trimmed();
+    const QString turn = qEnvironmentVariable("TYPSTUFF_TURN").trimmed();
     addTurn(config.ice, !turn.isEmpty()                       ? turn
                         : !overrides.turn.trimmed().isEmpty() ? overrides.turn.trimmed()
                                                               : defaultTurn);
     return config;
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

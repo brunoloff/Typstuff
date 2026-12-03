@@ -3,8 +3,8 @@
 mod common;
 
 use common::{RICH, at, boundaries};
-use peertype_typst::highlight::{Highlight, highlights};
 use typst::syntax::Tag;
+use typstuff_typst::highlight::{Highlight, highlights};
 
 const TEXT: &str = "// A comment ü\n= Heading <lbl>\n*strong* _emph_ `raw` https://typst.app @lbl \\# 😀\n- item\n#let x = 1 + 2.5\n#link(\"s\")[t] $a^2 + b$ /* block */ #nope(\n";
 

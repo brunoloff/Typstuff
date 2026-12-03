@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 import "NavHelp.js" as NavHelp
 
 // On a label (`<name>`) or a reference to one (`@name`) in the source: every place in the

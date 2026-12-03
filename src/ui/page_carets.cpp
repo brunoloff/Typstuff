@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cstdlib>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 PageCarets::PageCarets(session::LiveSession &session, QObject *parent)
     : QObject(parent), session_(session) {
@@ -275,4 +275,4 @@ void PageCarets::place(const Cursor &cursor, const QVariantMap &who, QVariantLis
     }
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

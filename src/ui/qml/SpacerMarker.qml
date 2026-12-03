@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import PeerType
+import Typstuff
 
 // One marker of a call that draws nothing, on its page: an arrow (what it is said on hover),
 // darker while the cursor is in it.

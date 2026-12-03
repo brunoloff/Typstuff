@@ -3,7 +3,7 @@
 mod common;
 
 use common::{Doc, boundaries_in, rich, text_leaves};
-use peertype_typst::glyphs::{Sources, glyphs};
+use typstuff_typst::glyphs::{Sources, glyphs};
 
 /// Places inside one glyph that shows several characters (a ligature like "fi"): a click there
 /// gives the glyph's start or end instead.
@@ -11,7 +11,7 @@ fn inside_a_cluster(doc: &Doc, path: &str, page: usize, cursor: usize) -> bool {
     let mut sources = Sources::new(doc.sources.values());
     let frame = &doc.document.pages()[page].frame;
     glyphs(frame, &mut sources).iter().any(|g| {
-        peertype_typst::paths::display(g.file) == path
+        typstuff_typst::paths::display(g.file) == path
             && g.text
             && g.bytes.start < cursor
             && cursor < g.bytes.end

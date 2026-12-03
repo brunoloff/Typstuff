@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // A single-line field: hairline border, accent ring when focused, red when invalid.
 T.TextField {

@@ -2,7 +2,7 @@
 
 #include <QElapsedTimer>
 
-namespace peertype::typst {
+namespace typstuff::typst {
 
 Compiler::Worker::Worker(const WorldOptions &options) : options_(options) {}
 
@@ -41,7 +41,7 @@ void Compiler::Worker::compileNow() {
 
 Compiler::Compiler(const WorldOptions &options, QObject *parent)
     : QObject(parent), worker_(new Worker(options)) {
-    qRegisterMetaType<std::shared_ptr<peertype::typst::Result>>();
+    qRegisterMetaType<std::shared_ptr<typstuff::typst::Result>>();
     worker_->moveToThread(&thread_);
     connect(&thread_, &QThread::finished, worker_, &QObject::deleteLater);
     connect(worker_, &Worker::compiled, this, &Compiler::compiled);
@@ -95,4 +95,4 @@ void Compiler::requestCompile() {
     post([](Worker &worker) { worker.schedule(); });
 }
 
-} // namespace peertype::typst
+} // namespace typstuff::typst

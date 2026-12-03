@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import PeerType
+import Typstuff
 
 // Why a toolbar button is greyed, on hover: a disabled button takes no hover itself, so the bar
 // watches the mouse (its own HoverHandler: one on an item over the buttons would keep the hover

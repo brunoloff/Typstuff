@@ -3,20 +3,20 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 using text::AiCall;
 
 namespace {
 
-// What the tool is asked to do: the requests are behind PeerType's MCP tools.
+// What the tool is asked to do: the requests are behind typstuff's MCP tools.
 const char *const kPrompt =
-    "PeerType (a Typst editor) has AI requests for you in this project. Use the MCP server "
-    "\"peertype\": call list_requests to see them with the text around them (read_file and "
+    "typstuff (a Typst editor) has AI requests for you in this project. Use the MCP server "
+    "\"typstuff\": call list_requests to see them with the text around them (read_file and "
     "project_info give more), then answer every one: propose(id, text) for a fill-in request "
     "- Typst markup that will replace the request, in the document's language and style, "
     "without the #ai call - or reply(id, text) for a question, in a few sentences. A request "
-    "of kind chat is a message the user typed in PeerType's AI panel, with the file, line and "
+    "of kind chat is a message the user typed in typstuff's AI panel, with the file, line and "
     "selected text they were at: answer it with chat_reply(text), and when it asks for a change "
     "to the text, call propose_edit(path, old_text, new_text) for each change, where old_text "
     "is the file's text exactly as read_file gives it and occurs only once in the file (take "
@@ -55,7 +55,7 @@ void AiAssistant::opened() {
     history_.setFolder(project_.folder());
     restoreEdits();
     const QByteArray hash = QCryptographicHash::hash(project_.folder().toUtf8(), QCryptographicHash::Sha1);
-    server_.listen(QStringLiteral("peertype-ai-") + QString::fromLatin1(hash.toHex().left(12)));
+    server_.listen(QStringLiteral("typstuff-ai-") + QString::fromLatin1(hash.toHex().left(12)));
     refresh();
     emit stateChanged();
     emit historyChanged();
@@ -230,7 +230,7 @@ void AiAssistant::startRun() {
 void AiAssistant::run() {
     again_ = false;
     // The relay is this program (in an AppImage, the AppImage), unless named.
-    const QString program = qEnvironmentVariableIsSet("PEERTYPE_MCP_RELAY") ? qEnvironmentVariable("PEERTYPE_MCP_RELAY")
+    const QString program = qEnvironmentVariableIsSet("TYPSTUFF_MCP_RELAY") ? qEnvironmentVariable("TYPSTUFF_MCP_RELAY")
                             : qEnvironmentVariableIsSet("APPIMAGE")        ? qEnvironmentVariable("APPIMAGE")
                                                                            : QCoreApplication::applicationFilePath();
     const QString config = history_.writeMcpConfig(program, server_.name());
@@ -265,4 +265,4 @@ void AiAssistant::ran(const QString &error, const QString &session) {
     emit stateChanged();
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

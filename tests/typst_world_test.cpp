@@ -8,7 +8,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype::typst;
+using namespace typstuff::typst;
 
 namespace {
 
@@ -154,10 +154,10 @@ TEST(Compiler, CompilesOnItsThreadWithTheEditsMadeBefore) {
     bool done = false;
     compiler.withWorld([](World &, const Result *latest) { return latest != nullptr; },
                        [&done](bool hadResult) { done = hadResult; });
-    EXPECT_TRUE(peertype::testing::waitUntil([&done] { return done; }));
+    EXPECT_TRUE(typstuff::testing::waitUntil([&done] { return done; }));
 }
 
-// Without waiting for a pause in typing: well under the 150 ms PeerType used to wait.
+// Without waiting for a pause in typing: well under the 150 ms typstuff used to wait.
 TEST(Compiler, CompilesWithoutWaiting) {
     Compiler compiler(offline());
     QSignalSpy spy(&compiler, &Compiler::compiled);

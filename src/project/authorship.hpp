@@ -7,7 +7,7 @@
 #include <map>
 #include <vector>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 // A person as commits and sessions name them.
 struct Person {
@@ -47,4 +47,4 @@ class Authorship {
     quint64 next_{1};
 };
 
-} // namespace peertype::project
+} // namespace typstuff::project

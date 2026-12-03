@@ -7,7 +7,7 @@
 
 #include <QVariantMap>
 
-namespace peertype::session {
+namespace typstuff::session {
 
 QString Scribe::sessionLabel() const {
     QStringList names;
@@ -122,4 +122,4 @@ void Scribe::checkRemote() {
         });
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

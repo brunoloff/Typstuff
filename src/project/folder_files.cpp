@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-namespace peertype::project {
+namespace typstuff::project {
 namespace {
 
 bool validUtf8(const QByteArray &bytes) {
@@ -78,4 +78,4 @@ Binaries readFolder(const QString &folder) {
     return files;
 }
 
-} // namespace peertype::project
+} // namespace typstuff::project

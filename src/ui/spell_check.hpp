@@ -10,7 +10,7 @@
 #include <map>
 #include <memory>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // Spell checking for the source and the pages (Workspace.spelling in QML): the words of a
 // text's prose that the dictionary lacks, found off the interface thread. The dictionary is the
@@ -22,7 +22,7 @@ class SpellCheck : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("The workspace has one")
-    // Whether there is anything to check with: PeerType built with Hunspell, and a dictionary.
+    // Whether there is anything to check with: typstuff built with Hunspell, and a dictionary.
     Q_PROPERTY(bool available READ available CONSTANT)
     // The dictionary of the latest check ("en_US"); "" before any.
     Q_PROPERTY(QString language READ language NOTIFY languageChanged)
@@ -75,4 +75,4 @@ class SpellCheck : public QObject {
     bool available_{false};
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

@@ -6,7 +6,7 @@
 #include <QRegularExpression>
 #include <QStringList>
 
-namespace peertype::update {
+namespace typstuff::update {
 namespace {
 
 QString bare(const QString &version) {
@@ -84,16 +84,16 @@ QString relaunched(const QString &entry, const QString &from, const QString &to)
 QString desktopEntry(const QString &path) {
     return QStringLiteral("[Desktop Entry]\n"
                           "Type=Application\n"
-                          "Name=PeerType\n"
+                          "Name=typstuff\n"
                           "GenericName=Collaborative Typst editor\n"
                           "Comment=Write Typst documents together, peer to peer\n"
                           "Exec=\"%1\" %f\n"
                           "TryExec=%1\n"
-                          "Icon=io.github.brunoloff.PeerType\n"
+                          "Icon=io.github.brunoloff.typstuff\n"
                           "Terminal=false\n"
                           "Categories=Office;WordProcessor;TextEditor;\n"
-                          "StartupWMClass=PeerType\n")
+                          "StartupWMClass=typstuff\n")
         .arg(path);
 }
 
-} // namespace peertype::update
+} // namespace typstuff::update

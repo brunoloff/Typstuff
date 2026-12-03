@@ -3,7 +3,7 @@
 
 #include <QVariantMap>
 
-namespace peertype::session {
+namespace typstuff::session {
 
 QVariantList LiveSession::people() const {
     QVariantList list;
@@ -44,4 +44,4 @@ QVariantList LiveSession::cursors() const {
     return list;
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // Ctrl+Enter between the source and the pages on a slide deck: slides made by a call, blank
 // lines and code between them, list items.

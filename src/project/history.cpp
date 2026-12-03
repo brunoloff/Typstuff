@@ -6,7 +6,7 @@
 #include <cstdlib>
 #include <set>
 
-namespace peertype::project {
+namespace typstuff::project {
 namespace {
 
 constexpr qint64 pushWindow = 5 * 60;
@@ -63,7 +63,7 @@ QString titleOf(const std::vector<HistoryEntry> &entries, const QDateTime &now) 
 } // namespace
 
 bool madeByScribe(const git::CommitInfo &commit) {
-    return commit.viaPeerType || commit.author.email != commit.committer.email ||
+    return commit.viaTypstuff || commit.author.email != commit.committer.email ||
            commit.author.name != commit.committer.name;
 }
 
@@ -118,4 +118,4 @@ std::vector<FileDiff> diffTexts(const doc::Texts &before, const doc::Texts &afte
     return diffs;
 }
 
-} // namespace peertype::project
+} // namespace typstuff::project

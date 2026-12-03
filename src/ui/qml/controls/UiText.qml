@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // Interface text: body size in ink unless told otherwise.
 Text {

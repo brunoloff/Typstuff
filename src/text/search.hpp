@@ -7,7 +7,7 @@
 #include <map>
 #include <vector>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // How a query matches: letter case aside unless matchCase; anywhere, or only as a whole word
 // (not inside a longer run of letters, digits and _).
@@ -54,4 +54,4 @@ struct SearchHit {
 replacementEdits(const QString &text, std::vector<qsizetype> positions, const QString &query,
                  const QString &replacement, SearchOptions options = {});
 
-} // namespace peertype::text
+} // namespace typstuff::text

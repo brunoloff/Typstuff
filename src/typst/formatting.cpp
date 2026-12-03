@@ -1,8 +1,8 @@
 #include "typst/formatting.hpp"
 
-#include <peertype_typst.h>
+#include <typstuff_typst.h>
 
-namespace peertype::typst {
+namespace typstuff::typst {
 
 Styles stylesAt(const QString &text, qsizetype position) {
     const QByteArray bytes = text.toUtf8();
@@ -51,4 +51,4 @@ std::optional<FormatEdit> formatEdit(const QString &text, qsizetype start, qsize
     return result;
 }
 
-} // namespace peertype::typst
+} // namespace typstuff::typst

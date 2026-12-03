@@ -15,7 +15,7 @@
 #include <functional>
 #include <optional>
 
-namespace peertype::session {
+namespace typstuff::session {
 
 // A device in the session, as far as choosing the scribe goes.
 struct ScribeCandidate {
@@ -177,4 +177,4 @@ template <typename Work, typename Done> void Scribe::runGit(Work work, Done done
         });
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

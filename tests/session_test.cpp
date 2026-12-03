@@ -10,10 +10,10 @@
 #include <opendht.h>
 #include <sodium.h>
 
-using namespace peertype;
-using namespace peertype::session;
-using peertype::git::Repository;
-using peertype::testing::waitUntil;
+using namespace typstuff;
+using namespace typstuff::session;
+using typstuff::git::Repository;
+using typstuff::testing::waitUntil;
 
 TEST(Messages, RoundTripAndRefuseMalformed) {
     const std::vector<Message> messages{
@@ -64,10 +64,10 @@ TEST(Invites, RoundTripWithAndWithoutTheRepository) {
     const auto bare = parseInvite(inviteCodeFor(secret, {}));
     ASSERT_TRUE(bare);
     EXPECT_TRUE(bare->repository.isEmpty());
-    EXPECT_FALSE(parseInvite(QStringLiteral("peertype:short")));
+    EXPECT_FALSE(parseInvite(QStringLiteral("typstuff:short")));
     // Codes from when the app was called PeerTex still work.
     QString old = inviteCodeFor(secret, url);
-    old.replace(QStringLiteral("peertype:"), QStringLiteral("peertex:"));
+    old.replace(QStringLiteral("typstuff:"), QStringLiteral("peertex:"));
     ASSERT_TRUE(parseInvite(old));
     EXPECT_EQ(parseInvite(old)->repository, url);
     EXPECT_FALSE(parseInvite(QStringLiteral("hello")));
@@ -85,13 +85,13 @@ DeviceKeys keysFor(char fill) {
 }
 
 // Two devices on two clones, meeting through a DHT node on this computer only.
-class SessionTest : public peertype::testing::GitFixture {
+class SessionTest : public typstuff::testing::GitFixture {
   protected:
     dht::DhtRunner bootstrap;
     void SetUp() override {
         GitFixture::SetUp();
         ASSERT_GE(sodium_init(), 0);
-        qputenv("PEERTYPE_DATA_DIR", temporary.filePath(QStringLiteral("data")).toUtf8());
+        qputenv("TYPSTUFF_DATA_DIR", temporary.filePath(QStringLiteral("data")).toUtf8());
         dht::DhtRunner::Config config;
         config.peer_discovery = false;
         config.peer_publish = false;
@@ -179,7 +179,7 @@ TEST_F(SessionTest, TheScribeCommitsPerAuthorAndMergesWithTheRemote) {
     ASSERT_TRUE(waitUntil([&] { return remoteLog(remote, "%an").startsWith("Ben\nAna"); }, 30000))
         << remoteLog(remote, "%an|%cn|%s").toStdString() << " / " << anaScribe.state().toStdString()
         << " / " << benScribe.state().toStdString();
-    EXPECT_TRUE(Repository(remote).resolve(QStringLiteral("refs/heads/peertype/live/main")));
+    EXPECT_TRUE(Repository(remote).resolve(QStringLiteral("refs/heads/typstuff/live/main")));
     const QByteArray committer = anaScribe.isScribe() ? "clone" : "other";
     EXPECT_TRUE(remoteLog(remote, "%cn").startsWith(committer + '\n' + committer));
     const QByteArray tip = *Repository(remote).resolve(QStringLiteral("main"));

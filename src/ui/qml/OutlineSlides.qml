@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "SlideText.js" as SlideText
 
 // The outline's slides as things to rearrange: a right click's menu (Move up, Move down,

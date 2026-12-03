@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PG-20: a click on text that a function from another file draws (as a cetz drawing's labels,
 // made in figures.typ) leaves the cursor in the file being edited, at the call that draws it;

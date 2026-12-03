@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-namespace peertype::text {
+namespace typstuff::text {
 namespace {
 
 bool isApostrophe(QChar c) { return c == QLatin1Char('\'') || c == QChar(0x2019); }
@@ -170,4 +170,4 @@ bool addToWordList(const QString &file, const QString &word) {
     return out.write((clean + QLatin1Char('\n')).toUtf8()) >= 0;
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

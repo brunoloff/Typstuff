@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // A modal dialog: a card over a dimmed window, with a title, a close button and a body.
 T.Popup {

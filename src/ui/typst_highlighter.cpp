@@ -2,7 +2,7 @@
 
 #include "project/async.hpp"
 
-#include <peertype_typst.h>
+#include <typstuff_typst.h>
 
 #include <QTextBlock>
 #include <QTextDocument>
@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 namespace {
 
 QTextCharFormat format(const char *color, bool bold = false, bool italic = false) {
@@ -192,7 +192,7 @@ void redrawText(QQuickTextDocument *document) {
     // QQuickTextEdit marks its whole text out of date in this slot, as an edit does; telling
     // the document that some lines changed (markContentsDirty) is not always enough for it.
     if (item && !QMetaObject::invokeMethod(item, "updateWholeDocument"))
-        qWarning("PeerType: the text item could not be asked to draw its colours");
+        qWarning("typstuff: the text item could not be asked to draw its colours");
 }
 
 void TypstColours::setDocument(QQuickTextDocument *document) {
@@ -208,4 +208,4 @@ void TypstColours::setDocument(QQuickTextDocument *document) {
     emit documentChanged();
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

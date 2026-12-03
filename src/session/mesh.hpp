@@ -13,7 +13,7 @@
 #include <memory>
 #include <optional>
 
-namespace peertype::session {
+namespace typstuff::session {
 
 // Where devices meet and how they reach each other.
 struct NetworkConfig {
@@ -22,9 +22,9 @@ struct NetworkConfig {
     p2pdc::IceConfig ice;
 };
 
-// The public servers PeerType uses by default (those PeerChalk uses), with environment
-// overrides: PEERTYPE_NETWORK=off, PEERTYPE_BOOTSTRAP=host:port,..., PEERTYPE_DISCOVERY (p2pdc
-// backends, separated by ';'), PEERTYPE_STUN=host:port,..., PEERTYPE_TURN=user:pass@host:port or
+// The public servers typstuff uses by default (those PeerChalk uses), with environment
+// overrides: TYPSTUFF_NETWORK=off, TYPSTUFF_BOOTSTRAP=host:port,..., TYPSTUFF_DISCOVERY (p2pdc
+// backends, separated by ';'), TYPSTUFF_STUN=host:port,..., TYPSTUFF_TURN=user:pass@host:port or
 // "none". Throws std::invalid_argument for a malformed override.
 // Servers chosen in Settings, used where the environment says nothing; empty: the default.
 struct NetworkOverrides {
@@ -115,4 +115,4 @@ class Mesh : public QObject {
     QString status_{QStringLiteral("Offline")};
 };
 
-} // namespace peertype::session
+} // namespace typstuff::session

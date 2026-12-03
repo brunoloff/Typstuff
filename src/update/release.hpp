@@ -6,7 +6,7 @@
 
 #include <optional>
 
-namespace peertype::update {
+namespace typstuff::update {
 
 // A release on GitHub, as far as updating the AppImage needs it.
 struct Release {
@@ -30,7 +30,7 @@ struct Release {
                                                     const QString &fileName);
 
 // The name the new AppImage gets beside the current one: the release's own name when the
-// current one names its version (PeerType-0.1.0-x86_64.AppImage), else the current name, which
+// current one names its version (typstuff-0.1.0-x86_64.AppImage), else the current name, which
 // people may have chosen.
 [[nodiscard]] QString newFileName(const QString &currentName, const QString &currentVersion,
                                   const Release &release);
@@ -39,7 +39,7 @@ struct Release {
 // unchanged if none does.
 [[nodiscard]] QString relaunched(const QString &entry, const QString &from, const QString &to);
 
-// PeerType's own desktop entry, running the AppImage at `path`.
+// typstuff's own desktop entry, running the AppImage at `path`.
 [[nodiscard]] QString desktopEntry(const QString &path);
 
-} // namespace peertype::update
+} // namespace typstuff::update

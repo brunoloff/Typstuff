@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // ED-25…ED-28, ED-30, SY-08, NV-15: Insert's article parts (Tab through them), what references
 // read in the completions and the palette, new bibliography entries, and speaker notes.

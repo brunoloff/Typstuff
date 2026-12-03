@@ -1,6 +1,6 @@
 #include "ui/page_model.hpp"
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 int PageModel::rowCount(const QModelIndex &parent) const {
     return parent.isValid() ? 0 : static_cast<int>(pages_.size());
@@ -50,4 +50,4 @@ void PageModel::setPages(const std::vector<typst::PageInfo> &pages) {
     }
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

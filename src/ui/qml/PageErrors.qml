@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 import "ErrorHelp.js" as ErrorHelp
 
 // The compile's errors on one page, while the pages are from before them: what was typed since

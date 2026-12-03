@@ -1,7 +1,7 @@
 // Repository's object plumbing: reading trees and blobs, writing them, and committing.
 #include "git/git.hpp"
 
-namespace peertype::git {
+namespace typstuff::git {
 namespace {
 
 QString objectType(const QString &mode) {
@@ -124,4 +124,4 @@ QByteArray Repository::commit(const CommitSpec &spec) const {
     return run(arguments, spec.message.toUtf8(), {0}, people).out.trimmed();
 }
 
-} // namespace peertype::git
+} // namespace typstuff::git

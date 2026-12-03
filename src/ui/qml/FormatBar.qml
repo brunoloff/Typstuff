@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 import "SlideText.js" as SlideText
 
 // The formatting toolbar under the top bar: the paragraph's style, then text styles, lists,

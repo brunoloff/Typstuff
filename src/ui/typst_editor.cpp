@@ -15,7 +15,7 @@
 
 #include <algorithm>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 namespace {
 
 project::Project *currentProject() {
@@ -138,7 +138,7 @@ void TypstEditor::redraw() {
 void TypstEditor::redrawAll() {
     QObject *item = document_ ? document_->parent() : nullptr;
     if (item != nullptr && !QMetaObject::invokeMethod(item, "q_invalidate")) // as images arrive
-        qWarning("PeerType: the text item could not be asked to draw the new file whole");
+        qWarning("typstuff: the text item could not be asked to draw the new file whole");
 }
 
 // A long text is drawn only where it shows, as Qt's text item does for text set through its
@@ -356,4 +356,4 @@ QString expandSnippet(const QString &snippet, qsizetype *cursor) {
     return out;
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

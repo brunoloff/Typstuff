@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "ErrorSteps.js" as ErrorSteps
 
 ApplicationWindow {
@@ -12,7 +12,7 @@ ApplicationWindow {
     minimumWidth: 960
     minimumHeight: 600
     visible: true
-    title: Workspace.isOpen ? Workspace.title + " — PeerType" : "PeerType"
+    title: Workspace.isOpen ? Workspace.title + " — typstuff" : "typstuff"
     color: Theme.surface
     font.family: Theme.sansFont
     font.pixelSize: Theme.body
@@ -592,13 +592,13 @@ ApplicationWindow {
         TapHandler { onTapped: Workspace.dismissMessage() }
     }
 
-    // For screenshots of each screen (PEERTYPE_SCREEN), once the window has its size.
+    // For screenshots of each screen (TYPSTUFF_SCREEN), once the window has its size.
     Timer {
         running: Workspace.startupScreen() !== ""
         interval: 800
         onTriggered: window.showStartupScreen()
     }
-    // PEERTYPE_JOIN joins a session's code as soon as the project is open (for trying).
+    // TYPSTUFF_JOIN joins a session's code as soon as the project is open (for trying).
     Timer {
         running: Workspace.startupJoinCode() !== "" && Workspace.isOpen
         interval: 300

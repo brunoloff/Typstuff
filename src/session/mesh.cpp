@@ -10,7 +10,7 @@
 
 #include <cstring>
 
-namespace peertype::session {
+namespace typstuff::session {
 
 using namespace p2pdc;
 
@@ -195,4 +195,4 @@ void Mesh::updateStatus() {
                         .arg(ready == 1 ? QStringLiteral("device") : QStringLiteral("devices")));
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

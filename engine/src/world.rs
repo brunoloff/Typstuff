@@ -46,7 +46,7 @@ pub struct Project {
 }
 
 impl Project {
-    /// A project with Typst's library and PeerType's additions (the AI requests).
+    /// A project with Typst's library and typstuff's additions (the AI requests).
     pub fn new(options: &Options) -> Self {
         Self::with_library(options, crate::ai_library::library())
     }

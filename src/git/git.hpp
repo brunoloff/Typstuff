@@ -11,7 +11,7 @@
 #include <stdexcept>
 #include <vector>
 
-namespace peertype::git {
+namespace typstuff::git {
 
 // git failed: the command, its exit status and what it printed, for the log.
 class GitError : public std::runtime_error {
@@ -69,7 +69,7 @@ struct CommitInfo {
     int added{0}; // lines, over all files
     int removed{0};
     QStringList files;
-    bool viaPeerType{false}; // its message has the trailer "Pushed-with: PeerType"
+    bool viaTypstuff{false}; // its message has the trailer "Pushed-with: typstuff"
     [[nodiscard]] bool isMerge() const { return parents.size() > 1; }
 };
 
@@ -145,4 +145,4 @@ struct MergeOutcome {
                                       const QString &theirs, const QString &oursLabel,
                                       const QString &theirsLabel);
 
-} // namespace peertype::git
+} // namespace typstuff::git

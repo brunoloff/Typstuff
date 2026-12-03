@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // The right button's menu, on the source and on the pages alike: it edits the source, and asks
 // the AI assistant about the selection (docs/ai.md: the answer, and any edit, in the AI panel).

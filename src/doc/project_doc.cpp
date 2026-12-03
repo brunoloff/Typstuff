@@ -5,7 +5,7 @@
 #include <QCryptographicHash>
 #include <QRandomGenerator>
 
-namespace peertype::doc {
+namespace typstuff::doc {
 namespace {
 
 constexpr std::uint64_t clientMask = (std::uint64_t{1} << 53) - 1; // Yjs ids fit in a double
@@ -53,6 +53,7 @@ ProjectDoc::~ProjectDoc() = default;
 
 std::uint64_t ProjectDoc::seedClient(QByteArrayView commit) {
     QCryptographicHash hash(QCryptographicHash::Sha256);
+    // Fixed since 0.1.0, when the app was called PeerType: every device must seed alike.
     hash.addData(QByteArrayView("peertype seed "));
     hash.addData(commit);
     const QByteArray digest = hash.result();
@@ -114,7 +115,7 @@ Snapshot ProjectDoc::snapshot() const {
     const QByteArray bytes = takeBinary(data, length);
     auto decoded = decodeSnapshot(bytes);
     if (!decoded)
-        throw std::runtime_error("Yrs gave a snapshot PeerType cannot read");
+        throw std::runtime_error("Yrs gave a snapshot typstuff cannot read");
     return std::move(*decoded);
 }
 
@@ -198,4 +199,4 @@ bool ProjectDoc::removeFile(const QString &path) {
     });
 }
 
-} // namespace peertype::doc
+} // namespace typstuff::doc

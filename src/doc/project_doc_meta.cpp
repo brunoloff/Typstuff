@@ -6,7 +6,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
-namespace peertype::doc {
+namespace typstuff::doc {
 namespace {
 
 QByteArray clientKey(std::uint64_t client) { return QByteArray::number(client); }
@@ -141,4 +141,4 @@ std::vector<FileChange> differences(const Texts &before, const Texts &after) {
     return changes;
 }
 
-} // namespace peertype::doc
+} // namespace typstuff::doc

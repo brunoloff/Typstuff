@@ -1,13 +1,13 @@
 //! Selections drawn on the pages, and the source under a point on them.
 
-use peertype_typst::compile::compile;
-use peertype_typst::glyphs::Sources;
-use peertype_typst::hit::position_at;
-use peertype_typst::paths::project_file;
-use peertype_typst::selection::{Area, selection};
-use peertype_typst::world::{Options, Project};
 use typst::syntax::Source;
 use typst_layout::PagedDocument;
+use typstuff_typst::compile::compile;
+use typstuff_typst::glyphs::Sources;
+use typstuff_typst::hit::position_at;
+use typstuff_typst::paths::project_file;
+use typstuff_typst::selection::{Area, selection};
+use typstuff_typst::world::{Options, Project};
 
 const PARAGRAPH: &str = "#set page(width: 8cm, height: auto, margin: 1cm)\n\
     #set par(justify: true)\n\

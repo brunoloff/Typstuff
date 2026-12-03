@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-namespace peertype::git {
+namespace typstuff::git {
 namespace {
 
 constexpr int timeoutMs = 120'000;
@@ -127,7 +127,7 @@ bool Repository::isAncestor(const QByteArray &ancestor, const QByteArray &descen
 bool Repository::updateRef(const QString &ref, const QByteArray &target,
                            const QByteArray &expected) const {
     QStringList arguments{QStringLiteral("update-ref"), QStringLiteral("-m"),
-                          QStringLiteral("PeerType"), ref, QString::fromLatin1(target)};
+                          QStringLiteral("typstuff"), ref, QString::fromLatin1(target)};
     if (!expected.isEmpty())
         arguments << QString::fromLatin1(expected);
     return run(arguments, {}, {0, 1, 128}).exitCode == 0;
@@ -191,4 +191,4 @@ MergeOutcome mergeTexts(const QString &base, const QString &ours, const QString 
     return {QString::fromUtf8(result.out), result.exitCode > 0};
 }
 
-} // namespace peertype::git
+} // namespace typstuff::git

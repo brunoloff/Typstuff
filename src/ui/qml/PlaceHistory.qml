@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // Where the editor has been, for going back and forward: each jump (to another file, a search
 // result, a definition, a reference, an outline entry) is a place, in order, as in a browser.

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // ED-27, SY-11: a new bibliography entry and its citation (not in math, apart from the words
 // around it, with Undo for both, its form's refusals marked where they are), and "@" typed in

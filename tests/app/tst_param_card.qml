@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // SY-07: Ctrl+Space in a call's parentheses in the source, a card of its parameters: the one
 // the cursor is on in full, every name below (those in the call green); hovering a name shows

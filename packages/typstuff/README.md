@@ -52,13 +52,13 @@ for theme in light dark; do
 done
 ```
 
-The icons in `deploy/icons/` come from `examples/icon.typ`: `peertype` on the light tile
-(the one the app uses) and `peertype-dark` on the dark tile, each as SVG and as N-pixel
+The icons in `deploy/icons/` come from `examples/icon.typ`: `typstuff` on the light tile
+(the one the app uses) and `typstuff-dark` on the dark tile, each as SVG and as N-pixel
 PNGs, with `--ppi` set to N × 72 / 256:
 
 ```sh
 for theme in light dark; do
-  name=peertype; [ "$theme" = dark ] && name=peertype-dark
+  name=typstuff; [ "$theme" = dark ] && name=typstuff-dark
   typst compile --root packages/typstuff --input theme=$theme \
     packages/typstuff/examples/icon.typ "deploy/icons/$name.svg"
   for s in 16 22 24 32 48 64 128 256 512; do

@@ -4,7 +4,7 @@
 
 #include <optional>
 
-namespace peertype::typst {
+namespace typstuff::typst {
 
 // What text a place is in: formatting applies in markup only.
 enum class TextMode { Markup, Math, Code, Raw };
@@ -68,4 +68,4 @@ struct FormatEdit {
                                                    qsizetype end, FormatCommand command,
                                                    int level = 0);
 
-} // namespace peertype::typst
+} // namespace typstuff::typst

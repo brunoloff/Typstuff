@@ -13,7 +13,7 @@
 
 #include <mutex>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 namespace {
 
 const QString fallbackLanguage = QStringLiteral("en_US");
@@ -132,7 +132,7 @@ QStringList SpellCheck::suggestions(const QString &word) {
 bool SpellCheck::addWord(const QString &word) {
     const QString clean = word.trimmed();
     if (clean.isEmpty() || !text::addToWordList(wordList_, clean)) {
-        qWarning("PeerType could not add \"%s\" to the word list %s", qPrintable(clean),
+        qWarning("typstuff could not add \"%s\" to the word list %s", qPrintable(clean),
                  qPrintable(wordList_));
         return false;
     }
@@ -147,4 +147,4 @@ bool SpellCheck::addWord(const QString &word) {
     return true;
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

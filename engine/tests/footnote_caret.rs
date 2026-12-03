@@ -1,11 +1,11 @@
 //! The caret by a footnote's marks: after the marker in the line, and in an empty note.
 
-use peertype_typst::caret::carets;
-use peertype_typst::compile::compile;
-use peertype_typst::paths::project_file;
-use peertype_typst::world::{Options, Project};
 use typst::syntax::Source;
 use typst_layout::PagedDocument;
+use typstuff_typst::caret::carets;
+use typstuff_typst::compile::compile;
+use typstuff_typst::paths::project_file;
+use typstuff_typst::world::{Options, Project};
 
 const TEXT: &str = "Before#footnote[] after.\n\nEnd.#footnote[Last note]\n\nNext.\n";
 

@@ -3,8 +3,8 @@
 mod common;
 
 use common::{Doc, at, boundaries_in, compile_main};
-use peertype_typst::caret::Caret;
-use peertype_typst::equation::equation_at;
+use typstuff_typst::caret::Caret;
+use typstuff_typst::equation::equation_at;
 
 const MATH: &str = "Inline $a/b + sum_(k=1)^n k$ math, $x_1^2 + \"text\"$ too.
 $ lim_(x -> 0) (sin x)/x = mat(1, 2; 3, 4) $

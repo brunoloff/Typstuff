@@ -7,12 +7,12 @@
 #include <utility>
 #include <vector>
 
-namespace peertype::typst {
+namespace typstuff::typst {
 
 // What a UTF-16 position of a Typst text is in, for the preview's cards: the calls around it
 // (innermost first) with their arguments and the parameters of Typst's functions, a reference,
 // the heading, figure or equation there and its label, and code that makes the text. The shape
-// is pt_inspect's in peertype_typst.h; an empty map for a position outside the text.
+// is pt_inspect's in typstuff_typst.h; an empty map for a position outside the text.
 [[nodiscard]] QVariantMap inspectAt(const QString &text, qsizetype position);
 // The calls in markup that draw nothing (#v, #h, #pagebreak, #colbreak).
 [[nodiscard]] QVariantList spacersOf(const QString &text);
@@ -25,4 +25,4 @@ namespace peertype::typst {
 // order (not code, math, raw text, labels, references, links or comments).
 [[nodiscard]] std::vector<std::pair<qsizetype, qsizetype>> proseOf(const QString &text);
 
-} // namespace peertype::typst
+} // namespace typstuff::typst

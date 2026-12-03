@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // A click on text that a function from another file draws (a cetz drawing's label, made in
 // figures.typ): the cursor stays in the file being edited, at the call that draws it, rather

@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype::typst;
+using namespace typstuff::typst;
 
 namespace {
 

@@ -1,10 +1,10 @@
 //! The engine's safe internals: compiling, diagnostics, rendering, imports and images.
 
-use peertype_typst::compile::{Compiled, compile};
-use peertype_typst::paths::project_file;
-use peertype_typst::render::render;
-use peertype_typst::world::{Options, Project};
 use typst::foundations::Bytes;
+use typstuff_typst::compile::{Compiled, compile};
+use typstuff_typst::paths::project_file;
+use typstuff_typst::render::render;
+use typstuff_typst::world::{Options, Project};
 
 fn project(main: &str) -> Project {
     let mut project = Project::new(&Options::default());
@@ -49,7 +49,7 @@ fn errors_point_at_utf16_ranges() {
 #[test]
 fn warnings_are_reported_with_successful_compiles() {
     let compiled = compiled(&mut project(
-        "#set text(font: \"No Such Font PeerType\")\nHi",
+        "#set text(font: \"No Such Font typstuff\")\nHi",
     ));
     assert!(compiled.document.is_some());
     assert!(compiled.diagnostics.iter().any(|diag| !diag.is_error));
@@ -60,7 +60,7 @@ fn missing_main_file_is_not_found() {
     let mut project = Project::new(&Options::default());
     assert!(matches!(
         compile(&mut project),
-        Err(peertype_typst::error::Error::NotFound(_))
+        Err(typstuff_typst::error::Error::NotFound(_))
     ));
 }
 
@@ -125,7 +125,7 @@ fn tiny_png() -> Vec<u8> {
 
 #[test]
 fn packages_come_from_the_cache_folder() {
-    let dir = std::env::temp_dir().join(format!("peertype-engine-packages-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("typstuff-engine-packages-{}", std::process::id()));
     let package = dir.join("preview/demo/0.1.0");
     std::fs::create_dir_all(&package).unwrap();
     std::fs::write(
@@ -164,7 +164,7 @@ fn packages_come_from_the_cache_folder() {
 /// A project with a package "@preview/checks:0.1.0" in a cache folder of its own, whose lib.typ
 /// is `lib`, and main.typ `main`.
 fn with_package(name: &str, lib: &str, main: &str) -> (Project, std::path::PathBuf) {
-    let dir = std::env::temp_dir().join(format!("peertype-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("typstuff-{name}-{}", std::process::id()));
     let package = dir.join("preview/checks/0.1.0");
     std::fs::create_dir_all(&package).unwrap();
     std::fs::write(
@@ -217,7 +217,7 @@ fn package_errors_point_at_the_projects_call() {
 fn package_warnings_without_a_call_stay_in_the_package() {
     // A template's warning comes while laying out, with no call of the project in its trace.
     let main = "#import \"@preview/checks:0.1.0\": template\n#show: template\nHi";
-    let lib = "#let template(body) = {\n  set text(font: \"No Such Font PeerType\")\n  body\n}";
+    let lib = "#let template(body) = {\n  set text(font: \"No Such Font typstuff\")\n  body\n}";
     let (mut project, dir) = with_package("package-warnings", lib, main);
     let compiled = compiled(&mut project);
     std::fs::remove_dir_all(dir).unwrap();

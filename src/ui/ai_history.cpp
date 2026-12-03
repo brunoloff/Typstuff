@@ -6,7 +6,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 namespace {
 
@@ -22,23 +22,23 @@ void writeAll(const QString &path, const QByteArray &bytes, bool append = false)
     QFile f(path);
     if (!f.open(append ? QIODevice::Append : QIODevice::WriteOnly | QIODevice::Truncate) ||
         f.write(bytes) < 0)
-        qWarning("PeerType could not write %s: %s", qPrintable(path), qPrintable(f.errorString()));
+        qWarning("typstuff could not write %s: %s", qPrintable(path), qPrintable(f.errorString()));
 }
 
 } // namespace
 
 void AiHistory::setFolder(const QString &folder) { folder_ = folder; }
 
-QString AiHistory::relativePath() { return QStringLiteral(".peertype/ai/history.jsonl"); }
+QString AiHistory::relativePath() { return QStringLiteral(".typstuff/ai/history.jsonl"); }
 
 QString AiHistory::file(const QString &name) const {
-    return QDir(folder_).filePath(QStringLiteral(".peertype/ai/") + name);
+    return QDir(folder_).filePath(QStringLiteral(".typstuff/ai/") + name);
 }
 
 void AiHistory::ensureFolder() const {
     if (folder_.isEmpty())
         return;
-    QDir().mkpath(QDir(folder_).filePath(QStringLiteral(".peertype/ai")));
+    QDir().mkpath(QDir(folder_).filePath(QStringLiteral(".typstuff/ai")));
     if (!QFile::exists(file(QStringLiteral(".gitignore"))))
         writeAll(file(QStringLiteral(".gitignore")), kLocalIgnore); // local only, unless chosen
 }
@@ -96,9 +96,9 @@ QString AiHistory::writeMcpConfig(const QString &program, const QString &socket)
     const QJsonObject server{{QStringLiteral("command"), program},
                              {QStringLiteral("args"), QJsonArray{QStringLiteral("--mcp"), socket}}};
     const QJsonObject config{
-        {QStringLiteral("mcpServers"), QJsonObject{{QStringLiteral("peertype"), server}}}};
+        {QStringLiteral("mcpServers"), QJsonObject{{QStringLiteral("typstuff"), server}}}};
     writeAll(file(QStringLiteral("mcp.json")), QJsonDocument(config).toJson());
     return file(QStringLiteral("mcp.json"));
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

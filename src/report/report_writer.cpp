@@ -7,7 +7,7 @@
 
 #include <stdexcept>
 
-namespace peertype::report {
+namespace typstuff::report {
 namespace {
 
 void writeFile(const QDir &dir, const QString &path, const QByteArray &bytes) {
@@ -108,4 +108,4 @@ QString writeReport(const QString &folder, const BugReport &report) {
     return root.filePath(name);
 }
 
-} // namespace peertype::report
+} // namespace typstuff::report

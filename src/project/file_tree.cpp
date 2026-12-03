@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <set>
 
-namespace peertype::project {
+namespace typstuff::project {
 namespace {
 
 QString parentOf(const QString &path) {
@@ -72,4 +72,4 @@ std::vector<TreeRow> fileTree(const QStringList &files, const QStringList &folde
     return builder.rows;
 }
 
-} // namespace peertype::project
+} // namespace typstuff::project

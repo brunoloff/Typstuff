@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // LY-15 with a long document (A4 pages, the way an article is): going into one page at a time
 // far down shows that page, every page can be reached, the wheel steps one page per notch, and

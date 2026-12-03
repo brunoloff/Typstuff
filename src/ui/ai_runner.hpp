@@ -4,9 +4,9 @@
 #include <QProcess>
 #include <QStringList>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
-// Runs the AI assistant's tool once for a request, in the project folder, with PeerType's MCP
+// Runs the AI assistant's tool once for a request, in the project folder, with typstuff's MCP
 // server set up for it (docs/ai.md, "Waking the agent": on demand). The tool is a preset
 // ("claude": Claude Code's one-shot mode, its session resumed per project) or a custom command,
 // where {prompt} and {mcp_config} are filled in.
@@ -36,4 +36,4 @@ class AiRunner : public QObject {
     QProcess process_;
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

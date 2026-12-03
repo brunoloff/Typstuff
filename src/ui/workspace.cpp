@@ -13,7 +13,7 @@
 
 #include <map>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 namespace {
 
 Workspace *instance = nullptr;
@@ -84,7 +84,7 @@ Workspace::Workspace(const QString &dataFolder, const session::DeviceKeys &keys,
     history_ = std::make_unique<HistoryModel>(*project_);
     carets_ = std::make_unique<PageCarets>(*session_);
     carets_->setTextSource([this](const QString &path) { return project_->doc().text(path); });
-    updater_ = std::make_unique<update::Updater>(QStringLiteral(PEERTYPE_VERSION));
+    updater_ = std::make_unique<update::Updater>(QStringLiteral(TYPSTUFF_VERSION));
     ai_ = std::make_unique<AiAssistant>(*project_, *settings_);
     spelling_ = std::make_unique<SpellCheck>(
         QDir(dataFolder).filePath(QStringLiteral("words.txt")),
@@ -102,7 +102,7 @@ Workspace::Workspace(const QString &dataFolder, const session::DeviceKeys &keys,
         return extra;
     });
     bugs_ = std::make_unique<BugRecorder>(dataFolder, *project_, *settings_);
-    if (qEnvironmentVariable("PEERTYPE_NETWORK") != QStringLiteral("off"))
+    if (qEnvironmentVariable("TYPSTUFF_NETWORK") != QStringLiteral("off"))
         QTimer::singleShot(0, updater_.get(), &update::Updater::check); // once the window is up
     localMe_ = session::localPerson(keys);
     applySettings();
@@ -136,7 +136,7 @@ Workspace *Workspace::create(QQmlEngine *, QJSEngine *) {
 void Workspace::setInstance(Workspace *workspace) { instance = workspace; }
 
 QString Workspace::title() const {
-    return isOpen() ? QFileInfo(project_->folder()).fileName() : QStringLiteral("PeerType");
+    return isOpen() ? QFileInfo(project_->folder()).fileName() : QStringLiteral("typstuff");
 }
 
 // Remembered for the folder, so that reopening it compiles the same file.
@@ -400,4 +400,4 @@ void Workspace::takeResult(const std::shared_ptr<typst::Result> &result, qint64 
     outlineTimer_.start(); // errors per section
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

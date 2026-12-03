@@ -4,7 +4,7 @@
 
 #include <sodium.h>
 
-namespace peertype::session {
+namespace typstuff::session {
 
 LiveSession::LiveSession(project::Project &project, const DeviceKeys &keys, QObject *parent)
     : QObject(parent), project_(project), keys_(keys), mesh_(keys) {
@@ -205,4 +205,4 @@ void LiveSession::sendTo(const QByteArray &device, const Message &message) {
     mesh_.send(device, encode(message));
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

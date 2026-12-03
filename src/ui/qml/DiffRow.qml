@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // A line of a diff: added lines on green, removed on red, a gap where lines were skipped.
 Column {

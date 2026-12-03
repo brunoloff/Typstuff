@@ -13,7 +13,7 @@
 #include <map>
 #include <string>
 
-namespace peertype::testing {
+namespace typstuff::testing {
 
 class GitFixture : public ::testing::Test {
   protected:
@@ -72,4 +72,4 @@ class GitFixture : public ::testing::Test {
     QString clone;
 };
 
-} // namespace peertype::testing
+} // namespace typstuff::testing

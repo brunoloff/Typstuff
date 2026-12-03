@@ -1,4 +1,4 @@
-//! The AI assistant's requests as Typst knows them in PeerType: `ai` (a request to fill in, and
+//! The AI assistant's requests as Typst knows them in typstuff: `ai` (a request to fill in, and
 //! its proposal) and `ai-question` (a question and its thread), defined in Typst's library so
 //! that a file needs no import (docs/ai.md). They are written in Typst and evaluated once.
 
@@ -57,7 +57,7 @@ pub fn library() -> Library {
 fn make() -> Library {
     let mut library = Library::default();
     let mut scratch = Project::with_library(&Options::default(), Library::default());
-    let id = project_file("__peertype_ai__.typ").expect("a valid path");
+    let id = project_file("__typstuff_ai__.typ").expect("a valid path");
     scratch.files.set_text(id, PRELUDE);
     let source = Source::new(id, PRELUDE.to_string());
     let traced = Traced::default();

@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // Once, the first time the list button makes a list of a paragraph: a note under the button
 // saying how Enter splits an item (remembered in the settings, so it does not come back). It

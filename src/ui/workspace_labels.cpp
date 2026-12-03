@@ -4,12 +4,12 @@
 #include "text/bibtex.hpp"
 #include "ui/workspace.hpp"
 
-#include <peertype_typst.h>
+#include <typstuff_typst.h>
 
 #include <algorithm>
 #include <map>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 void Workspace::requestLabels() {
     project_->compiler().withWorld(
@@ -180,4 +180,4 @@ bool Workspace::takeBack(const QVariantList &elsewhere) {
     return all;
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

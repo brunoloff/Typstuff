@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 PMenu {
     id: menu

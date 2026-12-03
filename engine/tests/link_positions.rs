@@ -7,11 +7,11 @@ use std::ffi::CStr;
 use std::ops::Range;
 
 use common::{at, boundaries, compile_files};
-use peertype_typst::ffi::{pt_inspect_link, pt_string_free};
-use peertype_typst::label_place::label_place;
-use peertype_typst::link::{Link, link_at};
 use serde_json::{Value, json};
 use typst::syntax::Source;
+use typstuff_typst::ffi::{pt_inspect_link, pt_string_free};
+use typstuff_typst::label_place::label_place;
+use typstuff_typst::link::{Link, link_at};
 
 const TEXT: &str = "A #link(\"https://typst.app\")[the *docs*] b #link(<sec>)[go] c \
 https://example.org/path?q=1 d #link(\"mailto:x@y.z\") e\n\

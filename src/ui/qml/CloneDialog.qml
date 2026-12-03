@@ -1,11 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 PDialog {
     id: dialog
     title: "Clone a repository"
-    subtitle: "PeerType clones it with git, using your own credentials, and opens it."
+    subtitle: "typstuff clones it with git, using your own credentials, and opens it."
     onOpened: { error.text = ""; url.text = ""; folder.text = ""; url.forceActiveFocus() }
     UiText { text: "Repository"; color: Theme.muted }
     PTextField {
@@ -21,7 +21,7 @@ PDialog {
         property bool edited: false
         Layout.fillWidth: true
         mono: true
-        placeholderText: "~/PeerType/paper"
+        placeholderText: "~/typstuff/paper"
         onTextEdited: edited = true
     }
     UiText { id: error; visible: text !== ""; color: Theme.dangerText; font.pixelSize: Theme.small }

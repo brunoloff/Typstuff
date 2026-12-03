@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // The document's headings, figures and labels, who is in which section, and where the errors
 // are; filtered by what is typed at the top (Enter searches the project for it). A deck's slides are rearranged here: dragged to

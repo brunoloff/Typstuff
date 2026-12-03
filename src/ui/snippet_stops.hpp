@@ -11,7 +11,7 @@
 
 class QTextDocument;
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // The places to fill in a snippet just inserted (a new slide's title, then its body), for Tab to
 // go to one after the other. Each is kept as a text cursor, so that it stays on its text while
@@ -51,4 +51,4 @@ class SnippetStops : public QObject {
     QTextCursor span_;               // the snippet, selected
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

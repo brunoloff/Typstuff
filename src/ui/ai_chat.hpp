@@ -4,7 +4,7 @@
 
 #include <optional>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // A message typed in the AI panel (docs/ai.md, "The conversation"), with where the person was:
 // the file, the cursor and the selected text, if any. Pending until the agent answers it.
@@ -31,4 +31,4 @@ struct AiEdit {
 [[nodiscard]] QString aiEditError(const std::optional<QString> &file, const QString &path,
                                   const QString &oldText, const QString &newText);
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

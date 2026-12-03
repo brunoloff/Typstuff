@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PF-01…PF-06, ED-15, CP-09: a document of about 330 KB over many pages stays quick. The bounds
 // are several times the measured times (docs/features.md), so that a slow test machine passes

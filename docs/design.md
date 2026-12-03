@@ -1,4 +1,4 @@
-# PeerType — design and plan
+# typstuff — design and plan
 
 A peer-to-peer collaborative editor for Typst projects (LaTeX later). People edit the same
 project live, each compiling it on their own machine; the project is an ordinary git repository
@@ -31,7 +31,7 @@ Status: milestones 0 to 7 built, 2026-11-27; see "Where things stand" below.
 | PeerChalk build | CMake presets, Rust crates as static libraries (desktop) and WebAssembly workers (browser), Emscripten setup, release workflow |
 | Typst | `typst` (compiling through a `World`), `typst-syntax` (incremental reparsing, highlighting), `typst-ide` (completion, tooltips, jumps), `typst-svg`/`typst-render`/`typst-pdf` |
 
-To start, PeerType copies the PeerChalk modules it needs, recording the commit they came from.
+To start, typstuff copies the PeerChalk modules it needs, recording the commit they came from.
 Once both apps have settled, the shared parts can move into a library of their own; doing that
 first would hold up both.
 
@@ -40,7 +40,7 @@ first would hold up both.
 - **The app:** C++ and Qt Quick, like PeerChalk: a file tree, a code editor, the preview, the
   diagnostics, people and the session's state. The project document, sync, sessions and git
   are all C++, with Yrs through its C API (`libyrs`), as in PeerChalk.
-- **Typst engine (Rust, one small crate, `peertype-typst`):** Typst is a Rust library, so this
+- **Typst engine (Rust, one small crate, `typstuff-typst`):** Typst is a Rust library, so this
   part has to be Rust. The crate wraps it behind a small C API: set a file's text or apply an
   edit, compile, get pages as SVG and diagnostics, ask for completions. Nothing else is Rust.
   Panics unwind and become errors, as in PeerChalk's math engine.
@@ -102,9 +102,9 @@ make extra commits, which merge.
 ### Autosave: the live branch
 
 About every 30 seconds while there are edits, the scribe commits the session's text to
-`peertype/live/<branch>`, with the session's authors as `Co-authored-by:` trailers. It pushes that
+`typstuff/live/<branch>`, with the session's authors as `Co-authored-by:` trailers. It pushes that
 branch so that nothing is lost if every device goes away. Each device also keeps its own pending
-edits under `.git/peertype/pending/`, so a crash loses nothing.
+edits under `.git/typstuff/pending/`, so a crash loses nothing.
 
 ### Save and push
 
@@ -148,7 +148,7 @@ base commit and their attribution, and are handed over or committed at the next 
 ## Who may join
 
 To be decided in milestone 4. The recommendation: keep PeerChalk's signed access log and a network
-secret sealed to members' keys, stored on a side branch (`peertype-access`) of the repository, so
+secret sealed to members' keys, stored on a side branch (`typstuff-access`) of the repository, so
 that sessions can include people without push access and names in a session are verified. Push
 access stays git's business. The simpler alternative, anyone who can read the repository can join,
 gives up both.
@@ -165,7 +165,7 @@ announced it.
   test, including deletions of base text. If it fails, the fallback is to rebuild each commit's
   text from the items in their document order, which needs the item ids the C API exposes in
   `ytext_chunks`, or a few lines of Rust over Yrs.
-- **Large projects:** PeerChalk limits texts to 64k units; PeerType needs no such limit, so
+- **Large projects:** PeerChalk limits texts to 64k units; typstuff needs no such limit, so
   catch-up must go in parts (PeerChalk's message parts) and be measured on a book-sized project.
 
 ## Milestones
@@ -247,7 +247,7 @@ Where the build differs from the plan, or stops short of it:
   style it is in (markup or function form) or wraps the selection, using markup where Typst has
   it and it works there (not inside a word or across paragraphs) and functions otherwise. The
   edit is applied in one go, so no compile sees half of it.
-- **Commits PeerType makes** end with the trailer `Pushed-with: PeerType`, so the history can group
+- **Commits typstuff makes** end with the trailer `Pushed-with: typstuff`, so the history can group
   a scribe's push even when the scribe's own commit has the same author and committer.
 
 The interface follows the "Paper" mockups of 2026-11-27: the main window with the author margin,

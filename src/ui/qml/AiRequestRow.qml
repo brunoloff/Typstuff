@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // An AI request written in the text, on one line (docs/ai.md): fill-in or question, what it
 // asks, where it is and its state. A click goes to it.

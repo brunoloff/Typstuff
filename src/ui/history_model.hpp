@@ -10,7 +10,7 @@
 #include <QtQml/qqmlregistration.h>
 #include <map>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // The History panel: the branch's commits grouped by push, and one commit (or a comparison
 // with now) in detail. Reads git directly; refreshes when the project opens and after pushes.
@@ -67,4 +67,4 @@ class HistoryModel : public QObject {
     QVariantMap selected_;
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

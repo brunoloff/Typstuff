@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import PeerType
+import Typstuff
 
 // Where a slide's step starts on its page (#pause, #uncover, #only): the step's number, so that
 // a step that shows nothing of itself is seen before it is deleted. It sits just outside the

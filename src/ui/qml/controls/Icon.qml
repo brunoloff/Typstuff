@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // A Tabler outline icon by name ("files", "gitBranch"; see Icons.qml).
 Text {

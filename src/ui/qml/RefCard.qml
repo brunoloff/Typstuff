@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "Cards.js" as Cards
 
 // A reference (@label or #ref(<label>)): which label it names, picked from the project's, the

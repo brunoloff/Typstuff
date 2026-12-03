@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // LK-01…LK-07: the link card on the pages.
 AppCase {

@@ -1,4 +1,4 @@
-/* PeerType's Typst engine: a C interface to the Typst compiler (engine/, Rust).
+/* typstuff's Typst engine: a C interface to the Typst compiler (engine/, Rust).
  *
  * A world holds a project's files in memory: text files the app keeps up to date, edit by edit,
  * and binary files (images, fonts, data). Compiling is incremental: only what edits affect is
@@ -16,8 +16,8 @@
  *   images rendered from it may be used on another thread than the world, one thread at a time.
  * - No call panics across the boundary: a panic in Typst becomes PT_ERR_PANIC.
  */
-#ifndef PEERTYPE_TYPST_H
-#define PEERTYPE_TYPST_H
+#ifndef TYPSTUFF_TYPST_H
+#define TYPSTUFF_TYPST_H
 
 #include <stddef.h>
 #include <stdint.h>

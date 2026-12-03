@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A stand-in for an agent tool, for PeerType's AI tests: given PeerType's MCP setup (the
+"""A stand-in for an agent tool, for typstuff's AI tests: given typstuff's MCP setup (the
 file a tool is told of), it starts the server's relay, lists the requests and answers each
 one: a fill-in with "FILLED: <request>", a question with "ANSWER: <question>", a chat message
 "replace A with B[ and C with D…]" with propose_edit for each (then chat_reply with the tool's
@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 
-config = json.load(open(sys.argv[1]))["mcpServers"]["peertype"]
+config = json.load(open(sys.argv[1]))["mcpServers"]["typstuff"]
 relay = subprocess.Popen([config["command"], *config["args"]], stdin=subprocess.PIPE,
                          stdout=subprocess.PIPE, text=True)
 counter = 0

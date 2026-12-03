@@ -4,7 +4,7 @@
 #include <QDir>
 #include <QFileInfo>
 
-namespace peertype::git {
+namespace typstuff::git {
 namespace {
 
 constexpr char recordSeparator = '\x1e';
@@ -26,7 +26,7 @@ std::optional<CommitInfo> parseHeader(const QByteArray &line) {
     commit.subject = QString::fromUtf8(f[8]);
     // The app was called PeerTex before: its commits count too.
     const QByteArray via = f[9].trimmed();
-    commit.viaPeerType = via == "PeerType" || via == "PeerTex";
+    commit.viaTypstuff = via == "typstuff" || via == "PeerTex";
     return commit;
 }
 
@@ -115,4 +115,4 @@ Repository Repository::clone(const QString &url, const QString &folder) {
     return Repository(QDir(folder).absolutePath());
 }
 
-} // namespace peertype::git
+} // namespace typstuff::git

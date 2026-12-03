@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // A heading's, figure's or equation's label: shown as a chip, edited in place. A new name adds
 // the label after it; another name renames it, and every reference to it in the project with

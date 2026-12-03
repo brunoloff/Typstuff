@@ -6,7 +6,7 @@
 
 #include <algorithm>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 void Workspace::findDefinition(const QString &path, int position) {
     project_->compiler().withWorld(
@@ -120,4 +120,4 @@ QVariantList Workspace::labelReferences(const QString &name) const {
     return definitions + references;
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

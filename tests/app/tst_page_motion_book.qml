@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PG-02, PG-03: Up and Down on the pages of a book go down its main text: past a template's
 // "Chapter 2" label, running headers, page numbers and the outline, from one chapter's file

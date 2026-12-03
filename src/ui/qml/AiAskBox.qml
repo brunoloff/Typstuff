@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // The AI panel's box (docs/ai.md, "The conversation"): it grows with what is written, up to a
 // few lines, then scrolls. Enter sends; Shift+Enter starts a new line.

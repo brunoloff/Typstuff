@@ -5,7 +5,7 @@
 
 #include <vector>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 // What changed from one commit to another, for the history: changed text files with their
 // lines, and files added, removed or binary by their size only (a first commit can add a
@@ -15,4 +15,4 @@ namespace peertype::project {
                                                const QString &prefix, const QByteArray &before,
                                                const QByteArray &after, int context = 3);
 
-} // namespace peertype::project
+} // namespace typstuff::project

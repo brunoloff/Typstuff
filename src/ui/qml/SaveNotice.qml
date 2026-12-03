@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // Ctrl+S (File → Save and push) does more than save, so the first one in a project says what it
 // did once it is done: "Saved and pushed to origin", "Saved and committed" in a repository

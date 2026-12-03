@@ -15,7 +15,7 @@ function hints(d) {
     else if (/unclosed delimiter/i.test(message))
         extra = "Something opened here ($, *, _, [, ( or {) is not closed. For the plain character, put a \\ before it."
     else if (/unknown font family/i.test(message))
-        extra = "This computer does not have that font: install it (and restart PeerType), or choose another "
+        extra = "This computer does not have that font: install it (and restart typstuff), or choose another "
                 + "in Document style (the style button on the left: text, font)."
     return [own, extra].filter(s => s !== "").join("\n")
 }

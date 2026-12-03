@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "SlideText.js" as SlideText
 
 // The right button's menu on the pages: a misspelt word's corrections and the edit menu's

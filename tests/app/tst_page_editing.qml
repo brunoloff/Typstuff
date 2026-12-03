@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PG-01, PG-11, PG-12, PG-13, PG-16, CU-04: editing with the keys while the pages are active.
 AppCase {

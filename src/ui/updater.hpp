@@ -11,7 +11,7 @@
 
 #include <memory>
 
-namespace peertype::update {
+namespace typstuff::update {
 
 // Updates the AppImage from the project's GitHub releases: checks for a newer one, downloads
 // it beside the running one (checked against the release's SHA256SUMS), makes the launchers
@@ -33,7 +33,7 @@ class Updater : public QObject {
 
   public:
     // version: this build's. The release API, the AppImage's path and where launchers live come
-    // from PEERTYPE_UPDATE_URL (default: GitHub's latest release), APPIMAGE (set by the
+    // from TYPSTUFF_UPDATE_URL (default: GitHub's latest release), APPIMAGE (set by the
     // AppImage itself) and XDG_DATA_HOME.
     explicit Updater(QString version, QObject *parent = nullptr);
 
@@ -77,4 +77,4 @@ class Updater : public QObject {
     QCryptographicHash hash_{QCryptographicHash::Sha256};
 };
 
-} // namespace peertype::update
+} // namespace typstuff::update

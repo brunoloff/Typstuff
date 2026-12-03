@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace peertype::doc {
+namespace typstuff::doc {
 namespace {
 
 void writeVarUint(QByteArray &out, std::uint64_t value) {
@@ -198,4 +198,4 @@ bool covers(const StateVector &outer, const StateVector &inner) {
     });
 }
 
-} // namespace peertype::doc
+} // namespace typstuff::doc

@@ -7,10 +7,10 @@
 
 #include <vector>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 // What the user chose in Settings, kept as settings.json in the data folder. Empty network
-// fields mean PeerType's defaults; environment variables still take precedence over them.
+// fields mean typstuff's defaults; environment variables still take precedence over them.
 struct Settings {
     QString name;  // empty: git's user.name
     QString email; // empty: git's user.email
@@ -79,4 +79,4 @@ struct EditingPlace {
 // Throws std::runtime_error if the file cannot be written.
 void savePlace(const QString &folder, const QString &project, const EditingPlace &place);
 
-} // namespace peertype::project
+} // namespace typstuff::project

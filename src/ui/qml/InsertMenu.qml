@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "InsertTexts.js" as InsertTexts
 
 // Insert: an article's parts (theorems, a proof, a numbered equation, citations and

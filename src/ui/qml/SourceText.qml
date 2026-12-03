@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "LineMoves.js" as LineMoves
 import "SectionMoves.js" as SectionMoves
 import "Brackets.js" as Brackets

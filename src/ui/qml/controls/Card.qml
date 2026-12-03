@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // A raised white card with a hairline border.
 Rectangle {

@@ -9,7 +9,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype::text;
+using namespace typstuff::text;
 using Kind = DiffLine::Kind;
 
 namespace {

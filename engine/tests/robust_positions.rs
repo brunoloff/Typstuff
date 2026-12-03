@@ -4,12 +4,12 @@
 mod common;
 
 use common::{CHAPTER, RICH, boundaries, compile_main, rich};
-use peertype_typst::calls::calls_at;
-use peertype_typst::equation::equation_at;
-use peertype_typst::format::{Command, apply, styles_at};
-use peertype_typst::inspect::inspect;
-use peertype_typst::link::link_at;
 use typst::syntax::Source;
+use typstuff_typst::calls::calls_at;
+use typstuff_typst::equation::equation_at;
+use typstuff_typst::format::{Command, apply, styles_at};
+use typstuff_typst::inspect::inspect;
+use typstuff_typst::link::link_at;
 
 /// Texts cut off while being typed: unclosed markup, code, math and strings.
 const UNFINISHED: &[&str] = &[

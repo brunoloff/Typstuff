@@ -4,7 +4,7 @@
 
 #include <set>
 
-namespace peertype::project {
+namespace typstuff::project {
 namespace {
 
 // A text file's lines; anything else (or a text too large or not UTF-8) has none.
@@ -95,4 +95,4 @@ std::vector<FileDiff> commitDiff(const git::Repository &repository, const QStrin
     return diffs;
 }
 
-} // namespace peertype::project
+} // namespace typstuff::project

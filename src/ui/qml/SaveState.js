@@ -12,7 +12,7 @@
 function steps(s) {
     const branch = s.branch
     const edit = { key: "edit", icon: "pencil", label: "Edited",
-                   detail: "Your typing is in PeerType. It's written to the files a moment after you pause." }
+                   detail: "Your typing is in typstuff. It's written to the files a moment after you pause." }
     if (s.status === "local")
         return [edit, { key: "saved", icon: "circleCheck", label: "Saved",
                         detail: "Written to the files on disk. This folder isn't a git repository, so that's all there is." }]
@@ -20,7 +20,7 @@ function steps(s) {
         { key: "saved", icon: "deviceFloppy", label: "Saved",
           detail: "Written to the files on disk. Other programs see it, but git hasn't recorded it yet." },
         { key: "auto", icon: "clockCheck", label: "Safety copy",
-          detail: "Recorded in git on peertype/live/" + branch + ", a branch PeerType keeps so that nothing is lost if the app stops. Your own branch doesn't change." },
+          detail: "Recorded in git on typstuff/live/" + branch + ", a branch typstuff keeps so that nothing is lost if the app stops. Your own branch doesn't change." },
         { key: "commit", icon: "gitCommit", label: "Committed",
           detail: "Recorded on " + branch + " as commits, one per author: a real step in the project's history."
                   + (s.hasRemote ? "" : " This repository has no remote, so this is as far as it goes.") }]

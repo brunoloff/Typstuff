@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // While errors are shown as code, the pages from the error on are one run of code, often a
 // single page, and the view falls back to the top. The view from before the errors is kept and

@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // Searching every text file of the project, the file being edited first, and replacing: every
 // match listed with what it becomes, each one ticked to be replaced or not, then one Replace.

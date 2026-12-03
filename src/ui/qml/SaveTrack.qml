@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // The steps edits go through, as a track of icons: those reached drawn firmly, the current one
 // in its tone and with its own icon, those to come faint. Hovering a step tells what it means.

@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // A citation, reference or footnote mark under the mouse on the pages, underlined to say that
 // it has a card; a click on it with the cursor already there (a click on it before, which put the

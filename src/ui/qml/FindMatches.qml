@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // The find bar's matches in the file the editor shows: found again as the text, the file or the
 // options change, the current one selected in the source, and where they all show on the pages.

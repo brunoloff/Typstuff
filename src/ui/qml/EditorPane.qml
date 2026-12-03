@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "ParamPlace.js" as ParamPlace
 import "Snippets.js" as Snippets
 import "BlockPlaces.js" as BlockPlaces

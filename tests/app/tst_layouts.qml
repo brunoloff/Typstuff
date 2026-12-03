@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // LY-01…LY-08, LY-10, LY-14, LY-24, FM-15, CU-05: the three layouts, and the page side working in
 // each.

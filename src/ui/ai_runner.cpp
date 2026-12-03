@@ -3,7 +3,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 AiRunner::AiRunner(QObject *parent) : QObject(parent) {
     process_.setProcessChannelMode(QProcess::SeparateChannels);
@@ -28,12 +28,12 @@ QStringList AiRunner::commandFor(const QString &tool, const QString &custom,
                 .replace(QStringLiteral("{mcp_config}"), mcpConfig);
         return parts;
     }
-    // Claude Code: one-shot, only PeerType's tools allowed, its answer as JSON (with the
+    // Claude Code: one-shot, only typstuff's tools allowed, its answer as JSON (with the
     // session's id), the project's session resumed.
     QStringList command{QStringLiteral("claude"),       QStringLiteral("-p"),
                         prompt,                         QStringLiteral("--mcp-config"),
                         mcpConfig,                      QStringLiteral("--allowedTools"),
-                        QStringLiteral("mcp__peertype__*"), QStringLiteral("--output-format"),
+                        QStringLiteral("mcp__typstuff__*"), QStringLiteral("--output-format"),
                         QStringLiteral("json")};
     if (!session.isEmpty())
         command << QStringLiteral("--resume") << session;
@@ -78,4 +78,4 @@ void AiRunner::ended(int exitCode, QProcess::ExitStatus status) {
     emit finished(error, session);
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

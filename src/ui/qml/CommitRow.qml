@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // One commit in the history: its author's dot (or a merge icon), what it did, and its hash; or
 // several saves in a row with one message, counted. Hovering shows the title in full.

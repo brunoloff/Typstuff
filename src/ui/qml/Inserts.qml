@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "InsertTexts.js" as InsertTexts
 import "SlideText.js" as SlideText
 import "SlideEdits.js" as SlideEdits

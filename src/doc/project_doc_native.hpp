@@ -4,7 +4,7 @@
 #include "doc/project_doc.hpp"
 #include "doc/yrs_native.hpp"
 
-namespace peertype::doc {
+namespace typstuff::doc {
 
 struct ProjectDoc::Native {
     static constexpr const char *filesName = "files";         // path -> Y.Text
@@ -57,4 +57,4 @@ void forEachEntry(const Branch *map, const YTransaction *txn, Visit &&visit) {
     return !splits(position) && !splits(position + length);
 }
 
-} // namespace peertype::doc
+} // namespace typstuff::doc

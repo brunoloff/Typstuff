@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // NV-01…NV-09, NV-19, CP-13, LY-11: the outline (filtered), search, the command palette, the
 // problems list and the list of keyboard shortcuts.

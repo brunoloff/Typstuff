@@ -1,13 +1,13 @@
 //! Page headers, footers and outline entries are copies of text set aside from the main text.
 
-use peertype_typst::caret::carets;
-use peertype_typst::compile::compile;
-use peertype_typst::glyphs::{Sources, glyphs};
-use peertype_typst::hit::position_at;
-use peertype_typst::paths::project_file;
-use peertype_typst::world::{Options, Project};
 use typst::syntax::Source;
 use typst_layout::PagedDocument;
+use typstuff_typst::caret::carets;
+use typstuff_typst::compile::compile;
+use typstuff_typst::glyphs::{Sources, glyphs};
+use typstuff_typst::hit::position_at;
+use typstuff_typst::paths::project_file;
+use typstuff_typst::world::{Options, Project};
 
 // An outline on the first page; the heading's own text on the second, under a running header
 // that repeats it and over a page number.

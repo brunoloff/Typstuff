@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "StyleScopes.js" as StyleScopes
 
 // One set rule in the Style panel: the call inspector's property editors, faded with a note when

@@ -6,8 +6,8 @@
 
 #include <memory>
 
-using peertype::ui::PageImages;
-using peertype::ui::PageSource;
+using typstuff::ui::PageImages;
+using typstuff::ui::PageSource;
 
 TEST(PageSource, KnowsWhichPagesAreOnScreen) {
     PageSource source;

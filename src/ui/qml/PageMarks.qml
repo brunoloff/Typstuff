@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import PeerType
+import Typstuff
 
 // The markers on one page: of the calls that draw nothing (SpacerMarker, the one the cursor is
 // in darker) and of where a slide's steps start (StepMark).

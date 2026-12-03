@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import PeerType
+import Typstuff
 import "ErrorSteps.js" as ErrorSteps
 
 // The keys that reach across the window. F6 and Shift+F6 go round its areas: the rail, the side

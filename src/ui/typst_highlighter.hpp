@@ -10,7 +10,7 @@
 
 #include <vector>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // Colours Typst's own syntax tags. Typst's markup, code and math depend on what came before,
 // so the whole text is parsed again shortly after each change; meanwhile the colours follow the
@@ -69,4 +69,4 @@ class TypstColours : public QObject {
     QPointer<TypstHighlighter> highlighter_;
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

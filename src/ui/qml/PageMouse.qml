@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // The mouse on the preview's pages, as in a word processor: a click puts the editor's cursor at
 // the text clicked (Ctrl+click also makes the source active), Shift+click extends the selection,

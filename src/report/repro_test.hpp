@@ -8,7 +8,7 @@
 
 #include <vector>
 
-namespace peertype::report {
+namespace typstuff::report {
 
 // Where the editor was when the recording started (or ended).
 struct ReproPlace {
@@ -34,4 +34,4 @@ struct ReproInput {
 // happened is for the person fixing the bug to write.
 [[nodiscard]] QString reproTest(const ReproInput &input);
 
-} // namespace peertype::report
+} // namespace typstuff::report

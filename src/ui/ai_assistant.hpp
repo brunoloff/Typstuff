@@ -19,10 +19,10 @@
 #include <functional>
 #include <optional>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // The AI assistant (docs/ai.md): the requests written in the project's files (`#ai[…]`,
-// `#ai-question[…]`), sent to an agent tool run on demand, which answers through PeerType's
+// `#ai-question[…]`), sent to an agent tool run on demand, which answers through typstuff's
 // MCP server with proposals and replies that are written into the request's call; and what
 // you do with them (accept, reject, remove, refine). The AI panel's conversation: messages
 // typed there, the agent's replies, and the edits it proposes anywhere in the project, applied
@@ -134,4 +134,4 @@ class AiAssistant : public QObject {
     QTimer refreshTimer_;
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

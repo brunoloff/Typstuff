@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // The project's files as a tree: folders (which fold away) above files, text files to edit and
 // the others (images, fonts) dimmed, greyer still those not part of the project (an exported
@@ -85,7 +85,7 @@ Item {
                 Accessible.name: "Refresh"
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
-                ToolTip.text: "Refresh: show files added or removed outside PeerType"
+                ToolTip.text: "Refresh: show files added or removed outside typstuff"
             }
         }
         ListView {

@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "ErrorHelp.js" as ErrorHelp
 
 // Along the bottom of the pages: what the cursor is in, as a path of what holds it (its section,

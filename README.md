@@ -1,4 +1,4 @@
-# PeerType
+# typstuff
 
 A peer-to-peer collaborative editor for [Typst](https://typst.app) projects, built with Qt.
 People edit the same project live, each compiling it on their own computer, while the project
@@ -7,18 +7,18 @@ stays an ordinary git repository of plain text files.
 Status: early development (0.1.0). See [the design](docs/design.md) for how it works and what is
 planned.
 
-PeerType is licensed under the MIT License; see [LICENSE](LICENSE). Typst (Apache-2.0) and the
+typstuff is licensed under the MIT License; see [LICENSE](LICENSE). Typst (Apache-2.0) and the
 other dependencies keep their own licenses.
 
 ## Build
 
-[Building PeerType](docs/BUILDING.md) covers it in full. In short, on Linux:
+[Building typstuff](docs/BUILDING.md) covers it in full. In short, on Linux:
 
 ```sh
 tools/setup.sh
 cmake --workflow --preset deps
 cmake --workflow --preset linux
-build/linux/bin/peertype path/to/project
+build/linux/bin/typstuff path/to/project
 ```
 
 ## Using it
@@ -50,14 +50,14 @@ The highlights are below; [the feature list](docs/features.md) has everything, f
   shows, filling the window, so Ctrl+Enter, Ctrl+click or the button beside Share switches
   between the source and the pages. Side by side is the default.
 - **The main file** is the one compiled (a file's menu in the Files panel: "Compile this file");
-  PeerType remembers it for each project folder.
+  typstuff remembers it for each project folder.
 - **Share…** starts a live session and gives an invite code. Someone with a clone of the same
   repository, at the same commit, opens it and joins with the code.
 - **Save & push** (Ctrl+S): one device in the session, the *scribe*, commits for everyone: an
-  autosave to `peertype/live/<branch>` about every 30 seconds, and after a minute of quiet (or on
+  autosave to `typstuff/live/<branch>` about every 30 seconds, and after a minute of quiet (or on
   Ctrl+S) one commit per person on the real branch, authored by that person. If the remote moved
   on, the scribe merges and everyone's text follows.
-- Files changed by other programs while PeerType is open are merged in as your edits.
+- Files changed by other programs while typstuff is open are merged in as your edits.
 - **The margin** beside the line numbers is coloured by who last wrote each line: git blame for
   what is committed, the session for what is not.
 - **History** (the rail's clock, Ctrl+Shift+H) lists pushes and their per-author commits, with
@@ -87,25 +87,25 @@ The highlights are below; [the feature list](docs/features.md) has everything, f
 To try two people on one computer, give each instance its own data folder and name:
 
 ```sh
-PEERTYPE_DATA_DIR=/tmp/peertype-ana PEERTYPE_NAME=Ana build/linux/bin/peertype clone-a &
-PEERTYPE_DATA_DIR=/tmp/peertype-ben PEERTYPE_NAME=Ben build/linux/bin/peertype clone-b &
+TYPSTUFF_DATA_DIR=/tmp/typstuff-ana TYPSTUFF_NAME=Ana build/linux/bin/typstuff clone-a &
+TYPSTUFF_DATA_DIR=/tmp/typstuff-ben TYPSTUFF_NAME=Ben build/linux/bin/typstuff clone-b &
 ```
 
 | Variable | Meaning |
 |---|---|
-| `PEERTYPE_NETWORK=off` | Stay offline |
-| `PEERTYPE_BOOTSTRAP=host:port,…` | OpenDHT bootstrap nodes |
-| `PEERTYPE_DISCOVERY=…;…` | p2pdc discovery servers (`opendht URL…`, `nostr URL`, `mqtt URL`, `peerjs URL [key]`, or `none`) |
-| `PEERTYPE_STUN=host:port,…` | STUN servers, or `none` |
-| `PEERTYPE_TURN=user:password@host:port` | A TURN server, or `none` |
-| `PEERTYPE_NAME`, `PEERTYPE_EMAIL` | Who you write as (default: git's global user) |
-| `PEERTYPE_DATA_DIR` | Where the device keys, settings, session secrets and package cache live |
-| `PEERTYPE_DHT_PORT` | A fixed DHT port, so instances on one computer can bootstrap from each other |
-| `PEERTYPE_JOIN` | An invite code to join as soon as the project opens |
+| `TYPSTUFF_NETWORK=off` | Stay offline |
+| `TYPSTUFF_BOOTSTRAP=host:port,…` | OpenDHT bootstrap nodes |
+| `TYPSTUFF_DISCOVERY=…;…` | p2pdc discovery servers (`opendht URL…`, `nostr URL`, `mqtt URL`, `peerjs URL [key]`, or `none`) |
+| `TYPSTUFF_STUN=host:port,…` | STUN servers, or `none` |
+| `TYPSTUFF_TURN=user:password@host:port` | A TURN server, or `none` |
+| `TYPSTUFF_NAME`, `TYPSTUFF_EMAIL` | Who you write as (default: git's global user) |
+| `TYPSTUFF_DATA_DIR` | Where the device keys, settings, session secrets and package cache live |
+| `TYPSTUFF_DHT_PORT` | A fixed DHT port, so instances on one computer can bootstrap from each other |
+| `TYPSTUFF_JOIN` | An invite code to join as soon as the project opens |
 
 ## Layout
 
-- `engine/`: the Typst engine, a Rust crate behind a C interface (`engine/include/peertype_typst.h`).
+- `engine/`: the Typst engine, a Rust crate behind a C interface (`engine/include/typstuff_typst.h`).
 - `src/doc/`: the session document in Yrs, and attributing its changes to authors.
 - `src/git/`: git through its plumbing commands.
 - `src/typst/`: the engine for C++, and the compiler thread.

@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import PeerType
+import Typstuff
 
 // Over the pages while the document has an error and they are the last compile's without one
 // (not the text as it is): a small "Not up to date", so that they are not taken for the text now.

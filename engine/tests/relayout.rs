@@ -1,12 +1,12 @@
 //! Compiling again after an edit from the last compile's answers gives Typst's own result.
 
-use peertype_typst::compile::compile;
-use peertype_typst::paths::project_file;
-use peertype_typst::relayout::compile_from;
-use peertype_typst::world::{Options, Project};
 use typst::World;
 use typst::utils::hash128;
 use typst_layout::PagedDocument;
+use typstuff_typst::compile::compile;
+use typstuff_typst::paths::project_file;
+use typstuff_typst::relayout::compile_from;
+use typstuff_typst::world::{Options, Project};
 
 fn project(main: &str) -> Project {
     let mut project = Project::new(&Options::default());

@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // A one-pixel divider; horizontal unless vertical is set.
 Rectangle {

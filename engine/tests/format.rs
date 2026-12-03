@@ -1,6 +1,6 @@
 //! The toolbar's formatting: styles at a place, and the edits that switch them.
 
-use peertype_typst::format::{Command, Edit, Mode, apply, styles_at};
+use typstuff_typst::format::{Command, Edit, Mode, apply, styles_at};
 
 /// The text after applying a command to the selection (given as "[" and "]" in `marked`, or
 /// "|" for a cursor), with the new selection marked the same way.

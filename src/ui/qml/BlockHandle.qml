@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "BlockMoves.js" as BlockMoves
 
 // A handle in the pages' left margin beside the paragraph or list item under the mouse: dragged

@@ -1,13 +1,13 @@
 [package]
-name = "peertype-typst"
+name = "typstuff-typst"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "PeerType's Typst engine: the Typst compiler behind a C interface"
+description = "typstuff's Typst engine: the Typst compiler behind a C interface"
 
 [lib]
-name = "peertype_typst"
+name = "typstuff_typst"
 crate-type = ["staticlib", "rlib"]
 
 [dependencies]

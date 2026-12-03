@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import PeerType
+import Typstuff
 import "NavHelp.js" as NavHelp
 import "TextPlaces.js" as TextPlaces
 

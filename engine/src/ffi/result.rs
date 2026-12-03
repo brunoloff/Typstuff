@@ -133,7 +133,7 @@ pub unsafe extern "C" fn pt_result_uses(result: *const PtResult, path: *const c_
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_result_source_text(
     result: *const PtResult,
@@ -311,7 +311,7 @@ pub unsafe extern "C" fn pt_result_diagnostic_end(result: *const PtResult, index
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_result_jump_from_click(
     result: *const PtResult,
@@ -389,7 +389,7 @@ pub unsafe extern "C" fn pt_result_carets(
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_result_pdf(
     result: *const PtResult,

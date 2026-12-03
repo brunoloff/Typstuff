@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // Ctrl+Tab: the files last open in the editor, the current one first, the previous one chosen.
 // Ctrl+Tab goes down the list and Ctrl+Shift+Tab up; letting go of Ctrl opens the chosen file,

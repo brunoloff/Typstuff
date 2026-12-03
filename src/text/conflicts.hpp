@@ -4,7 +4,7 @@
 
 #include <vector>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // A block git's merge left in a text:
 //   <<<<<<< ours label
@@ -29,4 +29,4 @@ enum class Resolution { Ours, Theirs, Both };
 // The text that replaces the block.
 [[nodiscard]] QString resolved(const Conflict &conflict, Resolution resolution);
 
-} // namespace peertype::text
+} // namespace typstuff::text

@@ -7,10 +7,10 @@
 
 #include <functional>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // The AI assistant's MCP server (docs/ai.md): JSON-RPC messages, one per line, on a local
-// socket that `peertype --mcp <name>` relays an agent's stdio to. It answers `initialize`,
+// socket that `typstuff --mcp <name>` relays an agent's stdio to. It answers `initialize`,
 // `tools/list` and `tools/call` (the tools are given, and called through a handler).
 class AiServer : public QObject {
     Q_OBJECT
@@ -39,4 +39,4 @@ class AiServer : public QObject {
     Handler handler_;
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

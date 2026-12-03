@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PG-02…PG-07, PG-14, CU-02, CU-09, ML-01, ML-05: moving the cursor with the keys while the
 // pages are the active side, from every kind of place.

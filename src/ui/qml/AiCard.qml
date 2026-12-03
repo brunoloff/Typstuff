@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // An AI request at the cursor on the pages (docs/ai.md): what it asks and where it is, and what
 // to do with it: Send it; a fill-in's proposal Accepted (it replaces the request) or Rejected (it

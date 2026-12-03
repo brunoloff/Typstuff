@@ -6,7 +6,7 @@
 #include <mutex>
 #include <stdexcept>
 
-namespace peertype::report {
+namespace typstuff::report {
 namespace {
 
 struct Capture {
@@ -104,4 +104,4 @@ bool LogCapture::running() {
     return c.running;
 }
 
-} // namespace peertype::report
+} // namespace typstuff::report

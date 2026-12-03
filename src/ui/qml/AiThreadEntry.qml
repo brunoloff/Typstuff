@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // One event of the AI conversation (docs/ai.md, "The conversation"): a message typed in the
 // panel (on the right, with where it was sent from), the assistant's reply (Markdown, which can

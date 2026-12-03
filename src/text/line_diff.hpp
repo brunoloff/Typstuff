@@ -5,7 +5,7 @@
 
 #include <vector>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // One line of a diff. Line numbers count from 1; 0 where the line has no side there.
 struct DiffLine {
@@ -33,4 +33,4 @@ struct DiffCounts {
 // Lines without their terminators; a final newline does not make an empty last line.
 [[nodiscard]] QStringList splitLines(const QString &text);
 
-} // namespace peertype::text
+} // namespace typstuff::text

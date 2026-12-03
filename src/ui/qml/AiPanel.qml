@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // The AI tab (docs/ai.md, "The conversation"): the requests written in the text, each to go
 // to; the project's conversation with the assistant, oldest first, with the edits it proposed

@@ -4,13 +4,13 @@
 mod common;
 
 use common::{CHAPTER, RICH, at};
-use peertype_typst::caret::carets;
-use peertype_typst::compile::compile;
-use peertype_typst::paths::project_file;
-use peertype_typst::world::{Options, Project};
 use typst::World;
 use typst::utils::hash128;
 use typst_layout::PagedDocument;
+use typstuff_typst::caret::carets;
+use typstuff_typst::compile::compile;
+use typstuff_typst::paths::project_file;
+use typstuff_typst::world::{Options, Project};
 
 fn project() -> Project {
     let mut project = Project::new(&Options::default());

@@ -1,10 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 PDialog {
     id: dialog
-    title: "PeerType"
+    title: "typstuff"
     subtitle: "Write Typst together, peer to peer. Your projects stay plain git repositories."
     cardWidth: 400
     UpdateStatus { Layout.fillWidth: true }

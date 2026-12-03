@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import PeerType
+import Typstuff
 
 // The editors' selections and cursors on one page: mine and those of the people in the session,
 // each in its person's colour, with their names when the settings say so (mine while

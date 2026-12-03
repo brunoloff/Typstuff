@@ -24,5 +24,5 @@ The first release. It includes:
 - Three layouts: side by side, one side at a time, or the pages in a window of their own.
 
 Linux only for now, as an AppImage: download it, make it executable
-(`chmod +x PeerType-@VERSION@-x86_64.AppImage`) and run it. Later versions arrive through the
+(`chmod +x typstuff-@VERSION@-x86_64.AppImage`) and run it. Later versions arrive through the
 app itself.

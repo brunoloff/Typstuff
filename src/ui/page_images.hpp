@@ -9,7 +9,7 @@
 #include <memory>
 #include <mutex>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // The compile results whose pages the preview may still ask for. Shared between the
 // workspace, which adds results, and the image provider's threads.
@@ -43,4 +43,4 @@ class PageImages : public QQuickAsyncImageProvider {
     QThreadPool pool_;
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

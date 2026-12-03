@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 import "InsertTexts.js" as InsertTexts
 
 // The toolbar's table tool: a grid of cells under its button; the mouse (or the arrows) picks

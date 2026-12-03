@@ -3,7 +3,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype::report;
+using namespace typstuff::report;
 using Kind = InputEvent::Kind;
 
 namespace {

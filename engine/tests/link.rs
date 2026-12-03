@@ -1,7 +1,7 @@
 //! Finding the link around a place, for the preview's link card.
 
-use peertype_typst::link::{Link, link_at};
 use typst::syntax::Source;
+use typstuff_typst::link::{Link, link_at};
 
 fn at(text: &str, cursor: usize) -> Option<Link> {
     link_at(&Source::detached(text), cursor)

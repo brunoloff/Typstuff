@@ -9,7 +9,7 @@
 
 class QTextDocument;
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // Each file's undo steps, kept while another file is in the editor. The editor shows one file at
 // a time in one QTextDocument, whose undo stack goes when the next file is loaded: before that,
@@ -43,4 +43,4 @@ class FileUndo {
 // The document's text with plain newlines (QTextDocument keeps paragraph separators).
 [[nodiscard]] QString plainText(const QTextDocument *text);
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

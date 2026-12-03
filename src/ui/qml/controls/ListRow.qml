@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // A row in a side panel: an icon and a name, highlighted when selected.
 Rectangle {

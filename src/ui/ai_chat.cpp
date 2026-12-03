@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 namespace {
 
@@ -225,4 +225,4 @@ void AiAssistant::stop() {
     emit stateChanged();
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

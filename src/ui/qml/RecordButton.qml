@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import PeerType
+import Typstuff
 
 // The Record button for bug reports (docs/bug-reports.md), shown while Settings → Editor →
 // Bug reports is on: a click starts recording what happens (a red dot and the time show), the

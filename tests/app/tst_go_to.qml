@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // NV-01…NV-03: going to definitions (F12, Ctrl+click), back and forward through the places
 // the editor has been (Alt+Left / Alt+Right, the top bar's arrows, the popup while Alt is held),

@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace peertype::text {
+namespace typstuff::text {
 namespace {
 
 // The furthest-reaching paths of Myers' algorithm, one array per edit distance, so that the
@@ -102,4 +102,4 @@ DiffCounts countChanges(const QString &before, const QString &after) {
     return counts;
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

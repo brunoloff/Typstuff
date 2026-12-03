@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // A word in the top bar that opens a menu under it.
 T.AbstractButton {

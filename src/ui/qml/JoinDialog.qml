@@ -1,18 +1,18 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 PDialog {
     id: dialog
     title: "Join with a code"
-    subtitle: "Paste the code someone shared. PeerType clones their repository if you don't have it yet."
+    subtitle: "Paste the code someone shared. typstuff clones their repository if you don't have it yet."
     onOpened: { error.text = ""; code.text = ""; folder.text = ""; code.forceActiveFocus() }
     UiText { text: "Invite code"; color: Theme.muted }
     PTextField {
         id: code
         Layout.fillWidth: true
         mono: true
-        placeholderText: "peertype:…"
+        placeholderText: "typstuff:…"
         onTextChanged: if (!folder.edited) folder.text = text.trim() !== "" ? Workspace.defaultCloneFolder(text.trim()) : ""
     }
     UiText { text: "Project folder"; color: Theme.muted }

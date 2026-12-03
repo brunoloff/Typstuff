@@ -5,8 +5,8 @@
 #include "project/publish.hpp"
 #include "project/submodules.hpp"
 
-using namespace peertype;
-using peertype::testing::GitFixture;
+using namespace typstuff;
+using typstuff::testing::GitFixture;
 
 namespace {
 

@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "SectionMoves.js" as SectionMoves
 
 // The outline's headings (in an article; a deck's are slides, OutlineSlides) as sections to

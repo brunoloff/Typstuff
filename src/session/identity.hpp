@@ -5,7 +5,7 @@
 #include <QByteArray>
 #include <QString>
 
-namespace peertype::session {
+namespace typstuff::session {
 
 // This device's keys for p2pdc, kept in the data folder: an Ed25519 signing seed (its public
 // key names the device to peers) and an X25519 secret. Readable by the user only.
@@ -15,7 +15,7 @@ struct DeviceKeys {
     QByteArray signingPublic;   // 32 bytes, derived from the seed
 };
 
-// The data folder: PEERTYPE_DATA_DIR if set, else the platform's app data folder (filled, the
+// The data folder: TYPSTUFF_DATA_DIR if set, else the platform's app data folder (filled, the
 // first time, from the one the app used while it was called PeerTex).
 [[nodiscard]] QString dataFolder();
 
@@ -28,7 +28,7 @@ bool adoptFolder(const QString &from, const QString &to);
 [[nodiscard]] DeviceKeys loadDeviceKeys(const QString &folder);
 
 // Who this device writes as: git's global user.name and user.email, else the login name.
-// PEERTYPE_NAME and PEERTYPE_EMAIL take precedence (for trying two instances on one computer).
+// TYPSTUFF_NAME and TYPSTUFF_EMAIL take precedence (for trying two instances on one computer).
 [[nodiscard]] doc::ClientInfo localPerson(const DeviceKeys &keys);
 
-} // namespace peertype::session
+} // namespace typstuff::session

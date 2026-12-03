@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 import "../../src/ui/qml/Cards.js" as Cards
 import "../../src/ui/qml/Tables.js" as Tables
 

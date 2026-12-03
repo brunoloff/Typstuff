@@ -2,13 +2,13 @@
 
 #include <QFile>
 
-#ifdef PEERTYPE_HAVE_HUNSPELL
+#ifdef TYPSTUFF_HAVE_HUNSPELL
 #include <hunspell.hxx>
 #endif
 
-namespace peertype::text {
+namespace typstuff::text {
 
-#ifdef PEERTYPE_HAVE_HUNSPELL
+#ifdef TYPSTUFF_HAVE_HUNSPELL
 
 // Dictionaries are in UTF-8 nowadays; the words go in and out as their encoding says.
 struct Speller::Dictionary {
@@ -77,4 +77,4 @@ void Speller::add(const QString &) {}
 Speller::Speller(std::unique_ptr<Dictionary> dictionary) : dictionary_(std::move(dictionary)) {}
 Speller::~Speller() = default;
 
-} // namespace peertype::text
+} // namespace typstuff::text

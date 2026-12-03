@@ -16,9 +16,9 @@
 
 #include <memory>
 
-using peertype::report::EventRecorder;
-using peertype::report::InputEvent;
-using peertype::report::LogCapture;
+using typstuff::report::EventRecorder;
+using typstuff::report::InputEvent;
+using typstuff::report::LogCapture;
 using Kind = InputEvent::Kind;
 
 namespace {
@@ -145,7 +145,7 @@ TEST(PasswordField, KeysAreRecordedWithoutSayingWhich) {
     auto *window = qobject_cast<QQuickWindow *>(object.get());
     window->requestActivate();
     ASSERT_TRUE(QTest::qWaitForWindowActive(window));
-    ASSERT_TRUE(peertype::report::passwordFocused());
+    ASSERT_TRUE(typstuff::report::passwordFocused());
 
     EventRecorder recorder;
     recorder.start();

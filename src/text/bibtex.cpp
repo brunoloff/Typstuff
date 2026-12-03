@@ -4,7 +4,7 @@
 
 #include <QRegularExpression>
 
-namespace peertype::text {
+namespace typstuff::text {
 namespace {
 
 const QRegularExpression entryStart(QStringLiteral("@(\\w+)\\s*[{(]\\s*([^,\\s]+)\\s*,"));
@@ -127,4 +127,4 @@ QString bibtexOf(const BibEntry &entry) {
     return text + QStringLiteral("}\n");
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

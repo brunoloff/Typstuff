@@ -5,11 +5,11 @@
 #include <QFileInfo>
 #include <QSaveFile>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 Project::Project(const typst::WorldOptions &options, QObject *parent)
     : QObject(parent), compiler_(options), doc_(std::make_unique<doc::ProjectDoc>()) {
-    qRegisterMetaType<peertype::doc::FileChange>();
+    qRegisterMetaType<typstuff::doc::FileChange>();
     settle_.setSingleShot(true);
     settle_.setInterval(200);
     connect(&settle_, &QTimer::timeout, this, &Project::readChangedFiles);
@@ -287,4 +287,4 @@ void Project::save() {
 
 bool Project::unsaved() const { return doc_->texts() != onDisk_; }
 
-} // namespace peertype::project
+} // namespace typstuff::project

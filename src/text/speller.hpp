@@ -7,15 +7,15 @@
 
 #include <memory>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // A Hunspell dictionary, for spell checking. Not safe to use from two threads at once.
 class Speller {
   public:
     // The dictionary whose .aff and .dic files are at base (findDictionary's path); nullptr when
-    // they cannot be read, or PeerType was built without Hunspell.
+    // they cannot be read, or typstuff was built without Hunspell.
     [[nodiscard]] static std::unique_ptr<Speller> open(const QString &base);
-    // Whether PeerType was built with Hunspell.
+    // Whether typstuff was built with Hunspell.
     [[nodiscard]] static bool available();
     ~Speller();
     Speller(const Speller &) = delete;
@@ -35,4 +35,4 @@ class Speller {
     QHash<QString, bool> known_;
 };
 
-} // namespace peertype::text
+} // namespace typstuff::text

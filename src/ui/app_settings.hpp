@@ -5,7 +5,7 @@
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // Settings for the interface: every field of project::Settings as a property. Changes apply
 // at once where they can and are saved to the data folder.
@@ -13,7 +13,7 @@ class AppSettings : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("The workspace has one")
-#define PEERTYPE_SETTING(type, field)                                                              \
+#define TYPSTUFF_SETTING(type, field)                                                              \
     Q_PROPERTY(type field READ field WRITE set_##field NOTIFY changed)                             \
   public:                                                                                          \
     [[nodiscard]] type field() const { return settings_.field; }                                   \
@@ -25,34 +25,34 @@ class AppSettings : public QObject {
     }                                                                                              \
                                                                                                    \
   private:
-    PEERTYPE_SETTING(QString, name)
-    PEERTYPE_SETTING(QString, email)
-    PEERTYPE_SETTING(int, editorFontSize)
-    PEERTYPE_SETTING(bool, wrapLines)
-    PEERTYPE_SETTING(bool, closeBrackets)
-    PEERTYPE_SETTING(bool, spellCheck)
-    PEERTYPE_SETTING(bool, authorMargin)
-    PEERTYPE_SETTING(bool, cursorNames)
-    PEERTYPE_SETTING(bool, cursorsInPages)
-    PEERTYPE_SETTING(bool, oneSide)
-    PEERTYPE_SETTING(bool, singlePage)
-    PEERTYPE_SETTING(bool, pageStrip)
-    PEERTYPE_SETTING(bool, pagesWindow)
-    PEERTYPE_SETTING(int, autosaveSeconds)
-    PEERTYPE_SETTING(int, quietSeconds)
-    PEERTYPE_SETTING(bool, pushOnQuit)
-    PEERTYPE_SETTING(QString, bootstrap)
-    PEERTYPE_SETTING(QString, discovery)
-    PEERTYPE_SETTING(QString, stun)
-    PEERTYPE_SETTING(QString, turn)
-    PEERTYPE_SETTING(bool, systemFonts)
-    PEERTYPE_SETTING(bool, allowDownloads)
-    PEERTYPE_SETTING(QString, aiTool)
-    PEERTYPE_SETTING(QString, aiCommand)
-    PEERTYPE_SETTING(bool, listHintShown)
-    PEERTYPE_SETTING(int, sidePanelWidth)
-    PEERTYPE_SETTING(bool, bugReports)
-#undef PEERTYPE_SETTING
+    TYPSTUFF_SETTING(QString, name)
+    TYPSTUFF_SETTING(QString, email)
+    TYPSTUFF_SETTING(int, editorFontSize)
+    TYPSTUFF_SETTING(bool, wrapLines)
+    TYPSTUFF_SETTING(bool, closeBrackets)
+    TYPSTUFF_SETTING(bool, spellCheck)
+    TYPSTUFF_SETTING(bool, authorMargin)
+    TYPSTUFF_SETTING(bool, cursorNames)
+    TYPSTUFF_SETTING(bool, cursorsInPages)
+    TYPSTUFF_SETTING(bool, oneSide)
+    TYPSTUFF_SETTING(bool, singlePage)
+    TYPSTUFF_SETTING(bool, pageStrip)
+    TYPSTUFF_SETTING(bool, pagesWindow)
+    TYPSTUFF_SETTING(int, autosaveSeconds)
+    TYPSTUFF_SETTING(int, quietSeconds)
+    TYPSTUFF_SETTING(bool, pushOnQuit)
+    TYPSTUFF_SETTING(QString, bootstrap)
+    TYPSTUFF_SETTING(QString, discovery)
+    TYPSTUFF_SETTING(QString, stun)
+    TYPSTUFF_SETTING(QString, turn)
+    TYPSTUFF_SETTING(bool, systemFonts)
+    TYPSTUFF_SETTING(bool, allowDownloads)
+    TYPSTUFF_SETTING(QString, aiTool)
+    TYPSTUFF_SETTING(QString, aiCommand)
+    TYPSTUFF_SETTING(bool, listHintShown)
+    TYPSTUFF_SETTING(int, sidePanelWidth)
+    TYPSTUFF_SETTING(bool, bugReports)
+#undef TYPSTUFF_SETTING
     // Who this device writes as, after the settings and git's configuration.
     Q_PROPERTY(QString shownName READ shownName NOTIFY identityChanged)
     Q_PROPERTY(QString shownEmail READ shownEmail NOTIFY identityChanged)
@@ -80,4 +80,4 @@ class AppSettings : public QObject {
     QString shownEmail_;
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

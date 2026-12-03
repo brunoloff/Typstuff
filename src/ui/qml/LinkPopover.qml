@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 import "InsertTexts.js" as InsertTexts
 
 // The toolbar's link tool: under its button, the address and the text to show (the selection,

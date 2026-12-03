@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "InsertTexts.js" as InsertTexts
 
 // A new bibliography entry (Insert → New bibliography entry…): its type, author, title and year,

@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "TextPlaces.js" as TextPlaces
 
 // The bracket by the cursor ((, [ or {, and their closing ones) and the one it pairs with,

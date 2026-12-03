@@ -1,6 +1,6 @@
 #include "text/conflicts.hpp"
 
-namespace peertype::text {
+namespace typstuff::text {
 namespace {
 
 // The line starting at position (without its newline), and where the next one starts.
@@ -61,4 +61,4 @@ QString resolved(const Conflict &conflict, Resolution resolution) {
     return conflict.ours;
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

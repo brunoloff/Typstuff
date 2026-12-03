@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // Where each file was left in the source editor (its cursor and how far it was scrolled), so
 // that going back to a file goes back there. Kept while the project is open.

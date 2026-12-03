@@ -2,7 +2,7 @@
 
 #include <QRegularExpression>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 QString unknownNameHint(const std::map<QString, QString> &texts, const QString &path,
                         const QString &message) {
@@ -25,4 +25,4 @@ QString unknownNameHint(const std::map<QString, QString> &texts, const QString &
     return {};
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // ED-01…ED-17, NV-09, CP-01, CP-02: the source editor.
 AppCase {

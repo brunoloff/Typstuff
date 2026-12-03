@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // Before a project is open: the three ways in, and the projects opened lately.
 Rectangle {
@@ -35,7 +35,7 @@ Rectangle {
         anchors.centerIn: parent
         width: Math.min(640, parent.width - 64)
         spacing: 0
-        UiText { text: "PeerType"; font.pixelSize: Theme.display; font.weight: Font.Medium }
+        UiText { text: "typstuff"; font.pixelSize: Theme.display; font.weight: Font.Medium }
         UiText {
             text: "Write Typst together, peer to peer. Your projects stay plain git repositories."
             color: Theme.muted

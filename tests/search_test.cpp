@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype::text;
+using namespace typstuff::text;
 
 TEST(Search, MatchCaseAndWholeWord) {
     const QString text = QStringLiteral("Phi phi alphi phi_2 (phi)");

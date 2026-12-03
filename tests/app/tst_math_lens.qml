@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // ML-01…ML-13, CU-11, CU-12: the math lens over equations on the pages.
 AppCase {

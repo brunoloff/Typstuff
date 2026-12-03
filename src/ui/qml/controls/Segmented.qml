@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // A row of small choices, one selected: "All", "This file", "Mine".
 Row {

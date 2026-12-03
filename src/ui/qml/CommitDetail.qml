@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // A commit in detail: who wrote it, who committed it, and its changes, line by line; or how
 // the project changed since it ("Compare with now"). The preview shows the commit meanwhile.

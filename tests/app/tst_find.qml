@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // NV-10…NV-14: find in the file and replace (Ctrl+F, Ctrl+H, F3), the project search on
 // Ctrl+Shift+F with its options, counts and replace.

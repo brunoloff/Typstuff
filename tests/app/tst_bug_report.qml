@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // BR-01…BR-06: bug reports. The Record button follows the setting; a recording of keys and
 // clicks becomes a report folder with the project at the start and the end, the events, the

@@ -2,11 +2,11 @@
 
 use std::ffi::CStr;
 
-use peertype_typst::calls::{calls_at, set_rules, spacers};
-use peertype_typst::ffi::{pt_inspect, pt_inspect_set_rules, pt_string_free};
-use peertype_typst::inspect::inspect;
-use peertype_typst::params::{params, summary};
 use typst::syntax::Source;
+use typstuff_typst::calls::{calls_at, set_rules, spacers};
+use typstuff_typst::ffi::{pt_inspect, pt_inspect_set_rules, pt_string_free};
+use typstuff_typst::inspect::inspect;
+use typstuff_typst::params::{params, summary};
 
 fn part<'a>(text: &'a str, range: &std::ops::Range<usize>) -> &'a str {
     &text[range.clone()]

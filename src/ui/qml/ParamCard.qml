@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 import "ParamHelp.js" as ParamHelp
 
 // In a call's parentheses in the source, on Ctrl+Space: the parameter the cursor is on (how it is

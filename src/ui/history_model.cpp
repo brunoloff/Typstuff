@@ -9,7 +9,7 @@
 
 #include <algorithm>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 namespace {
 
 constexpr int maxCommits = 300;
@@ -236,4 +236,4 @@ void HistoryModel::clearSelection() {
     emit selectedChanged();
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

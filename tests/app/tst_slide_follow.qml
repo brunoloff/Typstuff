@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // One page at a time on a deck, as a presenter works: the pages follow the cursor to the slide
 // an edit of slides put it in (outline, Insert, dock), Ctrl+PgDown and Ctrl+PgUp from the source,

@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // The source lens's place and its bond with the editor. While the cursor is active on the pages
 // and inside an equation, the lens opens under it showing the equation's source between its

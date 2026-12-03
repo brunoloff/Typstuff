@@ -12,7 +12,7 @@
 #include <optional>
 #include <vector>
 
-namespace peertype::doc {
+namespace typstuff::doc {
 
 // Project files by path ("main.typ"), as text.
 using Texts = std::map<QString, QString>;
@@ -99,4 +99,4 @@ class ProjectDoc {
 // each in path order.
 [[nodiscard]] std::vector<FileChange> differences(const Texts &before, const Texts &after);
 
-} // namespace peertype::doc
+} // namespace typstuff::doc

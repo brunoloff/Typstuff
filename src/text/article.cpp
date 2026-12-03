@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace peertype::text {
+namespace typstuff::text {
 namespace {
 
 const QStringList theoremNames{QStringLiteral("theorem"), QStringLiteral("lemma"),
@@ -118,4 +118,4 @@ ArticleSetup articleSetup(const std::map<QString, QString> &texts) {
     return setup;
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

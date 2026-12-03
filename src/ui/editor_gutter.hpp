@@ -6,7 +6,7 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // The editor's margin: line numbers and, beside them, a stripe in the colour of whoever last
 // wrote each line; the number of a line with an error on a red mark (a warning's, amber). It stays put while the text scrolls under it (contentY), and paints only
@@ -61,4 +61,4 @@ class EditorGutter : public QQuickPaintedItem {
     QColor currentColor_{0x1C, 0x1B, 0x19};
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 int personColor(const QString &name, const QString &email) {
     const QString key = (email.isEmpty() ? name : email).trimmed().toLower();
@@ -76,4 +76,4 @@ std::vector<int> Authorship::lineAuthors(const QString &path, const QString &tex
     return authors;
 }
 
-} // namespace peertype::project
+} // namespace typstuff::project

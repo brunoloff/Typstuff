@@ -14,7 +14,7 @@
 
 #include <stdexcept>
 
-namespace peertype::session {
+namespace typstuff::session {
 namespace {
 
 QByteArray randomBytes(qsizetype size) {
@@ -66,19 +66,19 @@ bool adoptFolder(const QString &from, const QString &to) {
         const bool copied = entry.isDir() ? adoptFolder(entry.filePath(), target)
                                           : QFile::copy(entry.filePath(), target);
         if (!copied)
-            qWarning("PeerType could not copy %s from its old data folder",
+            qWarning("typstuff could not copy %s from its old data folder",
                      qPrintable(entry.filePath()));
     }
     return true;
 }
 
 QString dataFolder() {
-    const QString configured = qEnvironmentVariable("PEERTYPE_DATA_DIR");
+    const QString configured = qEnvironmentVariable("TYPSTUFF_DATA_DIR");
     if (!configured.isEmpty())
         return configured;
     const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QString old = folder;
-    old.replace(QStringLiteral("PeerType"), QStringLiteral("PeerTex"));
+    old.replace(QStringLiteral("typstuff"), QStringLiteral("PeerTex"));
     adoptFolder(old, folder);
     return folder;
 }
@@ -109,15 +109,15 @@ DeviceKeys loadDeviceKeys(const QString &folder) {
 }
 
 doc::ClientInfo localPerson(const DeviceKeys &keys) {
-    QString name = qEnvironmentVariable("PEERTYPE_NAME");
+    QString name = qEnvironmentVariable("TYPSTUFF_NAME");
     if (name.isEmpty())
         name = gitGlobal(QStringLiteral("user.name"));
     if (name.isEmpty())
         name = qEnvironmentVariable("USER", QStringLiteral("Someone"));
-    QString email = qEnvironmentVariable("PEERTYPE_EMAIL");
+    QString email = qEnvironmentVariable("TYPSTUFF_EMAIL");
     if (email.isEmpty())
         email = gitGlobal(QStringLiteral("user.email"));
     return {keys.signingPublic, name, email, QDateTime::currentMSecsSinceEpoch()};
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

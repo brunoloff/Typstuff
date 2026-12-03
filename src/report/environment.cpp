@@ -9,7 +9,7 @@
 #include <QSysInfo>
 #include <QWindow>
 
-namespace peertype::report {
+namespace typstuff::report {
 namespace {
 
 QJsonObject size(const QSize &s) {
@@ -86,4 +86,4 @@ QJsonObject environment(const QJsonObject &settings) {
             {QStringLiteral("settings"), scrubSettings(settings)}};
 }
 
-} // namespace peertype::report
+} // namespace typstuff::report

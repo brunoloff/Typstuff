@@ -33,7 +33,7 @@ impl Packages {
     pub fn new(cache_dir: PathBuf, allow_downloads: bool) -> Self {
         let cache = FsPackages::new(cache_dir);
         let store = if allow_downloads {
-            let agent = concat!("peertype-typst/", env!("CARGO_PKG_VERSION"));
+            let agent = concat!("typstuff-typst/", env!("CARGO_PKG_VERSION"));
             let universe = UniversePackages::new(SystemDownloader::new(agent));
             Store::Universe(SystemPackages::from_parts(None, Some(cache), universe))
         } else {
@@ -100,7 +100,7 @@ mod tests {
 
     #[test]
     fn reads_packages_from_the_cache() {
-        let dir = std::env::temp_dir().join(format!("peertype-packages-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("typstuff-packages-{}", std::process::id()));
         let package = dir.join("preview/demo/0.1.0");
         std::fs::create_dir_all(&package).unwrap();
         std::fs::write(package.join("lib.typ"), "#let answer = 42").unwrap();
@@ -114,7 +114,7 @@ mod tests {
 
     #[test]
     fn missing_packages_are_not_found_offline() {
-        let packages = Packages::new(std::env::temp_dir().join("peertype-no-packages"), false);
+        let packages = Packages::new(std::env::temp_dir().join("typstuff-no-packages"), false);
         let err = packages.file(package_file("lib.typ")).unwrap_err();
         assert!(matches!(err, FileError::Package(PackageError::NotFound(_))));
     }

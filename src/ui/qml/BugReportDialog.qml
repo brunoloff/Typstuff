@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // "Report bug": after a recording stops, what went wrong in the person's words, what was
 // recorded, and where the report will be kept. Save writes it; Discard (or closing) drops it.

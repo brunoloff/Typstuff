@@ -8,9 +8,9 @@
 #include <optional>
 #include <variant>
 
-namespace peertype::session {
+namespace typstuff::session {
 
-// PeerType's messages between devices in a session, as CBOR maps with a type number. Anything
+// typstuff's messages between devices in a session, as CBOR maps with a type number. Anything
 // received is untrusted: decoding returns nullopt for anything malformed.
 
 // This protocol's version, and the oldest it still talks to.
@@ -83,4 +83,4 @@ using Message =
 
 [[nodiscard]] bool protocolsOverlap(const Hello &hello);
 
-} // namespace peertype::session
+} // namespace typstuff::session

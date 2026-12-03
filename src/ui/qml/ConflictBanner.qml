@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // Above the editor while a merge left conflicts in the file.
 Rectangle {

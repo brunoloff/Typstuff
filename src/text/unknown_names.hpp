@@ -4,7 +4,7 @@
 
 #include <map>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // For Typst's "unknown variable: name" in one file of a project ({path: text}), when another
 // file defines that name with `let`: a hint saying where, and why this file does not see it
@@ -12,4 +12,4 @@ namespace peertype::text {
 [[nodiscard]] QString unknownNameHint(const std::map<QString, QString> &texts, const QString &path,
                                       const QString &message);
 
-} // namespace peertype::text
+} // namespace typstuff::text

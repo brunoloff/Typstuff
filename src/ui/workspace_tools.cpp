@@ -18,7 +18,7 @@
 
 #include <algorithm>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 namespace {
 
 QString kindName(text::OutlineEntry::Kind kind) {
@@ -171,7 +171,7 @@ QString Workspace::defaultCloneFolder(const QString &urlOrCode) const {
     const auto invite = session::parseInvite(urlOrCode);
     const QString url = invite ? invite->repository : urlOrCode;
     const QString name = nameOf(url).isEmpty() ? QStringLiteral("project") : nameOf(url);
-    return QDir::home().filePath(QStringLiteral("PeerType/") + name);
+    return QDir::home().filePath(QStringLiteral("typstuff/") + name);
 }
 
 void Workspace::cloneAndOpen(const QString &url, const QString &folder, const QString &code) {
@@ -200,7 +200,7 @@ void Workspace::cloneAndOpen(const QString &url, const QString &folder, const QS
 bool Workspace::joinWithCode(const QString &code, const QString &folder) {
     const auto invite = session::parseInvite(code);
     if (!invite) {
-        showMessage(QStringLiteral("That isn't a PeerType invite code. Ask for a new one."));
+        showMessage(QStringLiteral("That isn't a typstuff invite code. Ask for a new one."));
         return false;
     }
     const QString target =
@@ -333,7 +333,7 @@ void Workspace::rememberPlace(const QString &file, int position, const QString &
     try {
         project::savePlace(dataFolder_, project_->folder(), {file, position, side});
     } catch (const std::exception &error) {
-        qWarning("PeerType could not keep the editing place: %s", error.what());
+        qWarning("typstuff could not keep the editing place: %s", error.what());
     }
 }
 
@@ -349,9 +349,9 @@ QVariantMap Workspace::lastPlace() const {
 
 bool Workspace::compileUses(const QString &path) const { return !latest_ || latest_->uses(path); }
 
-QString Workspace::startupScreen() const { return qEnvironmentVariable("PEERTYPE_SCREEN"); }
+QString Workspace::startupScreen() const { return qEnvironmentVariable("TYPSTUFF_SCREEN"); }
 
-QString Workspace::startupJoinCode() const { return qEnvironmentVariable("PEERTYPE_JOIN"); }
+QString Workspace::startupJoinCode() const { return qEnvironmentVariable("TYPSTUFF_JOIN"); }
 
 QString Workspace::importImage(const QUrl &file) {
     const QString source = file.toLocalFile();
@@ -379,4 +379,4 @@ QString Workspace::importImage(const QUrl &file) {
     return path;
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

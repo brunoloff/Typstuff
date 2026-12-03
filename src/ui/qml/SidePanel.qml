@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // The panel beside the rail: files, outline, search, the document's style, history or the
 // AI conversation.

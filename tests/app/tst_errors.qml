@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // CP-14, CP-15: compile errors where they are. In the source: a mark behind the line number, a
 // wavy line under the error, a card while the cursor is on it or the mouse over its line. On the

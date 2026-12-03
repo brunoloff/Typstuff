@@ -2,11 +2,11 @@
 
 #include <QString>
 
-namespace peertype::report {
+namespace typstuff::report {
 
 // What this build is: its version (VERSION), the commit it was built from ("unknown" outside a
 // git checkout, "-dirty" when it had changes), and whether it is a release (built with
-// PEERTYPE_RELEASE_BUILD, as the release workflow does) or a development build.
+// TYPSTUFF_RELEASE_BUILD, as the release workflow does) or a development build.
 struct BuildInfo {
     QString version;
     QString commit;
@@ -15,4 +15,4 @@ struct BuildInfo {
 
 [[nodiscard]] BuildInfo buildInfo();
 
-} // namespace peertype::report
+} // namespace typstuff::report

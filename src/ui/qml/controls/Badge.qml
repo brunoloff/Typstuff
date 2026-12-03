@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // A small tinted label: "neutral", "accent", "success", "warning", "danger", or a person's colour.
 Rectangle {

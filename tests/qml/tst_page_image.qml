@@ -13,25 +13,25 @@ Item {
         function visibleLayer() { for (let i = 0; i < pic.children.length; ++i) if (pic.children[i].visible) return pic.children[i]; return null }
         function test_neverBlank() {
             pic.pixelWidth = 300
-            pic.source = Qt.resolvedUrl("../../deploy/icons/peertype-256.png")
-            tryVerify(() => visibleLayer() && visibleLayer().source == Qt.resolvedUrl("../../deploy/icons/peertype-256.png"))
-            pic.source = Qt.resolvedUrl("../../deploy/icons/peertype.svg")
+            pic.source = Qt.resolvedUrl("../../deploy/icons/typstuff-256.png")
+            tryVerify(() => visibleLayer() && visibleLayer().source == Qt.resolvedUrl("../../deploy/icons/typstuff-256.png"))
+            pic.source = Qt.resolvedUrl("../../deploy/icons/typstuff.svg")
             // straight after the change, a ready picture is still shown
             verify(visibleLayer().status === Image.Ready)
-            tryVerify(() => visibleLayer().source == Qt.resolvedUrl("../../deploy/icons/peertype.svg"))
+            tryVerify(() => visibleLayer().source == Qt.resolvedUrl("../../deploy/icons/typstuff.svg"))
             pic.pixelWidth = 150
             verify(visibleLayer().status === Image.Ready)
             tryVerify(() => visibleLayer().sourceSize.width === 150)
-            compare(visibleLayer().source, Qt.resolvedUrl("../../deploy/icons/peertype.svg"))
+            compare(visibleLayer().source, Qt.resolvedUrl("../../deploy/icons/typstuff.svg"))
         }
         function test_failedLoadKeepsPicture() {
             pic.pixelWidth = 200
-            pic.source = Qt.resolvedUrl("../../deploy/icons/peertype.svg")
+            pic.source = Qt.resolvedUrl("../../deploy/icons/typstuff.svg")
             tryVerify(() => visibleLayer() && visibleLayer().status === Image.Ready)
             pic.source = Qt.resolvedUrl("missing.png")
             wait(300)
             verify(visibleLayer().status === Image.Ready)
-            compare(visibleLayer().source, Qt.resolvedUrl("../../deploy/icons/peertype.svg"))
+            compare(visibleLayer().source, Qt.resolvedUrl("../../deploy/icons/typstuff.svg"))
         }
     }
 }

@@ -1,5 +1,5 @@
-//! PeerType's Typst engine: a project's files held in memory, compiled incrementally with
-//! Typst, behind the C interface of include/peertype_typst.h (see the `ffi` module).
+//! typstuff's Typst engine: a project's files held in memory, compiled incrementally with
+//! Typst, behind the C interface of include/typstuff_typst.h (see the `ffi` module).
 
 pub mod ai_library;
 pub mod aside;

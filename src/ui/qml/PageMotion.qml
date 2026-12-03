@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "ClickPlaces.js" as ClickPlaces
 
 // Moving the cursor while the pages are the active side, as the pages show the text rather than

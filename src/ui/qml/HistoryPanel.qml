@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
-import PeerType
+import Typstuff
 
 // The branch's history: what is not pushed yet, then each push with its commits, one per
 // author. Choosing a commit shows it beside the list.

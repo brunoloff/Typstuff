@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PD-01…PD-08: the dock along the bottom of the pages. It shows the path to the cursor (section ›
 // calls › …) and the tool for one step: by default the innermost; a step clicked or reached with

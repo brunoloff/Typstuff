@@ -2,7 +2,7 @@
 
 #include <QRegularExpression>
 
-namespace peertype::text {
+namespace typstuff::text {
 namespace {
 
 bool labelChar(QChar c) {
@@ -52,4 +52,4 @@ std::vector<TextEdit> labelRenames(const QString &text, const QString &from, con
     return edits;
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

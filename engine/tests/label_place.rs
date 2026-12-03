@@ -1,9 +1,9 @@
 //! Where a label points, for following links and references to it.
 
-use peertype_typst::compile::compile;
-use peertype_typst::label_place::label_place;
-use peertype_typst::paths::project_file;
-use peertype_typst::world::{Options, Project};
+use typstuff_typst::compile::compile;
+use typstuff_typst::label_place::label_place;
+use typstuff_typst::paths::project_file;
+use typstuff_typst::world::{Options, Project};
 
 fn place(main: &str, name: &str) -> Option<(String, usize)> {
     let mut project = Project::new(&Options::default());

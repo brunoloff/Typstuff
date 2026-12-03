@@ -3,7 +3,7 @@
 use std::ffi::{CStr, c_char};
 use std::ptr;
 
-use peertype_typst::ffi::*;
+use typstuff_typst::ffi::*;
 
 const PT_OK: i32 = 0;
 const PT_ERR_ARGUMENT: i32 = 1;

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // Where things are and how to get there: the first error in the status bar and F8 through the
 // errors, a stray $ marked where it is, the section in the top bar, the pages following a file
@@ -50,7 +50,7 @@ AppCase {
         AppTest.writeFile(AppTest.dataFolder(), root + "typst.toml",
                           "[package]\nname = \"checks\"\nversion = \"0.1.0\"\nentrypoint = \"lib.typ\"\n")
         AppTest.writeFile(AppTest.dataFolder(), root + "lib.typ",
-                          "#let template(body) = {\n  set text(font: \"No Such Font PeerType\")\n  body\n}\n"
+                          "#let template(body) = {\n  set text(font: \"No Such Font typstuff\")\n  body\n}\n"
                           + "#let positive(n) = {\n  assert(n > 0, message: \"needs a positive number\")\n  [#n]\n}\n")
     }
     function test_a_packages_problems_are_never_opened_in_the_package() {

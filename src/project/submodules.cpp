@@ -5,7 +5,7 @@
 #include <QDir>
 #include <QFileInfo>
 
-namespace peertype::project {
+namespace typstuff::project {
 namespace {
 
 // The branch a submodule's commits go to: the one checked out, or else the one its remote
@@ -155,4 +155,4 @@ SubmodulePush pushSubmodules(const QString &folder, const std::vector<Submodule>
     return result;
 }
 
-} // namespace peertype::project
+} // namespace typstuff::project

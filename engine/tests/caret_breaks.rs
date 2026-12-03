@@ -4,7 +4,7 @@
 mod common;
 
 use common::{compile_main, same_place};
-use peertype_typst::caret::Caret;
+use typstuff_typst::caret::Caret;
 
 fn caret(text: &str, cursor: usize) -> Caret {
     compile_main(text).one("main.typ", cursor)

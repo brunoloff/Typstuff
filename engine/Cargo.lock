@@ -1593,22 +1593,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "peertype-typst"
-version = "0.1.0"
-dependencies = [
- "png",
- "serde_json",
- "typst",
- "typst-eval",
- "typst-ide",
- "typst-kit",
- "typst-layout",
- "typst-pdf",
- "typst-render",
- "typst-syntax",
-]
-
-[[package]]
 name = "peniko"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2953,6 +2937,22 @@ dependencies = [
  "smallvec",
  "thin-vec",
  "unicode-math-class",
+]
+
+[[package]]
+name = "typstuff-typst"
+version = "0.1.0"
+dependencies = [
+ "png",
+ "serde_json",
+ "typst",
+ "typst-eval",
+ "typst-ide",
+ "typst-kit",
+ "typst-layout",
+ "typst-pdf",
+ "typst-render",
+ "typst-syntax",
 ]
 
 [[package]]

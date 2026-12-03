@@ -8,7 +8,7 @@
 
 #include <utility>
 
-namespace peertype::session {
+namespace typstuff::session {
 namespace {
 
 QString clock() { return QDateTime::currentDateTime().toString(QStringLiteral("HH:mm")); }
@@ -221,4 +221,4 @@ void Scribe::followPush(const RepoPushed &pushed) {
         });
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

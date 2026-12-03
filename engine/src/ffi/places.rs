@@ -62,7 +62,7 @@ pub unsafe extern "C" fn pt_result_selection(
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_result_position_at(
     result: *const PtResult,
@@ -108,7 +108,7 @@ fn position_at(result: &PtResult, page: usize, x: f64, y: f64) -> Result<(String
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_result_equation_at(
     result: *const PtResult,
@@ -159,7 +159,7 @@ pub struct PtLink {
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_result_link_at(
     result: *const PtResult,
@@ -202,7 +202,7 @@ pub unsafe extern "C" fn pt_result_link_at(
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_result_label_place(
     result: *const PtResult,

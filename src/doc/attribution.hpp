@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace peertype::doc {
+namespace typstuff::doc {
 
 // A person, with the Yrs clients (devices and sessions) that wrote for them.
 struct Author {
@@ -40,4 +40,4 @@ struct Stage {
 // The authors with changes since the snapshot, in order.
 [[nodiscard]] std::vector<Author> changedAuthors(const ProjectDoc &doc, const Snapshot &since);
 
-} // namespace peertype::doc
+} // namespace typstuff::doc

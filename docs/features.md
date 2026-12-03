@@ -1,6 +1,6 @@
-# PeerType — features
+# typstuff — features
 
-Everything PeerType does, as an inventory for testing. Each feature has an ID (for test names
+Everything typstuff does, as an inventory for testing. Each feature has an ID (for test names
 and bug reports), how to trigger it, and what should happen. "Page side" means the cursor is
 active on the rendered pages; "source side" means it is active in the source editor.
 
@@ -45,7 +45,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PR-03 | Open a folder inside a repository | Open a subfolder of a git checkout | Works on that folder only (paths relative to it); commits replace only that folder's files |
 | PR-04 | Folder without git | Open a plain folder | Edits save to the folder only ("Saves to folder only"); no history, no push |
 | PR-05 | Recent projects | Welcome screen | The last ten projects, newest first; clicking reopens |
-| PR-06 | Open from the command line | `peertype path/to/project` | Opens that project directly |
+| PR-06 | Open from the command line | `typstuff path/to/project` | Opens that project directly |
 | PR-07 | Clone a repository | File → Clone repository…, Welcome | Clones with git (your credentials) into the chosen folder and opens it |
 | PR-08 | Files panel | Rail → Files | A tree: folders (collapsible, chevron) before files, each by name; text files open on click, others dimmed; the main file marked |
 | PR-09 | New file | File → New file | Creates a text file at a path (subfolders allowed), opens it |
@@ -57,7 +57,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PR-24 | Git submodules | A project folder with a submodule (a shared template at `common/`) | Its files compile, show in the tree (marked "submodule") and are edited and shared live like the others; unchanged, they are nobody's edits. Save and push commits their changes in the submodule's own repository (one commit per author) and pushes it, then moves the project's pointer (gitlink); the project's own commits never hold the submodule's files. A submodule that moved on its remote stops the push with a message. When the submodule's origin is a working folder with the branch checked out (as the meditation books' `common`), git will not move it: the commit stays in the project's copy, and the save popover says so (pull it there to bring it over). Cloning (and joining) fetches submodules, relative URLs too; one not checked out is reported, and such a peer is kept out of sessions with those that have it |
 | PR-25 | Back where you left off | Close a project (or open another), reopen it | The same file opens with the cursor where it was, the pages scroll there once compiled, and the side that was active (source or pages) is active again; kept per project in the data folder. A file of the same name in the other project (both have `main.typ`) is read anew each time, so an edit never lands on the other project's text |
 | PR-26 | Close project | File → Close project (by Quit) | Saved (and pushed first, as on quitting, if settings say so), its place kept, the session left; back to the welcome screen. When it would leave edits uncommitted (not pushing on quitting, or conflicts or a failed push in the way) it asks first |
-| PR-27 | Refresh the files | Files panel's refresh button | The folder is read again: files other programs added (an exported PDF, a picture, a `.typ`) join the project, those removed leave it (a text changed in PeerType since stays, and saving writes it back), changed texts are merged in; "No changes in the folder" when it found nothing |
+| PR-27 | Refresh the files | Files panel's refresh button | The folder is read again: files other programs added (an exported PDF, a picture, a `.typ`) join the project, those removed leave it (a text changed in typstuff since stays, and saving writes it back), changed texts are merged in; "No changes in the folder" when it found nothing |
 | PR-29 | Refresh on coming back | Switch to another program and back | The folder is read again, as by the refresh button, a moment after the window is active again (not again within five seconds) |
 | PR-30 | Files not part of the project | A file in the folder that is not text and not in the commit opened (an exported PDF) | Listed greyer in Files, "not part of the project", with a tip: it is neither shared in a session nor committed |
 | PR-31 | Recent projects up to date | Close a project | The welcome's cards are read again: "last commit" is the project's latest, not the one it opened at |
@@ -141,7 +141,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | CP-11 | Packages | `#import "@preview/…"` | Downloaded once into the cache if allowed |
 | CP-12 | Bibliographies | `#bibliography("refs.bib")` | Compiles with the project's .bib |
 | CP-13 | Include other files | `#include "notes.typ"` | Compiled, and their positions map to that file |
-| CP-14 | Errors in the source | A compile error or warning | A red (amber) mark behind the line number, a wavy line under it (to its line's end for one that runs on); a card with Typst's message and hints, and PeerType's for common slips (a `<` or `@` meant as text), while the cursor is on it or the mouse over its line or mark; the card goes over the line instead when the view has no room for it under (the last lines), never past the editor's edge |
+| CP-14 | Errors in the source | A compile error or warning | A red (amber) mark behind the line number, a wavy line under it (to its line's end for one that runs on); a card with Typst's message and hints, and typstuff's for common slips (a `<` or `@` meant as text), while the cursor is on it or the mouse over its line or mark; the card goes over the line instead when the view has no room for it under (the last lines), never past the editor's edge |
 | CP-15 | Errors on the pages | Type so that the document does not compile | The pages still show the text as it is now: each error's text set as marked code (a tinted box, in a monospace font, nothing in it read as markup or code; a call or equation with an error in it whole), the rest laid out as usual; the cursor, clicks and typing work in the marked code too; the project's text is never changed. A wavy line under each error; while the cursor rests in one (not while typing), the error in the dock under the pages (PD-06), and its card while the mouse is over it. The status says "Errors shown as code on the pages"; PDF export refuses until they are fixed. When even that does not compile, the last good pages stay, with what was typed since drawn where it goes |
 | CP-16 | Fit width, fit page | A click on the zoom bar's percentage: Actual size, Fit width, Fit page | Fit width: the page as wide as the view (100% with continuous pages); Fit page: all of the page in view. While the pages are wider than the view, the sideways scroll bar stays shown |
 | CP-17 | Pages behind an error | An error that even marked code cannot compile | A small "Not up to date" badge at the top right of the pages while they are the last good compile's (none while the errors show as code) |
@@ -257,10 +257,10 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | LY-06 | Side panels | Rail: Files, Outline, Search, History; Settings at the bottom | Switch panels |
 | LY-07 | Hide the side panel | Click the open panel's tab; View → Hide side panel | Panel hidden, editor wider; any tab brings it back |
 | LY-08 | Zoom the active side | Ctrl+plus/minus/0, View menu | Font size or page zoom, whichever side is active |
-| LY-09 | Window icon | Desktop | PeerType's icon at every size |
+| LY-09 | Window icon | Desktop | typstuff's icon at every size |
 | LY-10 | Menus | File, Edit, View, Insert, Session, Help | Every item works; shortcuts shown; in an open menu Left and Right open the menu beside it (round from Help to File; Right on a submenu's row opens the submenu) |
 | LY-11 | Keyboard shortcuts help | Help → Keyboard shortcuts | A list of every key, grouped: the menus' (the mouse's too), the palette's commands, the toolbar's and the text's (it opened the palette before); Edit → Go to line (on the pages: page)… Ctrl+G and Command palette… Ctrl+K; every key listed is bound (a test reads the window's Shortcuts) |
-| LY-12 | About | Help → About PeerType | Version and licenses |
+| LY-12 | About | Help → About typstuff | Version and licenses |
 | LY-13 | Typst documentation | Help menu | Opens the docs in the browser |
 | LY-15 | Single page | View → Continuous pages / Single page | The pages one at a time (for slides), each fitted to the view and centred; PgDn / PgUp on the page side step a page, the cursor with it; the wheel (a page a notch) and the arrows by the page counter show another page and leave the cursor where it is; the cursor going to another page (typing, arrows, search, the outline) shows that page; remembered |
 | LY-16 | Single page centred | One page at a time | A page that fits is centred in the view above the dock's bar; a dock tool, opening, goes over its foot rather than moving it |
@@ -303,15 +303,15 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| LS-01 | Start a session | Share → Start a session | An invite code (`peertype:…`) to copy |
+| LS-01 | Start a session | Share → Start a session | An invite code (`typstuff:…`) to copy |
 | LS-02 | New code | Share → New code | The old code stops working (others must rejoin) |
 | LS-03 | Join | Session → Join with a code…, Welcome | Paste the code, pick your clone (or where to clone); joins |
-| LS-04 | Join on start | `PEERTYPE_JOIN=code` | Joins as soon as the project opens |
+| LS-04 | Join on start | `TYPSTUFF_JOIN=code` | Joins as soon as the project opens |
 | LS-05 | Live editing | Two people type | Both see each other's edits at once |
 | LS-06 | People in the session | Share dialog | Names, colours, who is the scribe |
 | LS-07 | Leave | Session → Leave the session | Leaves; pushes what you wrote first if needed |
 | LS-08 | Different commit | A peer on another commit | Listed but not synced |
-| LS-09 | Offline | `PEERTYPE_NETWORK=off` | Works alone; no network |
+| LS-09 | Offline | `TYPSTUFF_NETWORK=off` | Works alone; no network |
 | LS-10 | Network settings | Settings → Network | Discovery servers, DHT bootstrap, STUN, TURN |
 | LS-11 | Large projects | Big files | Catch-up in parts; no size limit |
 
@@ -330,10 +330,10 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ID | Feature | How | Expected |
 |---|---|---|---|
 | CM-01 | Scribe | Session with several devices | One device that can push commits for everyone (lowest device key) |
-| CM-02 | Autosave | Edit | About every 30 s (Settings) to `peertype/live/<branch>`, pushed |
+| CM-02 | Autosave | Edit | About every 30 s (Settings) to `typstuff/live/<branch>`, pushed |
 | CM-03 | Push after quiet | Stop typing for a minute (Settings) | One commit per author on the real branch |
 | CM-04 | Save and push | Ctrl+S, File/Session menu, the save icon | Pushes now; others' Ctrl+S asks the scribe |
-| CM-05 | Per-author commits | Several people edited | One commit each, authored by that person, committed by the scribe, with `Pushed-with: PeerType` |
+| CM-05 | Per-author commits | Several people edited | One commit each, authored by that person, committed by the scribe, with `Pushed-with: typstuff` |
 | CM-06 | Save icon | Top bar | One icon for how safe the edits are, green only at the best state (saved in a folder, committed without a remote, pushed with one); blue for news, amber for conflicts, red for a failure. Hovering it opens the save popover; clicking keeps it open |
 | CM-07 | Save popover | Hover or click the save icon | The steps (edited, saved, safety copy, committed, pushed; edited and saved in a folder) with the one reached, each explained on hover; then the commits it would make, with editable messages; Commit (and push) or Save to folder only |
 | CM-08 | Remote moved | Someone pushed meanwhile | Fetch, merge, push; never forced |
@@ -379,13 +379,13 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 |---|---|---|---|
 | ST-01 | Settings dialog | Ctrl+, | Account, Editor, Collaboration, Network, Packages and fonts |
 | ST-02 | Persistence | Change, restart | Kept in the data folder's `settings.json`; bad values clamped |
-| ST-03 | Environment | `PEERTYPE_*` variables (see README) | Take precedence over settings |
-| ST-04 | Data folder | `PEERTYPE_DATA_DIR` | Keys, settings, secrets, package cache there; migrated from the old "PeerTex" folder once |
-| ST-05 | Dev launcher | "PeerType (Dev)" desktop entry | Starts the local dev build |
-| ST-06 | Screenshot mode | `PEERTYPE_SCREENSHOT=file.png` | Saves the window after a delay and quits (for testing) |
-| ST-07 | Start screen | `PEERTYPE_SCREEN` | Opens on a given screen (testing) |
+| ST-03 | Environment | `TYPSTUFF_*` variables (see README) | Take precedence over settings |
+| ST-04 | Data folder | `TYPSTUFF_DATA_DIR` | Keys, settings, secrets, package cache there; migrated from the old "PeerTex" folder once |
+| ST-05 | Dev launcher | "typstuff (Dev)" desktop entry | Starts the local dev build |
+| ST-06 | Screenshot mode | `TYPSTUFF_SCREENSHOT=file.png` | Saves the window after a delay and quits (for testing) |
+| ST-07 | Start screen | `TYPSTUFF_SCREEN` | Opens on a given screen (testing) |
 | ST-08 | Push on quit | Settings | See CM-10 |
-| ST-09 | Version | Welcome screen (bottom), Help → About PeerType | "PeerType 0.1.1" |
+| ST-09 | Version | Welcome screen (bottom), Help → About typstuff | "typstuff 0.1.1" |
 | ST-10 | Updates | Started as an AppImage, with the network on | Checks GitHub's latest release; a newer one shows "Version X is available" with Update: downloads it beside the running one, checks its SHA-256, makes launchers run it, removes the old one, then Restart now. Other builds show Download (the release's page). A damaged download changes nothing |
 
 ## 19. Page-side editing widgets and the dock
@@ -447,11 +447,11 @@ The design and what comes later: [ai.md](ai.md).
 
 | ID | Feature | Where / how | Expected behaviour |
 |---|---|---|---|
-| AI-01 | Requests in the text | `#ai[what to write]`, `#ai-question[a question]` | Compile without an import (PeerType's library has them); on the pages, a request is a dashed purple box, a proposal its text in green, a question a thread |
-| AI-02 | Sending | Its card in the dock under the pages (Send), the AI button's popover (Send all) | The tool runs once, in the project folder, with PeerType's MCP server (through `peertype --mcp`); it answers with `propose` (the request becomes `#ai([request], [proposal])`) or `reply` (the question's thread grows); errors and a run that answered nothing are said in the popover and the card |
+| AI-01 | Requests in the text | `#ai[what to write]`, `#ai-question[a question]` | Compile without an import (typstuff's library has them); on the pages, a request is a dashed purple box, a proposal its text in green, a question a thread |
+| AI-02 | Sending | Its card in the dock under the pages (Send), the AI button's popover (Send all) | The tool runs once, in the project folder, with typstuff's MCP server (through `typstuff --mcp`); it answers with `propose` (the request becomes `#ai([request], [proposal])`) or `reply` (the question's thread grows); errors and a run that answered nothing are said in the popover and the card |
 | AI-03 | Proposals | The card: Accept, Reject, Remove, a field to refine | Accept puts the proposal in place of the request (an edit like any other: undone with Ctrl+Z); Reject keeps the request; refining sends the request, the old proposal and the change; a question's field asks a follow-up |
-| AI-04 | Tool | AI button → Tool | Claude Code (one-shot, only PeerType's tools, its session resumed per project) or a custom command with `{prompt}` and `{mcp_config}` |
-| AI-05 | History | AI button → History | Each project's requests, proposals, answers and outcomes in `.peertype/ai/history.jsonl`; local only (ignored by git, the default) or shared (committed with the project) |
+| AI-04 | Tool | AI button → Tool | Claude Code (one-shot, only typstuff's tools, its session resumed per project) or a custom command with `{prompt}` and `{mcp_config}` |
+| AI-05 | History | AI button → History | Each project's requests, proposals, answers and outcomes in `.typstuff/ai/history.jsonl`; local only (ignored by git, the default) or shared (committed with the project) |
 | AI-06 | The conversation | Rail → AI | The project's AI history as a thread, oldest first (messages, replies, proposed edits, what became of each request); the open requests with their state, each going to its place |
 | AI-07 | Asking in the panel | The AI panel's box: "Ask, or ask for an edit…", Enter | A chat request with the file, the cursor's line and the selection; the tool runs as for `#ai` requests and answers in the thread (`chat_reply`) |
 | AI-08 | Proposed edits | The agent's `propose_edit(path, old_text, new_text)`; Accept or Reject in the thread | Nothing changes until Accept, which applies it as an ordinary edit (Ctrl+Z undoes it); Reject drops it; both in the history; an `old_text` that is not in the file exactly once is refused |
@@ -479,7 +479,7 @@ the next. Steps are `#pause`, `#uncover(…)[…]` and `#only(…)[…]`.
 
 ## 23. Bug reports
 
-For finding what goes wrong while using PeerType, and reproducing it later (by a person or an
+For finding what goes wrong while using typstuff, and reproducing it later (by a person or an
 agent). The report's folder is described in [bug-reports.md](bug-reports.md).
 
 | ID | Feature | How | Expected |

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // A typslides slide's steps that never show (an #only inside an #uncover: typslides counts only
 // those at the slide's top level) and pages too many (its `subslides:` past its steps): the amber

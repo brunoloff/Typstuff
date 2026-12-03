@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // A toolbar button: an icon in a rounded square, tinted while its style is on (bold where the
 // cursor is, say), faded where it does not apply. A click never takes the keyboard from the

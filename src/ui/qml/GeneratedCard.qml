@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "Cards.js" as Cards
 
 // Text made by code (a #let, a loop, #context, a show rule, the outline): where it comes from,

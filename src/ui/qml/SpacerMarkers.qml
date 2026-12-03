@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // Where the pages show the calls that draw nothing (#v, #h, #pagebreak, #colbreak): a small
 // marker at the page's left edge at the place each one is (clear of the text, even on slides

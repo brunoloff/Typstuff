@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // An edit the assistant proposed (docs/ai.md, "The conversation"): its file and line, the text
 // before and after, and while it waits for an answer, Accept and Reject.

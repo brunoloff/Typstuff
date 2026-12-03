@@ -10,11 +10,11 @@
 
 #include <set>
 
-namespace peertype::project {
+namespace typstuff::project {
 class Project;
 }
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 class AppSettings;
 
@@ -101,4 +101,4 @@ class BugRecorder : public QObject {
     report::BugReport report_;
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

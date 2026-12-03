@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // A quiet heading over a group in a panel ("Files", "Not pushed yet").
 UiText {

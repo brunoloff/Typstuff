@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 Stretch changedStretch(const QString &before, const QString &after) {
     if (before == after)
@@ -75,4 +75,4 @@ QString withoutInsertions(const QString &copy, const std::vector<Inserted> &inse
     return real;
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

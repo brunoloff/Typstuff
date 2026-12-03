@@ -7,8 +7,8 @@ use std::ffi::{CStr, CString};
 use std::ptr;
 
 use common::{CHAPTER, Doc, RICH, rich};
-use peertype_typst::ffi::*;
-use peertype_typst::format::styles_at;
+use typstuff_typst::ffi::*;
+use typstuff_typst::format::styles_at;
 
 const PT_OK: i32 = 0;
 const PT_ERR_NOT_FOUND: i32 = 2;
@@ -117,7 +117,7 @@ fn equations_at_every_utf16_position_are_the_engines() {
         let status = unsafe {
             pt_result_equation_at(handles.1, main, position, &mut start, &mut end, &mut block)
         };
-        match peertype_typst::equation::equation_at(source, byte) {
+        match typstuff_typst::equation::equation_at(source, byte) {
             Some(e) => assert_eq!(
                 (status, start, end, block == 1),
                 (PT_OK, utf16(e.range.start), utf16(e.range.end), e.block),
@@ -161,7 +161,7 @@ fn links_at_every_utf16_position_are_the_engines() {
     let utf16 = |byte: usize| source.lines().byte_to_utf16(byte).unwrap();
     for position in 0..=RICH.encode_utf16().count() {
         let byte = byte_of(&doc, "main.typ", position).unwrap();
-        let expected = peertype_typst::link::link_at(source, byte).map(|l| {
+        let expected = typstuff_typst::link::link_at(source, byte).map(|l| {
             let body = l.body.unwrap_or(l.target.end..l.target.end);
             [
                 l.range.start,
@@ -195,7 +195,7 @@ fn label_places_name_the_file_and_utf16_position() {
             .unwrap()
             .to_string();
         let (file, byte) =
-            peertype_typst::label_place::label_place(&doc.document, &doc.sources, name).unwrap();
+            typstuff_typst::label_place::label_place(&doc.document, &doc.sources, name).unwrap();
         let utf16 = doc.source(&file).lines().byte_to_utf16(byte).unwrap();
         assert_eq!((path, position), (file, utf16), "{name}");
     }

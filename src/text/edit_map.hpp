@@ -4,7 +4,7 @@
 
 #include <vector>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // What changed between two texts (before an edit and after), as one stretch: what is left
 // between their common start and end. [start, beforeEnd) in `before` became
@@ -43,4 +43,4 @@ struct Inserted {
 // The real text again, from the copy.
 [[nodiscard]] QString withoutInsertions(const QString &copy, const std::vector<Inserted> &inserted);
 
-} // namespace peertype::text
+} // namespace typstuff::text

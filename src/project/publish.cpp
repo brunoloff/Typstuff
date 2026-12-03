@@ -10,11 +10,11 @@
 #include <algorithm>
 #include <set>
 
-namespace peertype::project {
+namespace typstuff::project {
 namespace {
 
 QString trackingRef(const Target &target) {
-    return QStringLiteral("refs/peertype/remote/") + target.branch;
+    return QStringLiteral("refs/typstuff/remote/") + target.branch;
 }
 
 QString trailers(const std::vector<doc::Author> &authors) {
@@ -47,7 +47,7 @@ QString withTrailer(const QString &message) {
     return message +
            (message.contains(QStringLiteral("\n\n")) ? QStringLiteral("\n")
                                                      : QStringLiteral("\n\n")) +
-           peertypeTrailer;
+           typstuffTrailer;
 }
 
 QString authorKey(const QString &name, const QString &email) {
@@ -143,7 +143,7 @@ QByteArray commitAutosave(const Target &target, const QByteArray &parent, const 
                           const std::vector<doc::Author> &authors,
                           const git::Signature &committer) {
     const QByteArray from = parent.isEmpty() ? target.base : parent;
-    QString message = QStringLiteral("Autosave by PeerType\n\n") + peertypeTrailer;
+    QString message = QStringLiteral("Autosave by typstuff\n\n") + typstuffTrailer;
     if (!authors.empty())
         message += QStringLiteral("\n") + trailers(authors);
     std::vector<QByteArray> parents;
@@ -175,7 +175,7 @@ QByteArray commitStages(const Target &target, const std::vector<doc::Stage> &sta
 }
 
 QString liveRef(const QString &branch) {
-    return QStringLiteral("refs/heads/peertype/live/") + branch;
+    return QStringLiteral("refs/heads/typstuff/live/") + branch;
 }
 
 PublishOutcome publish(const Target &target, const QByteArray &tip) {
@@ -307,4 +307,4 @@ RemoteNews checkRemote(const Target &target) {
     return newsBetween(target, target.base, remote);
 }
 
-} // namespace peertype::project
+} // namespace typstuff::project

@@ -1,8 +1,8 @@
 #include "git_fixture.hpp"
 #include "project/commit_diff.hpp"
 
-using namespace peertype;
-using peertype::testing::GitFixture;
+using namespace typstuff;
+using typstuff::testing::GitFixture;
 using Change = project::FileDiff::Change;
 
 namespace {

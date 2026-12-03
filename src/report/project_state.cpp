@@ -8,7 +8,7 @@
 #include <set>
 #include <vector>
 
-namespace peertype::report {
+namespace typstuff::report {
 namespace {
 
 using text::DiffLine;
@@ -147,4 +147,4 @@ QString textDiff(const Texts &before, const Texts &after, int context) {
     return out;
 }
 
-} // namespace peertype::report
+} // namespace typstuff::report

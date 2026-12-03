@@ -6,7 +6,7 @@
 
 #include <cstring>
 
-namespace peertype::session {
+namespace typstuff::session {
 
 struct Mesh::Peer {
     std::optional<p2pdc::Advertisement> advertisement;
@@ -39,4 +39,4 @@ inline QByteArray toQByteArray(const p2pdc::Bytes &bytes) {
                       static_cast<qsizetype>(bytes.size()));
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

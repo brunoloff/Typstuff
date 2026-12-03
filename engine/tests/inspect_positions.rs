@@ -6,11 +6,11 @@ mod common;
 use std::ffi::CStr;
 
 use common::{at, boundaries};
-use peertype_typst::calls::{calls_at, set_rules, spacers};
-use peertype_typst::ffi::{pt_inspect, pt_string_free};
-use peertype_typst::inspect::inspect;
 use serde_json::Value;
 use typst::syntax::Source;
+use typstuff_typst::calls::{calls_at, set_rules, spacers};
+use typstuff_typst::ffi::{pt_inspect, pt_string_free};
+use typstuff_typst::inspect::inspect;
 
 const TEXT: &str = "#set text(size: 11pt)\n#set heading(numbering: \"1.\")\n= Intro <intro>\nSee @intro[Sec.] and #ref(<fig>) or @knuth, #cite(<knuth>, supplement: [p. 2]). ü😀\n#figure(rect(width: 2cm)[Box], caption: [Cap]) <fig>\n$ x^2 $ <eq>\n#table(columns: (1fr, 2cm), table.header([*A*], [B]), table.cell(colspan: 2)[wide])\n#let name = \"Ada\"\n#for i in range(2) [Item #i]\n#show heading: set text(red)\n#context counter(page).display()\nA #v(1em) B #h(2cm) C\n#pagebreak()\n#block(fill: red)[#text(blue)[deep]]\n";
 

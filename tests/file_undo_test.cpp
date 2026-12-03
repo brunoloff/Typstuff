@@ -5,8 +5,8 @@
 
 #include <gtest/gtest.h>
 
-using peertype::ui::FileUndo;
-using peertype::ui::plainText;
+using typstuff::ui::FileUndo;
+using typstuff::ui::plainText;
 
 namespace {
 

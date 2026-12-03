@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PR-01, PR-03…PR-05, CP-05, CF-02, CF-03, AU-01, LS-01, LS-02, LS-09, RC-04, ST-01,
 // LY-10…LY-12, CM-06: the rest of the app, as far as one device offline can show it.
@@ -94,7 +94,7 @@ AppCase {
             verify(Workspace.session.status.length > 0, "says why: " + Workspace.session.status)
             return
         }
-        verify(code.startsWith("peertype:"), code)
+        verify(code.startsWith("typstuff:"), code)
         Workspace.session.renewCode()
         tryVerify(() => Workspace.session.inviteCode !== code, 3000, "a new code")
         Workspace.session.leave()

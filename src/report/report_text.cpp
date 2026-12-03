@@ -4,7 +4,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 
-namespace peertype::report {
+namespace typstuff::report {
 namespace {
 
 QJsonArray paths(const auto &files) {
@@ -72,7 +72,7 @@ QString reproduceSection(const BugReport &report) {
     text +=
         QStringLiteral(
             "%1. `start/` holds every text of the project as the editors had it when the recording "
-            "started (saved or not), and its small other files. Open a copy of it in PeerType.\n"
+            "started (saved or not), and its small other files. Open a copy of it in typstuff.\n"
             "%2. Put the editor where `view.start` in report.json says (file, cursor), then replay "
             "`events.jsonl` (window pixels; the screenshots show the layout).\n"
             "%3. `end/` and `end.diff` show the texts at the end. `tst_repro.qml` is a Qt Quick "
@@ -147,4 +147,4 @@ QString reportMarkdown(const BugReport &report, const QString &name) {
     return text;
 }
 
-} // namespace peertype::report
+} // namespace typstuff::report

@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "Cards.js" as Cards
 
 // One row of a property sheet: a parameter's name and a control fitting what it takes (a

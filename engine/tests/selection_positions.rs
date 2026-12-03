@@ -3,8 +3,8 @@
 mod common;
 
 use common::{Doc, RICH, at, boundaries_in, rich};
-use peertype_typst::caret::Caret;
-use peertype_typst::selection::Area;
+use typstuff_typst::caret::Caret;
+use typstuff_typst::selection::Area;
 
 /// Whether a point is inside one of the areas, on a page.
 fn covers(areas: &[Area], page: usize, x: f64, y: f64) -> bool {

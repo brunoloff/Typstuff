@@ -13,7 +13,7 @@ extern "C" {
 #include <stdexcept>
 #include <string>
 
-namespace peertype::doc {
+namespace typstuff::doc {
 
 using DocPtr = std::unique_ptr<YDoc, decltype(&ydoc_destroy)>;
 using Transaction = std::unique_ptr<YTransaction, decltype(&ytransaction_commit)>;
@@ -69,4 +69,4 @@ using Output = std::unique_ptr<YOutput, decltype(&youtput_destroy)>;
     return static_cast<std::uint32_t>(length);
 }
 
-} // namespace peertype::doc
+} // namespace typstuff::doc

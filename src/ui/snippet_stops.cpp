@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 namespace {
 
 // A cursor selecting [start, end) of text, the positions kept within it.
@@ -42,7 +42,7 @@ void SnippetStops::set(const QVariantList &stops, int from, int to) {
         const int start = s.value(QStringLiteral("start")).toInt();
         const int end = s.value(QStringLiteral("end"), start).toInt();
         if (start < from || end > to || end < start) {
-            qWarning("PeerType: a snippet's stop [%d, %d) is outside it [%d, %d)", start, end, from, to);
+            qWarning("typstuff: a snippet's stop [%d, %d) is outside it [%d, %d)", start, end, from, to);
             stops_.clear();
             return;
         }
@@ -73,4 +73,4 @@ void SnippetStops::clear() {
     emit countChanged();
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

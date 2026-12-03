@@ -7,7 +7,7 @@
 
 #include <vector>
 
-namespace peertype::report {
+namespace typstuff::report {
 
 // Records the input every window of the application receives (one event filter on the
 // application, so nothing has to opt in), and where the keyboard goes. Each event is kept
@@ -30,7 +30,7 @@ class EventRecorder : public QObject {
     void add(InputEvent event);
 
   signals:
-    void recorded(const peertype::report::InputEvent &event);
+    void recorded(const typstuff::report::InputEvent &event);
 
   protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -51,4 +51,4 @@ class EventRecorder : public QObject {
 // Whether the item with the keyboard hides what is typed (a password field).
 [[nodiscard]] bool passwordFocused();
 
-} // namespace peertype::report
+} // namespace typstuff::report

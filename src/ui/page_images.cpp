@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <atomic>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 namespace {
 
 constexpr std::size_t keptResults = 3;
@@ -99,4 +99,4 @@ QQuickImageResponse *PageImages::requestImageResponse(const QString &id,
     return response;
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

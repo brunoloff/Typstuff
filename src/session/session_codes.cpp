@@ -8,10 +8,10 @@
 #include <QFileInfo>
 #include <QSaveFile>
 
-namespace peertype::session {
+namespace typstuff::session {
 namespace {
 
-constexpr auto codePrefix = QLatin1StringView("peertype:");
+constexpr auto codePrefix = QLatin1StringView("typstuff:");
 // Codes made while the app was called PeerTex.
 constexpr auto oldCodePrefix = QLatin1StringView("peertex:");
 
@@ -69,7 +69,7 @@ void saveSecret(const QString &folder, const QByteArray &secret) {
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly) || file.write(secret.toHex()) < 0 ||
         !file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner) || !file.commit())
-        qWarning("PeerType could not save the session secret in %s", qPrintable(path));
+        qWarning("typstuff could not save the session secret in %s", qPrintable(path));
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

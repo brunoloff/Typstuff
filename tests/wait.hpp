@@ -4,7 +4,7 @@
 #include <QDeadlineTimer>
 #include <QThread>
 
-namespace peertype::testing {
+namespace typstuff::testing {
 
 // Runs the event loop until condition holds or the timeout passes; returns whether it held.
 template <typename Condition> bool waitUntil(Condition condition, int timeoutMs = 10000) {
@@ -18,4 +18,4 @@ template <typename Condition> bool waitUntil(Condition condition, int timeoutMs 
     return true;
 }
 
-} // namespace peertype::testing
+} // namespace typstuff::testing

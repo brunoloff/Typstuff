@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // One match in the search panel: its line number and the line around it, the match in bold,
 // and "×2" when it stands for more on its line. While replacing, a box to leave it out and the

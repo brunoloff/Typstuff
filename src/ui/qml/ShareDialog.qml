@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // Starting or sharing a live session: the invite code, and who is here, how they are
 // connected, and who commits.

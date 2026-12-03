@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "TextPlaces.js" as TextPlaces
 
 // Other people's cursors and selections in this file, in their colour, with their names.

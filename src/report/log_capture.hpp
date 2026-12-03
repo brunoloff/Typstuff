@@ -2,7 +2,7 @@
 
 #include <QStringList>
 
-namespace peertype::report {
+namespace typstuff::report {
 
 // Copies what the application logs (qDebug, qWarning..., from any thread) while it runs,
 // passing every message on to the handler that was there before. One at a time.
@@ -16,4 +16,4 @@ class LogCapture {
     [[nodiscard]] static bool running();
 };
 
-} // namespace peertype::report
+} // namespace typstuff::report

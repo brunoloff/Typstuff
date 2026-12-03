@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // The folder read again when the window comes back to the front, as the Files panel's refresh
 // does, for what other programs did meanwhile (a PDF exported, a picture saved). A moment

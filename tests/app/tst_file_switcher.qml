@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // ED-18, ED-19: Ctrl+Tab between the files last open in the editor, and each file's cursor kept.
 // Ctrl is held with keyPress alone: keyClick with a modifier lets go of it too.

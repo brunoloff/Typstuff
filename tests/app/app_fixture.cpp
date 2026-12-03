@@ -10,7 +10,7 @@
 #include <QProcess>
 #include <QQuickWindow>
 
-namespace peertype::testing {
+namespace typstuff::testing {
 namespace {
 
 bool writeText(const QString &full, const QByteArray &bytes) {
@@ -120,7 +120,7 @@ QStringList AppFixture::entries(const QString &folder) const {
 }
 
 bool AppFixture::copyData(const QString &name, const QString &folder, const QString &path) {
-    QFile source(QStringLiteral(PEERTYPE_APP_TEST_DATA "/") + name);
+    QFile source(QStringLiteral(TYPSTUFF_APP_TEST_DATA "/") + name);
     if (!source.open(QIODevice::ReadOnly)) {
         qWarning("AppFixture has no test data %s", qPrintable(name));
         return false;
@@ -172,7 +172,7 @@ QString AppFixture::keySequence(const QString &text) const {
     return QKeySequence(text, QKeySequence::PortableText).toString(QKeySequence::PortableText);
 }
 
-QString AppFixture::dataFolder() const { return qEnvironmentVariable("PEERTYPE_DATA_DIR"); }
+QString AppFixture::dataFolder() const { return qEnvironmentVariable("TYPSTUFF_DATA_DIR"); }
 
 QString AppFixture::clipboardText() const { return QGuiApplication::clipboard()->text(); }
 
@@ -185,4 +185,4 @@ QString AppFixture::git(const QString &folder, const QStringList &arguments) con
     return runGit(folder, arguments, &out) ? out : QString();
 }
 
-} // namespace peertype::testing
+} // namespace typstuff::testing

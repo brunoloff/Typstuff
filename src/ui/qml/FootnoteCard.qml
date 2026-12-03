@@ -1,13 +1,13 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "Cards.js" as Cards
 import "SlideText.js" as SlideText
 
 // A footnote at its marker: its text, edited in place, wrapped (Enter applies it, Esc leaves it). On a
 // slide with steps, a hint that its number changes from step to step (Typst numbers each copy
-// of the slide's page; the deck's package, not PeerType, would have to keep it).
+// of the slide's page; the deck's package, not typstuff, would have to keep it).
 RowLayout {
     id: card
     required property var host

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the toolchains PeerType builds with, at pinned versions: Rust, and Qt for this
+# Installs the toolchains typstuff builds with, at pinned versions: Rust, and Qt for this
 # computer (Linux or macOS) in ~/Qt. Anything already installed is left alone.
 #
 #   tools/setup.sh
@@ -33,7 +33,7 @@ install_qt() {
 }
 
 # Qt for this computer: Linux on x86_64 or ARM, or macOS (one kit for Intel and Apple Silicon).
-# On Linux only the parts PeerType uses: the full ARM kit includes a damaged archive.
+# On Linux only the parts typstuff uses: the full ARM kit includes a damaged archive.
 install_desktop_qt() {
     local linux_archives=(qtbase qtsvg qtdeclarative qtwayland qttranslations icu)
     case "$(uname -s)-$(uname -m)" in

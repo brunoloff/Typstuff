@@ -11,7 +11,7 @@
 
 #include <gtest/gtest.h>
 
-using peertype::update::Updater;
+using typstuff::update::Updater;
 
 namespace {
 
@@ -41,8 +41,8 @@ class UpdaterTest : public ::testing::Test {
     QString arch = QSysInfo::currentCpuArchitecture() == QStringLiteral("arm64")
                        ? QStringLiteral("aarch64")
                        : QSysInfo::currentCpuArchitecture();
-    QString oldPath = root.filePath(QStringLiteral("apps/PeerType-0.1.0-") + arch + ".AppImage");
-    QString newName = QStringLiteral("PeerType-0.2.0-") + arch + ".AppImage";
+    QString oldPath = root.filePath(QStringLiteral("apps/typstuff-0.1.0-") + arch + ".AppImage");
+    QString newName = QStringLiteral("typstuff-0.2.0-") + arch + ".AppImage";
     QString newPath = root.filePath(QStringLiteral("apps/") + newName);
     QString launcher = root.filePath(QStringLiteral("data/applications/mine.desktop"));
     QByteArray newBytes = "the new AppImage";
@@ -63,12 +63,12 @@ class UpdaterTest : public ::testing::Test {
         write(oldPath, "the old AppImage");
         write(launcher, ("[Desktop Entry]\nExec=\"" + oldPath + "\" %f\n").toUtf8());
         qputenv("APPIMAGE", oldPath.toUtf8());
-        qputenv("PEERTYPE_UPDATE_URL", url(QStringLiteral("latest.json")));
+        qputenv("TYPSTUFF_UPDATE_URL", url(QStringLiteral("latest.json")));
         qputenv("XDG_DATA_HOME", root.filePath(QStringLiteral("data")).toUtf8());
     }
     void TearDown() override {
         qunsetenv("APPIMAGE");
-        qunsetenv("PEERTYPE_UPDATE_URL");
+        qunsetenv("TYPSTUFF_UPDATE_URL");
         qunsetenv("XDG_DATA_HOME");
     }
 };
@@ -92,7 +92,7 @@ TEST_F(UpdaterTest, InstallsTheNewAppImageAndMovesItsLaunchers) {
     EXPECT_FALSE(QFile::exists(oldPath)) << "the old version goes";
     EXPECT_TRUE(read(launcher).contains(newPath.toUtf8())) << "the launcher runs the new one";
     const QString own =
-        root.filePath(QStringLiteral("data/applications/io.github.brunoloff.PeerType.desktop"));
+        root.filePath(QStringLiteral("data/applications/io.github.brunoloff.typstuff.desktop"));
     EXPECT_TRUE(read(own).contains(newPath.toUtf8()));
 }
 

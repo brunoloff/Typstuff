@@ -1,10 +1,10 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // AI-01…AI-11 (docs/ai.md): requests written in the text, sent to a tool (here a stand-in
 // agent, tests/app/data/fake_agent.py, run as the custom command) that answers through
-// PeerType's MCP server and its relay; proposals accepted, rejected, refined; questions
+// typstuff's MCP server and its relay; proposals accepted, rejected, refined; questions
 // answered and followed up; the project's history, local or shared; the AI panel's
 // conversation, messages sent from its box with their context, and the edits proposed there
 // (marked in the source, accepted or rejected one by one or all at once, kept across a
@@ -72,15 +72,15 @@ AppCase {
         tryVerify(() => text().indexOf("#ai[a]") >= 0 && text().indexOf("[b]") < 0, 3000, JSON.stringify(text()))
     }
     function test_5_history_is_the_projects_local_or_shared() {
-        verify(AppTest.exists(folder, ".peertype/ai/history.jsonl"))
+        verify(AppTest.exists(folder, ".typstuff/ai/history.jsonl"))
         verify(ai().history.length > 3, JSON.stringify(ai().history.slice(0, 3)))
         verify(ai().history.some(h => h.event === "accepted"))
-        compare(AppTest.readFile(folder, ".peertype/ai/.gitignore"), "*\n", "local only by default")
+        compare(AppTest.readFile(folder, ".typstuff/ai/.gitignore"), "*\n", "local only by default")
         ai().historyShared = true
         verify(ai().historyShared)
-        compare(AppTest.readFile(folder, ".peertype/ai/.gitignore"), "session.json\nmcp.json\n")
+        compare(AppTest.readFile(folder, ".typstuff/ai/.gitignore"), "session.json\nmcp.json\n")
         ai().historyShared = false
-        compare(AppTest.readFile(folder, ".peertype/ai/session.json").indexOf("fake-session") >= 0, true, "the tool's session kept")
+        compare(AppTest.readFile(folder, ".typstuff/ai/session.json").indexOf("fake-session") >= 0, true, "the tool's session kept")
     }
     function test_6_the_card_on_the_pages() {
         editor.replaceRange(text().length, text().length, "\n#ai([c], [d])\n")

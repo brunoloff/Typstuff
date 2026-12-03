@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-namespace peertype::doc {
+namespace typstuff::doc {
 
 // A Yrs state vector: for each client id, how many of its changes are known (its next clock).
 using StateVector = std::map<std::uint64_t, std::uint32_t>;
@@ -59,4 +59,4 @@ struct Snapshot {
 // True when outer knows at least every change inner knows.
 [[nodiscard]] bool covers(const StateVector &outer, const StateVector &inner);
 
-} // namespace peertype::doc
+} // namespace typstuff::doc

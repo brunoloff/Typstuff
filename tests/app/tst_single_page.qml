@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // LY-15, LY-16: View → Single page: the pages one at a time (slides), each fitted to the view; PgDn and
 // PgUp (and the wheel, and the arrows under the pages) step a page, the cursor with it; the

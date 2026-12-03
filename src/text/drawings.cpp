@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace peertype::text {
+namespace typstuff::text {
 namespace {
 
 // Just past a string's closing quote, from just after its opening one.
@@ -118,4 +118,4 @@ std::optional<qsizetype> callIn(const QString &text, const QString &name, qsizet
     return found;
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

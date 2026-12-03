@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // A slider: a hairline track, ink up to the handle.
 T.Slider {

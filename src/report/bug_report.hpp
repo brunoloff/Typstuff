@@ -12,7 +12,7 @@
 #include <optional>
 #include <vector>
 
-namespace peertype::report {
+namespace typstuff::report {
 
 struct Screenshot {
     QString label; // "start", "stop", "click"...
@@ -55,4 +55,4 @@ QString writeReport(const QString &folder, const BugReport &report);
 // A path with the home folder written as "~".
 [[nodiscard]] QString withoutHome(const QString &path);
 
-} // namespace peertype::report
+} // namespace typstuff::report

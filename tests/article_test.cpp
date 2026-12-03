@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype::text;
+using namespace typstuff::text;
 
 TEST(ArticleSetup, APlainArticleHasNothing) {
     const ArticleSetup setup = articleSetup({{QStringLiteral("main.typ"), QStringLiteral(

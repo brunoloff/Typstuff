@@ -14,7 +14,7 @@
 #include <memory>
 #include <optional>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // The editor cursors and selections shown on the preview's pages: this device's and those of
 // the people in the session, placed by the latest compile.
@@ -113,4 +113,4 @@ class PageCarets : public QObject {
     QTimer refreshTimer_;
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

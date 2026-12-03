@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // No pages: why, and with an error, which one and where (a click goes there).
 Column {

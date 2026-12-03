@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // Over the pages, what the mouse rests on: a handle in the margin beside the paragraph or list
 // item under it, to drag it elsewhere (BlockHandle), and the citation, reference or footnote mark

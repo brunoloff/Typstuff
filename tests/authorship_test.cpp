@@ -5,9 +5,9 @@
 
 #include <QTimeZone>
 
-using namespace peertype;
-using namespace peertype::project;
-using peertype::testing::GitFixture;
+using namespace typstuff;
+using namespace typstuff::project;
+using typstuff::testing::GitFixture;
 
 TEST(Authorship, LinesTakeTheirLatestWriter) {
     Authorship authorship;

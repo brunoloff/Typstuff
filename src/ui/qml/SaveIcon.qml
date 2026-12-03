@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "SaveState.js" as SaveState
 
 // How safe the edits are, as one icon that changes: grey while the edits are on their way,

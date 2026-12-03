@@ -5,7 +5,7 @@
 #include <QWindow>
 
 #include <stdexcept>
-namespace peertype::report {
+namespace typstuff::report {
 namespace {
 
 // Moves with a button held come many times a frame; one per 16 ms is enough to replay a drag.
@@ -92,4 +92,4 @@ void EventRecorder::focusChanged(QObject *focus) {
     add(event);
 }
 
-} // namespace peertype::report
+} // namespace typstuff::report

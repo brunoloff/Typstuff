@@ -8,7 +8,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype::text;
+using namespace typstuff::text;
 
 namespace {
 
@@ -22,7 +22,7 @@ QStringList wordsOf(const QString &text, const std::vector<Span> &spans) {
 
 std::vector<Span> proseOf(const QString &text) {
     std::vector<Span> spans;
-    for (const auto &[start, end] : peertype::typst::proseOf(text))
+    for (const auto &[start, end] : typstuff::typst::proseOf(text))
         spans.push_back({start, end});
     return spans;
 }
@@ -37,12 +37,12 @@ bool touch(const QString &file) {
 TEST(Spelling, WordsOfTheProseOnly) {
     const QString text = QStringLiteral(
         "= Intro\n\nWe don't check `raw wrods`, $alpha + bta$, #lett(x), <lbl> or @rfe.\n"
-        "// a coment\nNor PDF, PeerType, x, mp3, snake_case, e.g. or example.com/pth.\n");
+        "// a coment\nNor PDF, GitHub, x, mp3, snake_case, e.g. or example.com/pth.\n");
     const QStringList words = wordsOf(text, proseWords(text, proseOf(text)));
     EXPECT_TRUE(words.contains(QStringLiteral("Intro"))) << words.join(u'|').toStdString();
     EXPECT_TRUE(words.contains(QStringLiteral("don't")));
     EXPECT_TRUE(words.contains(QStringLiteral("Nor")));
-    for (const char *left : {"wrods", "bta", "lett", "lbl", "rfe", "coment", "PDF", "PeerType", "x",
+    for (const char *left : {"wrods", "bta", "lett", "lbl", "rfe", "coment", "PDF", "GitHub", "x",
                              "mp", "snake", "pth", "example"})
         EXPECT_FALSE(words.contains(QLatin1StringView(left))) << left;
 }
@@ -105,10 +105,10 @@ TEST(Spelling, WordListKeepsEachWordOnce) {
     EXPECT_TRUE(readWordList(file).isEmpty());
     EXPECT_TRUE(addToWordList(file, QStringLiteral("Typst")));
     EXPECT_TRUE(addToWordList(file, QStringLiteral(" Typst ")));
-    EXPECT_TRUE(addToWordList(file, QStringLiteral("PeerType")));
+    EXPECT_TRUE(addToWordList(file, QStringLiteral("typstuff")));
     EXPECT_FALSE(addToWordList(file, QStringLiteral("  ")));
     EXPECT_EQ(readWordList(file),
-              (QStringList{QStringLiteral("Typst"), QStringLiteral("PeerType")}));
+              (QStringList{QStringLiteral("Typst"), QStringLiteral("typstuff")}));
 }
 
 // With Hunspell and the system's en_US dictionary (skipped where either is missing).

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 import "SaveState.js" as SaveState
 
 // Hangs from the save icon: how safe the edits are, as a track of steps that explain themselves

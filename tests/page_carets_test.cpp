@@ -11,7 +11,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype;
+using namespace typstuff;
 
 namespace {
 
@@ -216,7 +216,7 @@ TEST_F(PageCaretsTest, ChangesInOneTurnArePlacedOnce) {
 TEST(DataFolder, IsAdoptedFromTheOldNameOnce) {
     QTemporaryDir root;
     const QString old = root.filePath(QStringLiteral("PeerTex"));
-    const QString renamed = root.filePath(QStringLiteral("PeerType"));
+    const QString renamed = root.filePath(QStringLiteral("typstuff"));
     QDir().mkpath(old + QStringLiteral("/secrets"));
     QFile keys(old + QStringLiteral("/device.json"));
     ASSERT_TRUE(keys.open(QIODevice::WriteOnly));

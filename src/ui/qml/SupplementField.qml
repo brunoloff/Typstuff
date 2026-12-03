@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "Cards.js" as Cards
 
 // The supplement of a reference or citation: in @name[...]'s brackets, or a call's supplement

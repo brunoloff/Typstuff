@@ -1,6 +1,6 @@
 # The AI assistant
 
-PeerType lets an AI agent (Claude Code, Codex, Gemini CLI, or any other agent tool) help with
+typstuff lets an AI agent (Claude Code, Codex, Gemini CLI, or any other agent tool) help with
 the document: fill in a passage, answer a question about the text, and later rewrite a
 selection or review a chapter. The agent never writes the files. Everything it does comes back
 as a **proposal** in the document, which you accept or reject; accepting is an ordinary edit,
@@ -20,8 +20,8 @@ This document records the design as discussed, and what the first version implem
 | **In the conversation** | The AI panel's box: "Ask, or ask for an edit…" | An answer in the panel's thread, and edits anywhere in the project, each accepted or rejected there |
 
 The requests are written in the document, so collaborators see them, they survive restarts, and
-`git` records them while they are there. PeerType defines `ai` and `ai-question` in Typst's
-library inside the app, so files need no import (the plain `typst` command outside PeerType
+`git` records them while they are there. typstuff defines `ai` and `ai-question` in Typst's
+library inside the app, so files need no import (the plain `typst` command outside typstuff
 does not know them; requests are meant to be resolved, and accepting one leaves plain Typst).
 
 On the pages, a request shows as a dashed, purple-tinted box ("AI: fill this in please"), a
@@ -32,12 +32,12 @@ stays), **Remove**, and a field to **refine** ("warmer, please") or ask a follow
 
 ## The connection: MCP
 
-The agent talks to PeerType through the **Model Context Protocol**, which the main agent tools
+The agent talks to typstuff through the **Model Context Protocol**, which the main agent tools
 speak (Claude Code, OpenAI's Codex CLI, Gemini CLI, OpenCode, Goose; Cursor, VS Code's Copilot
 agent mode, Windsurf, Zed).
 
 - The running app listens on a local socket for the open project.
-- `peertype --mcp <socket>` is a small relay the agent starts over stdio (the one transport every
+- `typstuff --mcp <socket>` is a small relay the agent starts over stdio (the one transport every
   client supports): it passes the messages between the agent and the app, which implements the
   MCP methods (`initialize`, `tools/list`, `tools/call`).
 - The tools:
@@ -91,14 +91,14 @@ hint, the error's place, and its text as the selection.
 The agent should sit idle, at no cost, until there is a request. From Claude Code's
 documentation (checked):
 
-1. **On demand (the default, and the first version's):** PeerType runs the tool's one-shot mode
-   for each request, in the project folder, with PeerType's MCP setup:
-   `claude -p "<request>" --mcp-config <file> --allowedTools "mcp__peertype__*" --output-format json`
+1. **On demand (the default, and the first version's):** typstuff runs the tool's one-shot mode
+   for each request, in the project folder, with typstuff's MCP setup:
+   `claude -p "<request>" --mcp-config <file> --allowedTools "mcp__typstuff__*" --output-format json`
    (`--resume <session>` to go on with the project's conversation). Nothing runs between
    requests. Other tools have the same shape (`codex exec …`, `gemini -p …`); each needs its
    MCP setup given its own way.
 2. **An attached session (later):** you run the agent in the folder yourself; it runs a small
-   `peertype wait` in the background, which ends when there is a request, and the agent is woken
+   `typstuff wait` in the background, which ends when there is a request, and the agent is woken
    when it does (Claude Code does this; most other tools would check every few minutes instead).
 3. *Not used:* a tool call that blocks until a request (cut off after 5–30 minutes of silence),
    and Claude Code's "channels" (meant for this, but a research preview with sign-in limits).
@@ -106,21 +106,21 @@ documentation (checked):
 ## Tools: one design, a preset each
 
 The design is the same for every tool. What differs is a small **preset**: the command that runs
-a request, where the tool takes its MCP setup, and whether it can stay attached. PeerType knows
+a request, where the tool takes its MCP setup, and whether it can stay attached. typstuff knows
 some tools (the first version: Claude Code), and a **custom command** covers any other:
 `{prompt}` and `{mcp_config}` in it are filled in.
 
-PeerType keeps the conversations itself: each request carries its thread (the request, the
+typstuff keeps the conversations itself: each request carries its thread (the request, the
 previous proposal, your refinement), so the agent needs no memory of its own and any tool can
-pick a request up. Where a tool can resume its own session, PeerType also keeps that session's
+pick a request up. Where a tool can resume its own session, typstuff also keeps that session's
 id for the project.
 
 ## History: per repository, local or shared
 
-Each project keeps its AI history under `.peertype/ai/` in its folder: every request, proposal,
+Each project keeps its AI history under `.typstuff/ai/` in its folder: every request, proposal,
 answer and outcome (accepted, rejected, removed), with who asked, when, and which tool answered.
 
-- **Local only** (the default): `.peertype/ai/` gets a `.gitignore`, so the history stays on
+- **Local only** (the default): `.typstuff/ai/` gets a `.gitignore`, so the history stays on
   this computer and never goes into the project's commits.
 - **Shared:** no `.gitignore`: the history is committed with the project, for collaborators and
   your other computers.
@@ -131,8 +131,8 @@ conversation.
 ## Safety
 
 - The agent only proposes; the files change when you accept, as your edit.
-- Each tool runs in the project folder with only PeerType's MCP tools allowed (for Claude Code,
-  `--allowedTools "mcp__peertype__*"`); it can still read the folder, as any tool you start there.
+- Each tool runs in the project folder with only typstuff's MCP tools allowed (for Claude Code,
+  `--allowedTools "mcp__typstuff__*"`); it can still read the folder, as any tool you start there.
 - A collaborator's request is answered by the agent on the device that sends it.
 
 ## The first version

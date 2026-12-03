@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // FM-01…FM-14, SY-04…SY-06: the formatting toolbar's commands and shortcuts, the styles it
 // shows, and completion.

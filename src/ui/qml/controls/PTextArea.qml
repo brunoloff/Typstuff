@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // A field whose text wraps: hairline border and accent ring as PTextField's, growing with its
 // text up to maxLines lines, then scrolling. Enter is `accepted` (no new line), Esc `escaped`.

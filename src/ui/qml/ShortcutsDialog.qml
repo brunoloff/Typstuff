@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "Shortcuts.js" as Shortcuts
 
 // Help → Keyboard shortcuts: the keys of the menus, the palette, the toolbar and the text, in

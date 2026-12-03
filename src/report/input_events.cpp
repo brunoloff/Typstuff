@@ -9,7 +9,7 @@
 #include <QStringList>
 #include <QWheelEvent>
 
-namespace peertype::report {
+namespace typstuff::report {
 namespace {
 
 constexpr int pathLevels = 14;
@@ -195,4 +195,4 @@ QString modifierNames(int modifiers) {
     return QString::fromLatin1(QMetaEnum::fromType<Qt::KeyboardModifiers>().valueToKeys(modifiers));
 }
 
-} // namespace peertype::report
+} // namespace typstuff::report

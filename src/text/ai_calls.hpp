@@ -5,7 +5,7 @@
 
 #include <vector>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // An AI request written in a text (docs/ai.md): `#ai[prompt]`, `#ai([prompt], [proposal])`, or
 // `#ai-question([question], [answer], [follow-up], …)`.
@@ -24,4 +24,4 @@ struct AiCall {
 // A call as written: `#ai[prompt]` for one part, `#ai([a], [b])` for more.
 [[nodiscard]] QString aiCallText(AiCall::Kind kind, const QStringList &parts);
 
-} // namespace peertype::text
+} // namespace typstuff::text

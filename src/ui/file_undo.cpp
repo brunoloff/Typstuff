@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 QString plainText(const QTextDocument *text) {
     QString plain = text->toRawText();
@@ -72,4 +72,4 @@ bool FileUndo::load(const QString &path, QTextDocument *text, const QString &cur
     return replay;
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

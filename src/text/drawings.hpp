@@ -4,7 +4,7 @@
 
 #include <optional>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // A function defined in a Typst text (`let name(params) = body`): its name, and where the
 // definition starts (at `let`) and its body ends (UTF-16 positions).
@@ -26,4 +26,4 @@ struct FunctionDefinition {
 [[nodiscard]] std::optional<qsizetype> callIn(const QString &text, const QString &name,
                                               qsizetype from, qsizetype to, bool fromEnd);
 
-} // namespace peertype::text
+} // namespace typstuff::text

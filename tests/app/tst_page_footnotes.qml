@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PG-02: Left and Right on the pages by footnotes: into an empty note (at the foot of the page,
 // where its card lets it be written), and out of a note back to its marker in the line, even

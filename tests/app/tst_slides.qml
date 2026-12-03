@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // A deck's slides as wholes: the commands on the slide at the cursor (palette, dock, Insert), the
 // outline's menu and drag, the counter's slide and step, Ctrl+PgDown past the steps, the steps'

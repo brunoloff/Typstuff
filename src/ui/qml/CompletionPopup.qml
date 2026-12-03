@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // Typst's completions at the cursor: the label in mono and a short description (its first
 // line), for a label first what a reference to it reads ("Equation 15", or "Citation" for a

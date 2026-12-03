@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // Hangs from the AI button (docs/ai.md): the assistant's tool and what it is doing, the open
 // requests in the project (each to go to or send; Send all), the project's AI history and
@@ -113,8 +113,8 @@ T.Popup {
         }
         UiText {
             Layout.fillWidth: true
-            text: popover.ai.historyShared ? "Kept in .peertype/ai/ and committed with the project."
-                                           : "Kept in .peertype/ai/ on this computer, out of the project's commits."
+            text: popover.ai.historyShared ? "Kept in .typstuff/ai/ and committed with the project."
+                                           : "Kept in .typstuff/ai/ on this computer, out of the project's commits."
             color: Theme.faint
             font.pixelSize: Theme.small
             wrapMode: Text.Wrap

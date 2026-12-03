@@ -7,7 +7,7 @@
 #include <functional>
 #include <vector>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // A stretch of a text, [start, end) in UTF-16.
 struct Span {
@@ -19,7 +19,7 @@ struct Span {
 // The words worth checking in a text's prose (the spans Typst's markup has as plain text):
 // runs of letters, apostrophes inside them included ("don't"). Left out, as names or code
 // rather than words: single letters, words in capitals (acronyms), mixed case inside a word
-// ("PeerType"), and the letters of a token with digits, underscores or what an address or a
+// ("GitHub"), and the letters of a token with digits, underscores or what an address or a
 // path has (`://`, `@`, `/`, a dot between letters).
 [[nodiscard]] std::vector<Span> proseWords(QStringView text, const std::vector<Span> &prose);
 
@@ -46,4 +46,4 @@ struct Span {
 [[nodiscard]] QStringList readWordList(const QString &file);
 bool addToWordList(const QString &file, const QString &word);
 
-} // namespace peertype::text
+} // namespace typstuff::text

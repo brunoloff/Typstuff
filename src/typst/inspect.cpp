@@ -2,9 +2,9 @@
 
 #include <QJsonDocument>
 
-#include <peertype_typst.h>
+#include <typstuff_typst.h>
 
-namespace peertype::typst {
+namespace typstuff::typst {
 namespace {
 
 // The JSON an engine function gave, freed.
@@ -63,4 +63,4 @@ std::vector<std::pair<qsizetype, qsizetype>> proseOf(const QString &text) {
     return ranges;
 }
 
-} // namespace peertype::typst
+} // namespace typstuff::typst

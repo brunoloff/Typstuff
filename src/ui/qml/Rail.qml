@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // The column of panel icons on the left, with Settings at the bottom. F6 brings the keyboard
 // here (takeKeys): Up and Down go along the buttons, Enter or Space chooses, each button ringed

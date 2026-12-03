@@ -11,7 +11,7 @@
 #include <optional>
 #include <vector>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 // A git submodule inside a project folder (a book's shared template, say): its folder, as a
 // project path, and the commit the project's commit points it at (its gitlink).
@@ -54,4 +54,4 @@ struct SubmodulePush {
                                            const std::vector<doc::Stage> &stages,
                                            const git::Signature &committer);
 
-} // namespace peertype::project
+} // namespace typstuff::project

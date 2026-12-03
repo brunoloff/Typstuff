@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <vector>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 namespace {
 
@@ -63,4 +63,4 @@ std::optional<qsizetype> strayDollar(const QString &text, qsizetype reported) {
     return std::nullopt; // the reported `$`'s own paragraph: it is the unclosed one
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

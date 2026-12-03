@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import PeerType
+import Typstuff
 import "TextPlaces.js" as TextPlaces
 
 // The find bar's matches marked in the source text, the current one stronger. Only those in

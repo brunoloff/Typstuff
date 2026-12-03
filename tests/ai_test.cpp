@@ -6,15 +6,15 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype::ui;
+using namespace typstuff::ui;
 
-// Claude Code's preset: one-shot, only PeerType's tools, JSON out, the session resumed.
+// Claude Code's preset: one-shot, only typstuff's tools, JSON out, the session resumed.
 TEST(AiRunner, ClaudeCodesCommand) {
     const QStringList fresh = AiRunner::commandFor(QStringLiteral("claude"), {}, QStringLiteral("do it"),
-                                                   QStringLiteral("/p/.peertype/ai/mcp.json"), {});
+                                                   QStringLiteral("/p/.typstuff/ai/mcp.json"), {});
     EXPECT_EQ(fresh, (QStringList{QStringLiteral("claude"), QStringLiteral("-p"), QStringLiteral("do it"),
-                                  QStringLiteral("--mcp-config"), QStringLiteral("/p/.peertype/ai/mcp.json"),
-                                  QStringLiteral("--allowedTools"), QStringLiteral("mcp__peertype__*"),
+                                  QStringLiteral("--mcp-config"), QStringLiteral("/p/.typstuff/ai/mcp.json"),
+                                  QStringLiteral("--allowedTools"), QStringLiteral("mcp__typstuff__*"),
                                   QStringLiteral("--output-format"), QStringLiteral("json")}));
     const QStringList resumed = AiRunner::commandFor(QStringLiteral("claude"), {}, QStringLiteral("x"),
                                                      QStringLiteral("c"), QStringLiteral("s1"));

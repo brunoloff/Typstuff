@@ -1,8 +1,8 @@
-# Downloads and builds what PeerType links, at pinned versions, into CMAKE_INSTALL_PREFIX:
+# Downloads and builds what typstuff links, at pinned versions, into CMAKE_INSTALL_PREFIX:
 # p2p-discovery-connect's dependencies and Yrs. Qt and Rust come from tools/setup.sh; the Typst
 # crate (engine/) is built with the app itself. Use the "deps" preset.
 cmake_minimum_required(VERSION 3.25)
-project(peertype_dependencies LANGUAGES C CXX)
+project(typstuff_dependencies LANGUAGES C CXX)
 
 include(ExternalProject)
 include("${CMAKE_CURRENT_LIST_DIR}/../cmake/P2pdcSource.cmake")

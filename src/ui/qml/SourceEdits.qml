@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 import "TextPlaces.js" as TextPlaces
 
 // The AI assistant's proposed edits in the source (docs/ai.md, "The conversation"), as tracked

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // The bar across the top: the name and menus, where you are (repository, branch, file and the
 // section the cursor is in), the people in the session, Share, and the push badge.
@@ -61,7 +61,7 @@ Rectangle {
         anchors.rightMargin: 12
         spacing: 2
 
-        UiText { text: "PeerType"; font.weight: Font.Medium; Layout.rightMargin: 10 }
+        UiText { text: "typstuff"; font.weight: Font.Medium; Layout.rightMargin: 10 }
         MenuButton { id: fileButton; text: "File"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: FileMenu { onAction: a => bar.menuAction(a) } }
         MenuButton { id: editButton; text: "Edit"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: EditMenu { onAction: a => bar.menuAction(a) } }
         MenuButton { id: viewButton; text: "View"; onKeysLeft: bar.keysLeft(); onNeighbourWanted: (from, d) => bar.walk(from, d); menu: ViewMenu { sidebarOpen: bar.sidebarOpen; onAction: a => bar.menuAction(a) } }

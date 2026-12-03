@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtTest
-import PeerType
+import Typstuff
 
 // CU-05…CU-08, PG-08…PG-10, PG-15, CP-07, CP-08: the mouse on the pages.
 AppCase {

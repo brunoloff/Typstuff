@@ -14,7 +14,7 @@
 struct PtWorld;
 struct PtResult;
 
-namespace peertype::typst {
+namespace typstuff::typst {
 
 // A failure the Typst engine reported, with its message.
 class EngineError : public std::runtime_error {
@@ -222,4 +222,4 @@ class World {
     PtWorld *world_;
 };
 
-} // namespace peertype::typst
+} // namespace typstuff::typst

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // The small explanations: why the toolbar is greyed, what the dot by a file is, which style
 // rule applies, where a deck's text size is set, and the parameter card beside the code.

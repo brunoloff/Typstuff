@@ -4,7 +4,7 @@
 
 #include <set>
 
-namespace peertype::session {
+namespace typstuff::session {
 namespace {
 
 // What a file should become: the merge's text, carrying over what the session typed since the
@@ -61,4 +61,4 @@ void Scribe::applyMerge(const doc::Texts &ours, const doc::Texts &merged, doc::S
     since_ = snapshot;
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

@@ -1,7 +1,7 @@
 #include "git_fixture.hpp"
 
-using namespace peertype::git;
-using peertype::testing::GitFixture;
+using namespace typstuff::git;
+using typstuff::testing::GitFixture;
 
 TEST_F(GitFixture, ReadsTheFilesOfACommit) {
     const QByteArray head = commitFiles(clone, {{"main.typ", "Hello"}, {"ch/a.typ", "A"}});
@@ -36,7 +36,7 @@ TEST_F(GitFixture, WritesNestedTreesAndCommitsWithAuthorAndCommitter) {
     EXPECT_EQ(log, QByteArray("Ana <ana@x>|Scribe <scribe@x>|First"));
 }
 
-TEST_F(GitFixture, RecognisesCommitsPushedWithPeerTypeUnderEitherName) {
+TEST_F(GitFixture, RecognisesCommitsPushedWithTypstuffUnderEitherName) {
     const QByteArray head = commitFiles(clone, {{"main.typ", "x"}});
     const Repository repository(clone);
     const auto commitWith = [&](const QByteArray &parent, const QString &message) {
@@ -50,14 +50,14 @@ TEST_F(GitFixture, RecognisesCommitsPushedWithPeerTypeUnderEitherName) {
                                   {QStringLiteral("Ana"), QStringLiteral("ana@x")},
                                   {QStringLiteral("Ana"), QStringLiteral("ana@x")}});
     };
-    const QByteArray now = commitWith(head, QStringLiteral("New\n\nPushed-with: PeerType"));
+    const QByteArray now = commitWith(head, QStringLiteral("New\n\nPushed-with: typstuff"));
     const QByteArray before = commitWith(now, QStringLiteral("Old\n\nPushed-with: PeerTex"));
     const QByteArray plain = commitWith(before, QStringLiteral("By hand"));
     const std::vector<CommitInfo> log = repository.log(QString::fromLatin1(plain), 3);
     ASSERT_EQ(log.size(), 3U);
-    EXPECT_FALSE(log[0].viaPeerType);
-    EXPECT_TRUE(log[1].viaPeerType);
-    EXPECT_TRUE(log[2].viaPeerType);
+    EXPECT_FALSE(log[0].viaTypstuff);
+    EXPECT_TRUE(log[1].viaTypstuff);
+    EXPECT_TRUE(log[2].viaTypstuff);
 }
 
 TEST_F(GitFixture, ReplacesOnlyTheSubtree) {
@@ -101,14 +101,14 @@ TEST_F(GitFixture, PushIsRejectedWhenTheRemoteMovedOn) {
                               QStringLiteral("main")),
               PushResult::Rejected);
     EXPECT_TRUE(repository.fetch(QStringLiteral("origin"), QStringLiteral("main"),
-                                 QStringLiteral("refs/peertype/remote")));
+                                 QStringLiteral("refs/typstuff/remote")));
     EXPECT_FALSE(
-        repository.isAncestor(*repository.resolve(QStringLiteral("refs/peertype/remote")), ours));
+        repository.isAncestor(*repository.resolve(QStringLiteral("refs/typstuff/remote")), ours));
     EXPECT_EQ(
-        repository.mergeBase(ours, *repository.resolve(QStringLiteral("refs/peertype/remote"))),
+        repository.mergeBase(ours, *repository.resolve(QStringLiteral("refs/typstuff/remote"))),
         base);
     EXPECT_FALSE(repository.fetch(QStringLiteral("origin"), QStringLiteral("nope"),
-                                  QStringLiteral("refs/peertype/n")));
+                                  QStringLiteral("refs/typstuff/n")));
 }
 
 TEST(MergeTexts, MergesCleanlyOrMarksConflicts) {

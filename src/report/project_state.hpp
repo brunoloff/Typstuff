@@ -7,7 +7,7 @@
 #include <map>
 #include <optional>
 
-namespace peertype::report {
+namespace typstuff::report {
 
 using Texts = std::map<QString, QString>;    // path in the project -> text
 using Files = std::map<QString, QByteArray>; // path in the project -> bytes
@@ -50,4 +50,4 @@ struct GitState {
 // unchanged lines around each change; "" when nothing changed.
 [[nodiscard]] QString textDiff(const Texts &before, const Texts &after, int context = 3);
 
-} // namespace peertype::report
+} // namespace typstuff::report

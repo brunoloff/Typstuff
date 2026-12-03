@@ -16,7 +16,7 @@
 #include <optional>
 #include <stdexcept>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 class ProjectError : public std::runtime_error {
   public:
@@ -115,7 +115,7 @@ class Project : public QObject {
     void opened();
     // A file's text changed by something other than this device's editor (a peer, a merge):
     // editors showing it apply the change.
-    void fileChanged(const QString &path, const peertype::doc::FileChange &change);
+    void fileChanged(const QString &path, const typstuff::doc::FileChange &change);
     void filesChanged();
     // This device changed the document.
     void editedLocally();
@@ -155,4 +155,4 @@ class Project : public QObject {
     QString mainFile_;
 };
 
-} // namespace peertype::project
+} // namespace typstuff::project

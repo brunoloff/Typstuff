@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "ErrorHelp.js" as ErrorHelp
 import "ErrorSteps.js" as ErrorSteps
 

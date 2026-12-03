@@ -7,7 +7,7 @@
 #include <QTextCursor>
 #include <QTextDocument>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 namespace {
 
 // The edits (last first) made in the editor's document as one step to undo; typed() sends
@@ -38,7 +38,7 @@ int replaceInFile(project::Project &project, FileUndo &undo, const QString &path
     int made = 0;
     for (const text::TextEdit &edit : edits) {
         if (!project.edit(path, edit.start, edit.end - edit.start, edit.text)) {
-            qWarning("PeerType: %s could not be changed; %d replacements made in it",
+            qWarning("typstuff: %s could not be changed; %d replacements made in it",
                      qUtf8Printable(path), made);
             break;
         }
@@ -89,4 +89,4 @@ int TypstEditor::replaceMatches(const QVariantList &matches, const QString &quer
     return replaced;
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

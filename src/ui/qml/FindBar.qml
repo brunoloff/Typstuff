@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // Find in the file, and replace (Ctrl+F, Ctrl+H): a bar over the source's top right corner.
 // Enter and Shift+Enter (or F3 and Shift+F3) go to the next match and the one before, each

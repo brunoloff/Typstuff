@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // The Spelling setting: whether to underline misspelt words, and under it, when the document's
 // language has no dictionary installed, which one is used instead.

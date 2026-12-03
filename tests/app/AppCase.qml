@@ -1,8 +1,8 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
-// The base of the app's tests: PeerType's main window, a project to open in it, and ways to
+// The base of the app's tests: typstuff's main window, a project to open in it, and ways to
 // type, move and click on either side and wait for the pages to catch up. Each test file is
 // one TestCase built on this; its tests share one window.
 TestCase {
@@ -29,7 +29,7 @@ TestCase {
         // A message from another file's tests would stay: the timer that takes it away went
         // with that file's window.
         Workspace.dismissMessage()
-        const component = Qt.createComponent("PeerType", "Main")
+        const component = Qt.createComponent("Typstuff", "Main")
         verify(component.status === Component.Ready, component.errorString())
         win = component.createObject(null, { width: 1400, height: 900 })
         verify(win !== null)

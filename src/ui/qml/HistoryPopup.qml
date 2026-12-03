@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // Alt+Left / Alt+Right held: the places of the history, the newest on top, the one Alt+arrows
 // step to chosen; letting go of Alt goes there, Esc stays. A quick Alt+Left is one step back.

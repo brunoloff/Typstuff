@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // The formatting shortcuts, as word processors have them (the toolbar shows the same).
 Item {

@@ -7,7 +7,7 @@
 
 #include <map>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 // Files that are not edited as text: images, fonts, PDFs, data in binary formats.
 using Binaries = std::map<QString, QByteArray>;
@@ -39,4 +39,4 @@ struct FolderFiles {
 inline constexpr qsizetype maxTextBytes = 4 * 1024 * 1024;
 inline constexpr qsizetype maxBinaryBytes = 64 * 1024 * 1024;
 
-} // namespace peertype::project
+} // namespace typstuff::project

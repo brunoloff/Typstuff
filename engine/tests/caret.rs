@@ -1,9 +1,9 @@
 //! Where a place in the source shows on the pages.
 
-use peertype_typst::caret::{Caret, carets};
-use peertype_typst::compile::compile;
-use peertype_typst::paths::project_file;
-use peertype_typst::world::{Options, Project};
+use typstuff_typst::caret::{Caret, carets};
+use typstuff_typst::compile::compile;
+use typstuff_typst::paths::project_file;
+use typstuff_typst::world::{Options, Project};
 
 /// The carets of byte `cursor` in a document whose main file is `main`.
 fn carets_at(main: &str, cursor: usize) -> Vec<Caret> {
@@ -140,8 +140,8 @@ fn a_space_typed_at_the_end_of_a_paragraph_moves_the_caret() {
 
 #[test]
 fn kept_indexes_find_the_same_carets_on_later_pages() {
-    use peertype_typst::caret::carets_with;
-    use peertype_typst::glyphs::Indexes;
+    use typstuff_typst::caret::carets_with;
+    use typstuff_typst::glyphs::Indexes;
     let main = "#set page(height: 4cm)\nFirst\n#pagebreak()\nSecond $x$\n#pagebreak()\nThird";
     let mut project = Project::new(&Options::default());
     project

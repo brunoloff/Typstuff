@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
-import PeerType
+import Typstuff
 
 // The pages in a window of their own (the "separate windows" layout), under the same formatting
 // toolbar as the source's window. The preview is placed in contentArea by the main window.
@@ -16,7 +16,7 @@ Window {
     signal figureRequested()
     signal closed()
 
-    title: "Pages — PeerType"
+    title: "Pages — typstuff"
     width: 860
     height: 1000
     color: Theme.surface

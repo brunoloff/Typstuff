@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import PeerType
+import Typstuff
 import "TextPlaces.js" as TextPlaces
 
 // Misspelt words in the source (Workspace.spelling, when the settings check spelling and a

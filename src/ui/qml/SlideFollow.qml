@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "SlideText.js" as SlideText
 
 // After an edit of whole slides (one duplicated, moved, deleted or added, a speaker note:

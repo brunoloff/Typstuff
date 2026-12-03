@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // The compiled pages on the desk, redrawn only where they changed, with the editors' cursors and
 // selections. Clicking puts the cursor there and makes the pages the active side (Ctrl+click:

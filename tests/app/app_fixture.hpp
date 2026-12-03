@@ -8,7 +8,7 @@
 #include <memory>
 #include <vector>
 
-namespace peertype::testing {
+namespace typstuff::testing {
 
 // What the app tests (tests/app) need beyond the app itself: projects in temporary folders,
 // their files on disk, and the clipboard. AppTest in QML.
@@ -50,4 +50,4 @@ class AppFixture : public QObject {
     std::vector<std::unique_ptr<QTemporaryDir>> folders_;
 };
 
-} // namespace peertype::testing
+} // namespace typstuff::testing

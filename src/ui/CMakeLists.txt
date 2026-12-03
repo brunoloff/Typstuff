@@ -1,9 +1,9 @@
-# The interface: C++ items and the QML, as the static PeerType module (imported in main.cpp
+# The interface: C++ items and the QML, as the static Typstuff QML module (imported in main.cpp
 # with Q_IMPORT_QML_PLUGIN).
 set_source_files_properties(qml/Theme.qml qml/Icons.qml qml/Tips.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-qt_add_library(peertype_ui STATIC)
-qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
-    OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml/PeerType"
+qt_add_library(typstuff_ui STATIC)
+qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
+    OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml/Typstuff"
     SOURCES workspace.cpp workspace.hpp page_model.cpp page_model.hpp page_images.cpp
         page_images.hpp typst_editor.cpp typst_editor.hpp file_undo.cpp file_undo.hpp typst_highlighter.cpp
         typst_highlighter.hpp editor_gutter.cpp editor_gutter.hpp history_model.cpp
@@ -43,11 +43,11 @@ qt_add_qml_module(peertype_ui URI PeerType VERSION 1.0
         qml/controls/SectionTitle.qml qml/controls/Segmented.qml qml/controls/UiText.qml
     RESOURCES fonts/InterVariable.ttf fonts/JetBrainsMono-Variable.ttf
         fonts/tabler-icons-subset.ttf)
-target_include_directories(peertype_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(peertype_ui PUBLIC peertype_project peertype_session peertype_update peertype_report Qt6::Network Qt6::Quick Qt6::QuickControls2
-    PRIVATE peertype_typst_engine)
-target_compile_options(peertype_ui PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang>:${peertype_warning_flags}>)
+target_include_directories(typstuff_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
+target_link_libraries(typstuff_ui PUBLIC typstuff_project typstuff_session typstuff_update typstuff_report Qt6::Network Qt6::Quick Qt6::QuickControls2
+    PRIVATE typstuff_typst_engine)
+target_compile_options(typstuff_ui PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 
 # The release version, from VERSION, for the About box and the updater.
-target_compile_definitions(peertype_ui PRIVATE PEERTYPE_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(typstuff_ui PRIVATE TYPSTUFF_VERSION="${PROJECT_VERSION}")

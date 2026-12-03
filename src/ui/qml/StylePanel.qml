@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "StyleScopes.js" as StyleScopes
 
 // The document's style: the set rules of the file being edited (#set text(...), #set

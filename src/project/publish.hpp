@@ -8,7 +8,7 @@
 
 #include <optional>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 // Where a project's commits go: its repository, the folder's place in it, the branch, and the
 // commit the session's text is based on with that commit's text files.
@@ -47,8 +47,8 @@ struct Target {
                                       const git::Signature &committer,
                                       const std::map<QString, QString> &messages = {});
 
-// The trailer PeerType ends its commit messages with, so the history can tell its pushes apart.
-inline const QString peertypeTrailer = QStringLiteral("Pushed-with: PeerType");
+// The trailer typstuff ends its commit messages with, so the history can tell its pushes apart.
+inline const QString typstuffTrailer = QStringLiteral("Pushed-with: typstuff");
 [[nodiscard]] QString withTrailer(const QString &message);
 
 // The local name of the autosave branch for a branch.
@@ -103,4 +103,4 @@ struct RemoteNews {
 // Fetches and compares; zero commits when the remote has nothing new (or there is no remote).
 [[nodiscard]] RemoteNews checkRemote(const Target &target);
 
-} // namespace peertype::project
+} // namespace typstuff::project

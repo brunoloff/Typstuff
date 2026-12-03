@@ -4,7 +4,7 @@
 
 #include <vector>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // An entry of a BibTeX file, for the citation card's search: its key and the fields shown.
 struct BibEntry {
@@ -42,4 +42,4 @@ struct BibEntry {
 // the entry has neither author nor year.
 [[nodiscard]] QString citationReading(const QString &author, const QString &year);
 
-} // namespace peertype::text
+} // namespace typstuff::text

@@ -5,7 +5,7 @@
 
 #include <gtest/gtest.h>
 
-using peertype::ui::SnippetStops;
+using typstuff::ui::SnippetStops;
 
 namespace {
 

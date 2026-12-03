@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // Go to a line of the source (Ctrl+G while the source is the active side; on the pages Ctrl+G
 // goes to a page, ZoomBar's): a small box over the source's top right corner, where the line's

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PR-02…PR-19, CP-01…CP-04, CP-12, CP-13, HI-01…HI-08, CM-04, CM-06: projects and their files,
 // compiling, history and saving, in a git repository and in a plain folder.
@@ -126,7 +126,7 @@ AppCase {
     function test_save_and_push_and_history() {
         pushOnce()
         const log = AppTest.git(folder + "/../remote.git", ["log", "--format=%an|%cn|%B", "main"])
-        verify(log.indexOf("Pushed-with: PeerType") >= 0, "CM-05: marked as pushed with PeerType: " + log)
+        verify(log.indexOf("Pushed-with: typstuff") >= 0, "CM-05: marked as pushed with typstuff: " + log)
         verify(log.indexOf("Tester|") >= 0, "authored by me: " + log)
         verify(remoteMain().indexOf("= Project pushed") >= 0, "the remote has the edit")
         Workspace.history.refresh()
@@ -196,7 +196,7 @@ AppCase {
                   "restored: " + JSON.stringify(text().slice(0, 30)))
     }
 
-    // AU-03, ST-03: who I write as (PEERTYPE_NAME and PEERTYPE_EMAIL over git's settings).
+    // AU-03, ST-03: who I write as (TYPSTUFF_NAME and TYPSTUFF_EMAIL over git's settings).
     function test_identity() {
         compare(Workspace.settings.shownName, "Tester")
         compare(Workspace.settings.shownEmail, "tester@example.org")

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PG-02, PG-03, PG-06, PG-07, CU-09, CP-13: the keys on the pages through what real documents
 // have: a table across pages with a repeated header inside a figure, label links in cells, an

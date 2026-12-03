@@ -38,7 +38,7 @@ pub struct PtCompletions {
 pub struct PtHighlights(Vec<Highlight>);
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_world_complete(
     world: *mut PtWorld,
@@ -232,7 +232,7 @@ fn tag_code(tag: Tag) -> Option<c_int> {
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_world_labels(
     world: *mut PtWorld,
@@ -279,7 +279,7 @@ mod tests {
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_world_definition(
     world: *mut PtWorld,

@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import PeerType
+import Typstuff
 
 // A small table drawn for the dock's table tools (the icon font has no such icons): a 3 × 3 grid
 // with the row, column or cells a tool acts on filled, green where one is added, red where one

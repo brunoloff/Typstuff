@@ -68,7 +68,7 @@ unsafe fn options(options: *const PtWorldOptions) -> Result<Options> {
 }
 
 /// # Safety
-/// `options` is null (for the defaults) or valid, as in peertype_typst.h.
+/// `options` is null (for the defaults) or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_world_new(options: *const PtWorldOptions) -> *mut PtWorld {
     into_raw(catch(|| {
@@ -98,7 +98,7 @@ pub unsafe extern "C" fn pt_world_last_error(world: *const PtWorld) -> *const c_
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_world_set_main(world: *mut PtWorld, path: *const c_char) -> c_int {
     // SAFETY: passed on from the caller.
@@ -111,7 +111,7 @@ pub unsafe extern "C" fn pt_world_set_main(world: *mut PtWorld, path: *const c_c
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_world_set_text(
     world: *mut PtWorld,
@@ -130,7 +130,7 @@ pub unsafe extern "C" fn pt_world_set_text(
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_world_edit(
     world: *mut PtWorld,
@@ -150,7 +150,7 @@ pub unsafe extern "C" fn pt_world_edit(
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_world_set_bytes(
     world: *mut PtWorld,
@@ -169,7 +169,7 @@ pub unsafe extern "C" fn pt_world_set_bytes(
 }
 
 /// # Safety
-/// Pointers are null or valid, as in peertype_typst.h.
+/// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_world_remove(world: *mut PtWorld, path: *const c_char) -> c_int {
     // SAFETY: passed on from the caller.

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PR-19, PR-26, PR-27, PR-29…PR-31, CM-12, HI-09: what the app says after the person's own
 // commands (an export, the first save, a refresh that found nothing), closing a project with

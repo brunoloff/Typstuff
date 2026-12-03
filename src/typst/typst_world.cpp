@@ -1,6 +1,6 @@
 #include "typst/typst_world.hpp"
 
-#include <peertype_typst.h>
+#include <typstuff_typst.h>
 
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -8,7 +8,7 @@
 
 #include <algorithm>
 
-namespace peertype::typst {
+namespace typstuff::typst {
 namespace {
 
 QString fromC(const char *text) { return text == nullptr ? QString() : QString::fromUtf8(text); }
@@ -317,4 +317,4 @@ std::vector<Highlight> World::highlight(const QString &text) {
     return highlights;
 }
 
-} // namespace peertype::typst
+} // namespace typstuff::typst

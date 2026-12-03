@@ -1,11 +1,11 @@
 //! A document that does not compile is shown with its errors as code.
 
-use peertype_typst::compile::compile;
-use peertype_typst::paths::project_file;
-use peertype_typst::shown_errors::{mark, real_byte};
-use peertype_typst::world::{Options, Project};
+use typstuff_typst::compile::compile;
+use typstuff_typst::paths::project_file;
+use typstuff_typst::shown_errors::{mark, real_byte};
+use typstuff_typst::world::{Options, Project};
 
-fn compiled(main: &str) -> (Project, peertype_typst::compile::Compiled) {
+fn compiled(main: &str) -> (Project, typstuff_typst::compile::Compiled) {
     let mut project = Project::new(&Options::default());
     project
         .files

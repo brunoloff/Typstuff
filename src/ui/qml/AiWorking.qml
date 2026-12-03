@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // Under the AI conversation while the assistant works: three dots that breathe, and Stop.
 Item {

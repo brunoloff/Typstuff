@@ -5,7 +5,7 @@
 
 #include <map>
 
-namespace peertype::text {
+namespace typstuff::text {
 
 // How a theorem-like function of the project is called, as its definition reads.
 struct TheoremHelper {
@@ -43,4 +43,4 @@ struct ArticleSetup {
 // for choosing what to insert, not Typst's own.
 [[nodiscard]] ArticleSetup articleSetup(const std::map<QString, QString> &texts);
 
-} // namespace peertype::text
+} // namespace typstuff::text

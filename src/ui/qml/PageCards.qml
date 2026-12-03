@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "Cards.js" as Cards
 
 // The preview's cards at the cursor: while the pages are active, what the cursor is in (asked

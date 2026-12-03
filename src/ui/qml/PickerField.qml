@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // A field that searches a list while typed in: matches show under it ({value, title, detail}),
 // the first or a clicked one is picked (Enter), Esc leaves the field as it was.

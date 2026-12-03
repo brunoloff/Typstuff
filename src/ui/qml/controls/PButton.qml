@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // A button: "outline" (the default), "primary" (ink, one per view), "ghost", "danger".
 T.Button {

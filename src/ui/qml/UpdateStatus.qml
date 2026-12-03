@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
-// This version, and the newer one if there is: "PeerType 0.1.0 · Version 0.2.0 is available
+// This version, and the newer one if there is: "typstuff 0.1.0 · Version 0.2.0 is available
 // [Update]", then the download's progress, then [Restart now]. An AppImage updates itself;
 // other builds point to the release's page.
 RowLayout {
@@ -12,7 +12,7 @@ RowLayout {
     spacing: 8
 
     UiText {
-        text: "PeerType " + status.updater.version
+        text: "typstuff " + status.updater.version
         color: Theme.muted
         font.pixelSize: Theme.small
     }

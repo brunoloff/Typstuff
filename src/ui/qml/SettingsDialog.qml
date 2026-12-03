@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // Settings: sections in a sidebar, each a page of labelled fields. Changes save as they are
 // made.
@@ -139,7 +139,7 @@ T.Popup {
                 PCheckBox { Layout.fillWidth: true; text: "Colour lines by who wrote them"; checked: dialog.s.authorMargin; onToggled: dialog.s.authorMargin = checked }
                 Field { text: "Bug reports" }
                 PCheckBox { Layout.fillWidth: true; objectName: "bugReportsBox"; text: "Show a Record button: record what goes wrong, then describe it"; checked: dialog.s.bugReports; onToggled: dialog.s.bugReports = checked }
-                Note { text: "Reports stay on this computer, in the bug-reports folder of PeerType's data folder (Help → Show bug reports)." }
+                Note { text: "Reports stay on this computer, in the bug-reports folder of typstuff's data folder (Help → Show bug reports)." }
             }
 
             GridLayout {
@@ -177,7 +177,7 @@ T.Popup {
                     Layout.fillWidth: true
                     spacing: 1
                     UiText { text: "the branch you have checked out" }
-                    UiText { text: "Autosaves go to peertype/live/" + (Workspace.branch !== "" ? Workspace.branch : "…"); color: Theme.faint; font.pixelSize: Theme.small }
+                    UiText { text: "Autosaves go to typstuff/live/" + (Workspace.branch !== "" ? Workspace.branch : "…"); color: Theme.faint; font.pixelSize: Theme.small }
                 }
                 Field { text: "Spelling" }
                 SpellingSetting { Layout.fillWidth: true; settings: dialog.s }
@@ -201,14 +201,14 @@ T.Popup {
                 columnSpacing: 14
                 rowSpacing: 10
                 Field { text: "Discovery servers" }
-                PTextField { Layout.fillWidth: true; mono: true; placeholderText: "PeerType's defaults"; text: dialog.s.discovery; onEditingFinished: dialog.s.discovery = text }
+                PTextField { Layout.fillWidth: true; mono: true; placeholderText: "typstuff's defaults"; text: dialog.s.discovery; onEditingFinished: dialog.s.discovery = text }
                 Field { text: "DHT bootstrap" }
                 PTextField { Layout.fillWidth: true; mono: true; placeholderText: "bootstrap.jami.net:4222, …"; text: dialog.s.bootstrap; onEditingFinished: dialog.s.bootstrap = text }
                 Field { text: "STUN servers" }
                 PTextField { Layout.fillWidth: true; mono: true; placeholderText: "stun.cloudflare.com:3478, …"; text: dialog.s.stun; onEditingFinished: dialog.s.stun = text }
                 Field { text: "TURN relay" }
                 PTextField { Layout.fillWidth: true; mono: true; placeholderText: "user:password@host:port, or none"; text: dialog.s.turn; onEditingFinished: dialog.s.turn = text }
-                Note { text: "Empty fields use PeerType's defaults. Changes apply to the next session you start; PEERTYPE_* environment variables take precedence." }
+                Note { text: "Empty fields use typstuff's defaults. Changes apply to the next session you start; TYPSTUFF_* environment variables take precedence." }
             }
 
             GridLayout {
@@ -221,7 +221,7 @@ T.Popup {
                 PCheckBox { Layout.fillWidth: true; text: "Download @preview packages when a document imports them"; checked: dialog.s.allowDownloads; onToggled: dialog.s.allowDownloads = checked }
                 Field { text: "Fonts" }
                 PCheckBox { Layout.fillWidth: true; text: "Use the fonts installed on this computer"; checked: dialog.s.systemFonts; onToggled: dialog.s.systemFonts = checked }
-                Note { text: "These apply the next time PeerType starts. Typst's own fonts are always available." }
+                Note { text: "These apply the next time typstuff starts. Typst's own fonts are always available." }
             }
             Item { Layout.fillHeight: true }
         }

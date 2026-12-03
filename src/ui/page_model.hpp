@@ -7,7 +7,7 @@
 
 #include <vector>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 // The preview's pages: their size in points and a key that changes only when the page's
 // contents do, so that the preview reloads only the pages that changed.
@@ -32,4 +32,4 @@ class PageModel : public QAbstractListModel {
     std::vector<typst::PageInfo> pages_;
 };
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

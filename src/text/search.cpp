@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 
-namespace peertype::text {
+namespace typstuff::text {
 namespace {
 
 constexpr qsizetype previewLead = 8;   // about this much of the line before the match
@@ -194,4 +194,4 @@ std::vector<TextEdit> replacementEdits(const QString &text, std::vector<qsizetyp
     return edits;
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

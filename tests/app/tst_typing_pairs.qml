@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // ED-24: brackets and dollars typed in pairs, typed a key at a time as a person types them: the
 // closers the editor put in are typed over (and only those: a `$` on the line in raw text made a

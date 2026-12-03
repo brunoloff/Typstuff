@@ -1,19 +1,19 @@
 # ST-06, ST-07, PR-06: the app opens the project named on its command line, shows the screen
-# PEERTYPE_SCREEN names, saves a screenshot (PEERTYPE_SCREENSHOT) and quits by itself.
-# Run with -DAPP=<peertype binary> -DWORK=<an empty scratch folder>.
+# TYPSTUFF_SCREEN names, saves a screenshot (TYPSTUFF_SCREENSHOT) and quits by itself.
+# Run with -DAPP=<typstuff binary> -DWORK=<an empty scratch folder>.
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/project" "${WORK}/data")
 file(WRITE "${WORK}/project/main.typ" "= Screenshot\n\nA page to show.\n")
-set(ENV{PEERTYPE_DATA_DIR} "${WORK}/data")
-set(ENV{PEERTYPE_NETWORK} "off")
-set(ENV{PEERTYPE_SCREENSHOT} "${WORK}/shot.png")
-set(ENV{PEERTYPE_SCREENSHOT_DELAY} "2500")
-set(ENV{PEERTYPE_SCREEN} "outline")
+set(ENV{TYPSTUFF_DATA_DIR} "${WORK}/data")
+set(ENV{TYPSTUFF_NETWORK} "off")
+set(ENV{TYPSTUFF_SCREENSHOT} "${WORK}/shot.png")
+set(ENV{TYPSTUFF_SCREENSHOT_DELAY} "2500")
+set(ENV{TYPSTUFF_SCREEN} "outline")
 set(ENV{QT_QPA_PLATFORM} "offscreen")
 set(ENV{QT_QPA_PLATFORMTHEME} "")
 execute_process(COMMAND "${APP}" "${WORK}/project" RESULT_VARIABLE result TIMEOUT 60)
 if(NOT result EQUAL 0)
-    message(FATAL_ERROR "PeerType exited with ${result}")
+    message(FATAL_ERROR "typstuff exited with ${result}")
 endif()
 if(NOT EXISTS "${WORK}/shot.png")
     message(FATAL_ERROR "No screenshot was saved")

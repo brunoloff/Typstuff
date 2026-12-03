@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // ED-19: the source is drawn to the foot of its view. A bottom padding of the text area left the
 // last lines of the view blank (their numbers shown, their text not), as Qt clips a scrolled text

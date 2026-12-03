@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // A dropdown or context menu: white, hairline border, rounded, rows with icons and shortcuts.
 T.Menu {

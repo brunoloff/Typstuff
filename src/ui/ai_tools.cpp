@@ -4,7 +4,7 @@
 
 #include <QJsonDocument>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 using text::AiCall;
 
@@ -36,7 +36,7 @@ QJsonArray AiAssistant::tools() {
     const QJsonArray idAndText{QStringLiteral("id"), QStringLiteral("text")};
     return {
         tool("list_requests",
-             "The AI requests sent to you in the PeerType project, each with its id, kind "
+             "The AI requests sent to you in the typstuff project, each with its id, kind "
              "(fill: write text to replace it; question: answer it), file, line, its thread "
              "(the request, then any earlier proposal and how to change it, or the questions "
              "and answers so far) and the text before and after it. A chat request (kind chat) "
@@ -57,7 +57,7 @@ QJsonArray AiAssistant::tools() {
              {{QStringLiteral("id"), stringProperty("The request's id.")},
               {QStringLiteral("text"), stringProperty("The answer (Typst markup).")}},
              idAndText),
-        tool("chat_reply", "A message to the user in PeerType's AI panel: the answer to a chat request.",
+        tool("chat_reply", "A message to the user in typstuff's AI panel: the answer to a chat request.",
              {{QStringLiteral("text"), stringProperty("The message (plain text).")}}, {QStringLiteral("text")}),
         tool("propose_edit",
              "A change to a project file, shown to the user to accept or reject; nothing changes "
@@ -153,4 +153,4 @@ AiServer::Outcome AiAssistant::callTool(const QString &name, const QJsonObject &
     return {QStringLiteral("Unknown tool: ") + name, true};
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

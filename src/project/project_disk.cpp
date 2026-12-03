@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 void Project::watchFiles() {
     if (!watcher_.files().isEmpty())
@@ -124,4 +124,4 @@ bool Project::partOfProject(const QString &path) const {
                        });
 }
 
-} // namespace peertype::project
+} // namespace typstuff::project

@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Dialogs
-import PeerType
+import Typstuff
 
 // Export PDF (Ctrl+E): where to write it, in the project's folder at the file exported to last
 // (this session, this project), else named after the main file (main.pdf). Once written, a

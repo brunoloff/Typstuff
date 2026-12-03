@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "TextPlaces.js" as TextPlaces
 
 // A conflict drawn over its block in the editor: the session's version and the remote's, each

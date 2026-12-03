@@ -5,7 +5,7 @@
 #include <QPointer>
 #include <QThreadPool>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 // Runs work on a pool thread and calls done with its result on the interface thread, unless
 // context is gone by then. For git and other blocking work.
@@ -24,4 +24,4 @@ template <typename Work, typename Done> void runAsync(QObject *context, Work wor
         });
 }
 
-} // namespace peertype::project
+} // namespace typstuff::project

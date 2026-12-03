@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 import "Tables.js" as Tables
 
 // Keys on the pages that move as a word processor's: Tab and Shift+Tab in a table's cell go to

@@ -1,6 +1,6 @@
 #include "session/scribe.hpp"
 
-namespace peertype::session {
+namespace typstuff::session {
 
 std::optional<QByteArray> electScribe(const std::vector<ScribeCandidate> &devices) {
     std::optional<QByteArray> scribe;
@@ -139,4 +139,4 @@ void Scribe::received(const QByteArray &device, const Message &message) {
         emit changed(); // a peer's RepoStatus may change who is the scribe
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

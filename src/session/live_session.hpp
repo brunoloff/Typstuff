@@ -12,7 +12,7 @@
 #include <map>
 #include <optional>
 
-namespace peertype::session {
+namespace typstuff::session {
 
 // What this device knows about another in the session.
 struct PeerState {
@@ -83,7 +83,7 @@ class LiveSession : public QObject {
     void peopleChanged();
     void cursorsChanged();
     // A message the session does not handle itself (the scribe's).
-    void repoMessage(const QByteArray &device, const peertype::session::Message &message);
+    void repoMessage(const QByteArray &device, const typstuff::session::Message &message);
 
   private:
     void peerReady(const QByteArray &device);
@@ -107,7 +107,7 @@ class LiveSession : public QObject {
     QTimer cursorRefresh_;
 };
 
-// Invite codes: "peertype:", the session secret in base64url and, when known, "." and the
+// Invite codes: "typstuff:", the session secret in base64url and, when known, "." and the
 // repository's address in base64url, so that someone without a clone can make one.
 struct Invite {
     QByteArray secret;
@@ -119,4 +119,4 @@ struct Invite {
 [[nodiscard]] std::optional<QByteArray> savedSecret(const QString &folder);
 void saveSecret(const QString &folder, const QByteArray &secret);
 
-} // namespace peertype::session
+} // namespace typstuff::session

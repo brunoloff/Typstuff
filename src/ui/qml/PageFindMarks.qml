@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import PeerType
+import Typstuff
 
 // The find bar's matches marked on one page, as they are in the source (the current one
 // stronger), and the source's misspelt words with a wavy line. Below the page's cutPx, everything moves down by its gap (the space opened for the

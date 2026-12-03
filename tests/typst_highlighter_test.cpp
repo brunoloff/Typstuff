@@ -14,7 +14,7 @@
 
 #include <memory>
 
-using namespace peertype;
+using namespace typstuff;
 
 namespace {
 

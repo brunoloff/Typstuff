@@ -3,7 +3,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype::text;
+using namespace typstuff::text;
 
 TEST(BibTeX, ReadsKeysTitlesAuthorsAndYears) {
     const QString text = QStringLiteral(

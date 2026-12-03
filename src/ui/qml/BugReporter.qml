@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Window
-import PeerType
+import Typstuff
 
 // Bug reports in the main window (docs/bug-reports.md): tells the recorder what the interface
 // shows (recorded as it changes) and, when asked, where the cursor and the scroll positions

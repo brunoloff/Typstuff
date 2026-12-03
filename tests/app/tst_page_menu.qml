@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // PG-10, PG-17…PG-19: the right button's menu on the pages (Show in source, Move item up or
 // down, a slide's Duplicate and Delete), Alt+click selecting a sentence, and the paragraph's
@@ -101,7 +101,7 @@ AppCase {
         compare(editor.selectedText, "First paragraph.")
     }
     function test_help_says_what_the_mouse_does() {
-        const menu = Qt.createComponent("PeerType", "HelpMenu").createObject(win.contentItem)
+        const menu = Qt.createComponent("Typstuff", "HelpMenu").createObject(win.contentItem)
         let help = null
         for (let i = 0; i < menu.count; ++i)
             if (menu.itemAt(i).subMenu && menu.itemAt(i).subMenu.objectName === "mouseHelp")

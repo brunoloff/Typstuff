@@ -7,8 +7,8 @@
 #include <QFileInfo>
 #include <QSignalSpy>
 
-using namespace peertype;
-using peertype::testing::GitFixture;
+using namespace typstuff;
+using typstuff::testing::GitFixture;
 
 namespace {
 
@@ -89,7 +89,7 @@ TEST_F(GitFixture, EditsFromOtherProgramsBecomeLocalEditsMergedWithTheSession) {
     QSignalSpy local(&project, &project::Project::editedLocally);
     ASSERT_TRUE(project.edit(QStringLiteral("main.typ"), 0, 3, QStringLiteral("ONE")));
     write(QDir(clone).filePath(QStringLiteral("main.typ")), "one\ntwo\nTHREE\n");
-    ASSERT_TRUE(peertype::testing::waitUntil([&] {
+    ASSERT_TRUE(typstuff::testing::waitUntil([&] {
         return project.doc().text(QStringLiteral("main.typ")) ==
                QStringLiteral("ONE\ntwo\nTHREE\n");
     })) << project.doc().text(QStringLiteral("main.typ"))->toStdString();

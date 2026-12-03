@@ -4,7 +4,7 @@
 #include <set>
 #include <stdexcept>
 
-namespace peertype::doc {
+namespace typstuff::doc {
 namespace {
 
 std::uint32_t clockAt(const StateVector &state, std::uint64_t client) {
@@ -124,4 +124,4 @@ std::vector<Stage> attributedStages(const ProjectDoc &doc, const Snapshot &since
     return stages;
 }
 
-} // namespace peertype::doc
+} // namespace typstuff::doc

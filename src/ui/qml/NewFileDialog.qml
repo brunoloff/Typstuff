@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // A new file, or with makeFolder a new folder, inside folder ("" for the project's top).
 PDialog {

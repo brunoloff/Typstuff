@@ -51,17 +51,17 @@ jobs:
         run: cmake --workflow --preset deps
       - name: Build
         run: |
-          cmake --preset linux -DPEERTYPE_RELEASE_BUILD=ON
+          cmake --preset linux -DTYPSTUFF_RELEASE_BUILD=ON
           cmake --build --preset linux
       - name: Package
         run: deploy/linux/package.sh
       - name: Check that the AppImage starts
         run: |
-          export QT_QPA_PLATFORM=offscreen PEERTYPE_NETWORK=off APPIMAGE_EXTRACT_AND_RUN=1
-          export PEERTYPE_DATA_DIR=$RUNNER_TEMP/data PEERTYPE_SCREENSHOT=$RUNNER_TEMP/start.png
-          export PEERTYPE_SCREENSHOT_DELAY=3000
+          export QT_QPA_PLATFORM=offscreen TYPSTUFF_NETWORK=off APPIMAGE_EXTRACT_AND_RUN=1
+          export TYPSTUFF_DATA_DIR=$RUNNER_TEMP/data TYPSTUFF_SCREENSHOT=$RUNNER_TEMP/start.png
+          export TYPSTUFF_SCREENSHOT_DELAY=3000
           timeout 120 dist/*.AppImage
-          test -s "$PEERTYPE_SCREENSHOT"
+          test -s "$TYPSTUFF_SCREENSHOT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux
@@ -87,5 +87,5 @@ jobs:
           version=${GITHUB_REF_NAME#v}
           (cd release && sha256sum * > SHA256SUMS && cat SHA256SUMS)
           sed "s/@VERSION@/$version/g" deploy/release-notes.md > notes.md
-          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "PeerType $version" \
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "typstuff $version" \
             --notes-file notes.md

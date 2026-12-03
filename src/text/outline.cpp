@@ -9,7 +9,7 @@
 #include <set>
 #include <utility>
 
-namespace peertype::text {
+namespace typstuff::text {
 namespace {
 
 const QRegularExpression
@@ -322,4 +322,4 @@ int sectionAt(const std::vector<OutlineEntry> &entries, const QString &path, qsi
     return found;
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

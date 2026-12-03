@@ -2,8 +2,8 @@
 
 #include <gtest/gtest.h>
 
-using peertype::project::fileTree;
-using peertype::project::TreeRow;
+using typstuff::project::fileTree;
+using typstuff::project::TreeRow;
 
 namespace {
 

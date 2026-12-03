@@ -5,7 +5,7 @@
 #include <optional>
 #include <vector>
 
-namespace peertype::session {
+namespace typstuff::session {
 
 // Large messages travel as parts: one marker byte, the part's index and the count (both
 // 32-bit big-endian), then a slice of the message. Small ones travel whole, starting with
@@ -32,4 +32,4 @@ class Assembler {
     bool complete_{false};
 };
 
-} // namespace peertype::session
+} // namespace typstuff::session

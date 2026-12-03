@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // The figure button's flow: an image chosen (copied into the project when it is outside it),
 // then how wide it shows, so that it does not fill a slide edge to edge: small (30%), medium

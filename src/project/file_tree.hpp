@@ -6,7 +6,7 @@
 
 #include <vector>
 
-namespace peertype::project {
+namespace typstuff::project {
 
 // A row of the Files panel's tree: a folder or a file, at a depth (0 at the top).
 struct TreeRow {
@@ -27,4 +27,4 @@ struct TreeRow {
                                             const QSet<QString> &collapsed,
                                             const QStringList &submodules = {});
 
-} // namespace peertype::project
+} // namespace typstuff::project

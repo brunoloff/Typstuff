@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // A menu row: icon, label, and the shortcut (or a chevron for a submenu) on the right. A radio
 // row (one of a group of choices) shows a dot in place of the icon, filled when it is chosen.

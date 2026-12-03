@@ -5,15 +5,15 @@
 
 use std::collections::HashMap;
 
-use peertype_typst::caret::{Caret, carets};
-use peertype_typst::compile::compile;
-use peertype_typst::glyphs::{Indexes, Sources};
-use peertype_typst::hit::{Hit, position_at};
-use peertype_typst::paths::project_file;
-use peertype_typst::selection::{Area, selection};
-use peertype_typst::world::{Options, Project};
 use typst::syntax::{LinkedNode, Source, Span, SyntaxKind};
 use typst_layout::PagedDocument;
+use typstuff_typst::caret::{Caret, carets};
+use typstuff_typst::compile::compile;
+use typstuff_typst::glyphs::{Indexes, Sources};
+use typstuff_typst::hit::{Hit, position_at};
+use typstuff_typst::paths::project_file;
+use typstuff_typst::selection::{Area, selection};
+use typstuff_typst::world::{Options, Project};
 
 /// The main file of the rich fixture: every kind of markup, code, math, links, labels,
 /// references, a figure and an included file, on small pages so that it spans several.
@@ -109,7 +109,7 @@ impl Doc {
     }
 
     pub fn path_of(&self, hit: &Hit) -> String {
-        peertype_typst::paths::display(hit.file)
+        typstuff_typst::paths::display(hit.file)
     }
 }
 

@@ -1,6 +1,6 @@
 #include "text/ai_calls.hpp"
 
-namespace peertype::text {
+namespace typstuff::text {
 
 namespace {
 
@@ -90,4 +90,4 @@ QString aiCallText(AiCall::Kind kind, const QStringList &parts) {
     return name + QLatin1Char('(') + blocks.join(QStringLiteral(", ")) + QLatin1Char(')');
 }
 
-} // namespace peertype::text
+} // namespace typstuff::text

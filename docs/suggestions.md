@@ -1,6 +1,6 @@
-# PeerType — suggestions from testing
+# typstuff — suggestions from testing
 
-Ideas for improvements that came out of testing PeerType on a real slide deck (a talk made
+Ideas for improvements that came out of testing typstuff on a real slide deck (a talk made
 with `typslides`). They are not bugs, or not only bugs; the bugs those rounds found are fixed.
 Each entry says who raised it, why it matters and a concrete proposal.
 
@@ -403,7 +403,7 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   (and how to compile another); the ↕ marker's tip shows beside it at its height; greyed
   toolbar buttons say why (above). Raised by: the designer.
 - **Done – Font warnings that say what to do.** "Unknown font family" comes with a hint, on the
-  cards and in the Problems list: install the font (and restart PeerType) or choose another in
+  cards and in the Problems list: install the font (and restart typstuff) or choose another in
   Document style. Raised by: C.
 - **Done – Body text size on slides.** In a typslides deck, Document style says the body text's
   size is typslides' `font-size` (`#show: typslides.with(font-size: 22pt)`) or a rule for text;

@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 import "Tables.js" as Tables
 
 // The table tool strip, while the cursor is in a table: rows and columns in or out, merged

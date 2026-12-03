@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "Cards.js" as Cards
 
 // A citation (@key or #cite(<key>)): its entry, searched in the project's .bib files by key,

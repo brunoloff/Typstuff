@@ -5,7 +5,7 @@
 #include <QTextBlock>
 #include <QTextDocument>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 namespace {
 
 constexpr qreal stripeWidth = 3;
@@ -101,4 +101,4 @@ void EditorGutter::paint(QPainter *painter) {
     }
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

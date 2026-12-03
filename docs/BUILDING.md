@@ -1,4 +1,4 @@
-# Building PeerType
+# Building typstuff
 
 These steps start from a clean checkout. The build downloads its dependencies at pinned versions.
 
@@ -24,7 +24,7 @@ sudo apt-get install build-essential cmake ninja-build git pkg-config meson pyth
 ```
 
 Hunspell (found with pkg-config) is optional: without it the app builds the same and spell
-checking is off (`-DPEERTYPE_SPELLING=OFF` leaves it out even when installed). The app looks for
+checking is off (`-DTYPSTUFF_SPELLING=OFF` leaves it out even when installed). The app looks for
 dictionaries (`xx_YY.aff` and `.dic`) beside itself in `../share/hunspell` (the AppImage carries
 en_US there) and in `/usr/share/hunspell` and `/usr/share/myspell`; install others (such as
 `hunspell-de` or `hunspell-fr`) for documents in those languages.
@@ -35,7 +35,7 @@ en_US there) and in `/usr/share/hunspell` and `/usr/share/myspell`; install othe
 tools/setup.sh
 cmake --workflow --preset deps
 cmake --workflow --preset linux
-build/linux/bin/peertype
+build/linux/bin/typstuff
 ```
 
 - `tools/setup.sh` installs Rust 1.96.1 (with clippy and rustfmt) and, using aqtinstall, Qt 6.11.2
@@ -43,7 +43,7 @@ build/linux/bin/peertype
 - The `deps` preset downloads p2p-discovery-connect at the commit in `cmake/P2pdcSource.cmake`
   and builds its dependencies and Yrs into `build/prefix-linux`. Run it again when `deps/` or that
   commit changes.
-- A build is a development build unless configured with `-DPEERTYPE_RELEASE_BUILD=ON`, as the
+- A build is a development build unless configured with `-DTYPSTUFF_RELEASE_BUILD=ON`, as the
   release workflow does: development builds have bug reports on by default
   ([bug-reports.md](bug-reports.md)). Each build records the commit it was built from.
 - The `linux` preset builds the Typst engine with Cargo (into `engine/target`, shared by every

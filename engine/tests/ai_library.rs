@@ -1,8 +1,8 @@
-//! The AI requests compile in PeerType without an import.
+//! The AI requests compile in typstuff without an import.
 
-use peertype_typst::compile::compile;
-use peertype_typst::paths::project_file;
-use peertype_typst::world::{Options, Project};
+use typstuff_typst::compile::compile;
+use typstuff_typst::paths::project_file;
+use typstuff_typst::world::{Options, Project};
 
 #[test]
 fn requests_proposals_and_questions_compile() {

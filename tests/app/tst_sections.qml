@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // ED-31, NV-20: an article's sections moved whole: Alt+Up and Alt+Down on a heading's line (in
 // the source and on the pages), and the outline's right click (Go to, Move section up or down)

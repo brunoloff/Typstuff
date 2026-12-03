@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtTest
-import PeerType
+import Typstuff
 
 // FM-08, FM-10, FM-14, FM-16: the toolbar's list buttons (tight lists, the one-time hint), the
 // link tool's popover and the table tool's size grid (each on its card, under its button).

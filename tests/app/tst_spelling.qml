@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
 // ED-29: misspelt words of the prose underlined in the source and on the pages, corrected or
 // added to the dictionary from the right button's menu; off in the settings. Needs Hunspell

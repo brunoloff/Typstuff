@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // The line between the side panel and the text, dragged to make the panel wider or narrower.
 // Files, Outline, Search, Style and History share the one width, kept in the settings once the

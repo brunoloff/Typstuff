@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace peertype::doc;
+using namespace typstuff::doc;
 
 TEST(IdSet, MergesOverlappingAndAdjacentRanges) {
     IdSet set;

@@ -4,7 +4,7 @@
 mod common;
 
 use common::{at, boundaries};
-use peertype_typst::format::{Command, Mode, Styles, apply, styles_at};
+use typstuff_typst::format::{Command, Mode, Styles, apply, styles_at};
 
 const TEXT: &str = "= Head *bold* <h>
 Plain *bold _both_* #underline[under] #strike[gone] #highlight[lit] `code` H#sub[2]O x#super[2] end

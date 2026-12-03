@@ -2,7 +2,7 @@
 
 #include <QtEndian>
 
-namespace peertype::session {
+namespace typstuff::session {
 namespace {
 
 constexpr qsizetype headerBytes = 9;
@@ -78,4 +78,4 @@ QByteArray Assembler::take() {
     return message;
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

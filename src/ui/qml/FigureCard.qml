@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "Cards.js" as Cards
 
 // A figure: its image (replaced from a file, which comes into the project), the image's width,

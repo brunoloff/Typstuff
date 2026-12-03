@@ -10,12 +10,12 @@
 
 #include <filesystem>
 
-namespace peertype::update {
+namespace typstuff::update {
 namespace {
 
 const QString defaultApi =
-    QStringLiteral("https://api.github.com/repos/brunoloff/PeerType/releases/latest");
-const QString appId = QStringLiteral("io.github.brunoloff.PeerType");
+    QStringLiteral("https://api.github.com/repos/brunoloff/typstuff/releases/latest");
+const QString appId = QStringLiteral("io.github.brunoloff.typstuff");
 
 // The architecture as AppImages name it.
 QString arch() {
@@ -27,14 +27,14 @@ QString arch() {
 
 Updater::Updater(QString version, QObject *parent)
     : QObject(parent), version_(std::move(version)), appImage_(qEnvironmentVariable("APPIMAGE")),
-      api_(qEnvironmentVariableIsSet("PEERTYPE_UPDATE_URL")
-               ? QUrl(qEnvironmentVariable("PEERTYPE_UPDATE_URL"))
+      api_(qEnvironmentVariableIsSet("TYPSTUFF_UPDATE_URL")
+               ? QUrl(qEnvironmentVariable("TYPSTUFF_UPDATE_URL"))
                : QUrl(defaultApi)) {}
 
 QNetworkRequest Updater::request(const QUrl &url) const {
     QNetworkRequest request(url);
     // GitHub asks every client for a User-Agent.
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("PeerType/") + version_);
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("typstuff/") + version_);
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
     return request;
@@ -170,7 +170,7 @@ void Updater::relink(const QString &from, const QString &to) {
     addLauncher(to);
 }
 
-// PeerType's own launcher and icon, unless there is one already.
+// typstuff's own launcher and icon, unless there is one already.
 void Updater::addLauncher(const QString &path) {
     const QString folder = QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation);
     QDir().mkpath(folder);
@@ -182,7 +182,7 @@ void Updater::addLauncher(const QString &path) {
     QDir().mkpath(icons);
     const QString icon = icons + QLatin1Char('/') + appId + QStringLiteral(".png");
     if (!QFile::exists(icon))
-        QFile::copy(QStringLiteral(":/icons/peertype-256.png"), icon);
+        QFile::copy(QStringLiteral(":/icons/typstuff-256.png"), icon);
 }
 
 void Updater::restart() {
@@ -192,4 +192,4 @@ void Updater::restart() {
     QCoreApplication::quit();
 }
 
-} // namespace peertype::update
+} // namespace typstuff::update

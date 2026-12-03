@@ -1,5 +1,5 @@
 import QtQuick
-import PeerType
+import Typstuff
 
 // A small window into the source under an equation, while the cursor is active on the pages: the
 // equation's text between its dollars, editable, with the cursor in it. The preview keeps it in step with the editor

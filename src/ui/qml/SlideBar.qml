@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 import "SlideText.js" as SlideText
 import "RevealEdits.js" as RevealEdits
 import "SlideCount.js" as SlideCount

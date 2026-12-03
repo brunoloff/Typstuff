@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Templates as T
-import PeerType
+import Typstuff
 
 // A search option that is on or off (match case "Aa", whole word "ab"): a few letters in a
 // rounded square, tinted while on. It never takes the keyboard from the field.

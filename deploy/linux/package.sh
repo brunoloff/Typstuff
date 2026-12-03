@@ -7,7 +7,7 @@ readonly linuxdeploy_tag=1-alpha-20251107-1 plugin_tag=1-alpha-20250213-1
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 readonly root arch=$(uname -m) tools=$root/.tools/linuxdeploy
 version=$(cat "$root/VERSION")
-readonly version name="PeerType-$version-$(uname -m)"
+readonly version name="typstuff-$version-$(uname -m)"
 
 fetch() { # fetch REPOSITORY TAG FILE
     [ -x "$tools/$3" ] && return
@@ -43,8 +43,8 @@ main() {
     export EXTRA_QT_MODULES=waylandcompositor LD_LIBRARY_PATH=$root/build/prefix-linux/lib:$(qt_kit)/lib
     export OUTPUT="$dist/$name.AppImage"
     (cd "$dist" && "linuxdeploy-$arch.AppImage" --appdir "$appdir" --plugin qt --output appimage \
-        --desktop-file "$appdir/usr/share/applications/io.github.brunoloff.PeerType.desktop" \
-        --icon-file "$appdir/usr/share/icons/hicolor/256x256/apps/io.github.brunoloff.PeerType.png")
+        --desktop-file "$appdir/usr/share/applications/io.github.brunoloff.typstuff.desktop" \
+        --icon-file "$appdir/usr/share/icons/hicolor/256x256/apps/io.github.brunoloff.typstuff.png")
     (cd "$dist" && sha256sum "$name.AppImage")
 }
 

@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <climits>
 
-namespace peertype::session {
+namespace typstuff::session {
 namespace {
 
 enum Type : int {
@@ -150,4 +150,4 @@ bool protocolsOverlap(const Hello &hello) {
     return hello.minProtocol <= protocolVersion && minSupportedProtocol <= hello.protocol;
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

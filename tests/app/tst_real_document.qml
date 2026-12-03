@@ -1,19 +1,19 @@
 import QtQuick
 import QtTest
-import PeerType
+import Typstuff
 
-// The page-side motion on a real document, when one is given: PEERTYPE_TEST_FOLDER (copied
-// first: the original is never touched) and PEERTYPE_TEST_FILE (the file to compile, in it).
+// The page-side motion on a real document, when one is given: TYPSTUFF_TEST_FOLDER (copied
+// first: the original is never touched) and TYPSTUFF_TEST_FILE (the file to compile, in it).
 // Skipped otherwise. From many places, Right and Left must always move on, and Down and Up must
 // always go to a lower or higher line on the pages, never back.
 AppCase {
     name: "RealDocument"
 
-    readonly property string source: AppTest.env("PEERTYPE_TEST_FOLDER")
+    readonly property string source: AppTest.env("TYPSTUFF_TEST_FOLDER")
     function init() {
         failOnWarning(/TypeError|ReferenceError/)
         if (source === "")
-            skip("PEERTYPE_TEST_FOLDER is not set")
+            skip("TYPSTUFF_TEST_FOLDER is not set")
     }
     function initTestCase() {
         if (source === "")
@@ -22,7 +22,7 @@ AppCase {
         folder = AppTest.copyFolder(source)
         verify(folder !== "")
         verify(Workspace.openFolder(folder))
-        const file = AppTest.env("PEERTYPE_TEST_FILE")
+        const file = AppTest.env("TYPSTUFF_TEST_FILE")
         Workspace.mainFile = file
         openFile(file)
         tryVerify(() => preview.pageList.count > 0, 300000, "the pages: " + Workspace.mainFile + " " + Workspace.compileStatus + " " + Workspace.files.length + " " + editor.path + " "
@@ -45,7 +45,7 @@ AppCase {
             out.push(i)
         return out
     }
-    readonly property string mainPath: AppTest.env("PEERTYPE_TEST_FILE")
+    readonly property string mainPath: AppTest.env("TYPSTUFF_TEST_FILE")
     // The walks start in the main file (a walk may have gone into an included one).
     function start(position) {
         if (editor.path !== mainPath)

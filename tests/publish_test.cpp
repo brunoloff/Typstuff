@@ -1,8 +1,8 @@
 #include "git_fixture.hpp"
 #include "project/publish.hpp"
 
-using namespace peertype;
-using peertype::testing::GitFixture;
+using namespace typstuff;
+using typstuff::testing::GitFixture;
 
 namespace {
 
@@ -65,7 +65,7 @@ TEST_F(GitFixture, PublishPushesAndMovesTheCheckedOutBranch) {
                   .out,
               QByteArray());
     project::publishLive(target, tip);
-    EXPECT_EQ(git::Repository(remote).resolve(QStringLiteral("refs/heads/peertype/live/main")),
+    EXPECT_EQ(git::Repository(remote).resolve(QStringLiteral("refs/heads/typstuff/live/main")),
               tip);
 }
 

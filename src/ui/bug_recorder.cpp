@@ -13,7 +13,7 @@
 #include <QQuickWindow>
 #include <QUrl>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 namespace {
 
 using report::InputEvent;
@@ -261,4 +261,4 @@ void BugRecorder::reset() {
     gitReady_ = false;
 }
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

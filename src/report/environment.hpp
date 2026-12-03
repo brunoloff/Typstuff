@@ -2,7 +2,7 @@
 
 #include <QJsonObject>
 
-namespace peertype::report {
+namespace typstuff::report {
 
 // Where a bug happened: this build (version, commit, release or not), Qt, the system and
 // platform, the screens and the application's windows (sizes, device pixel ratios), and the
@@ -13,4 +13,4 @@ namespace peertype::report {
 // hold a password) only say whether they are set.
 [[nodiscard]] QJsonObject scrubSettings(QJsonObject settings);
 
-} // namespace peertype::report
+} // namespace typstuff::report

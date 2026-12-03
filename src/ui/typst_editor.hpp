@@ -10,7 +10,7 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
-namespace peertype::ui {
+namespace typstuff::ui {
 
 class TypstHighlighter;
 class Workspace;
@@ -95,7 +95,7 @@ class TypstEditor : public QObject {
   private:
     void load();
     void typed();
-    void remoteChange(const QString &path, const peertype::doc::FileChange &change);
+    void remoteChange(const QString &path, const typstuff::doc::FileChange &change);
     [[nodiscard]] QString editorText() const;
     void observeViewport();
     void redraw();
@@ -123,4 +123,4 @@ class TypstEditor : public QObject {
 // to the first placeholder's position, or the end.
 [[nodiscard]] QString expandSnippet(const QString &snippet, qsizetype *cursor);
 
-} // namespace peertype::ui
+} // namespace typstuff::ui

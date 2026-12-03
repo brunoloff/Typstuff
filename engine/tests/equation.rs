@@ -1,7 +1,7 @@
 //! The equation around a cursor.
 
-use peertype_typst::equation::equation_at;
 use typst::syntax::Source;
+use typstuff_typst::equation::equation_at;
 
 #[test]
 fn finds_the_innermost_equation_between_its_dollars() {

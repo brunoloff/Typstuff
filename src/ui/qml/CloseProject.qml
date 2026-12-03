@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PeerType
+import Typstuff
 
 // File → Close project. Closing saves (and commits and pushes first when the settings say so,
 // as quitting does); edits it would leave uncommitted are confirmed first: they stay in the

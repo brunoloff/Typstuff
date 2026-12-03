@@ -11,7 +11,7 @@ class QEvent;
 class QObject;
 class QWindow;
 
-namespace peertype::report {
+namespace typstuff::report {
 
 // One thing that happened during a recording, as a bug report keeps it: input the person
 // gave a window, where the keyboard went, or what the interface showed (the open file, the
@@ -63,4 +63,4 @@ struct InputEvent {
 [[nodiscard]] QString keyName(int key);
 [[nodiscard]] QString modifierNames(int modifiers);
 
-} // namespace peertype::report
+} // namespace typstuff::report

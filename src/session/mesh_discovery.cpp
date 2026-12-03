@@ -6,7 +6,7 @@
 
 #include <QTimer>
 
-namespace peertype::session {
+namespace typstuff::session {
 
 using namespace p2pdc;
 
@@ -219,4 +219,4 @@ void Mesh::drop(const Key &key, std::uint64_t generation, const QString &reason)
     }
 }
 
-} // namespace peertype::session
+} // namespace typstuff::session

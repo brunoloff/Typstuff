@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace peertype::project {
+namespace typstuff::project {
 namespace {
 
 constexpr int maxRecents = 10;
@@ -191,4 +191,4 @@ void savePlace(const QString &folder, const QString &project, const EditingPlace
     writeJson(path, QJsonDocument(o));
 }
 
-} // namespace peertype::project
+} // namespace typstuff::project
