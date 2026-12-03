@@ -51,11 +51,13 @@ Priority: **High** gets in the way of everyday work; **Medium** is a clear impro
   it, written `#theorem[…]` without the `name: none` round 26 found noisy; a proof's statement; a numbered
   equation's label; a table's cells row by row), after which Tab is a tab again. In an article
   Ctrl+K shows no deck's inserts or slide commands, and a query naming an insert ("proof",
-  "equation") lists the inserts first. A block insert (theorem, proof, numbered equation, table,
-  figure) never splits a heading or a paragraph: on an empty line it goes at the cursor, a
+  "equation") lists the inserts first. A block insert (theorem, proof, definition, table, figure,
+  new slide) never splits a heading or a paragraph: on an empty line it goes at the cursor, a
   selection becomes its content, and on a line with text it goes after the cursor's paragraph (on
   a heading's line, after the heading: round 26 saw a theorem land inside a heading's title),
-  with a blank line around it.
+  with a blank line around it. A numbered equation, often part of a sentence ("we have $ x = y $
+  <eq:1> and so"), goes at the cursor instead, at the end of a word the cursor is in and apart
+  from the words around it; on a heading's line, after the heading.
   - Raised by: round 12, round 24, round 26.
 - **Done – What a reference will read.** The `@` completions show beside each label what a
   reference to it reads ("Equation 15", "Table 1"), worked out from the latest compile as Typst's

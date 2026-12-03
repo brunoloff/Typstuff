@@ -33,4 +33,18 @@ TestCase {
         const s = "#slide[\n- a\n- b\n]\n"
         compare(BlockPlaces.place(s, s.indexOf("- a"), s.indexOf("- a")), s.indexOf("\n]"), "the slide's ] is not")
     }
+    // A numbered equation goes at the cursor, at the end of a word it is in, apart from the
+    // words around it; as a block on an empty line or a heading's.
+    function test_an_equation_in_its_sentence() {
+        const t = "We have here and so.\n"
+        compare(BlockPlaces.inlinePlace(t, t.indexOf("here") + 2, t.indexOf("here") + 2),
+                { from: t.indexOf("here") + 4, to: t.indexOf("here") + 4, before: " ", after: "" }, "at the word's end")
+        const space = t.indexOf(" and")
+        compare(BlockPlaces.inlinePlace(t, space + 1, space + 1), { from: space + 1, to: space + 1, before: "", after: " " },
+                "before a word: a space after")
+        const stop = t.indexOf(".")
+        compare(BlockPlaces.inlinePlace(t, stop, stop), { from: stop, to: stop, before: " ", after: "" }, "no space before a full stop")
+        compare(BlockPlaces.inlinePlace(doc, 3, 3), null, "a heading's line: as a block")
+        compare(BlockPlaces.inlinePlace(doc, doc.indexOf("\n\n") + 1, doc.indexOf("\n\n") + 1), null, "an empty line: as a block")
+    }
 }

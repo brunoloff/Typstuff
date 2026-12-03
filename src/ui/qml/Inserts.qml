@@ -3,6 +3,8 @@ import PeerType
 import "InsertTexts.js" as InsertTexts
 import "SlideText.js" as SlideText
 import "SlideEdits.js" as SlideEdits
+import "BlockPlaces.js" as BlockPlaces
+import "Snippets.js" as Snippets
 
 // The Insert menu's and the palette's inserts (InsertTexts.js says what each writes), made at the
 // editor's cursor in one edit, the selection (if any) going inside. They work from either side:
@@ -30,7 +32,7 @@ QtObject {
         if (name === "proof")
             block(InsertTexts.proof(setup, selected))
         else if (name === "equation")
-            block(InsertTexts.equation(setup, labels(), selected))
+            inline(InsertTexts.equation(setup, labels(), selected))
         else if (name === "citation")
             citation()
         else if (name === "reference")
@@ -44,6 +46,18 @@ QtObject {
         return true
     }
     function block(insert) { editor.insertBlock(insert.text, insert.cursor, insert.stops) }
+    // A numbered equation, often part of a sentence: at the cursor, apart from the words around
+    // it (BlockPlaces.inlinePlace); on an empty line or a heading's, as a block.
+    function inline(insert) {
+        const place = BlockPlaces.inlinePlace(editor.textRange(0, editor.length), editor.selectionStart, editor.selectionEnd)
+        if (!place) {
+            block(insert)
+            return
+        }
+        editor.select(place.from, place.to)
+        editor.insertAt(place.before + insert.text + place.after, place.before.length + insert.cursor,
+                        Snippets.shifted(insert.stops, place.before.length))
+    }
     // The labels the project has, for a new one that is not among them.
     function labels() { return Workspace.outline.filter(e => e.kind === "label").map(e => e.text) }
     // #cite(< at the cursor, the bibliography's keys offered to complete it.

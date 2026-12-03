@@ -70,9 +70,23 @@ AppCase {
         compilesClean()
         setText(doc, 0)
         place(at("text."))
-        win.menuAction("insert-equation")
-        verify(text().indexOf("Some text.\n\n#[#set math.equation") > 0, "after the paragraph: " + JSON.stringify(text()))
+        win.menuAction("insert-definition")
+        verify(text().indexOf("Some text.\n\n#figure(kind: \"definition\"") > 0, "after the paragraph: " + JSON.stringify(text()))
         compilesClean()
+    }
+    // ED-25: a numbered equation is part of a sentence: it goes at the cursor (at the end of the
+    // word the cursor is in), spaces keeping it apart from the words; on a heading, after it.
+    function test_a_numbered_equation_stays_in_its_sentence() {
+        place(at("text.", 2))
+        win.menuAction("insert-equation")
+        typeRaw("x = y")
+        verify(text().indexOf("Some text $ x = y $ <eq-1>.\n") > 0 || text().indexOf("Some text #[#set math.equation(numbering: \"(1)\"); $ x = y $ <eq-1>].\n") > 0,
+               "in the sentence, the word whole: " + JSON.stringify(text()))
+        compilesClean()
+        setText(doc, 0)
+        place(at("Intro", 2))
+        win.menuAction("insert-equation")
+        verify(/= Intro <intro>\n\n#\[#set math\.equation/.test(text()), "on a heading: after it " + JSON.stringify(text()))
     }
     // ED-30: a proof's statement, then out of it.
     function test_tab_out_of_a_proof() {
