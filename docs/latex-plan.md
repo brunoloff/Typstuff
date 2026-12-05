@@ -428,6 +428,13 @@ along with the control sequences that are defined and where each was defined.
     place, whose `\includegraphics` or `tikzpicture` the cursor goes to.
   - **`\hyperref`'s Go to** landing on what the label marks (`labelPlace` for LaTeX), not the
     label's line.
+- **Deferred to here from phase 9** (beamer):
+  - **Reveal from step** (SL-07): `\uncover<n->{…}` written and taken off, `\pause`s moved,
+    `\item<n->` renumbered (RevealEdits.js redone for LaTeX).
+  - **The first words of frames of one title** in the outline (SL-05's detail).
+  - **`\frame{…}`**, the command form, read as a slide.
+  - **A `verbatim` holding `\end{frame}`**, which ends a frame early as frames are read now.
+  - **`allowframebreaks`**, whose pages count as a frame's steps.
 
 ## Decisions (2026-12-05)
 1. **Packages:** TeX Live when it is installed; Shelf is the fallback, under the download setting.
