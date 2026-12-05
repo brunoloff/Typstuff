@@ -10,7 +10,8 @@
 namespace typstuff::project {
 
 Project::Project(const typst::WorldOptions &options, QObject *parent)
-    : QObject(parent), compiler_(options), doc_(std::make_unique<doc::ProjectDoc>()) {
+    : QObject(parent), options_(options), compiler_(project::worldFactory(backend_, options)),
+      doc_(std::make_unique<doc::ProjectDoc>()) {
     qRegisterMetaType<typstuff::doc::FileChange>();
     settle_.setSingleShot(true);
     settle_.setInterval(200);
@@ -122,11 +123,29 @@ void Project::load(const Binaries &disk) {
 }
 
 void Project::feedAll() {
+    feedFiles();
+    compiler_.requestCompile();
+}
+
+void Project::feedFiles() {
     for (const auto &[path, bytes] : binaries_)
         compiler_.setBytes(path, bytes);
     for (const auto &[path, text] : doc_->texts())
         feed({doc::FileChange::Kind::Added, path, 0, 0, text});
-    compiler_.requestCompile();
+}
+
+document::WorldFactory Project::worldFactory() const {
+    return project::worldFactory(backend_, options_);
+}
+
+// A main file of another language gets a world of its engine, given every file again.
+void Project::useBackendOf(const QString &mainFile) {
+    const Backend backend = backendOf(mainFile);
+    if (backend == Backend::None || backend == backend_)
+        return;
+    backend_ = backend;
+    compiler_.setEngine(worldFactory());
+    feedFiles();
 }
 
 // Hands a change to the compiler: Typst sources edit by edit, other files whole.
@@ -148,18 +167,23 @@ void Project::feed(const doc::FileChange &change) {
 
 // Keeps the main file if it still exists; otherwise main.typ, or else the first Typst file.
 void Project::chooseMainFile() {
-    const QStringList all = paths();
-    if (!all.contains(mainFile_)) {
-        mainFile_.clear();
-        if (all.contains(QStringLiteral("main.typ")))
-            mainFile_ = QStringLiteral("main.typ");
-        for (qsizetype i = 0; mainFile_.isEmpty() && i < all.size(); ++i)
-            if (isIncrementalSource(all[i]))
-                mainFile_ = all[i];
-    }
+    if (!paths().contains(mainFile_))
+        mainFile_ = firstMainCandidate(Backend::Typst);
     // The compiler is told even when the choice stands: it may be new to it (a reopened folder).
-    if (!mainFile_.isEmpty())
+    if (!mainFile_.isEmpty()) {
+        useBackendOf(mainFile_);
         compiler_.setMain(mainFile_);
+    }
+}
+
+// The backend's usual main file, or else the first file of its language that can be one.
+QString Project::firstMainCandidate(Backend backend) const {
+    QStringList all = paths();
+    all.prepend(usualMainFile(backend)); // first, if the project has it
+    for (const QString &path : all)
+        if (backendOf(path) == backend && canBeMainFile(path))
+            return path;
+    return {};
 }
 
 QStringList Project::paths() const {
@@ -169,10 +193,16 @@ QStringList Project::paths() const {
     return all;
 }
 
+bool Project::canBeMainFile(const QString &path) const {
+    const std::optional<QString> text = doc_->text(path);
+    return text && isMainCandidate(path, *text);
+}
+
 void Project::setMainFile(const QString &path) {
-    if (!isIncrementalSource(path) || !doc_->text(path))
+    if (!canBeMainFile(path))
         return;
     mainFile_ = path;
+    useBackendOf(path);
     compiler_.setMain(path);
     compiler_.requestCompile();
 }

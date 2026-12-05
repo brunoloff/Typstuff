@@ -10,10 +10,10 @@ namespace typstuff::ui {
 
 void Workspace::findDefinition(const QString &path, int position) {
     project_->compiler().withWorld(
-        [path, position](typst::World &world, const typst::Result *latest) {
+        [path, position](document::DocumentWorld &world, const document::CompiledDocument *latest) {
             return world.definition(latest, path, position);
         },
-        [this, path, position](const std::optional<typst::Definition> &found) {
+        [this, path, position](const std::optional<document::Definition> &found) {
             QVariantMap definition;
             if (found)
                 definition = {{QStringLiteral("kind"), found->kind},
@@ -30,7 +30,7 @@ namespace {
 
 // The text of a file nearest a point on a page, looking straight up (step < 0) or down from
 // it: its position as compiled, or none when that file shows nothing that way.
-std::optional<qsizetype> nearestOf(const typst::Result &result, const QString &path,
+std::optional<qsizetype> nearestOf(const document::CompiledDocument &result, const QString &path,
                                    std::size_t page, double x, double y, double step) {
     const double height = result.pages()[page].height;
     for (double at = y + step; at >= 0 && at <= height; at += step) {
@@ -54,7 +54,7 @@ std::pair<int, QString> lineAround(const QString &text, qsizetype position) {
 } // namespace
 
 QVariantMap Workspace::drawingAt(int page, double x, double y, const QString &editorPath) const {
-    const std::shared_ptr<typst::Result> result = latest_;
+    const std::shared_ptr<document::CompiledDocument> result = latest_;
     if (!result || page < 0 || static_cast<std::size_t>(page) >= result->pages().size())
         return {};
     const auto at = static_cast<std::size_t>(page);

@@ -165,7 +165,7 @@ Item {
     PMenu {
         id: fileMenu
         property string path
-        PMenuItem { text: "Compile this file"; iconName: "fileText"; enabled: fileMenu.path.endsWith(".typ"); onTriggered: Workspace.mainFile = fileMenu.path }
+        PMenuItem { text: "Compile this file"; iconName: "fileText"; enabled: Workspace.canBeMainFile(fileMenu.path); onTriggered: Workspace.mainFile = fileMenu.path }
         PMenuItem { text: "History of this file"; iconName: "history"; onTriggered: { Workspace.history.file = fileMenu.path; Workspace.history.filter = 1; window.showPanel("history") } }
         PMenuSeparator {}
         PMenuItem { text: "Delete"; iconName: "trash"; onTriggered: Workspace.removeFile(fileMenu.path) }

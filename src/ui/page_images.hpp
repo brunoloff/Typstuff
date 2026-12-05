@@ -1,6 +1,6 @@
 #pragma once
 
-#include "typst/typst_world.hpp"
+#include "document/compiled_document.hpp"
 
 #include <QQuickAsyncImageProvider>
 #include <QThreadPool>
@@ -15,9 +15,10 @@ namespace typstuff::ui {
 // workspace, which adds results, and the image provider's threads.
 class PageSource {
   public:
-    void add(std::shared_ptr<typst::Result> result);
+    void add(std::shared_ptr<document::CompiledDocument> result);
     // The result showing a page with this hash at this index, if one is kept.
-    [[nodiscard]] std::shared_ptr<typst::Result> find(std::size_t page, quint64 hash) const;
+    [[nodiscard]] std::shared_ptr<document::CompiledDocument> find(std::size_t page,
+                                                                   quint64 hash) const;
 
     // The pages the preview shows now, first to last; they are drawn before the others.
     void setVisible(std::size_t first, std::size_t last);
@@ -27,7 +28,7 @@ class PageSource {
     mutable std::mutex mutex_;
     std::size_t firstVisible_{0};
     std::size_t lastVisible_{0};
-    std::deque<std::shared_ptr<typst::Result>> results_; // newest first
+    std::deque<std::shared_ptr<document::CompiledDocument>> results_; // newest first
 };
 
 // image://pages/<hash>/<index>: a page rasterized at the size the preview asks for, off the

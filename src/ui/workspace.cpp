@@ -35,14 +35,14 @@ std::pair<int, int> lineColumn(const QString &text, qsizetype position) {
 // An unclosed bracket makes everything after it in its file read wrongly: the errors there are
 // its consequences (a "#figure(" being typed gave 92), so after the first unclosed delimiter of
 // a file only it is kept.
-std::vector<typst::Diagnostic> withoutCascades(const std::vector<typst::Diagnostic> &all) {
+std::vector<document::Diagnostic> withoutCascades(const std::vector<document::Diagnostic> &all) {
     std::map<QString, qsizetype> unclosedAt;
-    for (const typst::Diagnostic &d : all)
+    for (const document::Diagnostic &d : all)
         if (d.error && d.message.startsWith(QStringLiteral("unclosed delimiter")))
             if (const auto it = unclosedAt.find(d.path); it == unclosedAt.end() || d.start < it->second)
                 unclosedAt[d.path] = d.start;
-    std::vector<typst::Diagnostic> kept;
-    for (const typst::Diagnostic &d : all) {
+    std::vector<document::Diagnostic> kept;
+    for (const document::Diagnostic &d : all) {
         const auto it = unclosedAt.find(d.path);
         if (it == unclosedAt.end() || d.start <= it->second)
             kept.push_back(d);
@@ -52,7 +52,7 @@ std::vector<typst::Diagnostic> withoutCascades(const std::vector<typst::Diagnost
 
 // An unclosed `$` that Typst finds far from the slip (a stray `$` earlier, which took the next
 // formula's `$` as its closer): the diagnostic moved to the stray one, saying where Typst saw it.
-typst::Diagnostic atStrayDollar(typst::Diagnostic d, const QString &text) {
+document::Diagnostic atStrayDollar(document::Diagnostic d, const QString &text) {
     if (!d.message.startsWith(QStringLiteral("unclosed delimiter")) || d.start >= text.size() ||
         text[d.start] != QLatin1Char('$'))
         return d;
@@ -118,8 +118,9 @@ Workspace::Workspace(const QString &dataFolder, const session::DeviceKeys &keys,
             qOverload<>(&QTimer::start));
     connect(session_.get(), &session::LiveSession::cursorsChanged, &outlineTimer_,
             qOverload<>(&QTimer::start));
-    connect(&project_->compiler(), &typst::Compiler::compiled, this, &Workspace::takeResult);
-    connect(&project_->compiler(), &typst::Compiler::engineFailed, this, &Workspace::showMessage);
+    connect(&project_->compiler(), &document::Compiler::compiled, this, &Workspace::takeResult);
+    connect(&project_->compiler(), &document::Compiler::engineFailed, this,
+            &Workspace::showMessage);
     connect(project_.get(), &project::Project::filesChanged, this, &Workspace::filesChanged);
     connect(project_.get(), &project::Project::unsavedChanged, this, &Workspace::unsavedChanged);
 }
@@ -289,7 +290,7 @@ bool Workspace::save() {
 void Workspace::exportPdf(const QUrl &file) {
     const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
     project_->compiler().withWorld(
-        [](typst::World &world, const typst::Result *latest) {
+        [](document::DocumentWorld &world, const document::CompiledDocument *latest) {
             using Pdf = std::optional<std::pair<QByteArray, int>>;
             const auto pdf = latest == nullptr ? std::nullopt : world.pdf(*latest);
             return pdf ? Pdf({*pdf, static_cast<int>(latest->pages().size())}) : Pdf();
@@ -308,7 +309,7 @@ void Workspace::exportPdf(const QUrl &file) {
 // On text, its place; elsewhere (a figure, a shape) Typst's jump to what made it, or failing
 // that the nearest text.
 void Workspace::jumpFromClick(int page, double x, double y) {
-    const std::shared_ptr<typst::Result> result = latest_;
+    const std::shared_ptr<document::CompiledDocument> result = latest_;
     if (!result || page < 0)
         return;
     const auto nearest = result->positionAt(static_cast<std::size_t>(page), x, y);
@@ -322,10 +323,10 @@ void Workspace::jumpFromClick(int page, double x, double y) {
         return;
     }
     project_->compiler().withWorld(
-        [result, page, x, y](typst::World &world, const typst::Result *) {
+        [result, page, x, y](document::DocumentWorld &world, const document::CompiledDocument *) {
             return world.jumpFromClick(*result, static_cast<std::size_t>(page), x, y);
         },
-        [this, nearest, now](std::optional<typst::SourcePosition> target) {
+        [this, nearest, now](std::optional<document::SourcePosition> target) {
             if (target)
                 emit clickedTo(target->path, now(target->path, target->position), false);
             else if (nearest)
@@ -334,14 +335,15 @@ void Workspace::jumpFromClick(int page, double x, double y) {
 }
 
 void Workspace::complete(const QString &path, int position, bool explicitRequest) {
-    using Found = std::pair<typst::Completions, std::vector<typst::LabelReading>>;
+    using Found = std::pair<document::Completions, std::vector<document::LabelReading>>;
     project_->compiler().withWorld(
-        [path, position, explicitRequest](typst::World &world, const typst::Result *latest) {
-            typst::Completions completions =
+        [path, position, explicitRequest](document::DocumentWorld &world,
+                                          const document::CompiledDocument *latest) {
+            document::Completions completions =
                 world.complete(latest, path, position, explicitRequest);
             // Labels among them: what a reference to each would read, from the same compile.
             auto readings = offersLabels(completions) ? world.labels(latest)
-                                                      : std::vector<typst::LabelReading>();
+                                                      : std::vector<document::LabelReading>();
             return Found{std::move(completions), std::move(readings)};
         },
         [this, path, position](const Found &found) {
@@ -361,9 +363,9 @@ void Workspace::showMessage(const QString &text) {
     emit messageChanged();
 }
 
-QVariantMap Workspace::describe(const typst::Diagnostic &reported) const {
+QVariantMap Workspace::describe(const document::Diagnostic &reported) const {
     const QString text = project_->doc().text(reported.path).value_or(QString());
-    const typst::Diagnostic diagnostic = atStrayDollar(reported, text);
+    const document::Diagnostic diagnostic = atStrayDollar(reported, text);
     const auto [line, column] = lineColumn(text, diagnostic.start);
     const QString elsewhere =
         text::unknownNameHint(project_->doc().texts(), diagnostic.path, diagnostic.message);
@@ -380,12 +382,13 @@ QVariantMap Workspace::describe(const typst::Diagnostic &reported) const {
             {QStringLiteral("column"), column}};
 }
 
-void Workspace::takeResult(const std::shared_ptr<typst::Result> &result, qint64 milliseconds) {
+void Workspace::takeResult(const std::shared_ptr<document::CompiledDocument> &result,
+                           qint64 milliseconds) {
     // A compile of the file that was main before a change (it was already under way).
     if (result->mainFile() != project_->mainFile())
         return;
     diagnostics_.clear();
-    for (const typst::Diagnostic &diagnostic : withoutCascades(result->diagnostics()))
+    for (const document::Diagnostic &diagnostic : withoutCascades(result->diagnostics()))
         diagnostics_.append(describe(diagnostic));
     // A failed compile keeps the last pages in the preview, so it does not flash empty.
     if (!result->pages().empty()) {

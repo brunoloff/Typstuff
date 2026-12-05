@@ -1,15 +1,15 @@
-#include "typst/compiler.hpp"
+#include "document/compiler.hpp"
 
 #include <QElapsedTimer>
 
-namespace typstuff::typst {
+namespace typstuff::document {
 
-Compiler::Worker::Worker(const WorldOptions &options) : options_(options) {}
+Compiler::Worker::Worker(WorldFactory factory) : factory_(std::move(factory)) {}
 
-World &Compiler::Worker::world() {
+DocumentWorld &Compiler::Worker::world() {
     // Made on first use, on the worker's thread: loading fonts takes a moment.
     if (!world_)
-        world_ = std::make_unique<World>(options_);
+        world_ = factory_();
     return *world_;
 }
 
@@ -19,6 +19,13 @@ void Compiler::Worker::schedule() {
         return;
     scheduled_ = true;
     QMetaObject::invokeMethod(this, &Worker::compileNow, Qt::QueuedConnection);
+}
+
+// The last result was the old engine's: the new world is never handed it.
+void Compiler::Worker::setEngine(WorldFactory factory) {
+    factory_ = std::move(factory);
+    world_.reset();
+    latest_.reset();
 }
 
 void Compiler::Worker::setMain(const QString &path) {
@@ -39,14 +46,14 @@ void Compiler::Worker::compileNow() {
     }
 }
 
-Compiler::Compiler(const WorldOptions &options, QObject *parent)
-    : QObject(parent), worker_(new Worker(options)) {
-    qRegisterMetaType<std::shared_ptr<typstuff::typst::Result>>();
+Compiler::Compiler(WorldFactory factory, QObject *parent)
+    : QObject(parent), worker_(new Worker(std::move(factory))) {
+    qRegisterMetaType<std::shared_ptr<typstuff::document::CompiledDocument>>();
     worker_->moveToThread(&thread_);
     connect(&thread_, &QThread::finished, worker_, &QObject::deleteLater);
     connect(worker_, &Worker::compiled, this, &Compiler::compiled);
     connect(worker_, &Worker::engineFailed, this, &Compiler::engineFailed);
-    thread_.setObjectName(QStringLiteral("Typst"));
+    thread_.setObjectName(QStringLiteral("Compiler"));
     thread_.start();
     // Loads the fonts now, while the window opens, rather than at the first compile.
     post([](Worker &worker) { worker.world(); });
@@ -69,6 +76,12 @@ void Compiler::post(std::function<void(Worker &)> task) {
             }
         },
         Qt::QueuedConnection);
+}
+
+void Compiler::setEngine(WorldFactory factory) {
+    post([factory = std::move(factory)](Worker &worker) mutable {
+        worker.setEngine(std::move(factory));
+    });
 }
 
 void Compiler::setMain(const QString &path) {
@@ -95,4 +108,4 @@ void Compiler::requestCompile() {
     post([](Worker &worker) { worker.schedule(); });
 }
 
-} // namespace typstuff::typst
+} // namespace typstuff::document

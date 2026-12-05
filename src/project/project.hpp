@@ -1,11 +1,12 @@
 #pragma once
 
 #include "doc/project_doc.hpp"
+#include "document/compiler.hpp"
 #include "git/git.hpp"
 #include "project/authorship.hpp"
+#include "project/backends.hpp"
 #include "project/folder_files.hpp"
 #include "project/submodules.hpp"
-#include "typst/compiler.hpp"
 
 #include <QFileSystemWatcher>
 #include <QObject>
@@ -65,7 +66,9 @@ class Project : public QObject {
     [[nodiscard]] doc::ProjectDoc &doc() { return *doc_; }
     [[nodiscard]] const doc::ProjectDoc &doc() const { return *doc_; }
     [[nodiscard]] const Binaries &binaries() const { return binaries_; }
-    [[nodiscard]] typst::Compiler &compiler() { return compiler_; }
+    [[nodiscard]] document::Compiler &compiler() { return compiler_; }
+    // Makes a world of the engine that compiles the main file (for another compiler).
+    [[nodiscard]] document::WorldFactory worldFactory() const;
     [[nodiscard]] const doc::ClientInfo &me() const { return me_; }
     // The document right after its starting state, before anyone's changes: what the first
     // squash attributes changes from.
@@ -73,7 +76,10 @@ class Project : public QObject {
 
     [[nodiscard]] QStringList paths() const;
     [[nodiscard]] const QString &mainFile() const { return mainFile_; }
+    // Ignored for a file that cannot be one.
     void setMainFile(const QString &path);
+    // Whether a project text can be the document's entry point (see isMainCandidate).
+    [[nodiscard]] bool canBeMainFile(const QString &path) const;
 
     // Local changes, from this device's editor. They return false, changing nothing, when the
     // document refuses them (a missing file, a bad position or path).
@@ -128,6 +134,9 @@ class Project : public QObject {
     void load(const Binaries &disk);
     void feed(const doc::FileChange &change);
     void feedAll();
+    void feedFiles();
+    void useBackendOf(const QString &mainFile);
+    [[nodiscard]] QString firstMainCandidate(Backend backend) const;
     void changed(const std::vector<doc::FileChange> &changes, bool local, bool fromEditor,
                  int person);
     void watchFiles();
@@ -136,7 +145,9 @@ class Project : public QObject {
     void chooseMainFile();
     [[nodiscard]] Origin readOrigin() const;
 
-    typst::Compiler compiler_;
+    typst::WorldOptions options_;
+    Backend backend_{Backend::Typst}; // the main file's, once it has one of another language
+    document::Compiler compiler_;
     QString folder_;
     std::optional<git::Repository> repository_;
     QString prefix_;

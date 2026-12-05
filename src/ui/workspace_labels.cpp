@@ -4,8 +4,6 @@
 #include "text/bibtex.hpp"
 #include "ui/workspace.hpp"
 
-#include <typstuff_typst.h>
-
 #include <algorithm>
 #include <map>
 
@@ -13,10 +11,12 @@ namespace typstuff::ui {
 
 void Workspace::requestLabels() {
     project_->compiler().withWorld(
-        [](typst::World &world, const typst::Result *latest) { return world.labels(latest); },
-        [this](const std::vector<typst::LabelReading> &labels) {
+        [](document::DocumentWorld &world, const document::CompiledDocument *latest) {
+            return world.labels(latest);
+        },
+        [this](const std::vector<document::LabelReading> &labels) {
             QVariantList list;
-            for (const typst::LabelReading &label : labels)
+            for (const document::LabelReading &label : labels)
                 list.append(QVariantMap{{QStringLiteral("name"), label.name},
                                         {QStringLiteral("reading"), label.reading},
                                         {QStringLiteral("text"), label.text}});
@@ -24,16 +24,16 @@ void Workspace::requestLabels() {
         });
 }
 
-bool Workspace::offersLabels(const typst::Completions &completions) {
+bool Workspace::offersLabels(const document::Completions &completions) {
     return std::any_of(completions.items.begin(), completions.items.end(),
-                       [](const typst::Completion &c) { return c.kind == PT_COMPLETION_LABEL; });
+                       [](const document::Completion &c) { return c.isLabel; });
 }
 
-QVariantList Workspace::completionItems(const typst::Completions &completions,
-                                        const std::vector<typst::LabelReading> &readings) const {
+QVariantList Workspace::completionItems(const document::Completions &completions,
+                                        const std::vector<document::LabelReading> &readings) const {
     std::map<QString, QString> reads;
     std::map<QString, QString> titles; // a .bib key's title, its completion's detail
-    for (const typst::LabelReading &label : readings)
+    for (const document::LabelReading &label : readings)
         reads[label.name] = label.reading;
     if (offersLabels(completions))
         for (const QVariant &entry : bibEntries()) {
@@ -45,9 +45,9 @@ QVariantList Workspace::completionItems(const typst::Completions &completions,
             titles[key] = e.value(QStringLiteral("title")).toString();
         }
     QVariantList items;
-    for (const typst::Completion &item : completions.items) {
+    for (const document::Completion &item : completions.items) {
         const auto read = reads.find(item.label);
-        const bool label = item.kind == PT_COMPLETION_LABEL && read != reads.end();
+        const bool label = item.isLabel && read != reads.end();
         const auto title = titles.find(item.label);
         const bool titled = label && title != titles.end() && !title->second.isEmpty();
         items.append(QVariantMap{{QStringLiteral("label"), item.label},

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "typst/typst_world.hpp"
+#include "document/document_world.hpp"
 
 #include <QObject>
 #include <QThread>
@@ -8,9 +8,9 @@
 #include <functional>
 #include <memory>
 
-namespace typstuff::typst {
+namespace typstuff::document {
 
-// Runs a project's Typst world on a thread of its own, so typing never waits for a compile.
+// Runs a project's document world on a thread of its own, so typing never waits for a compile.
 // Calls are queued in order. A compile request compiles as soon as the calls queued before it
 // are applied; requests made while one waits or runs make a single compile after it, so a fast
 // typist never queues up compiles. Results arrive through compiled() on this object's thread.
@@ -18,9 +18,12 @@ class Compiler : public QObject {
     Q_OBJECT
 
   public:
-    explicit Compiler(const WorldOptions &options, QObject *parent = nullptr);
+    explicit Compiler(WorldFactory factory, QObject *parent = nullptr);
     ~Compiler() override;
 
+    // From now on, a world of another engine: the calls queued after this one go to it, and it
+    // starts with no files and no main file (the caller gives them again).
+    void setEngine(WorldFactory factory);
     void setMain(const QString &path);
     void setText(const QString &path, const QString &text);
     void edit(const QString &path, qsizetype start, qsizetype end, const QString &text);
@@ -34,7 +37,8 @@ class Compiler : public QObject {
     template <typename Work, typename Done> void withWorld(Work work, Done done);
 
   signals:
-    void compiled(std::shared_ptr<typstuff::typst::Result> result, qint64 milliseconds);
+    void compiled(std::shared_ptr<typstuff::document::CompiledDocument> result,
+                  qint64 milliseconds);
     // The engine refused a call or could not compile at all.
     void engineFailed(const QString &message);
 
@@ -50,21 +54,23 @@ class Compiler::Worker : public QObject {
     Q_OBJECT
 
   public:
-    explicit Worker(const WorldOptions &options);
-    World &world();
-    [[nodiscard]] std::shared_ptr<Result> latest() const { return latest_; }
+    explicit Worker(WorldFactory factory);
+    DocumentWorld &world();
+    [[nodiscard]] std::shared_ptr<CompiledDocument> latest() const { return latest_; }
     void schedule();
+    void setEngine(WorldFactory factory);
     void setMain(const QString &path);
 
   signals:
-    void compiled(std::shared_ptr<typstuff::typst::Result> result, qint64 milliseconds);
+    void compiled(std::shared_ptr<typstuff::document::CompiledDocument> result,
+                  qint64 milliseconds);
     void engineFailed(const QString &message);
 
   private:
     void compileNow();
-    WorldOptions options_;
-    std::unique_ptr<World> world_;
-    std::shared_ptr<Result> latest_;
+    WorldFactory factory_;
+    std::unique_ptr<DocumentWorld> world_;
+    std::shared_ptr<CompiledDocument> latest_;
     bool scheduled_{false};
     QString main_{QStringLiteral("main.typ")};
 };
@@ -83,4 +89,4 @@ template <typename Work, typename Done> void Compiler::withWorld(Work work, Done
     });
 }
 
-} // namespace typstuff::typst
+} // namespace typstuff::document

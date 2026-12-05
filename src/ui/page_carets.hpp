@@ -1,8 +1,8 @@
 #pragma once
 
+#include "document/compiled_document.hpp"
 #include "session/live_session.hpp"
 #include "text/edit_map.hpp"
-#include "typst/typst_world.hpp"
 
 #include <QObject>
 #include <QTimer>
@@ -69,7 +69,7 @@ class PageCarets : public QObject {
     // [{page, x, y, width, height}] in points.
     Q_INVOKABLE QVariantList areasOf(const QString &path, int from, int to) const;
     // The pages to place on, or null to show none (a past commit is shown).
-    void setResult(std::shared_ptr<typst::Result> result);
+    void setResult(std::shared_ptr<document::CompiledDocument> result);
     // A position of a file now, on the pages (in the text they were compiled from, with its
     // errors shown as code maybe); and a place on the pages, now.
     [[nodiscard]] int compiledPosition(const QString &path, int position) const;
@@ -104,7 +104,7 @@ class PageCarets : public QObject {
     [[nodiscard]] const CompiledText *compiledText(const QString &path) const;
 
     session::LiveSession &session_;
-    std::shared_ptr<typst::Result> result_;
+    std::shared_ptr<document::CompiledDocument> result_;
     Cursor mine_;
     QString myName_;
     std::function<std::optional<QString>(const QString &)> textOf_;

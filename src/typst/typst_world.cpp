@@ -9,6 +9,9 @@
 #include <algorithm>
 
 namespace typstuff::typst {
+
+using namespace typstuff::document;
+
 namespace {
 
 QString fromC(const char *text) { return text == nullptr ? QString() : QString::fromUtf8(text); }
@@ -55,16 +58,11 @@ std::map<QString, Result::Insertions> readMarked(PtResult *result) {
 
 } // namespace
 
-Result::Result(PtResult *result)
-    : result_(result), pages_(readPages(result)), diagnostics_(readDiagnostics(result)),
-      marked_(readMarked(result)) {}
+Result::Result(PtResult *result, const PtWorld *origin)
+    : result_(result), origin_(origin), pages_(readPages(result)),
+      diagnostics_(readDiagnostics(result)), marked_(readMarked(result)) {}
 
 Result::~Result() { pt_result_free(result_); }
-
-bool Result::failed() const {
-    return std::any_of(diagnostics_.begin(), diagnostics_.end(),
-                       [](const Diagnostic &d) { return d.error; });
-}
 
 bool Result::uses(const QString &path) const {
     return pt_result_uses(result_, path.toUtf8().constData()) == 1;
@@ -225,34 +223,46 @@ void World::remove(const QString &path) {
     check(pt_world_remove(world_, path.toUtf8().constData()));
 }
 
-std::shared_ptr<Result> World::compile() {
+std::shared_ptr<CompiledDocument> World::compile() {
     PtResult *result = pt_world_compile(world_);
     if (result == nullptr)
         throw EngineError(pt_world_last_error(world_));
-    return std::make_shared<Result>(result);
+    return std::make_shared<Result>(result, world_);
 }
 
-std::optional<QByteArray> World::pdf(const Result &result) {
+const Result *World::own(const CompiledDocument *result) const {
+    const auto *typst = dynamic_cast<const Result *>(result);
+    return typst != nullptr && typst->origin() == world_ ? typst : nullptr;
+}
+
+std::optional<QByteArray> World::pdf(const CompiledDocument &compiled) {
+    const Result *result = own(&compiled);
+    if (result == nullptr)
+        return std::nullopt;
     const std::uint8_t *data = nullptr;
     std::size_t length = 0;
-    const auto lock = result.lock();
-    if (pt_result_pdf(result.native(), world_, &data, &length) != PT_OK)
+    const auto lock = result->lock();
+    if (pt_result_pdf(result->native(), world_, &data, &length) != PT_OK)
         return std::nullopt;
     return QByteArray(reinterpret_cast<const char *>(data), static_cast<qsizetype>(length));
 }
 
-std::optional<SourcePosition> World::jumpFromClick(const Result &result, std::size_t page, double x,
-                                                   double y) {
+std::optional<SourcePosition> World::jumpFromClick(const CompiledDocument &compiled,
+                                                   std::size_t page, double x, double y) {
+    const Result *result = own(&compiled);
+    if (result == nullptr)
+        return std::nullopt;
     const char *path = nullptr;
     std::size_t position = 0;
-    const auto lock = result.lock();
-    if (pt_result_jump_from_click(result.native(), world_, page, x, y, &path, &position) != PT_OK)
+    const auto lock = result->lock();
+    if (pt_result_jump_from_click(result->native(), world_, page, x, y, &path, &position) != PT_OK)
         return std::nullopt;
     return SourcePosition{fromC(path), static_cast<qsizetype>(position)};
 }
 
-Completions World::complete(const Result *result, const QString &path, qsizetype position,
-                            bool explicitRequest) {
+Completions World::complete(const CompiledDocument *compiled, const QString &path,
+                            qsizetype position, bool explicitRequest) {
+    const Result *result = own(compiled);
     std::unique_lock<std::mutex> lock;
     if (result != nullptr)
         lock = result->lock();
@@ -263,16 +273,19 @@ Completions World::complete(const Result *result, const QString &path, qsizetype
         return {};
     Completions completions{static_cast<qsizetype>(pt_completions_from(found)), {}};
     const std::size_t count = pt_completions_count(found);
-    for (std::size_t i = 0; i < count; ++i)
+    for (std::size_t i = 0; i < count; ++i) {
+        const int kind = pt_completions_kind(found, i);
         completions.items.push_back(
             {fromC(pt_completions_label(found, i)), fromC(pt_completions_apply(found, i)),
-             fromC(pt_completions_detail(found, i)), pt_completions_kind(found, i)});
+             fromC(pt_completions_detail(found, i)), kind, kind == PT_COMPLETION_LABEL});
+    }
     pt_completions_free(found);
     return completions;
 }
 
-std::optional<Definition> World::definition(const Result *result, const QString &path,
+std::optional<Definition> World::definition(const CompiledDocument *compiled, const QString &path,
                                             qsizetype position) {
+    const Result *result = own(compiled);
     std::unique_lock<std::mutex> lock;
     if (result != nullptr)
         lock = result->lock();
@@ -289,7 +302,8 @@ std::optional<Definition> World::definition(const Result *result, const QString 
                       found.value(QStringLiteral("name")).toString()};
 }
 
-std::vector<LabelReading> World::labels(const Result *result) {
+std::vector<LabelReading> World::labels(const CompiledDocument *compiled) {
+    const Result *result = own(compiled);
     if (result == nullptr)
         return {};
     const std::unique_lock<std::mutex> lock = result->lock();
