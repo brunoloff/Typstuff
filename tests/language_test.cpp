@@ -140,9 +140,9 @@ TEST(Languages, LaTeXHasItsMarks) {
     const language::Language &latex = language::latexLanguage();
     EXPECT_EQ(latex.extension(), QStringLiteral("tex"));
     EXPECT_EQ(latex.commentMarker(), QStringLiteral("%"));
-    EXPECT_EQ(latex.bracketPairs(), QStringLiteral("{}[]$$"));
-    EXPECT_TRUE(latex.completionTriggers().isEmpty());
-    EXPECT_EQ(latex.features(), language::Features{.labels = true});
+    EXPECT_EQ(latex.bracketPairs(), QStringLiteral("{}[]$$\\(\\)\\[\\]"));
+    EXPECT_EQ(latex.completionTriggers(), QStringLiteral("\\{,"));
+    EXPECT_EQ(latex.features(), (language::Features{.labels = true, .sectionMoves = true}));
     EXPECT_FALSE(latex.incremental());
     EXPECT_TRUE(latex.aiCalls(QStringLiteral("\\ai{x}")).empty());
 }

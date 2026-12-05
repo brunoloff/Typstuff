@@ -58,4 +58,22 @@ TestCase {
         compare(apply(SectionMoves.moveBefore(t, t.indexOf("= C"), 0)), "= C\nc\n\n= A\na\n\n= B\nb\n", "to the top")
         compare(SectionMoves.moveBefore(t, 0, t.indexOf("= B")), null, "dropped on its own place")
     }
+    // LaTeX's \section and its kin; a heading in verbatim text is none.
+    function test_latexs_sections() {
+        const t = "\\section{A}\na\n\\subsection{A1}\nx\n\n\\section*{B}\nb\n"
+        const at = t.indexOf("\\section*{B}")
+        const edit = SectionMoves.move(t, at, at, -1, "latex")
+        compare(t.slice(0, edit.from) + edit.text + t.slice(edit.to),
+                "\\section*{B}\nb\n\n\\section{A}\na\n\\subsection{A1}\nx\n", "the blank line stays between")
+        compare(SectionMoves.levels(["\\chapter{C}", "  \\paragraph[short]{P}", "\\sectionmark{x}", "= A"], "latex"),
+                [2, 6, 0, 0])
+        compare(SectionMoves.levels(["\\begin{verbatim}", "\\section{no}", "\\end{verbatim}", "\\section{yes}"], "latex"),
+                [0, 0, 0, 3])
+        compare(SectionMoves.move(t, at, at, -1), null, "Typst's headings are other lines")
+        const doc = "\\section{A}\na\n\n\\section{B}\nb\n\n\\end{document}\n"
+        const moved = SectionMoves.move(doc, 0, 0, 1, "latex")
+        compare(doc.slice(0, moved.from) + moved.text + doc.slice(moved.to),
+                "\\section{B}\nb\n\n\\section{A}\na\n\n\\end{document}\n", "the document's end stays last")
+        compare(SectionMoves.move(doc, doc.indexOf("\\end"), doc.indexOf("\\end"), -1, "latex"), null)
+    }
 }

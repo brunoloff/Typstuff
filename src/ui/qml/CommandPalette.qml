@@ -56,10 +56,12 @@ T.Popup {
         const q = query.text.trim().toLowerCase()
         const matches = s => q === "" || s.toLowerCase().indexOf(q) >= 0
         const places = []
+        const latex = Workspace.language.id === "latex"
         for (const e of Workspace.outline) {
             const note = e.kind === "label" ? labelNotes[e.text] ?? "" : ""
+            const label = latex ? "\\label{" + e.text + "}" : "<" + e.text + ">"
             if (e.kind !== "figure" && (matches(e.text) || note !== "" && matches(note)) && q !== "")
-                places.push({ group: e.kind === "heading" ? "Headings" : "Labels", text: e.kind === "label" ? "<" + e.text + ">" : e.text,
+                places.push({ group: e.kind === "heading" ? "Headings" : "Labels", text: e.kind === "label" ? label : e.text,
                               note: note, icon: e.kind === "heading" ? "hash" : "tag", detail: e.path + ":" + e.line, path: e.path, position: e.position })
         }
         for (const f of Workspace.files)
@@ -67,9 +69,9 @@ T.Popup {
                 places.push({ group: "Files", text: f, icon: "fileText", detail: "", path: f, position: 0 })
         // A deck's inserts and slide commands only in a deck (as the Insert menu has them).
         const deck = Workspace.outline.some(e => e.slide)
-        const inserts = InsertTexts.ordered(deck).filter(c => !c.separator && (matches(c.text) || matches("Insert " + c.text)))
+        const inserts = InsertTexts.ordered(deck, Workspace.language.id).filter(c => !c.separator && (matches(c.text) || matches("Insert " + c.text)))
                                    .map(c => ({ group: "Insert", text: c.text, icon: c.icon, detail: "", action: c.action }))
-        const actions = commands.concat(deck ? SlideEdits.commands : []).filter(c => matches(c.text))
+        const actions = commands.concat(deck && !latex ? SlideEdits.commands : []).filter(c => matches(c.text))
                                 .map(c => ({ group: "Commands", text: c.text, icon: c.icon, detail: c.keys ?? "", action: c.action,
                                              disabled: !inSlide && onSlideCommand(c.action) }))
         const out = PaletteCommands.ranked(q, places, inserts, actions)

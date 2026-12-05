@@ -93,3 +93,26 @@ TEST(LatexLanguage, FindsAndRenamesLabels) {
     EXPECT_EQ(renamed, QStringLiteral("\\label{intro} see \\cref{intro,sec:b} and \\cite{sec:a}"));
     EXPECT_TRUE(latex().labelRenames(text, QStringLiteral("sec:a"), QStringLiteral("a b")).empty());
 }
+
+TEST(LatexLanguage, PlacesAMissingDollarAtTheDollarLeftOpen) {
+    const QString text = QStringLiteral("A price of $5 here.\n\nNext paragraph $x$.\n");
+    const std::map<QString, QString> texts{{QStringLiteral("main.tex"), text}};
+    const document::Diagnostic missing{true,
+                                       QStringLiteral("Missing $ inserted"),
+                                       QStringLiteral("TeX's help"),
+                                       QStringLiteral("main.tex"),
+                                       text.indexOf(QStringLiteral("\n\n")),
+                                       text.indexOf(QStringLiteral("\n\n")) + 1};
+    const auto out = latex().explained({missing}, texts);
+    ASSERT_EQ(out.size(), 1U);
+    EXPECT_EQ(out[0].start, text.indexOf(QLatin1Char('$')));
+    EXPECT_EQ(out[0].end, out[0].start + 1);
+    EXPECT_TRUE(out[0].hints.startsWith(QStringLiteral("This $ opens math")));
+    EXPECT_TRUE(out[0].hints.endsWith(QStringLiteral("TeX's help")));
+    document::Diagnostic other = missing;
+    other.message = QStringLiteral("Undefined control sequence");
+    EXPECT_EQ(latex().explained({other}, texts)[0], other) << "others as they are";
+    const std::map<QString, QString> closed{{QStringLiteral("main.tex"), QStringLiteral("$x$ ^")}};
+    EXPECT_EQ(latex().explained({missing}, closed)[0].start, missing.start)
+        << "no $ left open: where TeX said";
+}

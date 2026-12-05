@@ -55,7 +55,7 @@ target_compile_options(typstuff_typst PRIVATE
 
 # LaTeX's syntax as the engine reads it (no TeX engine: typstuff's own reading).
 add_library(typstuff_latex STATIC latex/latex_syntax.cpp latex/latex_editing.cpp
-    latex/latex_completion.cpp latex/latex_navigation.cpp)
+    latex/latex_completion.cpp latex/latex_navigation.cpp latex/latex_article.cpp)
 if(TYPSTUFF_LATEX)
     target_sources(typstuff_latex PRIVATE latex/latex_world.cpp)
 endif()
@@ -67,7 +67,8 @@ target_compile_options(typstuff_latex PRIVATE
 
 # What typstuff knows of each file's language (Typst, and others): editing, reading, compiling.
 add_library(typstuff_language STATIC language/language.cpp language/typst_language.cpp
-    language/typst_diagnostics.cpp language/latex_language.cpp language/latex_outline.cpp)
+    language/typst_diagnostics.cpp language/latex_language.cpp language/latex_outline.cpp
+    language/latex_diagnostics.cpp)
 target_include_directories(typstuff_language PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(typstuff_language PUBLIC typstuff_document typstuff_typst typstuff_text
     Qt6::Core PRIVATE typstuff_latex)

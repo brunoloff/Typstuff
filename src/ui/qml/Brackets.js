@@ -9,12 +9,20 @@
 // backslash (an escape).
 
 // A language's brackets typed in pairs, each opener then its closer (Language::bracketPairs);
-// Typst's unless another is given.
+// Typst's unless another is given. A backslash and the character after it are one opener or
+// closer (LaTeX's "\(" and "\)"): typed after a backslash, the opener's closer comes too.
 const typstPairs = "()[]{}\"\"$$"
-function closerOf(pairs, ch) {
-    for (let i = 0; i + 1 < pairs.length; i += 2)
-        if (pairs[i] === ch)
-            return pairs[i + 1]
+function units(pairs) {
+    const out = []
+    for (let i = 0; i < pairs.length; ++i)
+        out.push(pairs[i] === "\\" && i + 1 < pairs.length ? pairs[i] + pairs[++i] : pairs[i])
+    return out
+}
+function closerOf(pairs, opener) {
+    const all = units(pairs)
+    for (let i = 0; i + 1 < all.length; i += 2)
+        if (all[i] === opener)
+            return all[i + 1]
     return undefined
 }
 
@@ -74,6 +82,10 @@ function typed(text, start, end, ch, closers, pairs = typstPairs) {
     const own = (closers || []).find(c => c.ch === ch && closerPlace(text, start, c) === start)
     if (next === ch && own !== undefined)
         return { from: start, to: start, text: "", cursor: start + 1, stepped: own }
+    // After a backslash (not an escaped one): an escaped pair's opener, "\(".
+    const escaped = previous === "\\" && text[start - 2] !== "\\" ? closerOf(pairs, "\\" + ch) : undefined
+    if (escaped !== undefined && pairsBefore(next, ch))
+        return { from: start, to: start, text: ch + escaped, cursor: start + 1 }
     if (closer === undefined || !pairsBefore(next, ch) || previous === "\\")
         return null
     if (symmetric && (wordChar(previous) || closesOnLine(text, start, ch)))
@@ -84,6 +96,9 @@ function typed(text, start, end, ch, closers, pairs = typstPairs) {
 // Backspace at `at` (no selection) right between an opener and its closer: both go
 // ({from, to}); null otherwise.
 function backspaced(text, at, pairs = typstPairs) {
+    const escaped = closerOf(pairs, text.slice(at - 2, at))
+    if (text[at - 2] === "\\" && escaped !== undefined && text.slice(at, at + escaped.length) === escaped)
+        return { from: at - 2, to: at + escaped.length }
     const closer = closerOf(pairs, text[at - 1])
     return closer !== undefined && text[at] === closer ? { from: at - 1, to: at + 1 } : null
 }

@@ -555,7 +555,8 @@ ApplicationWindow {
             break
         case "margin": Workspace.settings.authorMargin = !Workspace.settings.authorMargin; break
         case "about": aboutDialog.open(); break
-        case "docs": Qt.openUrlExternally("https://typst.app/docs/"); break
+        case "docs": Qt.openUrlExternally(Workspace.language.id === "latex" ? "https://www.latex-project.org/help/documentation/"
+                                                                           : "https://typst.app/docs/"); break
         case "undo": editor.undo(); break
         case "redo": editor.redo(); break
         case "cut": editor.cut(); break

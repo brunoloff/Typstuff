@@ -48,6 +48,20 @@ TestCase {
         verify(!CompletionTriggers.goesOn("a b", false, true))
         verify(CompletionTriggers.goesOn("\"New Comp", true, false), "a string's words")
         verify(!CompletionTriggers.goesOn(null, false, false))
+        verify(CompletionTriggers.goesOn("\\fr", false, false), "LaTeX's command, with its backslash")
+        verify(!CompletionTriggers.goesOn("\\fr\\", false, false))
+        verify(CompletionTriggers.goesOn("ch/one", false, true), "a path in braces")
+    }
+    function test_latexs_triggers() {
+        const latex = "\\{,"
+        compare(CompletionTriggers.asked(" \\", "markup", latex), "\\")
+        compare(CompletionTriggers.asked("\\\\", "markup", latex), "", "a line break")
+        compare(CompletionTriggers.asked("f{", "markup", latex), "{")
+        compare(CompletionTriggers.asked("{}", "markup", latex), "{}", "typed with its closer")
+        compare(CompletionTriggers.asked("{}", "markup"), "", "not Typst's")
+        compare(CompletionTriggers.asked("a,", "markup", latex), ",")
+        compare(CompletionTriggers.asked(" @", "markup", latex), "", "no reference's @")
+        compare(CompletionTriggers.asked(" {", "markup"), "", "not Typst's")
     }
 
     // A click by an equation (equations [start, end) of a fake compile, each with its box).

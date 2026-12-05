@@ -113,6 +113,17 @@ TestCase {
         compare(Brackets.pageBackspaced("a \\]", 4), null, "escaped")
         compare(Brackets.pageBackspaced("plain", 5), null)
     }
+    function test_latexs_escaped_pairs() {
+        const latex = "{}[]$$\\(\\)\\[\\]"
+        compare(Brackets.typed("a \\", 3, 3, "(", [], latex).text, "(\\)", "\\( types \\)")
+        compare(Brackets.typed("\\", 1, 1, "[", [], latex).text, "[\\]")
+        compare(Brackets.typed("\\\\", 2, 2, "(", [], latex), null, "after a line break \\\\")
+        compare(Brackets.typed("\\", 1, 1, "{", [], latex), null, "\\{ is an escaped brace")
+        compare(Brackets.typed("\\x", 1, 1, "(", [], latex), null, "not before a word")
+        compare(Brackets.typed("", 0, 0, "(", [], latex), null, "no plain parentheses")
+        compare(Brackets.backspaced("\\(\\)", 2, latex), { from: 0, to: 4 })
+        compare(Brackets.backspaced("\\(x\\)", 2, latex), null)
+    }
     function test_another_languages_pairs() {
         const latex = "{}[]$$"
         compare(Brackets.typed("", 0, 0, "{", [], latex).text, "{}")

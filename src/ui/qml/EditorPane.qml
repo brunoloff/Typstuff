@@ -6,6 +6,7 @@ import "ParamPlace.js" as ParamPlace
 import "Snippets.js" as Snippets
 import "BlockPlaces.js" as BlockPlaces
 import "CompletionTriggers.js" as CompletionTriggers
+import "LatexInserts.js" as LatexInserts
 
 // The editor for one file: the margin with line numbers and authors, the text with others'
 // cursors and any merge conflicts, completions, and the status strip under it. The cursor is
@@ -197,6 +198,11 @@ Rectangle {
         insertAt(before + text + after, before.length + cursor, Snippets.shifted(stops, before.length))
     }
     function insertReference() {
+        if (language.id === "latex") { // \ref{} tied to the word before, the labels offered
+            const insert = LatexInserts.filled("\\ref", area.getText(area.selectionStart - 1, area.selectionStart))
+            insertAt(insert.text, insert.cursor)
+            return Workspace.complete(binding.path, area.cursorPosition, true)
+        }
         // At a heading's or list item's start, after its marker ("@== Title" is no heading).
         const lineStart = area.text.lastIndexOf("\n", area.selectionStart - 1) + 1
         const marker = /^(=+|[-+]|\d+\.)[ \t]+/.exec(area.text.substring(lineStart, lineStart + 40))
@@ -211,6 +217,13 @@ Rectangle {
         Workspace.complete(binding.path, area.cursorPosition, true) // the labels to choose from
     }
     function insertFigure(image, width) { // width: a share of the text's, "60%" by default
+        if (language.id === "latex") { // graphicx loaded first, in this file's preamble
+            const latex = LatexInserts.figure(image, width, Workspace.articleSetup())
+            const edit = LatexInserts.preambleEdit(area.text, latex.preamble)
+            if (edit)
+                binding.replaceRange(edit.at, edit.at, edit.text)
+            return insertBlock(latex.text, latex.cursor)
+        }
         const figure = "#figure(\n  image(\"" + image + "\", width: " + (width ?? "60%") + "),\n  caption: [],\n)"
         insertBlock(figure, figure.indexOf("caption: [") + "caption: [".length)
     }
@@ -293,7 +306,7 @@ Rectangle {
         // A name goes on while it is a name; in a string (a font, a path), up to its end.
         const inString = area.getText(completions.from, completions.from + 1) === "\""
                          || completions.from > 0 && area.getText(completions.from - 1, completions.from) === "\""
-        const goesOn = CompletionTriggers.goesOn(typed, inString, area.getText(completions.from - 1, completions.from) === "@")
+        const goesOn = CompletionTriggers.goesOn(typed, inString, "@{,".indexOf(area.getText(completions.from - 1, completions.from)) >= 0)
         if (goesOn && completions.narrow(typed))
             completions.askedAt = area.cursorPosition
         else
@@ -513,7 +526,7 @@ Rectangle {
                         Qt.callLater(pane.followCompletions)
                         // Asked once the edit has reached the compiler (it hears of it next).
                         const asked = pane.keysHere ? CompletionTriggers.asked(getText(Math.max(0, cursorPosition - 2), cursorPosition), pane.styles.mode, pane.language.completionTriggers) : ""
-                        const at = cursorPosition
+                        const at = cursorPosition - (asked === "{}" ? 1 : 0)
                         if (asked !== "")
                             Qt.callLater(() => Workspace.complete(binding.path, at, asked === "@"))
                     }

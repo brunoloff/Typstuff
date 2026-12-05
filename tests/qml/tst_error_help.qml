@@ -20,6 +20,18 @@ TestCase {
         compare(ErrorHelp.hints(d, "latex"), "labels end with >", "the engine's own hint only")
         verify(ErrorHelp.hints(d, "typst").indexOf("\\<") > 0)
     }
+    function test_texs_common_errors_say_what_they_mean() {
+        const latex = m => ErrorHelp.hints({ message: m, hints: "" }, "latex")
+        verify(latex("Undefined control sequence").indexOf("\\usepackage") >= 0)
+        verify(latex("LaTeX Error: Environment lema undefined").indexOf("environment") >= 0)
+        verify(latex("Missing $ inserted").indexOf("between $ and $") >= 0)
+        verify(latex("Runaway argument?").indexOf("{ has no }") >= 0)
+        verify(latex("LaTeX Error: File `nosuch.sty' not found").indexOf("No such file") >= 0)
+        verify(latex("Package fontspec Error: The font \"Fira Sans\" cannot be found.").indexOf("\\setmainfont") >= 0, "CP-20")
+        compare(latex("Overfull \\hbox"), "")
+        compare(ErrorHelp.hints({ message: "Undefined control sequence", hints: "TeX's own" }, "latex").split("\n")[0],
+                "TeX's own", "the engine's first")
+    }
     function test_nothing_to_add() {
         compare(ErrorHelp.hints({ message: "expected expression", hints: "" }), "")
         compare(ErrorHelp.hints({}), "")

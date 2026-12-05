@@ -5,6 +5,7 @@ import "SectionMoves.js" as SectionMoves
 import "Brackets.js" as Brackets
 import "Sentences.js" as Sentences
 import "Comments.js" as Comments
+import "ListItems.js" as ListItems
 
 // Editing helpers on the editor's text: words and lines for double and triple clicks, paragraphs
 // for Ctrl+Up and Ctrl+Down, and Enter as a word processor's while the pages are active.
@@ -236,8 +237,8 @@ QtObject {
     // line (LineMoves.js); on a heading's line its whole section, past the next section of its
     // level (SectionMoves.js). The selection moves with them, one step to undo.
     function lineMove(text, from, to, direction, paragraph) {
-        return SectionMoves.at(text, from, to) ? SectionMoves.move(text, from, to, direction)
-                                               : LineMoves.move(text, from, to, direction, paragraph)
+        return SectionMoves.at(text, from, to, language.id) ? SectionMoves.move(text, from, to, direction, language.id)
+                                                            : LineMoves.move(text, from, to, direction, paragraph)
     }
     function moveLines(direction, paragraph) {
         const cursor = area.cursorPosition
@@ -299,37 +300,44 @@ QtObject {
         if (area.selectionStart !== area.selectionEnd)
             area.remove(area.selectionStart, area.selectionEnd)
     }
-    // A line break (\), the text going on on the next line (at a line's end, that line's own
-    // newline is the one after it: another would end the paragraph).
+    // A line break (Typst's \, LaTeX's \\), the text going on on the next line (at a line's end,
+    // that line's own newline is the one after it: another would end the paragraph).
     function breakLine() {
         removeSelection()
         const at = area.cursorPosition
+        const mark = language.id === "latex" ? "\\\\" : "\\"
         if (area.getText(at, at + 1) === "\n") {
-            area.insert(at, "\\")
-            area.cursorPosition = at + 2
+            area.insert(at, mark)
+            area.cursorPosition = at + mark.length + 1
         } else {
-            area.insert(at, "\\\n")
+            area.insert(at, mark + "\n")
         }
         return true
     }
-    // In a list item, a new item with the same marker (the next number), or on an empty item the
-    // list's end; false outside lists.
+    // In a list item, a new item with the same marker (the next number; LaTeX's \item), or on an
+    // empty item the list's end (in LaTeX, past the list's \end); false outside lists.
     function listEnter() {
         const t = area.text
         const at = area.cursorPosition
         const lineStart = t.lastIndexOf("\n", at - 1) + 1
         const lineEnd = t.indexOf("\n", at) < 0 ? t.length : t.indexOf("\n", at)
-        const item = /^(\s*)([-+]|\d+\.)\s+/.exec(t.substring(lineStart, lineEnd))
-        if (!item || at < lineStart + item[0].length - 1)
+        const line = t.substring(lineStart, lineEnd)
+        const item = ListItems.itemOf(line, language.id)
+        if (!item || at < lineStart + item.length - 1)
             return false
         removeSelection()
-        if (t.substring(lineStart, lineEnd).trim() === item[0].trim()) {
-            area.remove(lineStart, lineStart + item[0].length) // an empty item: the list ends
+        if (ListItems.empty(line, item)) {
+            const out = language.id === "latex" ? ListItems.leaving(t, lineStart, lineEnd) : null
+            if (out) {
+                replaceRange(out.from, out.to, out.text)
+                area.cursorPosition = out.cursor
+                return true
+            }
+            area.remove(lineStart, lineStart + item.length) // an empty item: the list ends
             area.insert(area.cursorPosition, "\n")
         } else {
-            const number = /^\d+\.$/.test(item[2]) ? (parseInt(item[2]) + 1) + "." : item[2]
-            const start = area.cursorPosition + 1 + item[1].length
-            area.insert(area.cursorPosition, "\n" + item[1] + number + " ")
+            const start = area.cursorPosition + 1 + item.indent.length
+            area.insert(area.cursorPosition, "\n" + item.indent + ListItems.next(item.marker, language.id) + " ")
             autoMarker = { start, end: area.cursorPosition }
         }
         return true
@@ -369,7 +377,7 @@ QtObject {
             return
         autoMarker = null
         if (area.cursorPosition === marker.end && area.selectionStart === area.selectionEnd
-                && event.text.length === 1 && "-+=/*0123456789])}".includes(event.text))
+                && event.text.length === 1 && ListItems.typedOver(language.id).includes(event.text))
             area.remove(marker.start, marker.end)
     }
     // Enter with the pages active, as a word processor's: a new paragraph, or in a list a new

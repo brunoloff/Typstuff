@@ -28,7 +28,8 @@ PMenu {
     }
     // The section of entry moved one sibling up (-1) or down (1), its file open first.
     function moveOn(entry, direction) {
-        const run = () => apply(entry.text, SectionMoves.move(text(), entry.position, entry.position, direction), entry.position)
+        const language = Workspace.languageOf(entry.path).id
+        const run = () => apply(entry.text, SectionMoves.move(text(), entry.position, entry.position, direction, language), entry.position)
         if (entry.path === editor.path) {
             run()
             return
@@ -44,7 +45,7 @@ PMenu {
             return
         const next = rows.slice(at).find(e => e.path === editor.path)
         const t = text()
-        const edit = SectionMoves.moveBefore(t, entry.position, next ? next.position : t.length)
+        const edit = SectionMoves.moveBefore(t, entry.position, next ? next.position : t.length, Workspace.languageOf(entry.path).id)
         if (edit) // dropped where it is, or out of its parent: it stays, as a slide does
             apply(entry.text, edit, entry.position)
     }

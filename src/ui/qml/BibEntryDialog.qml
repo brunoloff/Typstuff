@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Typstuff
 import "InsertTexts.js" as InsertTexts
+import "LatexInserts.js" as LatexInserts
 
 // A new bibliography entry (Insert → New bibliography entry…): its type, author, title and year,
 // where it appeared (the journal, the proceedings, the publisher, the pages: those its type has),
@@ -66,7 +67,8 @@ PDialog {
         let citation = null
         if (why === "") {
             const at = editor.selectionStart
-            const text = InsertTexts.citeBetween(editor.textRange(at - 1, at), editor.textRange(at, at + 1), name)
+            const between = editor.language.id === "latex" ? LatexInserts.citeBetween : InsertTexts.citeBetween
+            const text = between(editor.textRange(at - 1, at), editor.textRange(at, at + 1), name)
             editor.insertAt(text, text.length)
             citation = { start: at, text: text }
         }

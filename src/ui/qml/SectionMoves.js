@@ -6,11 +6,31 @@
 // line: the whole section moves, from its heading to the line before the next heading of the
 // same or a higher level, past the neighbouring section of the same level. It never leaves its
 // parent section: next to a heading of a higher level it does not move. The blank lines after
-// each section stay where they were, so the text's spacing between sections is kept.
+// each section stay where they were, so the text's spacing between sections is kept. language:
+// the file's ("typst", "latex"), Typst's unless another is given.
+
+// LaTeX's headings, from \part (1) to \subparagraph (7), starting a line; the lines that end
+// the last section (the document's end, the appendix, the bibliography) are -1: no section runs
+// past them, and they move with none.
+const latexHeadings = ["part", "chapter", "section", "subsection", "subsubsection", "paragraph", "subparagraph"]
+const latexEnds = /^[ \t]*\\(end\{document\}|appendix\b|bibliography\{|printbibliography\b|begin\{thebibliography\})/
+function latexLevels(lines) {
+    let verbatim = false
+    return lines.map(line => {
+        const heading = verbatim ? null : /^[ \t]*\\([a-z]+)\*?[ \t]*[\[{]/.exec(line)
+        const ends = !verbatim && latexEnds.test(line)
+        if (/\\(begin|end)\{(verbatim|lstlisting|minted|comment)\*?\}/.test(line))
+            verbatim = /\\begin\{/.test(line) && !/\\end\{/.test(line)
+        return ends ? -1 : heading ? latexHeadings.indexOf(heading[1]) + 1 : 0
+    })
+}
 
 // The heading level of every line (0: not a heading); lines in raw blocks (```) and in math
-// that runs over several lines (`$ a` / `= b $`) are no headings.
-function levels(lines) {
+// that runs over several lines (`$ a` / `= b $`) are no headings; in LaTeX, lines in verbatim
+// environments.
+function levels(lines, language = "typst") {
+    if (language === "latex")
+        return latexLevels(lines)
     let raw = false, math = false
     return lines.map(line => {
         const level = raw || math ? 0 : (/^[ \t]*(=+)[ \t]/.exec(line) || ["", ""])[1].length
@@ -39,11 +59,11 @@ function sectionFrom(lines, marks, i) {
 
 // The section whose heading the selection (from, to) is on: {lines, marks, range}, or null when
 // the selection is not on a single heading line (or the section is no whole block of text).
-function at(text, from, to) {
+function at(text, from, to, language = "typst") {
     const lines = text.split("\n")
     const [i, j] = LineMoves.covered(lines, from, to)
-    const marks = levels(lines)
-    if (i !== j || marks[i] === 0)
+    const marks = levels(lines, language)
+    if (i !== j || marks[i] <= 0)
         return null
     const range = sectionFrom(lines, marks, i)
     return nested(lines, range[0], range[1]) ? { lines: lines, marks: marks, range: range } : null
@@ -71,8 +91,8 @@ function body(lines, r) {
 
 // The edit moving the section the selection is on past its neighbour going direction:
 // {from, to, text, shift} as LineMoves.move gives it; null when it cannot move.
-function move(text, from, to, direction) {
-    const s = at(text, from, to)
+function move(text, from, to, direction, language = "typst") {
+    const s = at(text, from, to, language)
     const other = s ? sibling(s, direction) : null
     if (!other || !nested(s.lines, other[0], other[1]))
         return null
@@ -92,14 +112,14 @@ function move(text, from, to, direction) {
 // The outline's drag: the section headed at position moved, a sibling at a time, to before the
 // first sibling heading at or after target (after the last sibling when none is), as one edit:
 // {from, to, text, shift}, shift being how far its heading moved; null when it stays.
-function moveBefore(text, position, target) {
+function moveBefore(text, position, target, language = "typst") {
     let now = text, at0 = position
     for (let step = 0; step < 1000; ++step) {
-        const s = at(now, at0, at0)
+        const s = at(now, at0, at0, language)
         const down = s ? sibling(s, 1) : null, up = s ? sibling(s, -1) : null
         const startOf = r => s.lines.slice(0, r[0]).reduce((n, l) => n + l.length + 1, 0)
         const direction = down && startOf(down) < target ? 1 : up && startOf(up) >= target ? -1 : 0
-        const edit = direction !== 0 ? move(now, at0, at0, direction) : null
+        const edit = direction !== 0 ? move(now, at0, at0, direction, language) : null
         if (!edit)
             break
         now = now.slice(0, edit.from) + edit.text + now.slice(edit.to)

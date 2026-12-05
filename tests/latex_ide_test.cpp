@@ -1,3 +1,4 @@
+#include "latex/latex_article.hpp"
 #include "latex/latex_editing.hpp"
 #include "latex/latex_ide.hpp"
 
@@ -58,6 +59,11 @@ TEST(LatexIde, CompletesCommandsWithThoseTheProjectDefines) {
         latex::complete(texts, QStringLiteral("main.tex"), after(text, "\\fr"));
     EXPECT_NE(item(math, QStringLiteral("\\frac")), nullptr);
     EXPECT_TRUE(latex::complete(texts, QStringLiteral("main.tex"), 0).items.empty());
+    const QString typing = QStringLiteral("x \\\nmore");
+    const document::Completions lone =
+        latex::complete({{QStringLiteral("main.tex"), typing}}, QStringLiteral("main.tex"), 3);
+    EXPECT_EQ(lone.from, 2) << "a backslash just typed before a line's end";
+    EXPECT_FALSE(lone.items.empty());
 }
 
 TEST(LatexIde, PairsABeginWithItsEnd) {
@@ -137,4 +143,42 @@ TEST(LatexIde, ReadsWhatLabelsMark) {
               std::pair(QStringLiteral("Figure"), QStringLiteral("Gaps")));
     EXPECT_EQ(readings[2].reading, QStringLiteral("Equation"));
     EXPECT_EQ(readings[3].reading, QStringLiteral("Lemma"));
+}
+
+TEST(LatexIde, ReadsAnArticlesSetup) {
+    const QString main = QStringLiteral(
+        "\\documentclass{article}\n\\usepackage{amsmath, amsthm}\n\\usepackage[backend=biber]{"
+        "biblatex}\n\\addbibresource{refs.bib}\n\\newtheorem{lemma}{Lemma}\n\\begin{document}\nx\n"
+        "\\end{document}\n");
+    const Texts texts{{QStringLiteral("paper/main.tex"), main},
+                      {QStringLiteral("paper/refs.bib"), QString()}};
+    const latex::ArticleSetup setup = latex::articleSetup(texts, QStringLiteral("paper/main.tex"));
+    EXPECT_EQ(setup.theorems, (QStringList{QStringLiteral("lemma"), QStringLiteral("proof")}));
+    EXPECT_TRUE(setup.amsthm && setup.biblatex);
+    EXPECT_FALSE(setup.graphicx);
+    EXPECT_EQ(setup.bibliography, QStringLiteral("paper/refs.bib"));
+    EXPECT_EQ(setup.bibFiles, QStringList{QStringLiteral("paper/refs.bib")});
+    EXPECT_EQ(setup.beginDocument, main.indexOf(QStringLiteral("\\begin{document}")));
+}
+
+TEST(LatexIde, ABibliographyIsAddedAsTheDocumentCitesThem) {
+    const QString main =
+        QStringLiteral("\\documentclass{article}\n\\begin{document}\nx\n\\end{document}\n");
+    const Texts texts{{QStringLiteral("main.tex"), main}};
+    latex::ArticleSetup setup = latex::articleSetup(texts, QStringLiteral("main.tex"));
+    const auto bibtex = latex::bibliographyInsertions(setup, QStringLiteral("main.tex"),
+                                                      QStringLiteral("refs.bib"));
+    ASSERT_EQ(bibtex.size(), 1U);
+    EXPECT_EQ(bibtex[0].at, main.indexOf(QStringLiteral("\\end{document}")));
+    EXPECT_EQ(bibtex[0].text, QStringLiteral("\\bibliographystyle{plain}\n\\bibliography{refs}\n"));
+    setup.biblatex = true;
+    const auto biblatex = latex::bibliographyInsertions(setup, QStringLiteral("main.tex"),
+                                                        QStringLiteral("refs.bib"));
+    ASSERT_EQ(biblatex.size(), 2U);
+    EXPECT_GT(biblatex[0].at, biblatex[1].at) << "the later first";
+    EXPECT_EQ(biblatex[1].text, QStringLiteral("\\addbibresource{refs.bib}\n"));
+    setup.endDocument = -1;
+    EXPECT_TRUE(
+        latex::bibliographyInsertions(setup, QStringLiteral("main.tex"), QStringLiteral("refs.bib"))
+            .empty());
 }

@@ -54,7 +54,8 @@ class Language {
     [[nodiscard]] virtual Features features() const = 0;
 
     // Editing: the line comment's marker ("//"), the brackets typed in pairs (opener then
-    // closer: "()[]{}"), and the characters that open the completion list.
+    // closer: "()[]{}"; a backslash and the character after it are one: "\(\)"), and the
+    // characters that open the completion list.
     [[nodiscard]] virtual QString commentMarker() const = 0;
     [[nodiscard]] virtual QString bracketPairs() const = 0;
     [[nodiscard]] virtual QString completionTriggers() const = 0;

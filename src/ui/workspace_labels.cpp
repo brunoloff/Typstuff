@@ -1,5 +1,7 @@
 // Workspace: labels as the compiled document has them, and what an article's inserts need
 // (the project's theorems, equation numbering, its bibliography and new entries for it).
+#include "latex/latex_article.hpp"
+#include "latex/latex_ide.hpp"
 #include "text/article.hpp"
 #include "text/bibtex.hpp"
 #include "ui/workspace.hpp"
@@ -14,18 +16,23 @@ void Workspace::requestLabels() {
         emit labelsReady({});
         return;
     }
+    const auto send = [this](const std::vector<document::LabelReading> &labels) {
+        QVariantList list;
+        for (const document::LabelReading &label : labels)
+            list.append(QVariantMap{{QStringLiteral("name"), label.name},
+                                    {QStringLiteral("reading"), label.reading},
+                                    {QStringLiteral("text"), label.text}});
+        emit labelsReady(list);
+    };
+    if (latexDocument()) { // the syntax tree's, over the texts as they are now
+        send(latex::labelReadings(project_->doc().texts(), project_->mainFile()));
+        return;
+    }
     project_->compiler().withWorld(
         [](document::DocumentWorld &world, const document::CompiledDocument *latest) {
             return world.labels(latest);
         },
-        [this](const std::vector<document::LabelReading> &labels) {
-            QVariantList list;
-            for (const document::LabelReading &label : labels)
-                list.append(QVariantMap{{QStringLiteral("name"), label.name},
-                                        {QStringLiteral("reading"), label.reading},
-                                        {QStringLiteral("text"), label.text}});
-            emit labelsReady(list);
-        });
+        send);
 }
 
 bool Workspace::offersLabels(const document::Completions &completions) {
@@ -63,7 +70,23 @@ QVariantList Workspace::completionItems(const document::Completions &completions
     return items;
 }
 
+bool Workspace::latexDocument() const {
+    return project_->documentLanguage().id() == QStringLiteral("latex");
+}
+
 QVariantMap Workspace::articleSetup() const {
+    if (latexDocument()) {
+        const latex::ArticleSetup setup =
+            latex::articleSetup(project_->doc().texts(), project_->mainFile());
+        return {{QStringLiteral("theorems"), setup.theorems},
+                {QStringLiteral("helpers"), QVariantMap()},
+                {QStringLiteral("equationNumbering"), true},
+                {QStringLiteral("bibliography"), setup.bibliography},
+                {QStringLiteral("bibFiles"), setup.bibFiles},
+                {QStringLiteral("amsthm"), setup.amsthm},
+                {QStringLiteral("graphicx"), setup.graphicx},
+                {QStringLiteral("biblatex"), setup.biblatex}};
+    }
     const text::ArticleSetup setup =
         text::articleSetup(project_->doc().texts(), [this](const QString &path) {
             return project_->inDocumentLanguage(path);
@@ -141,9 +164,12 @@ QVariantMap Workspace::addBibEntry(const QVariantMap &entry, const QString &file
                                    const QString &editorPath) {
     const text::BibEntry bib = entryOf(entry);
     const doc::Texts texts = project_->doc().texts();
-    const text::ArticleSetup setup = text::articleSetup(
-        texts, [this](const QString &path) { return project_->inDocumentLanguage(path); });
-    const QString target = setup.bibliography.isEmpty() ? file.trimmed() : setup.bibliography;
+    const QString bibliography = latexDocument()
+                                     ? latex::articleSetup(texts, project_->mainFile()).bibliography
+                                     : text::articleSetup(texts, [this](const QString &path) {
+                                           return project_->inDocumentLanguage(path);
+                                       }).bibliography;
+    const QString target = bibliography.isEmpty() ? file.trimmed() : bibliography;
     if (QVariantMap why = refusal(bib, texts, target); !why.isEmpty())
         return why;
     BibEdits edits;
@@ -157,17 +183,32 @@ QVariantMap Workspace::addBibEntry(const QVariantMap &entry, const QString &file
     else
         editOrReturn(target, old->second.size(), gapBefore(old->second) + text::bibtexOf(bib),
                      editorPath, edits);
-    // No list of references yet: one at the end of the main file, as LaTeX's \bibliography.
-    const auto main = texts.find(project_->mainFile());
-    if (setup.bibliography.isEmpty() && main != texts.end()) {
-        const QString named = project_->mainFile().contains(QLatin1Char('/')) ? QLatin1Char('/') + target : target;
-        const QString gap = main->second.endsWith(QLatin1Char('\n')) ? QStringLiteral("\n") : QStringLiteral("\n\n");
-        editOrReturn(main->first, main->second.size(),
-                     gap + QStringLiteral("#bibliography(\"%1\")\n").arg(named), editorPath, edits);
-    }
+    if (bibliography.isEmpty())
+        addBibliography(texts, target, editorPath, edits);
     return {{QStringLiteral("path"), target},
             {QStringLiteral("edits"), edits.editor},
             {QStringLiteral("elsewhere"), edits.elsewhere}};
+}
+
+void Workspace::addBibliography(const doc::Texts &texts, const QString &target,
+                                const QString &editorPath, BibEdits &edits) {
+    const auto main = texts.find(project_->mainFile());
+    if (main == texts.end())
+        return;
+    if (latexDocument()) {
+        const latex::ArticleSetup setup = latex::articleSetup(texts, main->first);
+        for (const latex::Insertion &insertion :
+             latex::bibliographyInsertions(setup, main->first, target))
+            editOrReturn(main->first, insertion.at, insertion.text, editorPath, edits);
+        return;
+    }
+    // At the end of the main file, as LaTeX's \bibliography.
+    const QString named =
+        project_->mainFile().contains(QLatin1Char('/')) ? QLatin1Char('/') + target : target;
+    const QString gap =
+        main->second.endsWith(QLatin1Char('\n')) ? QStringLiteral("\n") : QStringLiteral("\n\n");
+    editOrReturn(main->first, main->second.size(),
+                 gap + QStringLiteral("#bibliography(\"%1\")\n").arg(named), editorPath, edits);
 }
 
 bool Workspace::takeBack(const QVariantList &elsewhere) {

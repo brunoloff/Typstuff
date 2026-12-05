@@ -168,10 +168,11 @@ document::Completions complete(const Texts &texts, const QString &path, qsizetyp
     const Context context = contextAt(*text, position);
     if (context.mode == Context::Mode::Comment || context.mode == Context::Mode::Verbatim)
         return {position, {}};
-    // A command's name (or a lone backslash), not a symbol's (\\, \$).
-    const bool word = context.command.size() == 1 ||
-                      (context.command.size() > 1 && context.command.at(1).isLetter());
-    if (word && context.commandEnd >= position)
+    // A command's name typed up to the cursor (or a lone backslash, whatever follows it), not
+    // a symbol's (\\, \$).
+    const QString typed = context.command.left(position - context.commandStart);
+    const bool word = typed == QStringLiteral("\\") || (typed.size() > 1 && typed.at(1).isLetter());
+    if (!context.command.isEmpty() && word && context.commandEnd >= position)
         return {context.commandStart, commandItems(texts, context.mode == Context::Mode::Math)};
     if (!context.argument)
         return {position, {}};

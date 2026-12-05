@@ -28,12 +28,8 @@ bool isMainCandidate(const QString &path, const QString &text) {
 
 Capabilities capabilitiesOf(Backend backend) {
     const bool typst = backend == Backend::Typst;
-#ifdef TYPSTUFF_LATEX
-    // LaTeX's are read from the syntax tree by its world (latex_ide.hpp).
+    // LaTeX's are read from the syntax tree (latex/latex_ide.hpp), whatever builds its pages.
     const bool editor = typst || backend == Backend::LaTeX;
-#else
-    const bool editor = typst;
-#endif
     return {.completion = editor,
             .definitions = editor,
             .labelReadings = editor,

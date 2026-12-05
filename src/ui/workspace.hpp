@@ -312,6 +312,12 @@ class Workspace : public QObject {
     // An edit of a file: made here, or returned for the editor's file.
     void editOrReturn(const QString &path, qsizetype at, const QString &text,
                       const QString &editorPath, BibEdits &edits);
+    // The main file's list of references reading target (a .bib), for a project with none:
+    // Typst's #bibliography, LaTeX's \bibliography (or biblatex's).
+    void addBibliography(const doc::Texts &texts, const QString &target, const QString &editorPath,
+                         BibEdits &edits);
+    [[nodiscard]] bool latexDocument() const;
+    [[nodiscard]] QVariantMap definitionMap(const std::optional<document::Definition> &found) const;
 
     std::unique_ptr<project::Project> project_;
     std::unique_ptr<session::LiveSession> session_;

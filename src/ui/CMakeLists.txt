@@ -29,7 +29,7 @@ qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
         qml/Inserts.qml qml/InsertTexts.js qml/InsertMenu.qml qml/BibEntryDialog.qml qml/Brackets.js
         qml/SlideText.js qml/SlideCount.js qml/SlideEdits.js qml/Snippets.js qml/CompletionTriggers.js qml/ClickPlaces.js qml/TextPlaces.js qml/RevealEdits.js qml/RevealPlaces.js qml/RevealPauses.js qml/SlideCommands.qml qml/SlideMap.qml qml/SlideFollow.qml qml/SlideBar.qml
         qml/StepMark.qml qml/SlideKeys.qml qml/PageMarks.qml qml/OutlineSlides.qml
-        qml/PageContextMenu.qml qml/BlockMoves.js qml/BlockPlaces.js qml/SectionMoves.js qml/Sentences.js qml/PageHover.qml qml/CardMarks.qml qml/BlockHandle.qml
+        qml/PageContextMenu.qml qml/BlockMoves.js qml/BlockPlaces.js qml/SectionMoves.js qml/ListItems.js qml/LatexInserts.js qml/Sentences.js qml/PageHover.qml qml/CardMarks.qml qml/BlockHandle.qml
         qml/ListHint.qml qml/LinkPopover.qml qml/TableGrid.qml qml/ShortcutsDialog.qml qml/Shortcuts.js qml/PaletteCommands.js
         qml/PageZoom.qml qml/PageStrip.qml qml/StaleBadge.qml qml/ImageImport.qml qml/DrawingClicks.qml
         qml/ErrorSteps.js qml/KeyReach.qml qml/PanelResizer.qml qml/GreyedTip.qml qml/StyleScopes.js qml/StyleRuleCard.qml qml/ParamPlace.js qml/TableIcon.qml

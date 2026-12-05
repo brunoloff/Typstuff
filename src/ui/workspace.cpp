@@ -1,5 +1,6 @@
 #include "ui/workspace.hpp"
 
+#include "latex/latex_ide.hpp"
 #include "project/folder_files.hpp"
 #include "report/build_info.hpp"
 #include "ui/language_map.hpp"
@@ -320,6 +321,16 @@ void Workspace::jumpFromClick(int page, double x, double y) {
 void Workspace::complete(const QString &path, int position, bool explicitRequest) {
     if (!project_->capabilities().completion) {
         emit completionsReady(path, position, position, {});
+        return;
+    }
+    if (latexDocument()) { // the syntax tree's, over the texts as they are now
+        const doc::Texts texts = project_->doc().texts();
+        const document::Completions found = latex::complete(texts, path, position);
+        const auto readings = offersLabels(found)
+                                  ? latex::labelReadings(texts, project_->mainFile())
+                                  : std::vector<document::LabelReading>();
+        emit completionsReady(path, position, static_cast<int>(found.from),
+                              completionItems(found, readings));
         return;
     }
     using Found = std::pair<document::Completions, std::vector<document::LabelReading>>;

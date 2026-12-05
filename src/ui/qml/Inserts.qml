@@ -1,6 +1,7 @@
 import QtQuick
 import Typstuff
 import "InsertTexts.js" as InsertTexts
+import "LatexInserts.js" as LatexInserts
 import "SlideText.js" as SlideText
 import "SlideEdits.js" as SlideEdits
 import "BlockPlaces.js" as BlockPlaces
@@ -29,6 +30,8 @@ QtObject {
         const name = action.slice("insert-".length)
         const setup = Workspace.articleSetup()
         const selected = editor.hasSelection ? editor.selectedText.replace(/\u2029/g, "\n") : ""
+        if (editor.language.id === "latex")
+            return latex(name, setup, selected)
         if (name === "proof")
             block(InsertTexts.proof(setup, selected))
         else if (name === "equation")
@@ -48,6 +51,36 @@ QtObject {
         return true
     }
     function block(insert) { editor.insertBlock(insert.text, insert.cursor, insert.stops) }
+    // LaTeX's (LatexInserts.js); false for an insert it has none of (an AI question).
+    function latex(name, setup, selected) {
+        if (name === "proof")
+            latexBlock(LatexInserts.proof(setup, selected))
+        else if (name === "equation")
+            inline(LatexInserts.equation(labels(), selected))
+        else if (name === "citation")
+            citation()
+        else if (name === "reference")
+            editor.insertReference()
+        else if (name === "bib-entry")
+            bibDialog.open()
+        else if (name === "note")
+            note()
+        else if (InsertTexts.theorems[name] !== undefined)
+            latexBlock(LatexInserts.theorem(name, setup, selected, labels()))
+        else
+            return false
+        return true
+    }
+    // A LaTeX insert, after the line its document needs before \begin{document} (in this file).
+    function latexBlock(insert) {
+        preamble(insert.preamble)
+        block(insert)
+    }
+    function preamble(line) {
+        const edit = LatexInserts.preambleEdit(editor.textRange(0, editor.length), line)
+        if (edit)
+            editor.replaceRange(edit.at, edit.at, edit.text)
+    }
     // A numbered equation, often part of a sentence: at the cursor, apart from the words around
     // it (BlockPlaces.inlinePlace); on an empty line or a heading's, as a block.
     function inline(insert) {
@@ -71,9 +104,10 @@ QtObject {
     }
     // The labels the project has, for a new one that is not among them.
     function labels() { return Workspace.outline.filter(e => e.kind === "label").map(e => e.text) }
-    // #cite(< at the cursor, the bibliography's keys offered to complete it.
+    // #cite(< (LaTeX's \cite{}) at the cursor, the bibliography's keys offered to complete it.
     function citation() {
-        const insert = InsertTexts.citation(editor.textRange(editor.selectionStart - 1, editor.selectionStart))
+        const before = editor.textRange(editor.selectionStart - 1, editor.selectionStart)
+        const insert = editor.language.id === "latex" ? LatexInserts.filled("\\cite", before) : InsertTexts.citation(before)
         editor.insertAt(insert.text, insert.cursor)
         Workspace.complete(editor.path, editor.cursorPosition, true)
     }
@@ -90,7 +124,10 @@ QtObject {
         const lineStart = editor.textRange(0, at).lastIndexOf("\n") + 1
         const rest = editor.textRange(at, editor.length)
         const lineEnd = at + (rest.indexOf("\n") < 0 ? rest.length : rest.indexOf("\n"))
-        const insert = InsertTexts.speakerNote(editor.textRange(lineStart, lineEnd))
+        const line = editor.textRange(lineStart, lineEnd)
+        const insert = editor.language.id === "latex"
+                     ? LatexInserts.speakerNote(line, LatexInserts.inFrame(editor.textRange(0, at), at))
+                     : InsertTexts.speakerNote(line)
         const from = insert.replaceLine ? lineStart : lineEnd
         editor.replaceRange(from, lineEnd, insert.text)
         editor.setCursor(from + insert.cursor)

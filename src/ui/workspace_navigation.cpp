@@ -1,6 +1,7 @@
 // Workspace: going to where things are defined, finding the references to a label, and the
 // call that draws what a click on the pages hit.
 #include "language/language.hpp"
+#include "latex/latex_ide.hpp"
 #include "text/drawings.hpp"
 #include "ui/workspace.hpp"
 
@@ -13,21 +14,30 @@ void Workspace::findDefinition(const QString &path, int position) {
         emit definitionFound(path, position, {});
         return;
     }
+    if (latexDocument()) { // the syntax tree's, over the texts as they are now
+        emit definitionFound(
+            path, position,
+            definitionMap(latex::definition(project_->doc().texts(), path, position)));
+        return;
+    }
     project_->compiler().withWorld(
         [path, position](document::DocumentWorld &world, const document::CompiledDocument *latest) {
             return world.definition(latest, path, position);
         },
         [this, path, position](const std::optional<document::Definition> &found) {
-            QVariantMap definition;
-            if (found)
-                definition = {{QStringLiteral("kind"), found->kind},
-                              {QStringLiteral("path"), found->path},
-                              {QStringLiteral("start"), static_cast<int>(found->start)},
-                              {QStringLiteral("end"), static_cast<int>(found->end)},
-                              {QStringLiteral("name"), found->name},
-                              {QStringLiteral("line"), lineOf(found->path, static_cast<int>(found->start))}};
-            emit definitionFound(path, position, definition);
+            emit definitionFound(path, position, definitionMap(found));
         });
+}
+
+QVariantMap Workspace::definitionMap(const std::optional<document::Definition> &found) const {
+    if (!found)
+        return {};
+    return {{QStringLiteral("kind"), found->kind},
+            {QStringLiteral("path"), found->path},
+            {QStringLiteral("start"), static_cast<int>(found->start)},
+            {QStringLiteral("end"), static_cast<int>(found->end)},
+            {QStringLiteral("name"), found->name},
+            {QStringLiteral("line"), lineOf(found->path, static_cast<int>(found->start))}};
 }
 
 namespace {

@@ -9,10 +9,12 @@ PMenu {
     id: menu
     signal action(string name)
     readonly property bool deck: Workspace.outline.some(e => e.slide)
+    readonly property string language: Workspace.language.id
     // The order for a deck or an article, made again only while the menu is closed: an item
     // destroyed under the mouse (the outline read again as a save compiles) would do nothing.
     property bool stale: false
     onDeckChanged: visible ? stale = true : fill()
+    onLanguageChanged: visible ? stale = true : fill()
     onClosed: if (stale) fill()
     Component.onCompleted: fill()
 
@@ -24,7 +26,7 @@ PMenu {
         stale = false
         while (count > 0)
             takeItem(0).destroy()
-        for (const entry of InsertTexts.ordered(deck))
+        for (const entry of InsertTexts.ordered(deck, language))
             addItem(entry.separator ? separatorMaker.createObject(contentItem) : itemMaker.createObject(contentItem, { entry: entry }))
     }
     readonly property Component itemMaker: Component {

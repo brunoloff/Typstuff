@@ -1,5 +1,6 @@
 #include "ui/typst_editor.hpp"
 
+#include "latex/latex_editing.hpp"
 #include "project/async.hpp"
 #include "project/authorship.hpp"
 #include "text/conflicts.hpp"
@@ -44,6 +45,25 @@ QVariantMap stylesMap(const typst::Styles &s) {
             {QStringLiteral("quote"), s.quote},
             {QStringLiteral("heading"), s.heading},
             {QStringLiteral("list"), s.list}};
+}
+
+// The styles at a place of a LaTeX text: only its mode (math, verbatim text or a comment as
+// raw, else markup); the format bar's styles are Typst's.
+typst::Styles latexStyles(const QString &text, qsizetype position) {
+    typst::Styles styles;
+    switch (latex::contextAt(text, position).mode) {
+    case latex::Context::Mode::Math:
+        styles.mode = typst::TextMode::Math;
+        styles.math = true;
+        break;
+    case latex::Context::Mode::Verbatim:
+    case latex::Context::Mode::Comment:
+        styles.mode = typst::TextMode::Raw;
+        break;
+    case latex::Context::Mode::Prose:
+        break;
+    }
+    return styles;
 }
 
 } // namespace
@@ -301,8 +321,12 @@ void TypstEditor::requestStyles(int position) {
     if (textDocument() == nullptr)
         return;
     const int request = ++stylesRequest_;
+    const bool latex = language::languageFor(path_).id() == QStringLiteral("latex");
     project::runAsync(
-        this, [text = editorText(), position] { return typst::stylesAt(text, position); },
+        this,
+        [text = editorText(), position, latex] {
+            return latex ? latexStyles(text, position) : typst::stylesAt(text, position);
+        },
         [this, request](const typst::Styles &found) {
             if (request == stylesRequest_)
                 emit stylesFound(stylesMap(found));

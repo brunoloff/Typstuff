@@ -42,7 +42,7 @@ Item {
             return
         }
         const position = area.positionAt(mouse.x, mouse.y)
-        const token = NavHelp.tokenAt(area.text, position)
+        const token = NavHelp.tokenAt(area.text, position, source.language.id)
         if (!token || token.kind === "label") {
             link = null
             return
@@ -84,7 +84,7 @@ Item {
                     nav.notFound("Nothing is defined here")
                 return
             }
-            const token = NavHelp.tokenAt(nav.area.text, position)
+            const token = NavHelp.tokenAt(nav.area.text, position, nav.source.language.id)
             nav.link = definition.kind && token ? { start: token.start, end: token.end, definition: definition } : null
         }
     }

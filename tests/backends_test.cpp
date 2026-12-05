@@ -72,13 +72,9 @@ TEST(Backends, AMainLaTeXFileHasADocumentClass) {
     EXPECT_FALSE(project::isMainCandidate(QStringLiteral("a.sty"), QString::fromUtf8(article)));
 }
 
-TEST(Backends, LaTeXAnswersTheEditorWhereItsEngineIsBuiltIn) {
-#ifdef TYPSTUFF_LATEX
+TEST(Backends, LaTeXAnswersTheEditorFromItsSyntax) {
     EXPECT_EQ(project::capabilitiesOf(Backend::LaTeX),
               (project::Capabilities{true, true, true, false}));
-#else
-    EXPECT_EQ(project::capabilitiesOf(Backend::LaTeX), project::Capabilities{});
-#endif
 }
 
 TEST(Backends, LaTeXCompilesWhereItsEngineIsBuiltIn) {
@@ -136,11 +132,7 @@ TEST(Project, PrefersTypstAndTakesALaTeXMainFileWhenThereIsNone) {
     project.open(folder.path(), me);
     EXPECT_EQ(project.mainFile(), QStringLiteral("main.tex"));
     EXPECT_EQ(project.documentLanguage().id(), QStringLiteral("latex"));
-#ifdef TYPSTUFF_LATEX
     EXPECT_TRUE(project.capabilities().completion);
-#else
-    EXPECT_FALSE(project.capabilities().completion);
-#endif
     expectLatexCompile(compiled, failed);
     project.setMainFile(QStringLiteral("chapter.tex")); // not a document: ignored
     EXPECT_EQ(project.mainFile(), QStringLiteral("main.tex"));

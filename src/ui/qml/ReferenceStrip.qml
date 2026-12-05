@@ -19,7 +19,8 @@ T.Popup {
     signal chosen(string path, int position)
 
     function refresh() {
-        const name = area.selectionStart === area.selectionEnd ? NavHelp.labelAt(area.text, area.cursorPosition) : ""
+        const language = source.language.id
+        const name = area.selectionStart === area.selectionEnd ? NavHelp.labelAt(area.text, area.cursorPosition, language) : ""
         if (name === "" || !active || completionsOpen) {
             label = ""
             close()
@@ -29,7 +30,7 @@ T.Popup {
             label = name
             places = Workspace.labelReferences(name)
         }
-        const token = NavHelp.tokenAt(area.text, area.cursorPosition)
+        const token = NavHelp.tokenAt(area.text, area.cursorPosition, language)
         current = places.findIndex(p => p.path === source.path && p.position === token.start)
         if (places.length > 0)
             open()

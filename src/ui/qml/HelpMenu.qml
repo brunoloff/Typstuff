@@ -4,7 +4,12 @@ import Typstuff
 PMenu {
     id: menu
     signal action(string name)
-    PMenuItem { text: "Typst documentation"; iconName: "externalLink"; onTriggered: menu.action("docs") }
+    PMenuItem {
+        objectName: "docsItem"
+        text: Workspace.language.id === "latex" ? "LaTeX documentation" : "Typst documentation"
+        iconName: "externalLink"
+        onTriggered: menu.action("docs")
+    }
     PMenuItem { objectName: "shortcutsItem"; text: "Keyboard shortcuts"; iconName: "keyboard"; onTriggered: menu.action("shortcuts") }
     // What the mouse does on the pages, which no menu or shortcut list shows otherwise.
     PMenu {
