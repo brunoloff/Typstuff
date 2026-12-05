@@ -61,7 +61,7 @@ target_compile_options(typstuff_publish_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 gtest_discover_tests(typstuff_publish_tests)
 
-add_executable(typstuff_text_tests text_test.cpp search_test.cpp article_test.cpp authorship_test.cpp labels_test.cpp file_tree_test.cpp drawings_test.cpp
+add_executable(typstuff_text_tests text_test.cpp latex_ai_calls_test.cpp search_test.cpp article_test.cpp authorship_test.cpp labels_test.cpp file_tree_test.cpp drawings_test.cpp
     spelling_test.cpp)
 target_link_libraries(typstuff_text_tests PRIVATE typstuff_project GTest::gtest_main)
 target_compile_options(typstuff_text_tests PRIVATE

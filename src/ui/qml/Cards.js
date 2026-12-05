@@ -63,13 +63,15 @@ function isAi(name) { return name === "ai" || name === "ai-conversation" }
 function latexCard(info) {
     if (info.reference)
         return info.reference.form === "cite" ? "cite" : "ref"
+    if (info.calls.some(c => c.name === "\\ai" || c.name === "\\aiconversation"))
+        return "ai"
     return (info.calls[0] || {}).name === "\\footnote" ? "footnote" : ""
 }
 
 // The card for a call itself (one around the cursor, picked in the dock's path).
 function cardForCall(name, language = "typst") {
     if (language === "latex")
-        return name === "\\footnote" ? "footnote" : ""
+        return name === "\\footnote" ? "footnote" : name === "\\ai" || name === "\\aiconversation" ? "ai" : ""
     if (name === "table" || name === "table.cell")
         return "table"
     if (name === "figure")

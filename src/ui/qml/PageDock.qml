@@ -96,7 +96,7 @@ Rectangle {
     function kindOf(name) {
         if (name === "link" || name === "\\href" || name === "\\url" || name === "\\hyperref")
             return "link"
-        return !latex || name === "\\footnote" ? "card" : "section"
+        return !latex || ["\\footnote", "\\ai", "\\aiconversation"].includes(name) ? "card" : "section"
     }
     function labelOf(name) {
         const known = { "figure": "Figure", "table": "Table", "table.cell": "Cell", "image": "Image",
@@ -109,7 +109,7 @@ Rectangle {
                         "columns": "Columns", "place": "Placed", "rect": "Rectangle", "circle": "Circle",
                         "list": "List", "enum": "Numbered list", "terms": "Terms", "par": "Paragraph",
                         "outline": "Outline", "bibliography": "Bibliography", "math.equation": "Equation",
-                        "\\href": "Link", "\\url": "Link", "\\hyperref": "Link", "\\footnote": "Footnote",
+                        "\\ai": "AI question", "\\aiconversation": "AI conversation", "\\href": "Link", "\\url": "Link", "\\hyperref": "Link", "\\footnote": "Footnote",
                         "\\emph": "Emphasis", "\\textbf": "Bold", "\\textit": "Italic", "\\caption": "Caption",
                         "itemize": "List", "enumerate": "Numbered list", "description": "Terms", "tabular": "Table",
                         "equation": "Equation", "align": "Equation", "frame": "Slide", "theorem": "Theorem",

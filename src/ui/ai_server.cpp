@@ -106,8 +106,9 @@ QJsonObject AiServer::answer(const QJsonObject &message) const {
                   QJsonObject{{QStringLiteral("name"), QStringLiteral("typstuff")},
                               {QStringLiteral("version"), QStringLiteral("1")}}},
                  {QStringLiteral("instructions"),
-                  QStringLiteral("typstuff, a Typst editor: list_requests shows the AI requests "
-                                 "written in the document; answer them with reply.")}});
+                  QStringLiteral(
+                      "typstuff, a Typst and LaTeX editor: list_requests shows the AI requests "
+                      "written in the document; answer them with reply.")}});
     }
     if (method == QStringLiteral("ping"))
         return result(id, {});

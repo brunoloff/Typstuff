@@ -1,10 +1,13 @@
 // Workspace: labels as the compiled document has them, and what an article's inserts need
 // (the project's theorems, equation numbering, its bibliography and new entries for it).
 #include "latex/latex_article.hpp"
+#include "latex/latex_editing.hpp"
 #include "latex/latex_ide.hpp"
 #include "text/article.hpp"
 #include "text/bibtex.hpp"
 #include "ui/workspace.hpp"
+
+#include <QFileInfo>
 
 #include <algorithm>
 #include <map>
@@ -68,6 +71,13 @@ QVariantList Workspace::completionItems(const document::Completions &completions
                                  {QStringLiteral("reading"), label ? read->second : QString()}});
     }
     return items;
+}
+
+bool Workspace::provideLatexAiPackage() {
+    const QString folder = QFileInfo(project_->mainFile()).path();
+    const QString path = folder == QStringLiteral(".") ? QStringLiteral("typstuff.sty")
+                                                       : folder + QStringLiteral("/typstuff.sty");
+    return project_->doc().text(path).has_value() || project_->addFile(path, latex::aiPackage());
 }
 
 bool Workspace::latexDocument() const {

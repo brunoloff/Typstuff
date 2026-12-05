@@ -102,6 +102,7 @@ ColumnLayout {
         visible: card.known && !card.writing && !card.conversation
         Layout.fillWidth: true
         parts: card.parts
+        language: card.editor.language.id
     }
     // The edits it asked for, waiting for an answer (each an ordinary edit once accepted).
     Repeater {

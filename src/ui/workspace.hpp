@@ -240,6 +240,9 @@ class Workspace : public QObject {
     // equationNumbering: whether equations are numbered, bibliography: the .bib file a
     // #bibliography reads ("" for none), bibFiles}.
     Q_INVOKABLE QVariantMap articleSetup() const;
+    // A LaTeX project's typstuff.sty, which its AI requests (\ai{…}) need, written beside its
+    // main file where the project has none: true when it is there.
+    Q_INVOKABLE bool provideLatexAiPackage();
     // A new entry ({type, key, author, title, year, and journal, booktitle, publisher, pages
     // when given}) appended to the bibliography file (the
     // one #bibliography reads, else `file`, made when new; then #bibliography is added at the

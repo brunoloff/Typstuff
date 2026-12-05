@@ -2,6 +2,8 @@
 // how it answers (the chat's tools are in ai_chat.cpp).
 #include "ui/ai_assistant.hpp"
 
+#include "language/language.hpp"
+
 #include <QJsonDocument>
 
 namespace typstuff::ui {
@@ -51,7 +53,9 @@ QJsonArray AiAssistant::tools() {
              {}),
         tool("reply", "An answer to a request (a question or a conversation), added to its thread.",
              {{QStringLiteral("id"), stringProperty("The request's id.")},
-              {QStringLiteral("text"), stringProperty("The answer (Typst markup).")}},
+              {QStringLiteral("text"),
+               stringProperty("The answer, as markup of the request's file (Typst in a .typ file, "
+                              "LaTeX in a .tex file).")}},
              idAndText),
         tool("approve",
              "typstuff's permission prompt (Claude Code's --permission-prompt-tool): asks the user "
@@ -122,10 +126,17 @@ AiServer::Outcome AiAssistant::answer(const QString &id, const QString &text) {
         return {QStringLiteral("No request has the id %1 (it may have been removed).").arg(id), true};
     QStringList parts = found->call.parts;
     parts << text;
-    const QString call = text::aiCallText(found->call.kind, parts);
-    const std::vector<AiCall> check = text::aiCalls(call);
+    const language::Language &language = language::languageFor(found->path);
+    const QString call = language.aiCallText(found->call.kind, parts);
+    const std::vector<AiCall> check = language.aiCalls(call);
     if (check.size() != 1 || check.front().parts != parts)
-        return {QStringLiteral("The text's brackets do not balance: escape a lone [ or ] as \\[ or \\]."), true};
+        return {
+            language.id() == QStringLiteral("latex")
+                ? QStringLiteral(
+                      "The text's braces do not balance: escape a lone { or } as \\{ or \\}.")
+                : QStringLiteral(
+                      "The text's brackets do not balance: escape a lone [ or ] as \\[ or \\]."),
+            true};
     if (!rewrite(*found, call))
         return {QStringLiteral("The document did not take the change."), true};
     sent_.remove(id);

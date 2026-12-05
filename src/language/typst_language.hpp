@@ -30,6 +30,13 @@ class TypstLanguage : public Language {
     [[nodiscard]] std::vector<LabelUse> labelUses(const QString &text,
                                                   const QString &name) const override;
     [[nodiscard]] std::vector<text::AiCall> aiCalls(const QString &text) const override;
+    [[nodiscard]] QString aiPartText(const QString &text) const override {
+        return text::aiPartText(text);
+    }
+    [[nodiscard]] QString aiCallText(text::AiCall::Kind kind,
+                                     const QStringList &parts) const override {
+        return text::aiCallText(kind, parts);
+    }
     [[nodiscard]] std::vector<document::Diagnostic>
     explained(const std::vector<document::Diagnostic> &all,
               const std::map<QString, QString> &texts) const override;

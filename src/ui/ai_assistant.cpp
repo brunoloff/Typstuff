@@ -13,9 +13,10 @@ namespace {
 
 // What the tool is asked to do: the requests are behind typstuff's MCP tools.
 const char *const kPrompt =
-    "typstuff (a Typst editor) has AI requests for you in this project. Use the MCP server "
-    "\"typstuff\": call list_requests to see them with the text around them (read_file and "
-    "project_info give more), then answer every one with reply(id, text): Typst markup, in the "
+    "typstuff (a Typst and LaTeX editor) has AI requests for you in this project. Use the MCP "
+    "server \"typstuff\": call list_requests to see them with the text around them (read_file and "
+    "project_info give more), then answer every one with reply(id, text): markup of the "
+    "request's file (Typst in a .typ file, LaTeX in a .tex file), in the "
     "document's language, added to the request's thread (its parts alternate: the user's "
     "questions, your answers). A request of kind question is a note in the text, answered in a "
     "few sentences; one of kind conversation is typeset on the page itself, so answer it as "
@@ -188,9 +189,10 @@ void AiAssistant::refine(const QString &id, const QString &text) {
     const std::optional<Found> found = find(id);
     if (!found || text.trimmed().isEmpty())
         return;
+    const language::Language &language = language::languageFor(found->path);
     QStringList parts = found->call.parts;
-    parts << text::aiPartText(text.trimmed());
-    rewrite(*found, text::aiCallText(found->call.kind, parts));
+    parts << language.aiPartText(text.trimmed());
+    rewrite(*found, language.aiCallText(found->call.kind, parts));
     send(id); // the id is the first part's: unchanged
 }
 
@@ -198,11 +200,12 @@ QString AiAssistant::setPrompt(const QString &id, const QString &text) {
     const std::optional<Found> found = find(id);
     if (!found)
         return {};
+    const language::Language &language = language::languageFor(found->path);
     AiCall call = found->call;
-    call.parts.front() = text::aiPartText(text.trimmed());
+    call.parts.front() = language.aiPartText(text.trimmed());
     if (call.parts == found->call.parts)
         return id;
-    if (!rewrite(*found, text::aiCallText(call.kind, call.parts)))
+    if (!rewrite(*found, language.aiCallText(call.kind, call.parts)))
         return {};
     return idOf(found->path, call);
 }

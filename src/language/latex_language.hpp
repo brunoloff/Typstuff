@@ -46,7 +46,18 @@ class LatexLanguage final : public Language {
     // From the command naming it: \label defines it, \ref and its kin refer to it.
     [[nodiscard]] std::vector<LabelUse> labelUses(const QString &text,
                                                   const QString &name) const override;
-    [[nodiscard]] std::vector<text::AiCall> aiCalls(const QString &) const override { return {}; }
+    // typstuff.sty's \ai{…}… and \aiconversation{…}… (text::latexAiCalls).
+    [[nodiscard]] std::vector<text::AiCall> aiCalls(const QString &text) const override {
+        return text.contains(QStringLiteral("\\ai")) ? text::latexAiCalls(text)
+                                                     : std::vector<text::AiCall>();
+    }
+    [[nodiscard]] QString aiPartText(const QString &text) const override {
+        return text::latexAiPartText(text);
+    }
+    [[nodiscard]] QString aiCallText(text::AiCall::Kind kind,
+                                     const QStringList &parts) const override {
+        return text::latexAiCallText(kind, parts);
+    }
     // The engine's own; "Missing $ inserted" where a $ left open caused it (CP-19) is placed at
     // that $, with what to do.
     [[nodiscard]] std::vector<document::Diagnostic>

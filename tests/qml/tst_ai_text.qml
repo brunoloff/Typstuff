@@ -20,4 +20,11 @@ TestCase {
     function test_an_unclosed_math_runs_to_the_end() {
         compare(AiText.markdown("cost $a*b"), "cost $a*b")
     }
+    // A LaTeX file's answers are LaTeX.
+    function test_latex_answers() {
+        compare(AiText.markdown("\\textbf{Yes}, \\emph{mostly}: 50\\%~off.", "latex"), "**Yes**, *mostly*: 50% off.")
+        compare(AiText.markdown("\\begin{enumerate}\n  \\item one\n  \\item two\n\\end{enumerate}", "latex"), "  1. one\n  1. two")
+        compare(AiText.markdown("\\section{Why}\nA \\texttt{x}\\\\B", "latex"), "**Why**\nA `x`\nB")
+        compare(AiText.markdown("*kept*"), "**kept**", "Typst's unless said")
+    }
 }

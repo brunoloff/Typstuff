@@ -7,7 +7,7 @@ target_compile_options(typstuff_doc PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 
 # Reading texts: line diffs, conflict blocks, outlines and search.
-add_library(typstuff_text STATIC text/line_diff.cpp text/edit_map.cpp text/ai_calls.cpp text/unknown_names.cpp text/conflicts.cpp text/outline.cpp text/search.cpp text/article.cpp
+add_library(typstuff_text STATIC text/line_diff.cpp text/edit_map.cpp text/ai_calls.cpp text/latex_ai_calls.cpp text/unknown_names.cpp text/conflicts.cpp text/outline.cpp text/search.cpp text/article.cpp
     text/bibtex.cpp text/labels.cpp text/drawings.cpp text/stray_dollar.cpp text/spelling.cpp
     text/speller.cpp)
 target_include_directories(typstuff_text PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")

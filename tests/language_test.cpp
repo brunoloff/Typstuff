@@ -149,7 +149,9 @@ TEST(Languages, LaTeXHasItsMarks) {
                                                     .labels = true,
                                                     .sectionMoves = true}));
     EXPECT_FALSE(latex.incremental());
-    EXPECT_TRUE(latex.aiCalls(QStringLiteral("\\ai{x}")).empty());
+    ASSERT_EQ(latex.aiCalls(QStringLiteral("\\ai{x}")).size(), 1U);
+    EXPECT_EQ(latex.aiCallText(text::AiCall::Kind::Question, {QStringLiteral("x")}),
+              QStringLiteral("\\ai{x}"));
 }
 
 TEST(Languages, ALaTeXMainFileHasADocumentClass) {

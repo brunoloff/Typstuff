@@ -67,6 +67,8 @@ QtObject {
             note()
         else if (InsertTexts.theorems[name] !== undefined)
             latexBlock(LatexInserts.theorem(name, setup, selected, labels()))
+        else if (name === "ai" || name === "ai-conversation")
+            ai(name, selected)
         else
             return false
         return true
@@ -95,8 +97,14 @@ QtObject {
     }
     // An AI question at the cursor, or a conversation as a block of its own, the selection its
     // text; on the pages, the dock shows it to write and send (AiCard).
+    // In LaTeX, \ai{…} and \aiconversation{…}, typstuff.sty loaded (and written into the project).
     function ai(name, selected) {
-        const text = "#" + name + "[" + selected + "]"
+        const latex = editor.language.id === "latex"
+        if (latex) { // the package first: the build \usepackage brings on finds it
+            Workspace.provideLatexAiPackage()
+            preamble("\\usepackage{typstuff}")
+        }
+        const text = latex ? "\\" + name.replace("-", "") + "{" + selected + "}" : "#" + name + "[" + selected + "]"
         if (name === "ai")
             editor.insertAt(text, text.length - 1)
         else

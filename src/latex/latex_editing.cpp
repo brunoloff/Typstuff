@@ -111,6 +111,8 @@ QVariantList preambleSettings(const QString &text) {
         .toVariantList();
 }
 
+QString aiPackage() { return QString::fromUtf8(pt_latex_ai_package()); }
+
 const Catalog &catalog() {
     static const Catalog read = readCatalog();
     return read;

@@ -12,6 +12,7 @@ import "AiText.js" as AiText
 Flickable {
     id: list
     required property var parts // the call's parts: questions and answers, alternating
+    property string language: "typst" // the request's file's: its answers' markup
     implicitHeight: Math.min(column.implicitHeight, 200)
     contentHeight: column.implicitHeight
     clip: true
@@ -60,7 +61,7 @@ Flickable {
                     TextEdit {
                         objectName: part.question ? "" : "aiAnswer"
                         Layout.fillWidth: true
-                        text: AiText.markdown(part.modelData)
+                        text: AiText.markdown(part.modelData, list.language)
                         textFormat: TextEdit.MarkdownText
                         readOnly: true
                         selectByMouse: true

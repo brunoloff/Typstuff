@@ -78,4 +78,8 @@ struct Catalog {
 // items: [{key, value}]}], each part {start, end, text}.
 [[nodiscard]] QVariantList preambleSettings(const QString &text);
 
+// The project's typstuff.sty (pt_latex_ai_package): typstuff's AI requests, \ai{…} and
+// \aiconversation{…}, which add nothing where the document is compiled elsewhere.
+[[nodiscard]] QString aiPackage();
+
 } // namespace typstuff::latex

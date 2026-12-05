@@ -29,4 +29,11 @@ struct AiCall {
 // A call as written: `#ai[prompt]` for one part, `#ai([a], [b])` for more.
 [[nodiscard]] QString aiCallText(AiCall::Kind kind, const QStringList &parts);
 
+// LaTeX's (latex_ai_calls.cpp, typstuff.sty's macros): `\ai{question}{answer}…` and
+// `\aiconversation{…}…`, start at the backslash; a part's braces without their pair escaped
+// (`\{`, `\}`); a call as written, a group per part.
+[[nodiscard]] std::vector<AiCall> latexAiCalls(const QString &text);
+[[nodiscard]] QString latexAiPartText(const QString &text);
+[[nodiscard]] QString latexAiCallText(AiCall::Kind kind, const QStringList &parts);
+
 } // namespace typstuff::text

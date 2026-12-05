@@ -86,7 +86,12 @@ class Language {
     // Where the text defines and references a label, in order.
     [[nodiscard]] virtual std::vector<LabelUse> labelUses(const QString &text,
                                                           const QString &name) const = 0;
+    // The AI requests written in a text, and how one is written: a part's text made safe in it,
+    // a call of its parts.
     [[nodiscard]] virtual std::vector<text::AiCall> aiCalls(const QString &text) const = 0;
+    [[nodiscard]] virtual QString aiPartText(const QString &text) const = 0;
+    [[nodiscard]] virtual QString aiCallText(text::AiCall::Kind kind,
+                                             const QStringList &parts) const = 0;
 
     // A compile's diagnostics as the editor shows them: those an earlier slip caused dropped,
     // each placed where the slip more likely is, with what to do in its hints. texts: the

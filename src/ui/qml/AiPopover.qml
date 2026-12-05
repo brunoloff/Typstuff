@@ -66,7 +66,7 @@ T.Popup {
         UiText {
             visible: popover.ai.requests.length === 0
             Layout.fillWidth: true
-            text: "None yet. Add one from the toolbar's AI buttons, or write #ai[a question] or #ai-conversation[a question] in the text."
+            text: "None yet. Add one from the toolbar's AI buttons, or write #ai[a question] or #ai-conversation[a question] in the text (in LaTeX, \\ai{a question} or \\aiconversation{a question})."
             color: Theme.faint
             font.pixelSize: Theme.small
             wrapMode: Text.Wrap
