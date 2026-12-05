@@ -1,0 +1,236 @@
+//! LaTeX's builds (the `latex` feature): crate::latex::Compiled for C.
+
+use std::ffi::{CString, c_char, c_int};
+
+use super::image::PtImage;
+use super::result::PtCaret;
+use super::{c_string, catch, free, into_raw, query, str_arg, write_out};
+use crate::error::{Error, Result};
+use crate::latex::Compiled;
+
+/// PtLatexResult: a build, its diagnostics' strings kept for C.
+pub struct PtLatexResult {
+    pub(super) built: Compiled,
+    strings: Vec<[CString; 3]>,
+}
+
+fn code(result: Result<()>) -> c_int {
+    super::status(result)
+}
+
+impl PtLatexResult {
+    pub(super) fn new(built: Compiled) -> Self {
+        let strings = built
+            .diagnostics
+            .iter()
+            .map(|d| [c_string(&d.message), c_string(&d.hints), c_string(&d.path)])
+            .collect();
+        Self { built, strings }
+    }
+}
+
+/// # Safety
+/// `result` is null or live, not used afterwards.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_free(result: *mut PtLatexResult) {
+    // SAFETY: passed on from the caller.
+    unsafe { free(result) }
+}
+
+/// # Safety
+/// `result` is null or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_page_count(result: *const PtLatexResult) -> usize {
+    // SAFETY: passed on from the caller.
+    unsafe { query(result, 0, |r| Some(r.built.pages.len())) }
+}
+
+/// The page's width, height (points) and hash through the out pointers; PT_ERR_ARGUMENT for no
+/// such page.
+///
+/// # Safety
+/// `result` is null or live; the out pointers are valid for writes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_page(
+    result: *const PtLatexResult,
+    page: usize,
+    width: *mut f64,
+    height: *mut f64,
+    hash: *mut u64,
+) -> c_int {
+    // SAFETY: passed on from the caller.
+    let Some(found) = (unsafe { query(result, None, |r| Some(r.built.pages.get(page).copied())) })
+    else {
+        return code(Err(Error::argument("no such page")));
+    };
+    // SAFETY: passed on from the caller.
+    code(unsafe {
+        write_out(width, found.width, "width")
+            .and_then(|()| write_out(height, found.height, "height"))
+            .and_then(|()| write_out(hash, found.hash, "hash"))
+    })
+}
+
+/// # Safety
+/// `result` is null or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_render_page(
+    result: *const PtLatexResult,
+    page: usize,
+    pixels_per_point: f32,
+) -> *mut PtImage {
+    // SAFETY: the caller promises the pointer is null or valid.
+    let Some(result) = (unsafe { result.as_ref() }) else {
+        return std::ptr::null_mut();
+    };
+    into_raw(catch(|| {
+        Ok(result.built.render(page, pixels_per_point).map(PtImage))
+    }))
+}
+
+/// # Safety
+/// `result` is null or live; the out pointers are valid for writes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_pdf(
+    result: *const PtLatexResult,
+    data: *mut *const u8,
+    len: *mut usize,
+) -> c_int {
+    // SAFETY: passed on from the caller.
+    let Some(pdf) = (unsafe { result.as_ref() }).map(|r| &r.built.pdf) else {
+        return code(Err(Error::argument("result is null")));
+    };
+    if pdf.is_empty() {
+        return code(Err(Error::not_found("the build made no PDF")));
+    }
+    // SAFETY: passed on from the caller.
+    code(unsafe {
+        write_out(data, pdf.as_ptr(), "data").and_then(|()| write_out(len, pdf.len(), "len"))
+    })
+}
+
+/// # Safety
+/// `result` is null or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_diagnostic_count(result: *const PtLatexResult) -> usize {
+    // SAFETY: passed on from the caller.
+    unsafe { query(result, 0, |r| Some(r.built.diagnostics.len())) }
+}
+
+/// A diagnostic: whether it is an error, its UTF-16 range, and its message, hints and path
+/// (strings owned by the result).
+///
+/// # Safety
+/// `result` is null or live; the out pointers are valid for writes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_diagnostic(
+    result: *const PtLatexResult,
+    index: usize,
+    error: *mut c_int,
+    start: *mut usize,
+    end: *mut usize,
+    strings: *mut *const c_char,
+) -> c_int {
+    // SAFETY: the caller promises the pointer is null or valid.
+    let Some(result) = (unsafe { result.as_ref() }) else {
+        return code(Err(Error::argument("result is null")));
+    };
+    let (Some(d), Some(s)) = (
+        result.built.diagnostics.get(index),
+        result.strings.get(index),
+    ) else {
+        return code(Err(Error::argument("no such diagnostic")));
+    };
+    // SAFETY: the caller promises `strings` is valid for three writes.
+    code(unsafe {
+        write_out(error, c_int::from(d.error), "error")
+            .and_then(|()| write_out(start, d.start, "start"))
+            .and_then(|()| write_out(end, d.end, "end"))
+            .and_then(|()| write_out(strings, s[0].as_ptr(), "strings"))
+            .and_then(|()| write_out(strings.add(1), s[1].as_ptr(), "strings"))
+            .and_then(|()| write_out(strings.add(2), s[2].as_ptr(), "strings"))
+    })
+}
+
+/// # Safety
+/// `result` is null or live; `path` NUL-terminated.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_uses(
+    result: *const PtLatexResult,
+    path: *const c_char,
+) -> c_int {
+    // SAFETY: passed on from the caller.
+    let Ok(path) = (unsafe { str_arg(path, "path") }) else {
+        return 0;
+    };
+    // SAFETY: passed on from the caller.
+    unsafe {
+        query(result, 0, |r| {
+            Some(c_int::from(r.built.uses.contains(path)))
+        })
+    }
+}
+
+/// The text of a project file as the build had it, owned by the result; PT_ERR_NOT_FOUND for
+/// none.
+///
+/// # Safety
+/// `result` is null or live; `path` NUL-terminated; the out pointers valid for writes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_source_text(
+    result: *const PtLatexResult,
+    path: *const c_char,
+    text: *mut *const c_char,
+    len: *mut usize,
+) -> c_int {
+    // SAFETY: passed on from the caller.
+    let found = unsafe { str_arg(path, "path") }.and_then(|path| {
+        // SAFETY: passed on from the caller.
+        let result = unsafe { result.as_ref() }.ok_or_else(|| Error::argument("result is null"))?;
+        result
+            .built
+            .texts
+            .get(path)
+            .ok_or_else(|| Error::not_found(path.to_owned()))
+    });
+    // SAFETY: passed on from the caller.
+    code(found.and_then(|t| unsafe {
+        write_out(text, t.as_ptr().cast::<c_char>(), "text")
+            .and_then(|()| write_out(len, t.len(), "len"))
+    }))
+}
+
+/// Where a UTF-16 position of a project file shows (the glyph there, else the next): its page,
+/// left, top and height in points, and whether exact. PT_ERR_NOT_FOUND where no page shows it.
+///
+/// # Safety
+/// `result` is null or live; `path` NUL-terminated; the out pointers valid for writes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_caret(
+    result: *const PtLatexResult,
+    path: *const c_char,
+    position: usize,
+    out: *mut PtCaret,
+) -> c_int {
+    // SAFETY: passed on from the caller.
+    let found = unsafe { str_arg(path, "path") }.and_then(|path| {
+        // SAFETY: passed on from the caller.
+        let result = unsafe { result.as_ref() }.ok_or_else(|| Error::argument("result is null"))?;
+        catch(|| Ok(result.built.caret(path, position)))?
+            .ok_or_else(|| Error::not_found("no page shows it"))
+    });
+    // SAFETY: passed on from the caller.
+    code(found.and_then(|c| unsafe {
+        write_out(
+            out,
+            PtCaret {
+                page: c.page,
+                x: c.x,
+                top: c.top,
+                height: c.height,
+                exact: c_int::from(c.exact),
+            },
+            "out",
+        )
+    }))
+}

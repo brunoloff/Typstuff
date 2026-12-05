@@ -2,7 +2,7 @@
 
 #include "typst/highlights.hpp"
 
-#include <typstuff_typst.h>
+#include <typstuff_latex.h>
 
 #include <QJsonArray>
 #include <QJsonDocument>

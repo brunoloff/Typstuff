@@ -1,0 +1,94 @@
+/* typstuff's LaTeX: its syntax as typstuff reads it, and (in a build with the engine's latex
+ * feature, TYPSTUFF_LATEX) its documents built by PhiTeX. The same conventions as
+ * typstuff_typst.h, whose types (PtHighlights, PtImage, PtCaret) and pt_string_free these use. */
+#ifndef TYPSTUFF_LATEX_H
+#define TYPSTUFF_LATEX_H
+
+#include "typstuff_typst.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Highlighting for a LaTeX text, from typstuff's LaTeX syntax tree: tagged UTF-16 ranges, in
+ * order, not overlapping (pt_highlights_*, the tags typstuff's). */
+PtHighlights *pt_latex_highlight(const char *utf8, size_t len);
+
+/* ---- LaTeX's syntax (typstuff's own reading, no TeX engine) ------------------------------ */
+
+/* These parse a LaTeX text and return a JSON string, freed with pt_string_free, or NULL for text
+ * that is not UTF-8. Positions are UTF-16. */
+
+/* The outline: [{kind: "heading" | "figure" | "label" | "include", position (where its line
+ * starts), line (from 1), level (headings: \part 1 ... \subparagraph 7, a beamer frame 8), text
+ * (a heading's or caption's words, a label's name, an included file's name as written), slide (a
+ * beamer frame)}], in order. */
+char *pt_latex_outline(const char *utf8, size_t len);
+/* Every label named: [{name, start, end (the name's), command (where the command naming it
+ * starts), definition (\label, else a reference)}], in order. */
+char *pt_latex_labels(const char *utf8, size_t len);
+/* The prose, for spell checking: [[start, end], ...], in order. */
+char *pt_latex_prose(const char *utf8, size_t len);
+/* The language the document is written in, as a dictionary's name ("de", "en_GB"), from
+ * polyglossia, babel or the class's options; NULL when it does not say. Not JSON. */
+char *pt_latex_language(const char *utf8, size_t len);
+
+/* ---- LaTeX documents built by PhiTeX (only in a build with the latex feature) ----------- */
+
+/* A project's LaTeX document: its files, and one PhiTeX session for its main file, each build
+ * an edit of the last. cache_dir keeps the formats PhiTeX makes; threads build in parallel.
+ * Paths are project paths; positions UTF-16. Functions that fail return a PT_ERR_* code, and
+ * pt_latex_world_last_error says why, for the user (compile's "LaTeX needs TeX Live", "LuaLaTeX
+ * is not supported yet"). Use a world from one thread at a time. */
+typedef struct PtLatexWorld PtLatexWorld;
+typedef struct PtLatexResult PtLatexResult;
+/* allow_downloads: without TeX Live, LaTeX's packages are fetched from Shelf (PhiTeX's TeX Live in
+ * packs, shelf.phitex.org) as a document needs them, and kept in cache_dir; 0: say TeX Live is
+ * needed. */
+PtLatexWorld *pt_latex_world_new(const char *cache_dir, size_t threads, int allow_downloads);
+void pt_latex_world_free(PtLatexWorld *world);
+const char *pt_latex_world_last_error(const PtLatexWorld *world);
+int pt_latex_world_set_main(PtLatexWorld *world, const char *path);
+int pt_latex_world_set_text(PtLatexWorld *world, const char *path, const char *utf8, size_t len);
+int pt_latex_world_edit(PtLatexWorld *world, const char *path, size_t start, size_t end,
+                        const char *utf8, size_t len);
+int pt_latex_world_set_bytes(PtLatexWorld *world, const char *path, const uint8_t *data,
+                             size_t len);
+int pt_latex_world_remove(PtLatexWorld *world, const char *path);
+/* 1 when the next build will be slow: the first (a format may be made), or after the preamble
+ * changed (everything is built again). */
+int pt_latex_world_slow_build_ahead(const PtLatexWorld *world);
+/* NULL when it could not build at all (pt_latex_world_last_error says why). */
+PtLatexResult *pt_latex_world_compile(PtLatexWorld *world);
+/* The build's diagnostics with its warnings at their places, made now (an edit's build leaves
+ * them for when the typing pauses): [{error, message, hints, path, start, end}], freed with
+ * pt_string_free; NULL when the build had them all already. */
+char *pt_latex_world_warnings(PtLatexWorld *world, const PtLatexResult *result);
+
+void pt_latex_result_free(PtLatexResult *result);
+size_t pt_latex_result_page_count(const PtLatexResult *result);
+int pt_latex_result_page(const PtLatexResult *result, size_t page, double *width, double *height,
+                         uint64_t *hash);
+/* Drawn on white, RGBA (premultiplied: opaque); free with pt_image_free. Renders lock. */
+PtImage *pt_latex_result_render_page(const PtLatexResult *result, size_t page,
+                                     float pixels_per_point);
+/* The build's PDF, owned by the result; PT_ERR_NOT_FOUND when it made none. */
+int pt_latex_result_pdf(const PtLatexResult *result, const uint8_t **data, size_t *len);
+size_t pt_latex_result_diagnostic_count(const PtLatexResult *result);
+/* strings[0..2]: its message, hints and path (empty: a package's, at no place), owned by the
+ * result. */
+int pt_latex_result_diagnostic(const PtLatexResult *result, size_t index, int *error,
+                               size_t *start, size_t *end, const char **strings);
+int pt_latex_result_uses(const PtLatexResult *result, const char *path);
+/* Where a position of a project file shows, from the pages' glyph origins: the glyph there, else
+ * the next one, on the first page that shows it; PT_ERR_NOT_FOUND where no page does. */
+int pt_latex_result_caret(const PtLatexResult *result, const char *path, size_t position,
+                          PtCaret *out);
+int pt_latex_result_source_text(const PtLatexResult *result, const char *path,
+                                const char **text, size_t *len);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

@@ -4,7 +4,7 @@ use super::{PtResult, catch, free, into_raw, query};
 use crate::render::{self, Image};
 
 /// PtImage.
-pub struct PtImage(Image);
+pub struct PtImage(pub(super) Image);
 
 /// # Safety
 /// `result` is null or a live result.

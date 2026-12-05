@@ -351,8 +351,6 @@ int pt_completions_kind(const PtCompletions *completions, size_t index);
 /* Highlighting for a Typst text, without a world: parses utf8 and returns tagged UTF-16 ranges,
  * in order, not overlapping. */
 PtHighlights *pt_highlight(const char *utf8, size_t len);
-/* The same for a LaTeX text, from typstuff's LaTeX syntax tree. */
-PtHighlights *pt_latex_highlight(const char *utf8, size_t len);
 void pt_highlights_free(PtHighlights *highlights);
 size_t pt_highlights_count(const PtHighlights *highlights);
 size_t pt_highlights_start(const PtHighlights *highlights, size_t index);
@@ -384,25 +382,6 @@ enum {
     PT_TAG_ERROR,
 };
 int pt_highlights_tag(const PtHighlights *highlights, size_t index);
-
-/* ---- LaTeX's syntax (typstuff's own reading, no TeX engine) ------------------------------ */
-
-/* These parse a LaTeX text and return a JSON string, freed with pt_string_free, or NULL for text
- * that is not UTF-8. Positions are UTF-16. */
-
-/* The outline: [{kind: "heading" | "figure" | "label" | "include", position (where its line
- * starts), line (from 1), level (headings: \part 1 ... \subparagraph 7, a beamer frame 8), text
- * (a heading's or caption's words, a label's name, an included file's name as written), slide (a
- * beamer frame)}], in order. */
-char *pt_latex_outline(const char *utf8, size_t len);
-/* Every label named: [{name, start, end (the name's), command (where the command naming it
- * starts), definition (\label, else a reference)}], in order. */
-char *pt_latex_labels(const char *utf8, size_t len);
-/* The prose, for spell checking: [[start, end], ...], in order. */
-char *pt_latex_prose(const char *utf8, size_t len);
-/* The language the document is written in, as a dictionary's name ("de", "en_GB"), from
- * polyglossia, babel or the class's options; NULL when it does not say. Not JSON. */
-char *pt_latex_language(const char *utf8, size_t len);
 
 #ifdef __cplusplus
 }

@@ -30,11 +30,15 @@ typst-kit = { version = "=0.15.1", features = [
 phitex-live = { path = "../third_party/phitex/crates/editor/live", optional = true }
 phitex-tex = { path = "../third_party/phitex/crates/engines/tex", optional = true }
 phitex-kpse = { path = "../third_party/phitex/crates/tools/kpse", optional = true }
+phitex-render = { path = "../third_party/phitex/crates/output/render", optional = true }
+phitex-otf = { path = "../third_party/phitex/crates/fonts/otf", optional = true }
+phitex-shelf = { path = "../third_party/phitex/crates/tools/shelf", optional = true }
+hayro = { version = "0.8", optional = true }
 
 [features]
 default = []
 # The LaTeX engine (PhiTeX): a build with it is AGPL-3.0-only as a whole.
-latex = ["dep:phitex-live", "dep:phitex-tex", "dep:phitex-kpse"]
+latex = ["dep:phitex-live", "dep:phitex-tex", "dep:phitex-kpse", "dep:phitex-render", "dep:phitex-otf", "dep:phitex-shelf", "dep:hayro"]
 
 [profile.release]
 # Panics must unwind so that the C interface can catch them (they become PT_ERR_PANIC).

@@ -22,6 +22,8 @@ pub mod inspect;
 pub mod kept_equations;
 pub mod label_place;
 pub mod label_reading;
+#[cfg(feature = "latex")]
+pub mod latex;
 pub mod latex_syntax;
 pub mod line_caret;
 pub mod link;

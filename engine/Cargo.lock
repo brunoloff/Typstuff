@@ -1904,6 +1904,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "phitex-shelf"
+version = "0.0.0"
+dependencies = [
+ "phitex-codecs",
+ "serde_json",
+]
+
+[[package]]
 name = "phitex-source"
 version = "0.0.0"
 
@@ -3309,8 +3317,12 @@ dependencies = [
 name = "typstuff-typst"
 version = "0.1.0"
 dependencies = [
+ "hayro 0.8.0",
  "phitex-kpse",
  "phitex-live",
+ "phitex-otf",
+ "phitex-render",
+ "phitex-shelf",
  "phitex-tex",
  "png",
  "serde_json",

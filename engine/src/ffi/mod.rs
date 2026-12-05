@@ -8,6 +8,10 @@ mod ide;
 mod image;
 mod inspect;
 mod latex;
+#[cfg(feature = "latex")]
+mod latex_result;
+#[cfg(feature = "latex")]
+mod latex_world;
 mod places;
 mod result;
 mod world;
@@ -26,6 +30,10 @@ pub use self::format::*;
 pub use self::ide::*;
 pub use self::image::*;
 pub use self::inspect::*;
+#[cfg(feature = "latex")]
+pub use self::latex_result::*;
+#[cfg(feature = "latex")]
+pub use self::latex_world::*;
 pub use self::places::*;
 pub use self::result::*;
 pub use self::world::*;
