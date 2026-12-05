@@ -127,6 +127,10 @@ class Workspace : public QObject {
     // The preview's pages on screen now, so that they are drawn first.
     Q_INVOKABLE void showingPages(int first, int last);
     Q_INVOKABLE bool newFile(const QString &path);
+    // Whether a file can be compiled as the document (a Typst file).
+    Q_INVOKABLE bool canBeMainFile(const QString &path) const {
+        return project_->canBeMainFile(path);
+    }
     // A new folder in the project (made on disk; shown while empty, as git keeps no empty
     // folders). False, with a message, if the path is not a new folder inside the project.
     Q_INVOKABLE bool newFolder(const QString &path);
@@ -275,14 +279,15 @@ class Workspace : public QObject {
     void refreshOutline();
     void showOutline(const std::vector<text::OutlineEntry> &entries);
     void setBusy(const QString &message);
-    void takeResult(const std::shared_ptr<typst::Result> &result, qint64 milliseconds);
-    [[nodiscard]] QVariantMap describe(const typst::Diagnostic &diagnostic) const;
+    void takeResult(const std::shared_ptr<document::CompiledDocument> &result, qint64 milliseconds);
+    [[nodiscard]] QVariantMap describe(const document::Diagnostic &diagnostic) const;
     // Whether completions include labels; then completionItems gives each label's reading
     // ("Equation 2"; for a key of the project's .bib files its authors and year, "Knuth 1968",
     // its title the detail).
-    [[nodiscard]] static bool offersLabels(const typst::Completions &completions);
-    [[nodiscard]] QVariantList completionItems(const typst::Completions &completions,
-                                               const std::vector<typst::LabelReading> &readings) const;
+    [[nodiscard]] static bool offersLabels(const document::Completions &completions);
+    [[nodiscard]] QVariantList
+    completionItems(const document::Completions &completions,
+                    const std::vector<document::LabelReading> &readings) const;
     // A new bibliography entry's edits: those for the editor to make ({start, end, text}) and
     // those made here ({path, at, text}).
     struct BibEdits {
@@ -302,7 +307,7 @@ class Workspace : public QObject {
     std::unique_ptr<update::Updater> updater_;
     std::unique_ptr<AiAssistant> ai_;
     std::unique_ptr<SpellCheck> spelling_;
-    std::unique_ptr<typst::Compiler> pastCompiler_; // the preview of a past commit
+    std::unique_ptr<document::Compiler> pastCompiler_; // the preview of a past commit
     std::unique_ptr<BugRecorder> bugs_;
     std::unique_ptr<DevReload> reload_;
     QTimer outlineTimer_;
@@ -314,7 +319,7 @@ class Workspace : public QObject {
     QString dataFolder_;
     qint64 lastCompileMs_{0};
     std::shared_ptr<PageSource> pageSource_ = std::make_shared<PageSource>();
-    std::shared_ptr<typst::Result> latest_;
+    std::shared_ptr<document::CompiledDocument> latest_;
     PageModel pages_;
     QVariantList diagnostics_;
     QString compileStatus_;

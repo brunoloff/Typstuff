@@ -239,10 +239,11 @@ void Workspace::previewCommit(const QString &hash) {
     if (!repository)
         return;
     if (!pastCompiler_) {
-        pastCompiler_ =
-            std::make_unique<typst::Compiler>(worldOptions(dataFolder_, settings_->values()));
-        connect(pastCompiler_.get(), &typst::Compiler::compiled, this,
-                [this](const std::shared_ptr<typst::Result> &result) {
+        pastCompiler_ = std::make_unique<document::Compiler>(
+            project::worldFactory(project::backendOf(project_->mainFile()),
+                                  worldOptions(dataFolder_, settings_->values())));
+        connect(pastCompiler_.get(), &document::Compiler::compiled, this,
+                [this](const std::shared_ptr<document::CompiledDocument> &result) {
                     if (previewing_.isEmpty() || result->pages().empty())
                         return;
                     pageSource_->add(result);
@@ -258,7 +259,7 @@ void Workspace::previewCommit(const QString &hash) {
             if (previewing_ != hash || !pastCompiler_)
                 return;
             for (const auto &[path, bytes] : files) {
-                if (path.endsWith(QStringLiteral(".typ")))
+                if (project::isIncrementalSource(path))
                     pastCompiler_->setText(path, QString::fromUtf8(bytes));
                 else
                     pastCompiler_->setBytes(path, bytes);
@@ -276,7 +277,7 @@ void Workspace::exitPreview() {
         return;
     previewing_.clear();
     pastCompiler_.reset(); // files of the next preview start from nothing
-    pages_.setPages(latest_ ? latest_->pages() : std::vector<typst::PageInfo>());
+    pages_.setPages(latest_ ? latest_->pages() : std::vector<document::PageInfo>());
     carets_->setResult(latest_);
     emit previewingChanged();
 }

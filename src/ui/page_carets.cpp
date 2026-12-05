@@ -48,13 +48,14 @@ QVariantMap PageCarets::caretNear(const QString &path, int position, int nearPag
     if (!result_ || position < 0)
         return {};
     // As drawn: placed by the text the pages show, which may be from before the latest typing.
-    const std::vector<typst::Caret> found = result_->carets(path, compiledPosition(path, position));
+    const std::vector<document::Caret> found =
+        result_->carets(path, compiledPosition(path, position));
     if (found.empty())
         return {};
-    const auto distance = [nearPage](const typst::Caret &c) {
+    const auto distance = [nearPage](const document::Caret &c) {
         return nearPage < 0 ? 0 : std::abs(static_cast<int>(c.page) - nearPage);
     };
-    const typst::Caret &caret =
+    const document::Caret &caret =
         *std::min_element(found.begin(), found.end(), [&distance](const auto &a, const auto &b) {
             return distance(a) < distance(b);
         });
@@ -120,7 +121,7 @@ QVariantList PageCarets::areasOf(const QString &path, int from, int to) const {
     QVariantList areas;
     if (!result_)
         return areas;
-    for (const typst::Area &area :
+    for (const document::Area &area :
          result_->selection(path, compiledPosition(path, from), compiledPosition(path, to)))
         areas.append(QVariantMap{{QStringLiteral("page"), static_cast<int>(area.page)},
                                  {QStringLiteral("x"), area.x},
@@ -130,7 +131,7 @@ QVariantList PageCarets::areasOf(const QString &path, int from, int to) const {
     return areas;
 }
 
-void PageCarets::setResult(std::shared_ptr<typst::Result> result) {
+void PageCarets::setResult(std::shared_ptr<document::CompiledDocument> result) {
     result_ = std::move(result);
     compiledTexts_.clear();
     refreshSoon();
@@ -232,11 +233,11 @@ QVariantMap PageCarets::findTypedAhead() const {
     const text::Stretch stretch = text::changedStretch(texts->first, texts->second);
     if (stretch.afterEnd <= stretch.start)
         return {}; // nothing new (the same text, or only something taken out)
-    const std::vector<typst::Caret> found =
-        result_->carets(mine_.path, text::inCopy(compiledText(mine_.path)->inserted, stretch.start));
+    const std::vector<document::Caret> found = result_->carets(
+        mine_.path, text::inCopy(compiledText(mine_.path)->inserted, stretch.start));
     if (found.empty())
         return {};
-    const typst::Caret &at = found.front();
+    const document::Caret &at = found.front();
     return {{QStringLiteral("path"), mine_.path},
             {QStringLiteral("text"), texts->second.mid(stretch.start, stretch.afterEnd - stretch.start)},
             {QStringLiteral("start"), static_cast<int>(stretch.start)},
@@ -258,7 +259,7 @@ void PageCarets::place(const Cursor &cursor, const QVariantMap &who, QVariantLis
     const int anchor = cursor.anchor == cursor.position || cursor.anchor < 0
                            ? (cursor.anchor < 0 ? cursor.anchor : position)
                            : compiledPosition(cursor.path, cursor.anchor);
-    for (const typst::Caret &caret : result_->carets(cursor.path, position)) {
+    for (const document::Caret &caret : result_->carets(cursor.path, position)) {
         QVariantMap entry = who;
         entry.insert(QStringLiteral("page"), static_cast<int>(caret.page));
         entry.insert(QStringLiteral("x"), caret.x);
@@ -269,7 +270,7 @@ void PageCarets::place(const Cursor &cursor, const QVariantMap &who, QVariantLis
     }
     const int from = std::min(position, anchor);
     const int to = std::max(position, anchor);
-    for (const typst::Area &area : result_->selection(cursor.path, from, to)) {
+    for (const document::Area &area : result_->selection(cursor.path, from, to)) {
         QVariantMap entry{{QStringLiteral("mine"), who.value(QStringLiteral("mine"))},
                           {QStringLiteral("color"), who.value(QStringLiteral("color"))}};
         entry.insert(QStringLiteral("page"), static_cast<int>(area.page));

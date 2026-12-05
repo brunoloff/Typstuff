@@ -20,8 +20,9 @@ struct FolderFiles {
 // Whether a file is edited as text, judging by its name: Typst sources and the text formats
 // Typst reads (bibliographies, data). Others are binary.
 [[nodiscard]] bool isTextPath(const QString &path);
-// Whether a file goes to Typst as source (incrementally reparsed) rather than as bytes.
-[[nodiscard]] bool isTypstSource(const QString &path);
+// Whether a file goes to the compiler edit by edit (a source it reparses incrementally) rather
+// than as bytes: Typst sources.
+[[nodiscard]] bool isIncrementalSource(const QString &path);
 // A project path is relative, with forward slashes, and no empty, "." or ".." parts.
 [[nodiscard]] bool isProjectPath(const QString &path);
 // Whether a path is hidden (a part of it starts with "."): such files (.gitignore, .github/)

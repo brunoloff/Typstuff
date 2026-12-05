@@ -1,6 +1,6 @@
 #pragma once
 
-#include "typst/typst_world.hpp"
+#include "document/compiled_document.hpp"
 
 #include <QAbstractListModel>
 #include <QtQml/qqmlregistration.h>
@@ -25,11 +25,11 @@ class PageModel : public QAbstractListModel {
     [[nodiscard]] QVariant data(const QModelIndex &index, int role) const override;
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
 
-    void setPages(const std::vector<typst::PageInfo> &pages);
-    [[nodiscard]] const std::vector<typst::PageInfo> &pages() const { return pages_; }
+    void setPages(const std::vector<document::PageInfo> &pages);
+    [[nodiscard]] const std::vector<document::PageInfo> &pages() const { return pages_; }
 
   private:
-    std::vector<typst::PageInfo> pages_;
+    std::vector<document::PageInfo> pages_;
 };
 
 } // namespace typstuff::ui

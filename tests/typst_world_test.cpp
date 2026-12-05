@@ -1,5 +1,6 @@
-#include "typst/compiler.hpp"
+#include "document/compiler.hpp"
 #include "typst/formatting.hpp"
+#include "typst/typst_world.hpp"
 #include "wait.hpp"
 
 #include <QCoreApplication>
@@ -8,11 +9,16 @@
 
 #include <gtest/gtest.h>
 
+using namespace typstuff::document;
 using namespace typstuff::typst;
 
 namespace {
 
 WorldOptions offline() { return {false, {}, false}; }
+
+WorldFactory offlineWorlds() {
+    return [] { return std::make_unique<World>(offline()); };
+}
 
 } // namespace
 
@@ -141,25 +147,26 @@ TEST(World, HighlightsHeadings) {
 }
 
 TEST(Compiler, CompilesOnItsThreadWithTheEditsMadeBefore) {
-    Compiler compiler(offline());
+    Compiler compiler(offlineWorlds());
     QSignalSpy spy(&compiler, &Compiler::compiled);
     compiler.setText(QStringLiteral("main.typ"), QStringLiteral("Hello"));
     compiler.requestCompile();
     compiler.edit(QStringLiteral("main.typ"), 5, 5, QStringLiteral(" world"));
     compiler.requestCompile();
     ASSERT_TRUE(spy.wait(20000));
-    const auto result = spy.takeFirst().at(0).value<std::shared_ptr<Result>>();
+    const auto result = spy.takeFirst().at(0).value<std::shared_ptr<CompiledDocument>>();
     EXPECT_EQ(result->pages().size(), 1U);
     EXPECT_FALSE(spy.wait(300)); // the two requests made one compile
     bool done = false;
-    compiler.withWorld([](World &, const Result *latest) { return latest != nullptr; },
-                       [&done](bool hadResult) { done = hadResult; });
+    compiler.withWorld(
+        [](DocumentWorld &, const CompiledDocument *latest) { return latest != nullptr; },
+        [&done](bool hadResult) { done = hadResult; });
     EXPECT_TRUE(typstuff::testing::waitUntil([&done] { return done; }));
 }
 
 // Without waiting for a pause in typing: well under the 150 ms typstuff used to wait.
 TEST(Compiler, CompilesWithoutWaiting) {
-    Compiler compiler(offline());
+    Compiler compiler(offlineWorlds());
     QSignalSpy spy(&compiler, &Compiler::compiled);
     compiler.setText(QStringLiteral("main.typ"), QStringLiteral("Hello"));
     compiler.requestCompile();
@@ -173,7 +180,7 @@ TEST(Compiler, CompilesWithoutWaiting) {
 }
 
 TEST(Compiler, ReportsEngineFailures) {
-    Compiler compiler(offline());
+    Compiler compiler(offlineWorlds());
     QSignalSpy spy(&compiler, &Compiler::engineFailed);
     compiler.edit(QStringLiteral("missing.typ"), 0, 0, QStringLiteral("x"));
     EXPECT_TRUE(spy.wait(20000));

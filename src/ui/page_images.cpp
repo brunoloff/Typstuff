@@ -14,7 +14,8 @@ constexpr float maxPixelsPerPoint = 8.0F;
 
 class PageResponse : public QQuickImageResponse, public QRunnable {
   public:
-    PageResponse(std::shared_ptr<typst::Result> result, std::size_t page, QSize requested)
+    PageResponse(std::shared_ptr<document::CompiledDocument> result, std::size_t page,
+                 QSize requested)
         : result_(std::move(result)), page_(page), requested_(requested) {
         setAutoDelete(false);
     }
@@ -35,7 +36,7 @@ class PageResponse : public QQuickImageResponse, public QRunnable {
             // to say about it. The preview keeps the picture it has (PageImage).
             image_ = QImage();
         } else {
-            const typst::PageInfo &info = result_->pages()[page_];
+            const document::PageInfo &info = result_->pages()[page_];
             float scale = defaultPixelsPerPoint;
             if (requested_.width() > 0 && info.width > 0)
                 scale = static_cast<float>(requested_.width() / info.width);
@@ -47,7 +48,7 @@ class PageResponse : public QQuickImageResponse, public QRunnable {
     }
 
   private:
-    std::shared_ptr<typst::Result> result_;
+    std::shared_ptr<document::CompiledDocument> result_;
     std::size_t page_;
     QSize requested_;
     QImage image_;
@@ -57,14 +58,14 @@ class PageResponse : public QQuickImageResponse, public QRunnable {
 
 } // namespace
 
-void PageSource::add(std::shared_ptr<typst::Result> result) {
+void PageSource::add(std::shared_ptr<document::CompiledDocument> result) {
     const std::lock_guard lock(mutex_);
     results_.push_front(std::move(result));
     if (results_.size() > keptResults)
         results_.pop_back();
 }
 
-std::shared_ptr<typst::Result> PageSource::find(std::size_t page, quint64 hash) const {
+std::shared_ptr<document::CompiledDocument> PageSource::find(std::size_t page, quint64 hash) const {
     const std::lock_guard lock(mutex_);
     for (const auto &result : results_)
         if (page < result->pages().size() && result->pages()[page].hash == hash)

@@ -51,7 +51,7 @@ TEST_F(GitFixture, ProjectStartsFromTheCommitAndCountsTheWorkingTreeAsLocal) {
 TEST_F(GitFixture, ProjectEditsCompileAndSave) {
     commitFiles(clone, {{"main.typ", "Hello"}});
     project::Project project(offline);
-    QSignalSpy compiled(&project.compiler(), &typst::Compiler::compiled);
+    QSignalSpy compiled(&project.compiler(), &document::Compiler::compiled);
     project.open(clone, me);
     ASSERT_TRUE(compiled.wait(20000));
     EXPECT_TRUE(project.edit(QStringLiteral("main.typ"), 5, 0, QStringLiteral(" world")));
@@ -120,11 +120,12 @@ TEST(Project, OpensWithTheMainFileAskedFor) {
     write(folder.filePath(QStringLiteral("a-figure.typ")), "Figure");
     write(folder.filePath(QStringLiteral("thesis.typ")), "Thesis");
     project::Project project(offline);
-    QSignalSpy compiled(&project.compiler(), &typst::Compiler::compiled);
+    QSignalSpy compiled(&project.compiler(), &document::Compiler::compiled);
     project.open(folder.path(), me, QStringLiteral("thesis.typ"));
     EXPECT_EQ(project.mainFile(), QStringLiteral("thesis.typ"));
     ASSERT_TRUE(compiled.wait(20000));
-    const auto first = compiled.takeFirst().at(0).value<std::shared_ptr<typst::Result>>();
+    const auto first =
+        compiled.takeFirst().at(0).value<std::shared_ptr<document::CompiledDocument>>();
     EXPECT_EQ(first->mainFile(), QStringLiteral("thesis.typ"));
     // A file that is not there: the usual choice.
     project.open(folder.path(), me, QStringLiteral("gone.typ"));
@@ -142,10 +143,11 @@ TEST(Project, TakesImagesWhileOpen) {
     EXPECT_EQ(project.binaries().at(QStringLiteral("images/dot.svg")), svg);
     EXPECT_FALSE(project.addBinary(QStringLiteral("../outside.png"), svg));
     EXPECT_FALSE(project.addBinary(QStringLiteral("notes.typ"), svg));
-    QSignalSpy compiled(&project.compiler(), &typst::Compiler::compiled);
+    QSignalSpy compiled(&project.compiler(), &document::Compiler::compiled);
     project.compiler().requestCompile();
     ASSERT_TRUE(compiled.wait(20000));
-    EXPECT_FALSE(compiled.takeFirst().at(0).value<std::shared_ptr<typst::Result>>()->failed());
+    EXPECT_FALSE(
+        compiled.takeFirst().at(0).value<std::shared_ptr<document::CompiledDocument>>()->failed());
 }
 
 int main(int argc, char **argv) {

@@ -33,7 +33,7 @@ bool isTextPath(const QString &path) {
     return dot >= 0 && suffixes.contains(path.mid(dot + 1).toLower());
 }
 
-bool isTypstSource(const QString &path) { return path.endsWith(QStringLiteral(".typ")); }
+bool isIncrementalSource(const QString &path) { return path.endsWith(QStringLiteral(".typ")); }
 
 bool isProjectPath(const QString &path) {
     if (path.isEmpty() || path.startsWith(QLatin1Char('/')) || path.contains(QLatin1Char('\\')))

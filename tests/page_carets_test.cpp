@@ -20,7 +20,7 @@ class PageCaretsTest : public ::testing::Test {
     session::LiveSession session{project, session::loadDeviceKeys(data.path())};
     ui::PageCarets carets{session};
 
-    static std::shared_ptr<typst::Result> compiled(const QString &text) {
+    static std::shared_ptr<document::CompiledDocument> compiled(const QString &text) {
         typst::World world({false, {}, false});
         world.setText(QStringLiteral("main.typ"), text);
         return world.compile();
@@ -51,7 +51,7 @@ TEST_F(PageCaretsTest, PlacesMyCursorOnThePages) {
 TEST_F(PageCaretsTest, ACursorAheadOfTheCompileStaysAtTheEndOfWhatShows) {
     const QString compiledText = QStringLiteral("End.\n\nNext paragraph.");
     const QString now = QStringLiteral("End.abc\n\nNext paragraph.");
-    const std::shared_ptr<typst::Result> result = compiled(compiledText);
+    const std::shared_ptr<document::CompiledDocument> result = compiled(compiledText);
     carets.setResult(result);
     carets.setTextSource([&now](const QString &path) -> std::optional<QString> {
         return path == QStringLiteral("main.typ") ? std::optional(now) : std::nullopt;
@@ -60,7 +60,7 @@ TEST_F(PageCaretsTest, ACursorAheadOfTheCompileStaysAtTheEndOfWhatShows) {
     settle();
     ASSERT_EQ(carets.carets().size(), 1);
     const QVariantMap mine = carets.carets().front().toMap();
-    const typst::Caret end = result->carets(QStringLiteral("main.typ"), 4).front();
+    const document::Caret end = result->carets(QStringLiteral("main.typ"), 4).front();
     EXPECT_EQ(mine.value(QStringLiteral("page")).toInt(), static_cast<int>(end.page));
     EXPECT_DOUBLE_EQ(mine.value(QStringLiteral("top")).toDouble(), end.top);
     EXPECT_DOUBLE_EQ(mine.value(QStringLiteral("x")).toDouble(), end.x);
@@ -71,13 +71,13 @@ TEST_F(PageCaretsTest, ACursorAheadOfTheCompileStaysAtTheEndOfWhatShows) {
 TEST_F(PageCaretsTest, APointOnOldPagesIsAPlaceInTheTextNow) {
     const QString compiledText = QStringLiteral("End.\n\nNext paragraph.");
     const QString now = QStringLiteral("End.abc\n\nNext paragraph.");
-    const std::shared_ptr<typst::Result> result = compiled(compiledText);
+    const std::shared_ptr<document::CompiledDocument> result = compiled(compiledText);
     carets.setResult(result);
     carets.setTextSource([&now](const QString &path) -> std::optional<QString> {
         return path == QStringLiteral("main.typ") ? std::optional(now) : std::nullopt;
     });
     const qsizetype next = compiledText.indexOf(QStringLiteral("Next"));
-    const typst::Caret on = result->carets(QStringLiteral("main.typ"), next + 1).front();
+    const document::Caret on = result->carets(QStringLiteral("main.typ"), next + 1).front();
     const QVariantMap found = carets.positionAt(static_cast<int>(on.page), on.x - 0.5, on.top + on.height / 2);
     EXPECT_EQ(found.value(QStringLiteral("position")).toInt(), now.indexOf(QStringLiteral("Next")) + 1);
 }

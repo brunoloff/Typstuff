@@ -14,13 +14,19 @@ target_compile_options(typstuff_git_tests PRIVATE
 gtest_discover_tests(typstuff_git_tests)
 
 find_package(Qt6 REQUIRED COMPONENTS Test)
+add_executable(typstuff_document_tests document_test.cpp)
+target_link_libraries(typstuff_document_tests PRIVATE typstuff_document Qt6::Test GTest::gtest)
+target_compile_options(typstuff_document_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
+gtest_discover_tests(typstuff_document_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 add_executable(typstuff_typst_tests typst_world_test.cpp inspect_test.cpp)
 target_link_libraries(typstuff_typst_tests PRIVATE typstuff_typst Qt6::Test GTest::gtest)
 target_compile_options(typstuff_typst_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 gtest_discover_tests(typstuff_typst_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-add_executable(typstuff_project_tests project_test.cpp submodule_test.cpp)
+add_executable(typstuff_project_tests project_test.cpp submodule_test.cpp backends_test.cpp)
 target_link_libraries(typstuff_project_tests PRIVATE typstuff_project Qt6::Test GTest::gtest)
 target_compile_options(typstuff_project_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)

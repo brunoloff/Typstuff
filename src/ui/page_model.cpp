@@ -9,7 +9,7 @@ int PageModel::rowCount(const QModelIndex &parent) const {
 QVariant PageModel::data(const QModelIndex &index, int role) const {
     if (!index.isValid() || index.row() >= rowCount())
         return {};
-    const typst::PageInfo &page = pages_[static_cast<std::size_t>(index.row())];
+    const document::PageInfo &page = pages_[static_cast<std::size_t>(index.row())];
     switch (role) {
     case WidthRole:
         return page.width;
@@ -27,7 +27,7 @@ QHash<int, QByteArray> PageModel::roleNames() const {
 }
 
 // Keeps rows that stay, so that views keep their delegates and scroll position.
-void PageModel::setPages(const std::vector<typst::PageInfo> &pages) {
+void PageModel::setPages(const std::vector<document::PageInfo> &pages) {
     const auto oldCount = static_cast<int>(pages_.size());
     const auto newCount = static_cast<int>(pages.size());
     if (newCount < oldCount) {
