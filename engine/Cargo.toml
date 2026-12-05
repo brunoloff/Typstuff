@@ -26,6 +26,15 @@ typst-kit = { version = "=0.15.1", features = [
     "system-packages",
     "system-downloader",
 ] }
+# LaTeX through PhiTeX (AGPL-3.0-only): only with the `latex` feature.
+phitex-live = { path = "../third_party/phitex/crates/editor/live", optional = true }
+phitex-tex = { path = "../third_party/phitex/crates/engines/tex", optional = true }
+phitex-kpse = { path = "../third_party/phitex/crates/tools/kpse", optional = true }
+
+[features]
+default = []
+# The LaTeX engine (PhiTeX): a build with it is AGPL-3.0-only as a whole.
+latex = ["dep:phitex-live", "dep:phitex-tex", "dep:phitex-kpse"]
 
 [profile.release]
 # Panics must unwind so that the C interface can catch them (they become PT_ERR_PANIC).
