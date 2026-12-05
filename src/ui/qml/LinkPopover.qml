@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import Typstuff
 import "InsertTexts.js" as InsertTexts
+import "LatexInserts.js" as LatexInserts
 
 // The toolbar's link tool: under its button, the address and the text to show (the selection,
 // or an address selected goes in the address), Tab between them, Enter writing the link in place
@@ -25,11 +26,17 @@ T.Popup {
         address.forceActiveFocus()
     }
     function insert() {
-        const link = InsertTexts.link(address.text, shown.text)
+        const latex = editor.language.id === "latex"
+        const link = latex ? LatexInserts.link(address.text, shown.text) : InsertTexts.link(address.text, shown.text)
         if (!link)
             return
         close()
-        editor.select(from, to)
+        // LaTeX's needs hyperref: loaded first, before the body (the selection moves on).
+        const loaded = latex ? LatexInserts.preambleEdit(editor.textRange(0, editor.length), link.preamble) : null
+        const shift = loaded && loaded.at <= from ? loaded.text.length : 0
+        if (loaded)
+            editor.replaceRange(loaded.at, loaded.at, loaded.text)
+        editor.select(from + shift, to + shift)
         editor.insertAt(link.text, link.cursor)
     }
 

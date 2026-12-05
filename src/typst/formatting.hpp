@@ -58,14 +58,16 @@ struct FormatEdit {
     QString text;
     qsizetype selectionStart{0};
     qsizetype selectionEnd{0};
+    QString package; // a LaTeX package it needs loaded ("ulem"), else empty
 };
 
-// The styles at a UTF-16 position (default styles if the engine cannot tell).
-[[nodiscard]] Styles stylesAt(const QString &text, qsizetype position);
+// The styles at a UTF-16 position (default styles if the engine cannot tell). latex: the text
+// is LaTeX (the engine's pt_latex_format_*), not Typst.
+[[nodiscard]] Styles stylesAt(const QString &text, qsizetype position, bool latex = false);
 // The edit of a command with [start, end) selected, switching its style on, or off where the
 // selection is in it; none where it does not apply (in code, say). level: a heading's, 1 to 6.
 [[nodiscard]] std::optional<FormatEdit> formatEdit(const QString &text, qsizetype start,
                                                    qsizetype end, FormatCommand command,
-                                                   int level = 0);
+                                                   int level = 0, bool latex = false);
 
 } // namespace typstuff::typst

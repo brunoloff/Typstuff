@@ -78,7 +78,7 @@ Rectangle {
         }
         const ref = found.reference || null
         if (ref && latex)
-            out.push({ kind: "section", label: "\\" + ref.form + "{" + ref.name + "}", start: ref.range.start, end: ref.range.end, call: -1 })
+            out.push({ kind: "card", label: "\\" + ref.form + "{" + ref.name + "}", start: ref.range.start, end: ref.range.end, call: -1 })
         else if (ref)
             out.push({ kind: "card", label: "@" + ref.name, start: ref.range.start, end: ref.range.end, call: -1 })
         if (lens.isOpen)
@@ -90,13 +90,13 @@ Rectangle {
             out.push({ kind: "completions", label: "Completions", start: cursor, end: cursor })
         return out
     }
-    // LaTeX's commands and environments have no cards yet (phase 8): their crumbs only say where
-    // the cursor is, as a section's does; its links open the link card.
+    // LaTeX's commands and environments mostly have no cards (Cards.latexCard): their crumbs
+    // only say where the cursor is, as a section's does; its links open the link card.
     readonly property bool latex: editor ? editor.language.id === "latex" : false
     function kindOf(name) {
         if (name === "link" || name === "\\href" || name === "\\url" || name === "\\hyperref")
             return "link"
-        return latex ? "section" : "card"
+        return !latex || name === "\\footnote" ? "card" : "section"
     }
     function labelOf(name) {
         const known = { "figure": "Figure", "table": "Table", "table.cell": "Cell", "image": "Image",

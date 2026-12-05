@@ -1,14 +1,15 @@
 #include "typst/formatting.hpp"
 
-#include <typstuff_typst.h>
+#include <typstuff_latex.h>
 
 namespace typstuff::typst {
 
-Styles stylesAt(const QString &text, qsizetype position) {
+Styles stylesAt(const QString &text, qsizetype position, bool latex) {
     const QByteArray bytes = text.toUtf8();
     PtStyles s{};
-    if (position < 0 || pt_format_styles(bytes.constData(), static_cast<std::size_t>(bytes.size()),
-                                         static_cast<std::size_t>(position), &s) != PT_OK)
+    const auto read = latex ? pt_latex_format_styles : pt_format_styles;
+    if (position < 0 || read(bytes.constData(), static_cast<std::size_t>(bytes.size()),
+                             static_cast<std::size_t>(position), &s) != PT_OK)
         return {};
     return {static_cast<TextMode>(s.mode),
             s.bold != 0,
@@ -29,13 +30,14 @@ Styles stylesAt(const QString &text, qsizetype position) {
 }
 
 std::optional<FormatEdit> formatEdit(const QString &text, qsizetype start, qsizetype end,
-                                     FormatCommand command, int level) {
+                                     FormatCommand command, int level, bool latex) {
     if (start < 0 || end < 0)
         return std::nullopt;
     const QByteArray bytes = text.toUtf8();
-    PtEdit *edit = pt_format_apply(bytes.constData(), static_cast<std::size_t>(bytes.size()),
-                                   static_cast<std::size_t>(start), static_cast<std::size_t>(end),
-                                   static_cast<int>(command), level);
+    const auto apply = latex ? pt_latex_format_apply : pt_format_apply;
+    PtEdit *edit = apply(bytes.constData(), static_cast<std::size_t>(bytes.size()),
+                         static_cast<std::size_t>(start), static_cast<std::size_t>(end),
+                         static_cast<int>(command), level);
     if (edit == nullptr)
         return std::nullopt;
     std::size_t from = 0;
@@ -44,9 +46,10 @@ std::optional<FormatEdit> formatEdit(const QString &text, qsizetype start, qsize
     std::size_t selectTo = 0;
     pt_edit_range(edit, &from, &to);
     pt_edit_selection(edit, &selectFrom, &selectTo);
-    FormatEdit result{static_cast<qsizetype>(from), static_cast<qsizetype>(to),
-                      QString::fromUtf8(pt_edit_text(edit)), static_cast<qsizetype>(selectFrom),
-                      static_cast<qsizetype>(selectTo)};
+    FormatEdit result{
+        static_cast<qsizetype>(from),          static_cast<qsizetype>(to),
+        QString::fromUtf8(pt_edit_text(edit)), static_cast<qsizetype>(selectFrom),
+        static_cast<qsizetype>(selectTo),      QString::fromUtf8(pt_edit_package(edit))};
     pt_edit_free(edit);
     return result;
 }

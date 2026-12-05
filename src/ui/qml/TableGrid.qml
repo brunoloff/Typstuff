@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import Typstuff
 import "InsertTexts.js" as InsertTexts
+import "LatexInserts.js" as LatexInserts
 
 // The toolbar's table tool: a grid of cells under its button; the mouse (or the arrows) picks
 // how many rows and columns, a click (or Enter) inserts a table of that size, the cursor in its
@@ -27,7 +28,7 @@ T.Popup {
         columns = Math.max(1, Math.min(maxColumns, c))
     }
     function insert() {
-        const table = InsertTexts.table(rows, columns)
+        const table = editor.language.id === "latex" ? LatexInserts.table(rows, columns) : InsertTexts.table(rows, columns)
         close()
         editor.insertBlock(table.text, table.cursor, table.stops)
     }

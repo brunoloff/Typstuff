@@ -239,7 +239,7 @@ QtObject {
     // level (SectionMoves.js). The selection moves with them, one step to undo.
     function lineMove(text, from, to, direction, paragraph) {
         return SectionMoves.at(text, from, to, language.id) ? SectionMoves.move(text, from, to, direction, language.id)
-                                                            : LineMoves.move(text, from, to, direction, paragraph)
+                                                            : LineMoves.move(text, from, to, direction, paragraph, language.id)
     }
     function moveLines(direction, paragraph) {
         const cursor = area.cursorPosition

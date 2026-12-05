@@ -48,4 +48,16 @@ TestCase {
         compare(f.preamble, "\\usepackage{graphicx}")
         compare(LatexInserts.figure("a.png", undefined, { graphicx: true }).preamble, "")
     }
+    // FM-14, FM-10: the toolbar's table and link popover.
+    function test_a_table_and_a_link() {
+        const t = LatexInserts.table(2, 3)
+        compare(t.text, "\\begin{tabular}{lll}\n   &  &  \\\\\n   &  &  \\\\\n\\end{tabular}")
+        compare(t.cursor, "\\begin{tabular}{lll}\n  ".length, "in the first cell")
+        compare(t.stops.length, 6, "the other cells, then out")
+        compare(LatexInserts.table(0, 2), null)
+        compare(LatexInserts.link("example.org/a%b", "the site").text, "\\href{https://example.org/a\\%b}{the site}")
+        compare(LatexInserts.link("https://x.org", "").text, "\\url{https://x.org}")
+        compare(LatexInserts.link("https://x.org", "").preamble, "\\usepackage{hyperref}")
+        compare(LatexInserts.link(" ", "t"), null)
+    }
 }

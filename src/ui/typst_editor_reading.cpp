@@ -39,23 +39,18 @@ QVariantMap stylesMap(const typst::Styles &s) {
             {QStringLiteral("list"), s.list}};
 }
 
-// The styles at a place of a LaTeX text: only its mode (math, verbatim text or a comment as
-// raw, else markup); the format bar's styles are Typst's.
-typst::Styles latexStyles(const QString &text, qsizetype position) {
-    typst::Styles styles;
-    switch (latex::contextAt(text, position).mode) {
-    case latex::Context::Mode::Math:
-        styles.mode = typst::TextMode::Math;
-        styles.math = true;
-        break;
-    case latex::Context::Mode::Verbatim:
-    case latex::Context::Mode::Comment:
-        styles.mode = typst::TextMode::Raw;
-        break;
-    case latex::Context::Mode::Prose:
-        break;
-    }
-    return styles;
+// `\usepackage{name}` added before `\begin{document}` where the text's preamble lacks it, before
+// `before` (an edit there moves what comes after it): how much was added.
+int addPackage(TypstEditor &editor, const QString &text, const QString &name, int before) {
+    const qsizetype begin = text.indexOf(QStringLiteral("\\begin{document}"));
+    if (begin < 0 || begin > before ||
+        text.left(begin).contains(QLatin1Char('{') + name + QLatin1Char('}')))
+        return 0;
+    const QString option =
+        name == QStringLiteral("ulem") ? QStringLiteral("[normalem]") : QString();
+    const QString line = QStringLiteral("\\usepackage%1{%2}\n").arg(option, name);
+    editor.replaceRange(static_cast<int>(begin), static_cast<int>(begin), line);
+    return static_cast<int>(line.size());
 }
 
 // LaTeX's link around a selection: \href{https://}{selection}, its address selected to type
@@ -64,13 +59,8 @@ QVariantMap latexLink(TypstEditor &editor, const QString &text, int start, int e
     const QString body = text.mid(start, end - start);
     const QString address = QStringLiteral("https://");
     editor.replaceRange(start, end, QStringLiteral("\\href{%1}{%2}").arg(address, body));
-    int at = start + static_cast<int>(QStringLiteral("\\href{").size());
-    const qsizetype begin = text.indexOf(QStringLiteral("\\begin{document}"));
-    if (begin >= 0 && begin < start && !text.left(begin).contains(QStringLiteral("{hyperref}"))) {
-        const QString package = QStringLiteral("\\usepackage{hyperref}\n");
-        editor.replaceRange(static_cast<int>(begin), static_cast<int>(begin), package);
-        at += static_cast<int>(package.size());
-    }
+    const int at = start + static_cast<int>(QStringLiteral("\\href{").size()) +
+                   addPackage(editor, text, QStringLiteral("hyperref"), start);
     return {{QStringLiteral("start"), at},
             {QStringLiteral("end"), at + static_cast<int>(address.size())}};
 }
@@ -97,6 +87,12 @@ QVariantList TypstEditor::setRules() const {
     return typst::setRulesOf(editorText());
 }
 
+QVariantList TypstEditor::preambleSettings() const {
+    if (textDocument() == nullptr || !latexFile(path_))
+        return {};
+    return latex::preambleSettings(editorText());
+}
+
 QVariantMap TypstEditor::linkAt(int position) const {
     if (textDocument() == nullptr)
         return {};
@@ -112,9 +108,7 @@ void TypstEditor::requestStyles(int position) {
     const bool latex = latexFile(path_);
     project::runAsync(
         this,
-        [text = editorText(), position, latex] {
-            return latex ? latexStyles(text, position) : typst::stylesAt(text, position);
-        },
+        [text = editorText(), position, latex] { return typst::stylesAt(text, position, latex); },
         [this, request](const typst::Styles &found) {
             if (request == stylesRequest_)
                 emit stylesFound(stylesMap(found));
@@ -143,18 +137,23 @@ QVariantMap TypstEditor::format(const QString &command, int start, int end) {
         {QStringLiteral("bullet"), {C::Bullet, 0}},
         {QStringLiteral("numbered"), {C::Numbered, 0}},
         {QStringLiteral("quote"), {C::Quote, 0}}};
-    if (textDocument() != nullptr && latexFile(path()))
-        return command == QStringLiteral("link") ? latexLink(*this, editorText(), start, end)
-                                                 : QVariantMap();
+    const bool latex = textDocument() != nullptr && latexFile(path());
+    if (latex && command == QStringLiteral("link"))
+        return latexLink(*this, editorText(), start, end);
     const auto found = commands.find(command);
     if (found == commands.end() || textDocument() == nullptr)
         return {};
-    const auto edit = typst::formatEdit(editorText(), start, end, found->first, found->second);
+    const QString text = editorText();
+    const auto edit = typst::formatEdit(text, start, end, found->first, found->second, latex);
     if (!edit)
         return {};
     replaceRange(static_cast<int>(edit->start), static_cast<int>(edit->end), edit->text);
-    return {{QStringLiteral("start"), static_cast<int>(edit->selectionStart)},
-            {QStringLiteral("end"), static_cast<int>(edit->selectionEnd)}};
+    // A package it needs, loaded before the document's body (before the edit, which it moves).
+    const int shift = edit->package.isEmpty()
+                          ? 0
+                          : addPackage(*this, text, edit->package, static_cast<int>(edit->start));
+    return {{QStringLiteral("start"), static_cast<int>(edit->selectionStart) + shift},
+            {QStringLiteral("end"), static_cast<int>(edit->selectionEnd) + shift}};
 }
 
 } // namespace typstuff::ui

@@ -24,9 +24,11 @@ function argNamed(call, name) {
 // The card for an inspection ("ref", "cite", "footnote", "ai", "table", "figure", "generated",
 // "inspector", "label") or "" for none. labels and keys: the project's label names and
 // bibliography keys, telling a reference from a citation.
-function chooseCard(info, labels, keys) {
+function chooseCard(info, labels, keys, language = "typst") {
     if (!info || info.calls === undefined)
         return ""
+    if (language === "latex")
+        return latexCard(info)
     const ref = info.reference
     if (ref)
         return ref.form === "cite" || (ref.form === "at" && keys.includes(ref.name) && !labels.includes(ref.name)) ? "cite" : "ref"
@@ -56,8 +58,18 @@ function chooseCard(info, labels, keys) {
 
 function isAi(name) { return name === "ai" || name === "ai-conversation" }
 
+// A LaTeX file's cards: a \ref's and a \cite's, and a \footnote's; its other commands have
+// none yet (their arguments are not Typst's parameters).
+function latexCard(info) {
+    if (info.reference)
+        return info.reference.form === "cite" ? "cite" : "ref"
+    return (info.calls[0] || {}).name === "\\footnote" ? "footnote" : ""
+}
+
 // The card for a call itself (one around the cursor, picked in the dock's path).
-function cardForCall(name) {
+function cardForCall(name, language = "typst") {
+    if (language === "latex")
+        return name === "\\footnote" ? "footnote" : ""
     if (name === "table" || name === "table.cell")
         return "table"
     if (name === "figure")

@@ -24,7 +24,7 @@ AppCase {
         compare(Workspace.mainFile, "main.tex")
         compare(Workspace.language.id, "latex")
         compare(editor.language.commentMarker, "%")
-        verify(!editor.language.formatBar, "no format bar for LaTeX yet")
+        verify(editor.language.formatBar, "the format bar is LaTeX's too")
         verify(Workspace.languageOf("refs.bib").id === "plain")
     }
 

@@ -67,6 +67,8 @@ class TypstEditor : public QObject {
     Q_INVOKABLE QVariantMap inspect(int position) const;
     Q_INVOKABLE QVariantList spacers() const;
     Q_INVOKABLE QVariantList setRules() const;
+    // A LaTeX file's preamble settings (latex::preambleSettings); none for another file.
+    Q_INVOKABLE QVariantList preambleSettings() const;
     // The link a position is strictly inside, in the editor's text now (typst::linkIn), so
     // that the link card never works from a compile that is a keystroke behind.
     Q_INVOKABLE QVariantMap linkAt(int position) const;

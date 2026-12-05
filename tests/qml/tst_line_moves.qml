@@ -97,4 +97,31 @@ TestCase {
         compare(moved(long, long.indexOf("Two"), long.indexOf("Two"), -1, false).text, "- One\n- Two\n#pause\n  goes on\n",
                 "an item of two lines: a line at a time")
     }
+    // LaTeX's: % comments, braces and environments; its items are \item lines.
+    function test_latexs_lines() {
+        compare(LineMoves.depth("see \"quoted // not a comment {", "latex"), 1, "a brace opens, \" and // are text")
+        compare(LineMoves.depth("50\\% done % a {comment", "latex"), 0, "an escaped % is no comment")
+        compare(LineMoves.depth("\\begin{itemize}", "latex"), 1)
+        compare(LineMoves.depth("\\end{itemize}", "latex"), -1)
+        compare(LineMoves.depth("\\textbf{a} b", "latex"), 0)
+        verify(LineMoves.item("  \\item One", "latex"))
+        verify(!LineMoves.item("- One", "latex"))
+        const t = "\\begin{itemize}\n\\item One\n\\item Two\n\\end{itemize}\n"
+        const at = t.indexOf("Two")
+        const e = LineMoves.move(t, at, at, -1, true, "latex")
+        compare(t.slice(0, e.from) + e.text + t.slice(e.to), "\\begin{itemize}\n\\item Two\n\\item One\n\\end{itemize}\n")
+        const first = t.indexOf("One")
+        compare(LineMoves.move(t, first, first, -1, true, "latex"), null, "never out of its environment on the pages")
+        const paused = "\\item A\n\\pause\n\\item B\n"
+        const p = LineMoves.move(paused, paused.indexOf("B"), paused.indexOf("B"), -1, false, "latex")
+        compare(paused.slice(0, p.from) + p.text + paused.slice(p.to), "\\item B\n\\pause\n\\item A\n", "past beamer's \\pause")
+    }
+    // LaTeX: a heading's line stands alone, and bounds the paragraph under it.
+    function test_a_latex_paragraph_under_a_heading() {
+        const t = "\\begin{document}\n\\section{A}\nFirst one.\n\nSecond one.\n\nThird.\n"
+        const at = t.indexOf("First")
+        const e = LineMoves.move(t, at, at, 1, true, "latex")
+        compare(t.slice(0, e.from) + e.text + t.slice(e.to), "\\begin{document}\n\\section{A}\nSecond one.\n\nFirst one.\n\nThird.\n")
+        compare(LineMoves.paragraphOf(t.split("\n"), 1, "latex"), [1, 1], "the heading alone")
+    }
 }

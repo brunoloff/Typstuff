@@ -85,3 +85,26 @@ function figure(image, width, setup) {
     return { text: text, cursor: text.indexOf("\\caption{") + "\\caption{".length,
              preamble: setup.graphicx ? "" : "\\usepackage{graphicx}" }
 }
+
+// A table of rows × columns empty cells (the toolbar's size grid), as InsertTexts.table writes
+// Typst's: the cursor in the first, Tab to the next (row by row), then out of the table.
+function table(rows, columns) {
+    if (rows < 1 || columns < 1)
+        return null
+    const row = "  " + Array(columns).fill("${}").join(" & ") + " \\\\\n"
+    return placed("\\begin{tabular}{" + "l".repeat(columns) + "}\n" + row.repeat(rows) + "\\end{tabular}")
+}
+
+// A link from the toolbar's popover: \href{address}{text}, or \url{address} without text (https://
+// added to an address without a scheme, its % and # escaped), hyperref loaded where it is not.
+// The cursor goes after it; null for no address.
+function link(address, text) {
+    let to = address.trim()
+    if (to === "")
+        return null
+    if (!/^[a-z][a-z0-9+.\-]*:/i.test(to))
+        to = "https://" + to
+    to = to.replace(/(^|[^\\])([%#])/g, "$1\\$2")
+    const written = text.trim() === "" ? "\\url{" + to + "}" : "\\href{" + to + "}{" + text + "}"
+    return { text: written, cursor: written.length, preamble: "\\usepackage{hyperref}" }
+}

@@ -21,7 +21,8 @@ Item {
         const p = mouse.mapFromItem(null, hoverHandler.point.scenePosition)
         place = hoverHandler.hovered && !mouse.pressed ? mouse.placeAt(p.x, p.y) : null
         const f = place ? Workspace.carets.positionAt(place.page, place.x, place.y) : null
-        found = f && f.path === editor.path && editor.language.cards ? f : null
+        // For the cards' marks and the paragraphs' handle: a language with either.
+        found = f && f.path === editor.path && (editor.language.cards || editor.language.pageTyping) ? f : null
     }
     // The point of a page (in points) in this item's coordinates.
     function viewPoint(page, x, y) {

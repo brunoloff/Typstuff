@@ -58,7 +58,10 @@ ColumnLayout {
         wrapMode: Text.Wrap
         maximumLineCount: 2
     }
+    // A page and a form are Typst's citation's (LaTeX's \cite[p.~7]{…} is written in the source).
+    readonly property bool latex: host.editor.language.id === "latex"
     SupplementField {
+        visible: !card.latex
         Layout.fillWidth: true
         host: card.host
         reference: card.reference
@@ -67,6 +70,7 @@ ColumnLayout {
         placeholder: "p. 7"
     }
     RowLayout {
+        visible: !card.latex
         spacing: 6
         UiText { text: "Form"; color: Theme.muted; font.pixelSize: Theme.small; Layout.preferredWidth: 64 }
         PComboBox {

@@ -14,7 +14,7 @@ Item {
     readonly property var hovered: {
         const f = host.found
         const p = host.place
-        if (!f || !p)
+        if (!f || !p || !host.editor.language.cards) // marks open cards
             return null
         // Text Typst makes ("Section 1", "[1]") maps to a place beside the source of the mark:
         // the places around are asked too, and the box tells which mark is under the mouse.
@@ -40,8 +40,8 @@ Item {
             const r = info.reference
             mark = { kind: "reference", start: r.range.start, end: r.range.end,
                      inside: (r.nameRange ? r.nameRange.start : r.range.start) + 1 }
-        } else if (call && call.name === "footnote") {
-            const open = editor.indexOf("[", call.range.start)
+        } else if (call && (call.name === "footnote" || call.name === "\\footnote")) {
+            const open = editor.indexOf(call.name === "footnote" ? "[" : "{", call.range.start)
             mark = { kind: "footnote", start: call.range.start, end: call.range.end,
                      inside: open >= 0 && open < call.range.end ? open + 1 : call.range.start + 1 }
         }

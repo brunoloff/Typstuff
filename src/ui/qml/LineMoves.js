@@ -7,21 +7,44 @@
 // which it passes a line at a time. Part of a paragraph moves a line at a time. On the pages the block is
 // the cursor's whole paragraph (or list item), and it stays in the call or block it is in: a
 // line that opens or closes one (`#slide(...)[`, `]`) neither moves nor is passed there.
+// language: the file's ("typst", "latex"), Typst's unless another is given. LaTeX's items are
+// `\item` lines, its blocks its braces and environments (`\begin{…}` opens one, `\end{…}`
+// closes it), its comments `%`, its steps `\pause`.
 
 function blank(line) { return line.trim() === "" }
-function item(line) { return /^\s*([-+]|\d+\.)\s/.test(line) }
-// How many more brackets the line opens than it closes (strings and comments left out).
-function depth(line) {
+function item(line, language = "typst") {
+    return language === "latex" ? /^\s*\\item\b/.test(line) : /^\s*([-+]|\d+\.)\s/.test(line)
+}
+// How many more brackets (LaTeX: braces and environments) the line opens than it closes,
+// strings and comments left out.
+function depth(line, language = "typst") {
+    if (language === "latex") {
+        const code = line.replace(/\\[%{}]/g, "").replace(/%.*$/, "")
+        let d = (code.match(/\\begin\s*\{/g) || []).length - (code.match(/\\end\s*\{/g) || []).length
+        for (const c of code)
+            d += c === "{" ? 1 : c === "}" ? -1 : 0
+        return d
+    }
     const code = line.replace(/"(\\.|[^"\\])*"/g, "").replace(/\/\/.*$/, "")
     let d = 0
     for (const c of code)
         d += "([{".indexOf(c) >= 0 ? 1 : ")]}".indexOf(c) >= 0 ? -1 : 0
     return d
 }
-function bounds(line) { return blank(line) || item(line) || depth(line) !== 0 }
-function balanced(lines, r) {
+// LaTeX's heading lines, which stand alone as items do.
+const latexHeading = /^\s*\\(part|chapter|(sub)*section|(sub)?paragraph)\*?\s*[\[{]/
+function bounds(line, language = "typst") {
+    return blank(line) || item(line, language) || depth(line, language) !== 0
+           || (language === "latex" && latexHeading.test(line))
+}
+// What ends a paragraph above or below it: a blank line; in LaTeX also a heading's or an
+// environment's line (`\section{…}`, `\begin{…}` right above a paragraph).
+function separates(line, language) {
+    return blank(line) || (language === "latex" && !item(line, language) && bounds(line, language))
+}
+function balanced(lines, r, language = "typst") {
     let d = 0
-    for (let k = r[0]; k <= r[1]; ++k) d += depth(lines[k])
+    for (let k = r[0]; k <= r[1]; ++k) d += depth(lines[k], language)
     return d === 0
 }
 
@@ -38,12 +61,12 @@ function covered(lines, from, to) {
 
 // On the pages: the paragraph around line i (a run of lines that are not blank), unless it is a
 // list item, which moves alone.
-function paragraphOf(lines, i) {
-    if (bounds(lines[i]))
+function paragraphOf(lines, i, language = "typst") {
+    if (bounds(lines[i], language))
         return [i, i]
     let a = i, b = i
-    while (a > 0 && !bounds(lines[a - 1])) --a
-    while (b < lines.length - 1 && !bounds(lines[b + 1])) ++b
+    while (a > 0 && !bounds(lines[a - 1], language)) --a
+    while (b < lines.length - 1 && !bounds(lines[b + 1], language)) ++b
     return [a, b]
 }
 
@@ -52,15 +75,17 @@ function paragraphOf(lines, i) {
 // are. The steps stay in place and the items go through them in their new order, as a #pause
 // list reads: moving the #pause line instead would show two items at one step.
 const pauseLine = /^[ \t]*#pause[ \t]*$/
-function pastPauses(lines, i, j, direction) {
+const latexPause = /^[ \t]*\\pause[ \t]*$/
+function pastPauses(lines, i, j, direction, language = "typst") {
     const near = direction > 0 ? j + 1 : i - 1
-    if (!item(lines[i]) || !pauseLine.test(lines[near]))
+    const pause = language === "latex" ? latexPause : pauseLine
+    if (!item(lines[i], language) || !pause.test(lines[near]))
         return null
     let g = near
-    while (g >= 0 && g < lines.length && (pauseLine.test(lines[g]) || blank(lines[g])))
+    while (g >= 0 && g < lines.length && (pause.test(lines[g]) || blank(lines[g])))
         g += direction
-    const alone = k => k + 1 >= lines.length || bounds(lines[k + 1]) || pauseLine.test(lines[k + 1])
-    if (g < 0 || g >= lines.length || !item(lines[g]) || !alone(g) || !alone(j))
+    const alone = k => k + 1 >= lines.length || bounds(lines[k + 1], language) || pause.test(lines[k + 1])
+    if (g < 0 || g >= lines.length || !item(lines[g], language) || !alone(g) || !alone(j))
         return null // an item of more than a line, or no item there: a line at a time
     return { gap: direction > 0 ? [near, g - 1] : [g + 1, near], other: [g, g] }
 }
@@ -68,17 +93,17 @@ function pastPauses(lines, i, j, direction) {
 // The lines the block [i, j] trades places with, going direction (-1 up, 1 down): the next line;
 // or, past blank lines, the paragraph there, with those blank lines as the gap; or, past #pause
 // lines, the next item (pastPauses). Null at an end.
-function neighbour(lines, i, j, direction) {
+function neighbour(lines, i, j, direction, language = "typst") {
     const near = direction > 0 ? j + 1 : i - 1
     if (near < 0 || near >= lines.length)
         return null
-    const paused = pastPauses(lines, i, j, direction)
+    const paused = pastPauses(lines, i, j, direction, language)
     if (paused)
         return paused
     const inside = k => k >= 0 && k < lines.length
     let text = false
     for (let k = i; k <= j; ++k) text = text || !blank(lines[k])
-    const whole = (i === 0 || blank(lines[i - 1])) && (j === lines.length - 1 || blank(lines[j + 1]))
+    const whole = (i === 0 || separates(lines[i - 1], language)) && (j === lines.length - 1 || separates(lines[j + 1], language))
     if (!text || !whole || !blank(lines[near]))
         return { gap: [], other: [near, near] }
     let g = near
@@ -89,7 +114,7 @@ function neighbour(lines, i, j, direction) {
     while (inside(far + direction) && !blank(lines[far + direction])) far += direction
     const other = direction > 0 ? [g, far] : [far, g]
     for (let k = other[0]; k <= other[1]; ++k)
-        if (depth(lines[k]) !== 0) // a call's or block's own line (`#slide(...)[`): a line at a time
+        if (depth(lines[k], language) !== 0) // a call's or block's own line (`#slide(...)[`): a line at a time
             return { gap: [], other: [near, near], structure: true }
     const gap = direction > 0 ? [near, g - 1] : [g + 1, near]
     return { gap: gap, other: other }
@@ -97,15 +122,15 @@ function neighbour(lines, i, j, direction) {
 
 // The edit moving the selection's lines (from, to: the selection) one step: { from, to, text }
 // to replace and shift, how far the selection moves; null when nothing can move.
-function move(text, from, to, direction, paragraph) {
+function move(text, from, to, direction, paragraph, language = "typst") {
     const lines = text.split("\n")
     if (to > from && text[to - 1] === "\n")
         --to // a selection to a line's start leaves that line
     let [i, j] = covered(lines, from, to)
     if (paragraph && i === j)
-        [i, j] = paragraphOf(lines, i)
-    const n = neighbour(lines, i, j, direction)
-    if (!n || paragraph && (n.structure || !(balanced(lines, [i, j]) && balanced(lines, n.other))))
+        [i, j] = paragraphOf(lines, i, language)
+    const n = neighbour(lines, i, j, direction, language)
+    if (!n || paragraph && (n.structure || !(balanced(lines, [i, j], language) && balanced(lines, n.other, language))))
         return null // on the pages, out of a slide or a block: not a move but a break
     const part = r => r.length === 0 ? [] : lines.slice(r[0], r[1] + 1)
     const block = lines.slice(i, j + 1)

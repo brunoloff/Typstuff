@@ -89,7 +89,8 @@ Item {
         const found = editor.source.inspect(editor.cursorPosition)
         const keys = found.reference ? bibEntries().map(e => e.key) : []
         const outer = callIndex > 0 && found.calls && found.calls.length > callIndex ? found.calls[callIndex] : null
-        const chosen = outer ? Cards.cardForCall(outer.name) : Cards.chooseCard(found, labels, keys)
+        const language = editor.language.id
+        const chosen = outer ? Cards.cardForCall(outer.name, language) : Cards.chooseCard(found, labels, keys, language)
         if (chosen === "") {
             close()
             return

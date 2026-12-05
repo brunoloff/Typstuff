@@ -187,7 +187,7 @@ Rectangle {
     // On a paragraph of its own: a blank line before (unless at a paragraph's start) and after;
     // after the cursor's paragraph or heading, never inside it (BlockPlaces.js).
     function insertBlock(text, cursor, stops) {
-        const place = BlockPlaces.place(area.text, area.selectionStart, area.selectionEnd)
+        const place = BlockPlaces.place(area.text, area.selectionStart, area.selectionEnd, language.id)
         if (place !== area.selectionStart)
             area.cursorPosition = place
         const t = area.text

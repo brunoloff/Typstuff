@@ -22,7 +22,7 @@ Item {
     // The first text of the block (past a list item's marker), and its line on the pages.
     function placed(b) {
         const t = text()
-        const marker = /^\s*([-+]|\d+\.)?\s*/.exec(t.slice(b.from, b.to))
+        const marker = /^\s*([-+]|\d+\.|\\item(\[[^\]\n]*\])?)?\s*/.exec(t.slice(b.from, b.to))
         const c = Workspace.carets.caretAt(host.editor.path, b.from + marker[0].length)
         if (c.page === undefined)
             return null
@@ -35,7 +35,7 @@ Item {
         function onFoundChanged() {
             if (handle.dragging || drag.containsMouse || !handle.host.found)
                 return
-            const b = BlockMoves.blockAt(handle.text(), handle.host.found.position)
+            const b = BlockMoves.blockAt(handle.text(), handle.host.found.position, handle.host.editor.language.id)
             handle.block = b ? handle.placed(b) : null
         }
     }
@@ -49,7 +49,7 @@ Item {
     function aim(x, y) {
         const p = host.mouse.mapFromItem(grip, x, y)
         const found = host.mouse.sourceAt(p.x + 30, p.y)
-        const b = found && found.path === host.editor.path ? BlockMoves.blockAt(text(), found.position) : null
+        const b = found && found.path === host.editor.path ? BlockMoves.blockAt(text(), found.position, host.editor.language.id) : null
         if (!b || b.from === block.from) {
             target = null
             return
@@ -61,7 +61,7 @@ Item {
     }
     function drop() {
         const t = text()
-        const edit = target ? BlockMoves.moveTo(t, block, target.from) : null
+        const edit = target ? BlockMoves.moveTo(t, block, target.from, host.editor.language.id) : null
         target = null
         if (!edit)
             return

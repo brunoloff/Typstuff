@@ -142,8 +142,11 @@ TEST(Languages, LaTeXHasItsMarks) {
     EXPECT_EQ(latex.commentMarker(), QStringLiteral("%"));
     EXPECT_EQ(latex.bracketPairs(), QStringLiteral("{}[]$$\\(\\)\\[\\]"));
     EXPECT_EQ(latex.completionTriggers(), QStringLiteral("\\{,"));
-    EXPECT_EQ(latex.features(),
-              (language::Features{.pageTyping = true, .labels = true, .sectionMoves = true}));
+    EXPECT_EQ(latex.features(), (language::Features{.formatBar = true,
+                                                    .cards = true,
+                                                    .pageTyping = true,
+                                                    .labels = true,
+                                                    .sectionMoves = true}));
     EXPECT_FALSE(latex.incremental());
     EXPECT_TRUE(latex.aiCalls(QStringLiteral("\\ai{x}")).empty());
 }

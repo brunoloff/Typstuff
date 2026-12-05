@@ -53,10 +53,19 @@ Item {
     }
     Timer { id: refreshTimer; interval: 250; onTriggered: panel.refresh() }
 
+    // A LaTeX file's style is its preamble's settings (LatexStyle), not Typst's set rules.
+    readonly property bool latex: editor.language.id === "latex"
+    LatexStyle {
+        anchors.fill: parent
+        anchors.margins: 10
+        visible: panel.visible && panel.latex
+        editor: panel.editor
+    }
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 10
         spacing: 8
+        visible: !panel.latex
         UiText { text: "Document style"; font.weight: Font.Medium }
         UiText {
             Layout.fillWidth: true

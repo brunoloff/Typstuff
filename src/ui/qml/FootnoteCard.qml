@@ -13,13 +13,15 @@ RowLayout {
     required property var host
     required property var call
     readonly property var body: call.items.find(a => a.name === null && a.kind === "content block") || null
-    readonly property string written: body ? Cards.uncontent(host.textOf(body.value)) : ""
+    // LaTeX's \footnote{…} holds its text as it is; Typst's [...] content is unescaped.
+    readonly property bool latex: host.editor.language.id === "latex"
+    readonly property string written: body ? (latex ? host.textOf(body.value) : Cards.uncontent(host.textOf(body.value))) : ""
     spacing: 6
     onWrittenChanged: if (!field.activeFocus) field.text = written
 
     function apply() {
         if (body && field.text !== written)
-            host.applyEdit({ from: body.value.start, to: body.value.end, text: Cards.content(field.text) })
+            host.applyEdit({ from: body.value.start, to: body.value.end, text: latex ? field.text : Cards.content(field.text) })
         host.done()
     }
 

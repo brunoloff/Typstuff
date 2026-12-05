@@ -15,16 +15,17 @@ function heading(line) {
 }
 
 // The position the block goes at, for the selection (from, to) in text.
-function place(text, from, to) {
+// language: the file's (LineMoves.js).
+function place(text, from, to, language = "typst") {
     if (to > from)
         return from
     const lines = text.split("\n")
     let i = LineMoves.covered(lines, from, from)[0]
-    if (LineMoves.blank(lines[i]) || LineMoves.depth(lines[i]) !== 0)
+    if (LineMoves.blank(lines[i]) || LineMoves.depth(lines[i], language) !== 0)
         return from
     if (!heading(lines[i]))
         while (i + 1 < lines.length && !LineMoves.blank(lines[i + 1]) && !heading(lines[i + 1])
-               && LineMoves.depth(lines[i + 1]) === 0)
+               && LineMoves.depth(lines[i + 1], language) === 0)
             ++i
     return lines.slice(0, i + 1).reduce((n, l) => n + l.length + 1, 0) - 1
 }

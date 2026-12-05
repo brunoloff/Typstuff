@@ -10,12 +10,13 @@
 // The lines of the block at position: {from, to, first} (from the first line's start to the
 // last line's end, and the first line's index), or null on a blank line or a line that opens or
 // closes a call or block (`#slide(...)[`, `]`), which do not move on the pages.
-function blockAt(text, position) {
+// language: the file's (LineMoves.js).
+function blockAt(text, position, language = "typst") {
     const lines = text.split("\n")
     const i = LineMoves.covered(lines, position, position)[0]
-    if (i < 0 || LineMoves.blank(lines[i]) || LineMoves.depth(lines[i]) !== 0)
+    if (i < 0 || LineMoves.blank(lines[i]) || LineMoves.depth(lines[i], language) !== 0)
         return null
-    const [a, b] = LineMoves.paragraphOf(lines, i)
+    const [a, b] = LineMoves.paragraphOf(lines, i, language)
     const from = lines.slice(0, a).reduce((s, l) => s + l.length + 1, 0)
     const to = from + lines.slice(a, b + 1).join("\n").length
     return { from: from, to: to, first: a }
@@ -25,8 +26,8 @@ function blockAt(text, position) {
 // it ends up after it (target below) or before it (target above): {from, to, text, shift}, shift
 // being how far the block's text moved; null when the target is the block itself, is no block,
 // or cannot be reached (out of the block's slide, say).
-function moveTo(text, block, target) {
-    const goal = blockAt(text, target)
+function moveTo(text, block, target, language = "typst") {
+    const goal = blockAt(text, target, language)
     if (!goal || goal.from === block.from)
         return null
     const direction = goal.from > block.from ? 1 : -1
@@ -37,7 +38,7 @@ function moveTo(text, block, target) {
     let to = block.to
     let moved = 0
     for (let step = 0; step < 1000 && Math.abs(moved) < distance; ++step) {
-        const edit = LineMoves.move(now, from, to, direction, true)
+        const edit = LineMoves.move(now, from, to, direction, true, language)
         if (!edit)
             return null
         now = now.slice(0, edit.from) + edit.text + now.slice(edit.to)

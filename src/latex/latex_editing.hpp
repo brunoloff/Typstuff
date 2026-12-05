@@ -74,4 +74,8 @@ struct Catalog {
 // bodyStart, bodyEnd, hasBody, label}, else null) besides.
 [[nodiscard]] QVariantMap inspectAt(const QString &text, qsizetype position);
 
+// The preamble's settings (pt_latex_preamble), for the style panel: [{group, start, end, list,
+// items: [{key, value}]}], each part {start, end, text}.
+[[nodiscard]] QVariantList preambleSettings(const QString &text);
+
 } // namespace typstuff::latex

@@ -104,6 +104,13 @@ QVariantMap inspectAt(const QString &text, qsizetype position) {
         .toVariantMap();
 }
 
+QVariantList preambleSettings(const QString &text) {
+    const QByteArray utf8 = text.toUtf8();
+    return take(pt_latex_preamble(utf8.constData(), static_cast<std::size_t>(utf8.size())))
+        .array()
+        .toVariantList();
+}
+
 const Catalog &catalog() {
     static const Catalog read = readCatalog();
     return read;

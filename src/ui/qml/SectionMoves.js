@@ -44,9 +44,9 @@ function levels(lines, language = "typst") {
 
 // Whether lines [a, b] hold whole calls and blocks: a section in a slide's `#slide[ ... ]`
 // runs out of it, and is left to the line rules.
-function nested(lines, a, b) {
+function nested(lines, a, b, language = "typst") {
     let d = 0
-    for (let k = a; k <= b && d >= 0; ++k) d += LineMoves.depth(lines[k])
+    for (let k = a; k <= b && d >= 0; ++k) d += LineMoves.depth(lines[k], language)
     return d === 0
 }
 
@@ -66,7 +66,7 @@ function at(text, from, to, language = "typst") {
     if (i !== j || marks[i] <= 0)
         return null
     const range = sectionFrom(lines, marks, i)
-    return nested(lines, range[0], range[1]) ? { lines: lines, marks: marks, range: range } : null
+    return nested(lines, range[0], range[1], language) ? { lines: lines, marks: marks, range: range } : null
 }
 
 // The neighbouring section of the same level going direction, or null (the text's end, or a
@@ -94,7 +94,7 @@ function body(lines, r) {
 function move(text, from, to, direction, language = "typst") {
     const s = at(text, from, to, language)
     const other = s ? sibling(s, direction) : null
-    if (!other || !nested(s.lines, other[0], other[1]))
+    if (!other || !nested(s.lines, other[0], other[1], language))
         return null
     const [upper, lower] = direction > 0 ? [s.range, other] : [other, s.range]
     const lines = s.lines

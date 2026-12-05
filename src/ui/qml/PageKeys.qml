@@ -38,7 +38,7 @@ QtObject {
 
     // True when the key was a table's (the cursor is in a cell of a #table).
     function tableStep(direction) {
-        if (!editor.language.cards) // Typst's tables, which LaTeX's are not (yet)
+        if (editor.language.id !== "typst") // Typst's tables, which LaTeX's are not (yet)
             return false
         const at = editor.cursorPosition
         const found = editor.source.inspect(at)
