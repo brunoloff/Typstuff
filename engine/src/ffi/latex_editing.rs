@@ -9,10 +9,13 @@ use serde_json::{Value, json};
 use super::inspect::into_c;
 use super::latex::Places;
 use super::{catch, text_arg};
-use crate::latex_syntax::around::{Around, around};
+use std::ops::Range;
+
+use crate::latex_syntax::around::{Around, Call, around};
 use crate::latex_syntax::catalog::{COMMANDS, ENVIRONMENTS};
 use crate::latex_syntax::context::{Mode, context_at};
 use crate::latex_syntax::definitions::{Defines, definitions};
+use crate::latex_syntax::params;
 use crate::latex_syntax::preamble::settings;
 use crate::latex_syntax::utf16::Utf16;
 
@@ -115,6 +118,75 @@ fn reference_json(text: &str, places: &Places, at: usize) -> Value {
            "nameRange": range_json(places, &name_range), "supplement": null, "form": form})
 }
 
+/// A call the catalog has not, its arguments as Typst's items: a `{…}` a content block, a `[…]`
+/// an option list.
+fn call_json(places: &Places, c: &Call) -> Value {
+    let items: Vec<Value> = c
+        .arguments
+        .iter()
+        .map(|a| {
+            let kind = if a.optional {
+                "options"
+            } else {
+                "content block"
+            };
+            json!({"name": null, "range": range_json(places, &a.range),
+                   "value": range_json(places, &a.inside), "kind": kind, "call": null})
+        })
+        .collect();
+    json!({"name": c.name, "range": range_json(places, &c.range),
+           "callee": range_json(places, &c.range), "parens": null, "args": null,
+           "items": items, "set": false, "params": null, "summary": null,
+           "environment": c.environment})
+}
+
+/// A catalog command (crate::latex_syntax::params), for the call inspector: its options named
+/// items in `parens` (its `[…]`), its `{…}` arguments positional ones, and its parameters.
+fn inspected_json(
+    places: &Places,
+    c: &Call,
+    items: &[params::Item],
+    options: Option<Range<usize>>,
+) -> Value {
+    let name_end = c.range.start + c.name.len();
+    let items: Vec<Value> = items
+        .iter()
+        .map(|i| {
+            let kind = if i.name.is_some() {
+                "named"
+            } else {
+                "argument"
+            };
+            json!({"name": i.name, "range": range_json(places, &i.range),
+                   "value": range_json(places, &i.value), "kind": kind, "call": null})
+        })
+        .collect();
+    let described: Vec<Value> = params::params(&c.name)
+        .unwrap_or_default()
+        .iter()
+        .map(param_json)
+        .collect();
+    json!({"name": c.name, "range": range_json(places, &c.range),
+           "callee": range_json(places, &(c.range.start..name_end)),
+           "parens": options.map(|r| range_json(places, &r)),
+           "args": range_json(places, &(name_end..c.range.end)),
+           "items": items, "set": false, "params": described, "summary": null,
+           "environment": false, "latex": true})
+}
+
+/// A parameter in Typst's parameters' shape (pt_inspect's), with the value a new one starts
+/// with: "text" takes anything, as written.
+fn param_json(p: &params::Param) -> Value {
+    let types: Vec<&str> = if p.kind == "text" {
+        vec![]
+    } else {
+        vec![p.kind]
+    };
+    json!({"name": p.name, "docs": p.docs, "about": "", "positional": p.positional,
+           "named": !p.positional, "required": p.positional, "variadic": false,
+           "settable": false, "default": null, "start": p.start, "types": types, "options": []})
+}
+
 /// What surrounds a position, in Typst's inspection's shape (pt_inspect) with LaTeX's math and
 /// link besides.
 fn inspection_json(text: &str, position: usize) -> Value {
@@ -124,25 +196,9 @@ fn inspection_json(text: &str, position: usize) -> Value {
     let calls: Vec<Value> = found
         .calls
         .iter()
-        .map(|c| {
-            // Its arguments as Typst's items: a `{…}` a content block, a `[…]` an option list.
-            let items: Vec<Value> = c
-                .arguments
-                .iter()
-                .map(|a| {
-                    let kind = if a.optional {
-                        "options"
-                    } else {
-                        "content block"
-                    };
-                    json!({"name": null, "range": range_json(&places, &a.range),
-                           "value": range_json(&places, &a.inside), "kind": kind, "call": null})
-                })
-                .collect();
-            json!({"name": c.name, "range": range_json(&places, &c.range),
-                   "callee": range_json(&places, &c.range), "parens": null, "args": null,
-                   "items": items, "set": false, "params": null, "summary": null,
-                   "environment": c.environment})
+        .map(|c| match params::items(text, c) {
+            Some((items, options)) => inspected_json(&places, c, &items, options),
+            None => call_json(&places, c),
         })
         .collect();
     let labelled = found.labelled.map(|l| {

@@ -21,6 +21,7 @@ pub mod language;
 mod lexer;
 mod node;
 pub mod outline;
+pub mod params;
 mod parser;
 pub mod preamble;
 pub mod prose;

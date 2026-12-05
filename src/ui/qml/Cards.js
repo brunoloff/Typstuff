@@ -58,8 +58,9 @@ function chooseCard(info, labels, keys, language = "typst") {
 
 function isAi(name) { return name === "ai" || name === "ai-conversation" }
 
-// A LaTeX file's cards: a \ref's and a \cite's, and a \footnote's; its other commands have
-// none yet (their arguments are not Typst's parameters).
+// A LaTeX file's cards: a \ref's and a \cite's, a \footnote's, the generated parts', a figure's, the
+// inspector for the commands the engine's catalog describes (they come with params), a
+// heading's label.
 function latexCard(info) {
     if (info.reference)
         return info.reference.form === "cite" ? "cite" : "ref"
@@ -70,17 +71,26 @@ function latexCard(info) {
         return "footnote"
     if (latexGenerators.includes(inner))
         return "generated"
+    // In a figure, or its image or caption.
+    const figure = info.calls.findIndex(c => c.environment && isLatexFigure(c.name))
+    if (figure >= 0 && info.calls.slice(0, figure).every(c => c.name === "\\includegraphics" || c.name === "\\caption"))
+        return "figure"
+    if (info.calls.length > 0 && info.calls[0].params)
+        return "inspector"
     return info.labelled && info.labelled.kind === "heading" ? "label" : ""
 }
+function isLatexFigure(name) { return name === "figure" || name === "figure*" }
 // The commands whose text LaTeX makes from the rest of the document.
 const latexGenerators = ["\\tableofcontents", "\\listoffigures", "\\listoftables", "\\printbibliography",
                          "\\bibliography", "\\maketitle", "\\titlepage", "\\printindex"]
 
-// The card for a call itself (one around the cursor, picked in the dock's path).
-function cardForCall(name, language = "typst") {
+// The card for a call itself (one around the cursor, picked in the dock's path); call: the call,
+// for a LaTeX command the catalog describes.
+function cardForCall(name, language = "typst", call = null) {
     if (language === "latex")
         return name === "\\footnote" ? "footnote" : name === "\\ai" || name === "\\aiconversation" ? "ai"
-             : latexGenerators.includes(name) ? "generated" : ""
+             : latexGenerators.includes(name) ? "generated" : isLatexFigure(name) ? "figure"
+             : call && call.params ? "inspector" : ""
     if (name === "table" || name === "table.cell")
         return "table"
     if (name === "figure")
@@ -206,13 +216,15 @@ function content(text) {
 // argument. textOf(from, to) reads the source.
 function setArg(call, name, value, textOf) {
     const arg = argNamed(call, name)
+    if (arg && value !== "" && call.latex && arg.value.start === arg.value.end) // a bare key
+        return { from: arg.range.end, to: arg.range.end, text: "=" + value }
     if (arg && value !== "")
         return { from: arg.value.start, to: arg.value.end, text: value }
     if (arg)
         return removeArg(call, arg, textOf)
     if (value === "")
         return null
-    return addArg(call, name + ": " + value)
+    return addArg(call, call.latex ? name + "=" + value : name + ": " + value)
 }
 
 // A positional argument's new value (it cannot be removed this way).
@@ -221,8 +233,8 @@ function setPositional(arg, value) {
 }
 
 function addArg(call, written) {
-    if (!call.parens)
-        return { from: call.args.start, to: call.args.start, text: "(" + written + ")" }
+    if (!call.parens) // LaTeX's options go in [] (\includegraphics[width=2cm]{…})
+        return { from: call.args.start, to: call.args.start, text: call.latex ? "[" + written + "]" : "(" + written + ")" }
     const inside = call.items.filter(a => a.range.end <= call.parens.end)
     if (inside.length === 0)
         return { from: call.parens.start + 1, to: call.parens.start + 1, text: written }
@@ -240,6 +252,8 @@ function removeArg(call, arg, textOf) {
         return { from: arg.range.start, to: inside[index + 1].range.start, text: "" }
     if (index > 0)
         return { from: inside[index - 1].range.end, to: arg.range.end, text: "" }
+    if (call.latex && textOf(call.parens.start, call.parens.start + 1) === "[") // the only option: its [] goes too
+        return { from: call.parens.start, to: call.parens.end, text: "" }
     // The only one: the parentheses go too when content follows them (#figure()[x] is #figure[x]).
     const rest = textOf(call.parens.end, call.args.end).trim()
     if (rest.startsWith("["))
@@ -315,8 +329,10 @@ function addable(call) {
 }
 
 // A value to start a newly added argument with: its default when Typst writes one simply, else
-// one of the kind it takes.
+// one of the kind it takes (a LaTeX parameter's: its catalog's start).
 function startValue(param) {
+    if (param.start)
+        return param.start
     const d = param.default
     if (d !== null && d !== "" && !d.startsWith("(") && !d.includes("\n"))
         return d

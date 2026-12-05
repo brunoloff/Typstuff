@@ -76,7 +76,8 @@ RowLayout {
     Component {
         id: boolControl
         PCheckBox {
-            checked: row.arg ? row.valueText === "true" : row.defaultText === "true"
+            // A LaTeX key written bare (clip) is true.
+            checked: row.arg ? row.valueText === "true" || (row.call.latex === true && row.valueText === "") : row.defaultText === "true"
             text: row.arg ? "" : "(default)"
             onToggled: row.set(checked ? "true" : "false")
         }

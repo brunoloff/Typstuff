@@ -127,4 +127,32 @@ TestCase {
         compare(Cards.startValue({ default: null, types: ["bool"], options: [] }), "true")
         compare(Cards.startValue({ default: null, types: ["dictionary", "auto"], options: [] }), "auto")
     }
+
+    // \includegraphics[width=4cm, clip]{a.png}: the call as the LaTeX inspection gives it.
+    readonly property string graphicText: "\\includegraphics[width=4cm, clip]{a.png}"
+    function graphicCall() {
+        return { name: "\\includegraphics", range: range(0, 41), callee: range(0, 16), parens: range(16, 34),
+                 args: range(16, 41), set: false, latex: true,
+                 params: [{ name: "width", named: true, positional: false, types: ["length"], options: [] }],
+                 items: [{ name: "width", range: range(17, 26), value: range(23, 26), kind: "named" },
+                         { name: "clip", range: range(28, 32), value: range(32, 32), kind: "named" },
+                         { name: null, range: range(34, 41), value: range(35, 40), kind: "argument" }] }
+    }
+    function test_latexOptions() {
+        const t = (a, b) => graphicText.slice(a, b)
+        const call = graphicCall()
+        compare(apply(graphicText, Cards.setArg(call, "width", "2cm", t)), "\\includegraphics[width=2cm, clip]{a.png}")
+        compare(apply(graphicText, Cards.setArg(call, "angle", "90", t)), "\\includegraphics[width=4cm, clip, angle=90]{a.png}")
+        compare(apply(graphicText, Cards.setArg(call, "clip", "false", t)), "\\includegraphics[width=4cm, clip=false]{a.png}")
+        compare(apply(graphicText, Cards.setArg(call, "width", "", t)), "\\includegraphics[clip]{a.png}")
+        const plain = { name: "\\includegraphics", parens: null, args: range(16, 23), items: [], latex: true }
+        compare(apply("\\includegraphics{a.png}", Cards.setArg(plain, "scale", "0.5", t)), "\\includegraphics[scale=0.5]{a.png}")
+        const only = { parens: range(16, 22), args: range(16, 29), latex: true, items: [{ name: "clip", range: range(17, 21), value: range(21, 21) }] }
+        compare(apply("\\includegraphics[clip]{a.png}", Cards.setArg(only, "clip", "", t)), "\\includegraphics{a.png}")
+        compare(Cards.rowsOf(call).map(r => r.name), ["width", "clip"])
+        compare(Cards.startValue({ default: null, start: "\\linewidth", types: ["length"], options: [] }), "\\linewidth")
+        compare(Cards.chooseCard({ calls: [call], reference: null }, [], [], "latex"), "inspector")
+        compare(Cards.cardForCall(call.name, "latex", call), "inspector")
+        compare(Cards.cardForCall("\\emph", "latex", { name: "\\emph", params: null }), "")
+    }
 }

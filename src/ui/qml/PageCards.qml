@@ -90,7 +90,7 @@ Item {
         const keys = found.reference ? bibEntries().map(e => e.key) : []
         const outer = callIndex > 0 && found.calls && found.calls.length > callIndex ? found.calls[callIndex] : null
         const language = editor.language.id
-        const chosen = outer ? Cards.cardForCall(outer.name, language) : Cards.chooseCard(found, labels, keys, language)
+        const chosen = outer ? Cards.cardForCall(outer.name, language, outer) : Cards.chooseCard(found, labels, keys, language)
         if (chosen === "") {
             close()
             return
@@ -173,7 +173,7 @@ Item {
                 case "table": return table
                 case "ref": return reference
                 case "cite": return citation
-                case "figure": return figure
+                case "figure": return controller.editor.language.id === "latex" ? latexFigure : figure
                 case "footnote": return footnote
                 case "ai": return ai
                 case "label": return label
@@ -204,6 +204,7 @@ Item {
     // The bibliography as read when the card was chosen (reading it in a binding would write the cache in one).
     Component { id: citation; CiteCard { host: controller; reference: controller.info.reference; entries: controller.bibCache || [] } }
     Component { id: figure; FigureCard { host: controller; info: controller.info } }
+    Component { id: latexFigure; LatexFigureCard { host: controller; info: controller.info } }
     Component { id: footnote; FootnoteCard { host: controller; call: controller.call } }
     Component { id: ai; AiCard { host: controller } }
     Component {

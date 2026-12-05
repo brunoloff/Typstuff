@@ -75,7 +75,7 @@ Rectangle {
         const calls = found.calls || []
         for (let i = calls.length - 1; i >= 0; --i) {
             const c = calls[i]
-            out.push({ kind: kindOf(c.name), label: labelOf(c.name), start: c.range.start, end: c.range.end, call: i })
+            out.push({ kind: kindOf(c.name, c), label: labelOf(c.name), start: c.range.start, end: c.range.end, call: i })
         }
         const ref = found.reference || null
         if (ref && latex)
@@ -94,10 +94,10 @@ Rectangle {
     // LaTeX's commands and environments mostly have no cards (Cards.latexCard): their crumbs
     // only say where the cursor is, as a section's does; its links open the link card.
     readonly property bool latex: editor ? editor.language.id === "latex" : false
-    function kindOf(name) {
+    function kindOf(name, call) {
         if (name === "link" || name === "\\href" || name === "\\url" || name === "\\hyperref")
             return "link"
-        return !latex || Cards.cardForCall(name, "latex") !== "" ? "card" : "section"
+        return !latex || Cards.cardForCall(name, "latex", call) !== "" ? "card" : "section"
     }
     function labelOf(name) {
         const known = { "figure": "Figure", "table": "Table", "table.cell": "Cell", "image": "Image",

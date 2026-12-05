@@ -1,16 +1,18 @@
 import QtQuick
 import QtTest
 import Typstuff
+import "../../src/ui/qml/Cards.js" as Cards
 
 // Phase 12 of docs/latex-plan.md, the cards deferred from phase 8 in a LaTeX project: the
 // spacer markers (WG-02), the generated parts' card (WG-10), the label chip on headings
-// (WG-06), and a click on a figure's image going to its \includegraphics (PG-20). Only in a
-// build with LaTeX's engine (TYPSTUFF_LATEX).
+// (WG-06), a click on a figure's image going to its \includegraphics (PG-20), and the call
+// inspector on the commands the engine's catalog describes (WG-01), and the figure card (WG-04). Only in a build with LaTeX's
+// engine (TYPSTUFF_LATEX).
 AppCase {
     name: "LatexCards"
 
     readonly property string doc:
-        "\\documentclass{article}\n\\usepackage{graphicx}\n\\begin{document}\n\\tableofcontents\n\n"
+        "\\documentclass{article}\n\\usepackage{graphicx}\n\\usepackage{hyperref}\n\\hypersetup{colorlinks}\n\\begin{document}\n\\tableofcontents\n\n"
         + "\\section{Intro}\\label{sec:intro}\nFirst words.\n\n\\vspace{1cm}\n\nAfter the space.\n\n"
         + "\\begin{figure}[htbp]\n  \\centering\n  \\includegraphics[width=4cm]{figure.png}\n"
         + "  \\caption{A picture.}\\label{fig:pic}\n\\end{figure}\n\n\\end{document}\n"
@@ -58,5 +60,31 @@ AppCase {
         clickPagePoint(caption.page, caption.x + 20, caption.top - 30)
         tryVerify(() => cursor() > at("\\includegraphics") && cursor() < after("\\includegraphics"), 3000,
                   "in its \\includegraphics: " + cursor() + " vs " + at("\\includegraphics"))
+    }
+    // WG-01: \hypersetup's keys in the inspector, edited as key=value.
+    function test_the_inspector_edits_an_option() {
+        place(at("colorlinks", 2))
+        tryVerify(() => cards.isOpen && cards.kind === "inspector", 3000, "the card: " + cards.kind)
+        compare(cards.call.name, "\\hypersetup")
+        verify(cards.call.params.some(p => p.name === "urlcolor"), "the catalog's parameters")
+        cards.applyEdit(Cards.setArg(cards.call, "urlcolor", "red", (a, b) => editor.textRange(a, b)))
+        settle()
+        verify(text().indexOf("\\hypersetup{colorlinks, urlcolor=red}") >= 0, text())
+    }
+    // WG-04: the figure card sets where the figure floats to and its image's width.
+    function test_the_figure_card() {
+        place(at("A picture", 2))
+        tryVerify(() => cards.isOpen && cards.kind === "figure", 3000, "the card: " + cards.kind)
+        const placement = findChild(cards.cardContent, "figurePlacement")
+        placement.activated(1) // here
+        settle()
+        verify(text().indexOf("\\begin{figure}[h]\n") >= 0, text())
+        place(at("A picture", 2))
+        tryVerify(() => cards.kind === "figure")
+        const width = findChild(cards.cardContent, "figureWidth")
+        width.value = 60
+        width.moved()
+        settle()
+        verify(/\\includegraphics\[width=0\.6\\linewidth\]\{figure\.png\}/.test(text()), text())
     }
 }

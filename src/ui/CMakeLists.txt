@@ -23,7 +23,7 @@ qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
         qml/Theme.qml qml/TopBar.qml qml/RecordButton.qml qml/BugReportDialog.qml qml/BugReporter.qml qml/ReloadButton.qml qml/DevReloader.qml qml/ViewMenu.qml qml/Welcome.qml
         qml/CardFrame.qml qml/PageCards.qml qml/ParamEditor.qml qml/CallInspector.qml qml/TableStrip.qml qml/PageKeys.qml
         qml/RefCard.qml qml/CiteCard.qml qml/SupplementField.qml qml/PickerField.qml qml/LabelField.qml
-        qml/FigureCard.qml qml/FootnoteCard.qml qml/GeneratedCard.qml qml/StylePanel.qml
+        qml/FigureCard.qml qml/LatexFigureCard.qml qml/LatexFigure.js qml/FootnoteCard.qml qml/GeneratedCard.qml qml/StylePanel.qml
         qml/SpacerMarkers.qml qml/SpacerMarker.qml qml/NoPages.qml qml/ZoomBar.qml qml/SinglePageView.qml qml/ViewThroughErrors.qml qml/BracketMatch.qml qml/LineMoves.js qml/Comments.js qml/Wheel.js qml/Cards.js qml/Tables.js qml/SaveState.js qml/SaveTrack.qml qml/FilePlaces.qml qml/FileSwitcher.qml qml/ParamCard.qml qml/ParamHelp.js qml/NavHelp.js qml/PlaceHistory.qml qml/HistoryPopup.qml qml/SourceNavigation.qml qml/ReferenceStrip.qml qml/SourceErrors.qml qml/ErrorHelp.js qml/PageErrors.qml qml/AiCard.qml qml/AiCardAnswers.qml qml/AiText.js qml/AiPermissions.qml qml/AiPopover.qml qml/PageDock.qml qml/AiPanel.qml qml/AiThreadEntry.qml qml/AiEditCard.qml qml/AiAskBox.qml qml/AiRequestRow.qml qml/AiWorking.qml qml/SourceEdits.qml
         qml/FindBar.qml qml/FindMatches.qml qml/FindKeys.qml qml/SourceFindMarks.qml qml/PageFindMarks.qml qml/OptionToggle.qml qml/SearchHitRow.qml
         qml/Inserts.qml qml/InsertTexts.js qml/InsertMenu.qml qml/BibEntryDialog.qml qml/Brackets.js
