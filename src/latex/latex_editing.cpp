@@ -96,6 +96,14 @@ std::vector<Defined> definitions(const QString &text) {
     return found;
 }
 
+QVariantMap inspectAt(const QString &text, qsizetype position) {
+    const QByteArray utf8 = text.toUtf8();
+    return take(pt_latex_inspect(utf8.constData(), static_cast<std::size_t>(utf8.size()),
+                                 static_cast<std::size_t>(std::max<qsizetype>(position, 0))))
+        .object()
+        .toVariantMap();
+}
+
 const Catalog &catalog() {
     static const Catalog read = readCatalog();
     return read;

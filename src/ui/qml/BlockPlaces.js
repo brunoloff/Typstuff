@@ -9,7 +9,10 @@
 // lines, `]`) has no paragraph to go after: there the block goes at the cursor. A numbered
 // equation goes at the cursor (inlinePlace).
 
-function heading(line) { return /^[ \t]*=+[ \t]/.test(line) }
+// A heading's line: Typst's `= …`, LaTeX's \section{…} and its kin.
+function heading(line) {
+    return /^[ \t]*=+[ \t]/.test(line) || /^[ \t]*\\(part|chapter|(sub)*section|(sub)?paragraph)\*?[ \t]*[\[{]/.test(line)
+}
 
 // The position the block goes at, for the selection (from, to) in text.
 function place(text, from, to) {

@@ -123,9 +123,9 @@ QtObject {
         area.cursorPosition = edit.cursor
         return true
     }
-    // Backspace on the pages after a symbol Typst draws from several characters (`--` as –,
+    // Backspace on the pages after a symbol drawn from several characters (`--` as –, Typst's
     // `...` as …): the whole symbol goes, as it shows as one. (Math is edited in its own field.)
-    readonly property var textShorthands: ["---", "--", "...", "-?"]
+    readonly property var textShorthands: language.id === "latex" ? ["---", "--"] : ["---", "--", "...", "-?"]
     function shorthandBackspace() {
         const at = area.cursorPosition
         const before = area.getText(Math.max(0, at - 3), at)
@@ -182,7 +182,8 @@ QtObject {
             return shift ? breakLine() : listEnter()
         if (side === "page" && markup && event.key === Qt.Key_Backspace && event.modifiers === Qt.NoModifier
                 && area.selectionStart === area.selectionEnd)
-            return closerBackspace() || markerBackspace() || shorthandBackspace() || pageBackspace()
+            return (language.id !== "latex" && (closerBackspace() || markerBackspace())) // Typst's [] and markers
+                   || shorthandBackspace() || pageBackspace()
         if (event.key === Qt.Key_Escape && area.selectionStart !== area.selectionEnd) {
             area.cursorPosition = area.cursorPosition
             return true
@@ -342,29 +343,16 @@ QtObject {
         }
         return true
     }
-    // Enter on the pages at the end of an item's words, where the item is one argument of a call
-    // on a line of its own (`uncover("7-", bullet[…]),` in a #stack): a new item like it on the
-    // next line, empty, the cursor in it, as Enter in a list starts a new item.
-    function itemEnter() {
-        const t = area.text
+    // Enter on the pages in a call's list of items (Typst's) or a table (LaTeX's): the next item
+    // or row (ListItems.js); false elsewhere.
+    function rowEnter() {
         const at = area.cursorPosition
-        const lineEnd = t.indexOf("\n", at) < 0 ? t.length : t.indexOf("\n", at)
-        const rest = t.substring(at, lineEnd)
-        if (area.selectionStart !== area.selectionEnd || !/^\][\])]*,\s*$/.test(rest))
+        const edit = area.selectionStart !== area.selectionEnd ? null
+                   : language.id === "latex" ? ListItems.tableRow(area.text, at) : ListItems.callItem(area.text, at)
+        if (!edit)
             return false
-        let open = at - 1
-        for (let depth = 0; open >= 0 && t[open] !== "\n"; --open) {
-            if (t[open] === "]")
-                ++depth
-            else if (t[open] === "[" && depth-- === 0)
-                break
-        }
-        const lineStart = t.lastIndexOf("\n", at - 1) + 1
-        const head = t.substring(lineStart, open + 1)
-        if (open < lineStart || !/^\s*#?[\w.-]+[(\[]/.test(head))
-            return false
-        area.insert(lineEnd, "\n" + head + rest.replace(/\s+$/, ""))
-        area.cursorPosition = lineEnd + 1 + head.length
+        area.insert(edit.at, edit.text)
+        area.cursorPosition = edit.cursor
         return true
     }
     // The marker Enter just put on a list's new line: typed again ("- " out of habit, or "= " for
@@ -387,7 +375,7 @@ QtObject {
             breakLine()
             return
         }
-        if (!listEnter() && !itemEnter()) {
+        if (!listEnter() && !rowEnter()) {
             removeSelection()
             // A paragraph is already starting here (a blank line before the cursor): another
             // Enter would only add blank lines, which show as nothing.

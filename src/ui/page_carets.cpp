@@ -78,8 +78,13 @@ QVariantMap PageCarets::equationAt(const QString &path, int position) const {
     const auto found = result_->equationAt(path, compiledPosition(path, position));
     if (!found)
         return {};
-    return {{QStringLiteral("start"), currentPosition(path, static_cast<int>(found->start))},
-            {QStringLiteral("end"), currentPosition(path, static_cast<int>(found->end))},
+    const auto now = [this, &path](qsizetype at) {
+        return currentPosition(path, static_cast<int>(at));
+    };
+    return {{QStringLiteral("start"), now(found->start)},
+            {QStringLiteral("end"), now(found->end)},
+            {QStringLiteral("innerStart"), now(found->innerStart)},
+            {QStringLiteral("innerEnd"), now(found->innerEnd)},
             {QStringLiteral("block"), found->block}};
 }
 

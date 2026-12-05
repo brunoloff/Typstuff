@@ -309,7 +309,7 @@ Rectangle {
         id: cards
         list: pages
         editor: preview.editor
-        active: preview.side === "page"
+        active: preview.side === "page" && (preview.editor?.language.cards ?? false)
         markers: markers
         dock: pageDock.toolArea
         shown: pageDock.showing === "card"

@@ -30,6 +30,7 @@ QtObject {
         const equation = at > 0 ? Workspace.carets.equationAt(editor.path, at - 1) : {}
         if (!equation.block || equation.end !== at)
             return
+        // LaTeX's \label is inside its environment: past \end, Enter is after it already.
         const label = /^[ \t]*<[\w\-.:]+>/.exec(editor.textRange(at, at + 200))
         if (label)
             editor.setCursor(at + label[0].length)
@@ -37,6 +38,8 @@ QtObject {
 
     // True when the key was a table's (the cursor is in a cell of a #table).
     function tableStep(direction) {
+        if (!editor.language.cards) // Typst's tables, which LaTeX's are not (yet)
+            return false
         const at = editor.cursorPosition
         const found = editor.source.inspect(at)
         const table = (found.calls || []).find(c => c.name === "table")
@@ -64,7 +67,7 @@ QtObject {
     // True when the cursor was in a footnote's text (it is now just after the footnote).
     function leaveNote() {
         const found = editor.source.inspect(editor.cursorPosition)
-        const note = (found.calls || []).find(c => c.name === "footnote")
+        const note = (found.calls || []).find(c => c.name === "footnote" || c.name === "\\footnote")
         if (!note)
             return false
         editor.setCursor(note.range.end)

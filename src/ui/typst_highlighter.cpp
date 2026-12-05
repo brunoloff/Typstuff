@@ -209,8 +209,23 @@ void TypstColours::setDocument(QQuickTextDocument *document) {
         highlighter_ = new TypstHighlighter(document_->textDocument());
         connect(highlighter_, &TypstHighlighter::recoloured, this,
                 [this] { redrawText(document_); });
+        applyLanguage();
     }
     emit documentChanged();
+}
+
+void TypstColours::setPath(const QString &path) {
+    if (path_ == path)
+        return;
+    path_ = path;
+    applyLanguage();
+    emit pathChanged();
+}
+
+void TypstColours::applyLanguage() {
+    if (highlighter_)
+        highlighter_->setLanguage(path_.isEmpty() ? language::typstLanguage()
+                                                  : language::languageFor(path_));
 }
 
 } // namespace typstuff::ui

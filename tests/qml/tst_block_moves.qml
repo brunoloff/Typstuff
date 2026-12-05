@@ -60,6 +60,10 @@ TestCase {
         const end = t.indexOf("one.") + 4
         const b = Sentences.bounds(t, end)
         compare(t.slice(b.from, b.to), "First one.", "right after its end mark: the sentence it ends")
+        const latex = "\\section{A}\nOne. Two\n\\begin{itemize}\n  \\item An item. More\n\\end{itemize}\n"
+        compare(sentence(latex, "Two"), "Two", "LaTeX: an environment's \\begin starts a block")
+        compare(sentence(latex, "n item"), "An item.", "without its \\item")
+        compare(sentence(latex, "ore"), "More")
     }
     // Dragged in a list revealed by #pause lines: the items trade places, the pauses staying,
     // so no two items end up at one step (round 25, h3).

@@ -28,13 +28,15 @@ Item {
     // Counts the editor's text changes, so that what is read from the text is read again.
     property int revision: 0
     readonly property string target: isOpen && revision >= 0 ? editor.textRange(link.targetStart, link.targetEnd) : ""
-    readonly property bool isLabel: target.startsWith("<")
+    // LaTeX's links: \href{address}{text}, \url{address}, \hyperref[label]{text}.
+    readonly property bool latex: editor.language.id === "latex"
+    readonly property bool isLabel: latex ? isOpen && link.label === true : target.startsWith("<")
     // Where a label link goes: what the label marks, as compiled (its first text), or else the
     // line that defines the label; null if the project has no such label.
     readonly property var labelTarget: {
         if (!isLabel)
             return null
-        const name = target.slice(1, -1)
+        const name = latex ? target.trim() : target.slice(1, -1)
         const placed = Workspace.carets.labelPlace(name)
         if (placed.path !== undefined)
             return placed
@@ -42,8 +44,11 @@ Item {
     }
     readonly property bool bare: isOpen && link.start === link.targetStart && link.end === link.targetEnd
 
-    // The target as shown: an address without its quotes (and escapes), a label as written.
+    // The target as shown: an address without its quotes (and escapes), a label as written;
+    // LaTeX's without its escaped % and #.
     function shown(written) {
+        if (latex)
+            return written.replace(/\\([%#])/g, "$1")
         if (!written.startsWith("\""))
             return written
         return written.slice(1, -1).replace(/\\(.)/g, "$1")
@@ -52,11 +57,13 @@ Item {
     // address stays bare).
     function written(text) {
         let t = text.trim()
-        if (bare || (t.startsWith("<") && t.endsWith(">")))
+        if (bare || (t.startsWith("<") && t.endsWith(">")) || (latex && isLabel))
             return t
         // An address typed without its scheme ("en.wikipedia.org/…"): a web address.
         if (!/^[a-z][a-z0-9+.-]*:/i.test(t) && /^[^\s\/]+\.[^\s\/]+/.test(t))
             t = "https://" + t
+        if (latex) // in braces, its % and # escaped
+            return t.replace(/(^|[^\\])([%#])/g, "$1\\$2")
         return "\"" + t.replace(/\\/g, "\\\\").replace(/"/g, "\\\"") + "\""
     }
 
@@ -147,7 +154,8 @@ Item {
     function unlink() {
         if (link.bodyStart === undefined)
             return
-        const body = editor.textRange(link.bodyStart, link.bodyEnd)
+        // LaTeX's \url{address} leaves its address as text.
+        const body = latex && link.hasBody === false ? shown(target) : editor.textRange(link.bodyStart, link.bodyEnd)
         const cursor = editor.cursorPosition - link.bodyStart
         applying = true
         editor.replaceRange(link.start, link.end, body)

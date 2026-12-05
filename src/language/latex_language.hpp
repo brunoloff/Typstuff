@@ -11,7 +11,7 @@ class LatexLanguage final : public Language {
     [[nodiscard]] QString id() const override { return QStringLiteral("latex"); }
     [[nodiscard]] QString extension() const override { return QStringLiteral("tex"); }
     [[nodiscard]] Features features() const override {
-        return {.labels = true, .sectionMoves = true};
+        return {.pageTyping = true, .labels = true, .sectionMoves = true};
     }
     [[nodiscard]] QString commentMarker() const override { return QStringLiteral("%"); }
     [[nodiscard]] QString bracketPairs() const override {

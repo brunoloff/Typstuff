@@ -60,18 +60,25 @@ class TypstColours : public QObject {
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QQuickTextDocument *document READ document WRITE setDocument NOTIFY documentChanged)
+    // The file whose language colours it (Typst's for none).
+    Q_PROPERTY(QString path READ path WRITE setPath NOTIFY pathChanged)
 
   public:
     using QObject::QObject;
     [[nodiscard]] QQuickTextDocument *document() const { return document_; }
     void setDocument(QQuickTextDocument *document);
+    [[nodiscard]] QString path() const { return path_; }
+    void setPath(const QString &path);
 
   signals:
     void documentChanged();
+    void pathChanged();
 
   private:
+    void applyLanguage();
     QPointer<QQuickTextDocument> document_;
     QPointer<TypstHighlighter> highlighter_;
+    QString path_;
 };
 
 } // namespace typstuff::ui

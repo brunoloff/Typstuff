@@ -4,11 +4,14 @@
 // sentence's end (., ! or ? and a space) or the start of its paragraph or list item, to its own
 // end mark, or the end of the paragraph or item; spaces around it left out.
 
+// A line that starts a block: Typst's list markers and headings; LaTeX's \item, a heading, an
+// environment's \begin or \end.
+const latexBlock = /^\s*\\(item\b|(part|chapter|(sub)*section|(sub)?paragraph)\*?\s*[\[{]|begin\{|end\{)/
 // Whether the line starting at i opens a paragraph or a list item (or is blank).
 function opensBlock(text, i) {
     const end = text.indexOf("\n", i)
     const line = text.slice(i, end < 0 ? text.length : end)
-    return line.trim() === "" || /^\s*([-+]|\d+\.|=+)\s/.test(line)
+    return line.trim() === "" || /^\s*([-+]|\d+\.|=+)\s/.test(line) || latexBlock.test(line)
 }
 // Whether a sentence ends just before position: an end mark, maybe a closing quote or bracket,
 // then a space or a line's end.
@@ -33,8 +36,8 @@ function bounds(text, position) {
             break
         ++to
     }
-    // The list item's or heading's marker is not part of its first sentence.
-    const marker = /^\s*([-+]|\d+\.|=+)\s+/.exec(text.slice(from, to))
+    // The list item's or heading's marker is not part of its first sentence (nor LaTeX's \item).
+    const marker = /^\s*([-+]|\d+\.|=+|\\item(\[[^\]\n]*\])?)\s+/.exec(text.slice(from, to))
     if (marker && (from === 0 || text[from - 1] === "\n"))
         from += marker[0].length
     while (from < to && /\s/.test(text[from]))

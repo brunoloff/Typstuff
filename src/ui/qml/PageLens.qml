@@ -37,10 +37,14 @@ Item {
     property real cutPt: 0   // where the lens goes on its page, in points from the top
     property real notchPt: 0 // the cursor's x on the page, in points
     property bool applying: false
+    // Its delimiters as the source has them: Typst's $ and $, LaTeX's \[ and \], $$, or
+    // \begin{equation} and \end{equation}; the field holds what is between them.
+    property string opener: "$"
+    property string closer: "$"
     // Display math's label (and where one goes), for the lens's label field.
     property var labelled: null
     function findLabel() {
-        const found = block ? editor.source.inspect(start + 1).labelled : null
+        const found = block ? editor.source.inspect(start + opener.length).labelled : null
         labelled = found && found.kind === "equation" ? found : null
     }
     readonly property int gapPage: isOpen && block && !dock ? page : -1
@@ -84,7 +88,7 @@ Item {
             else {
                 place()
                 if (!view.hasFocus)
-                    view.focusAt(cursor - start - 1)
+                    view.focusAt(cursor - start - opener.length)
             }
             return
         }
@@ -96,15 +100,21 @@ Item {
         if (editor.hasSelection || cursor === leftAt)
             return
         const found = Workspace.carets.equationAt(editor.path, cursor)
-        // The last compile may be a keystroke behind the editor: open only on a real equation.
-        if (found.start === undefined || editor.textRange(found.start, found.start + 1) !== "$"
-                || editor.textRange(found.end - 1, found.end) !== "$")
+        // The last compile may be a keystroke behind the editor: open only on a real equation,
+        // its delimiters where they were ($ or a command's backslash, then $ or a bracket).
+        if (found.start === undefined || found.innerStart <= found.start || found.end <= found.innerEnd)
+            return
+        const opens = editor.textRange(found.start, found.innerStart)
+        const closes = editor.textRange(found.innerEnd, found.end)
+        if (!/^[$\\]/.test(opens) || !/[$\])}]$/.test(closes))
             return
         path = editor.path
         start = found.start
         end = found.end
         block = found.block
-        view.load(editor.textRange(start + 1, end - 1), cursor - start - 1)
+        opener = opens
+        closer = closes
+        view.load(editor.textRange(found.innerStart, found.innerEnd), cursor - found.innerStart)
         isOpen = true
         findLabel()
         place()
@@ -145,28 +155,31 @@ Item {
         function onCursorPositionChanged() { controller.consider() }
         function onPathChanged() { controller.consider() }
         // An edit made elsewhere (someone else's): show the equation as it is now, from its
-        // opening dollar to the next one.
+        // opener to the next closer.
         function onContentChanged() {
             if (!controller.isOpen || controller.applying)
                 return
             const editor = controller.editor
-            if (editor.textRange(controller.start + 1, controller.end - 1) === view.text
-                    && editor.textRange(controller.end - 1, controller.end) === "$") {
+            const opener = controller.opener
+            const closer = controller.closer
+            if (editor.textRange(controller.start + opener.length, controller.end - closer.length) === view.text
+                    && editor.textRange(controller.end - closer.length, controller.end) === closer) {
                 controller.findLabel()
                 return
             }
-            const closing = editor.indexOf("$", controller.start + 1)
-            if (editor.textRange(controller.start, controller.start + 1) !== "$" || closing < 0) {
+            const closing = editor.indexOf(closer, controller.start + opener.length)
+            if (editor.textRange(controller.start, controller.start + opener.length) !== opener || closing < 0) {
                 controller.close(false)
                 return
             }
-            controller.end = closing + 1
-            view.load(editor.textRange(controller.start + 1, controller.end - 1), editor.cursorPosition - controller.start - 1)
+            controller.end = closing + closer.length
+            view.load(editor.textRange(controller.start + opener.length, closing),
+                      editor.cursorPosition - controller.start - opener.length)
         }
         // The lens keeps the keyboard while it is open (a click on the page focuses the editor).
         function onEditorFocusedChanged() {
             if (controller.isOpen && controller.editor.editorFocused)
-                Qt.callLater(() => { if (controller.isOpen) view.focusAt(controller.editor.cursorPosition - controller.start - 1) })
+                Qt.callLater(() => { if (controller.isOpen) view.focusAt(controller.editor.cursorPosition - view.inner) })
         }
     }
     Connections {
@@ -197,15 +210,17 @@ Item {
         labelled: controller.labelled
         inline: !controller.block
 
-        // The field holds what is between the dollars: inner is where that starts in the source.
-        readonly property int inner: controller.start + 1
+        // The field holds what is between the delimiters: inner is where that starts in the
+        // source, innerEnd where it ends.
+        readonly property int inner: controller.start + controller.opener.length
+        readonly property int innerEnd: controller.end - controller.closer.length
         onEdited: (text, cursor) => {
-            if (!controller.isOpen || text === controller.editor.textRange(view.inner, controller.end - 1))
+            if (!controller.isOpen || text === controller.editor.textRange(view.inner, view.innerEnd))
                 return
             controller.applying = true
             // Only what changed, so that letters typed one after another are one step to undo,
             // as in the source (the whole equation each time was a step per letter).
-            const old = controller.editor.textRange(view.inner, controller.end - 1)
+            const old = controller.editor.textRange(view.inner, view.innerEnd)
             let same = 0
             while (same < old.length && same < text.length && old[same] === text[same])
                 ++same
@@ -213,9 +228,9 @@ Item {
             while (tail < old.length - same && tail < text.length - same
                    && old[old.length - 1 - tail] === text[text.length - 1 - tail])
                 ++tail
-            controller.editor.replaceRange(view.inner + same, controller.end - 1 - tail,
+            controller.editor.replaceRange(view.inner + same, view.innerEnd - tail,
                                            text.slice(same, text.length - tail))
-            controller.end = view.inner + text.length + 1
+            controller.end = view.inner + text.length + controller.closer.length
             controller.editor.setCursor(view.inner + cursor)
             controller.applying = false
         }

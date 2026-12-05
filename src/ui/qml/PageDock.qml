@@ -77,7 +77,9 @@ Rectangle {
             out.push({ kind: kindOf(c.name), label: labelOf(c.name), start: c.range.start, end: c.range.end, call: i })
         }
         const ref = found.reference || null
-        if (ref)
+        if (ref && latex)
+            out.push({ kind: "section", label: "\\" + ref.form + "{" + ref.name + "}", start: ref.range.start, end: ref.range.end, call: -1 })
+        else if (ref)
             out.push({ kind: "card", label: "@" + ref.name, start: ref.range.start, end: ref.range.end, call: -1 })
         if (lens.isOpen)
             out.push({ kind: "math", label: "Equation", start: lens.start, end: lens.end })
@@ -88,7 +90,14 @@ Rectangle {
             out.push({ kind: "completions", label: "Completions", start: cursor, end: cursor })
         return out
     }
-    function kindOf(name) { return name === "link" ? "link" : "card" }
+    // LaTeX's commands and environments have no cards yet (phase 8): their crumbs only say where
+    // the cursor is, as a section's does; its links open the link card.
+    readonly property bool latex: editor ? editor.language.id === "latex" : false
+    function kindOf(name) {
+        if (name === "link" || name === "\\href" || name === "\\url" || name === "\\hyperref")
+            return "link"
+        return latex ? "section" : "card"
+    }
     function labelOf(name) {
         const known = { "figure": "Figure", "table": "Table", "table.cell": "Cell", "image": "Image",
                         "footnote": "Footnote", "link": "Link", "ai": "AI question", "ai-conversation": "AI conversation",
@@ -99,8 +108,13 @@ Rectangle {
                         "align": "Align", "pad": "Padding", "grid": "Grid", "grid.cell": "Cell", "stack": "Stack",
                         "columns": "Columns", "place": "Placed", "rect": "Rectangle", "circle": "Circle",
                         "list": "List", "enum": "Numbered list", "terms": "Terms", "par": "Paragraph",
-                        "outline": "Outline", "bibliography": "Bibliography", "math.equation": "Equation" }
-        return known[name] || "#" + name
+                        "outline": "Outline", "bibliography": "Bibliography", "math.equation": "Equation",
+                        "\\href": "Link", "\\url": "Link", "\\hyperref": "Link", "\\footnote": "Footnote",
+                        "\\emph": "Emphasis", "\\textbf": "Bold", "\\textit": "Italic", "\\caption": "Caption",
+                        "itemize": "List", "enumerate": "Numbered list", "description": "Terms", "tabular": "Table",
+                        "equation": "Equation", "align": "Equation", "frame": "Slide", "theorem": "Theorem",
+                        "lemma": "Lemma", "proof": "Proof" }
+        return known[name] || (latex ? name : "#" + name)
     }
     readonly property var errorAtCursor: {
         if (!editor)

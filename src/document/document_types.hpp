@@ -103,6 +103,9 @@ struct Equation {
     qsizetype start{0};
     qsizetype end{0};
     bool block{false}; // display math
+    // Its formula, between its delimiters (Typst's $, LaTeX's \[ or \begin{equation}).
+    qsizetype innerStart{0};
+    qsizetype innerEnd{0};
 };
 
 // One kind of syntax, whatever the language: the engines give theirs as these (PT_TAG_*'s order).

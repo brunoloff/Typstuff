@@ -5,7 +5,7 @@ qt_add_library(typstuff_ui STATIC)
 qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
     OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml/Typstuff"
     SOURCES workspace.cpp workspace.hpp page_model.cpp page_model.hpp page_images.cpp
-        page_images.hpp typst_editor.cpp typst_editor.hpp file_undo.cpp file_undo.hpp typst_highlighter.cpp
+        page_images.hpp typst_editor.cpp typst_editor_reading.cpp typst_editor.hpp file_undo.cpp file_undo.hpp typst_highlighter.cpp
         typst_highlighter.hpp editor_gutter.cpp editor_gutter.hpp history_model.cpp
         history_model.hpp page_carets.cpp page_carets.hpp app_settings.cpp app_settings.hpp workspace_tools.cpp workspace_navigation.cpp ai_server.cpp ai_server.hpp ai_runner.cpp ai_runner.hpp ai_history.cpp ai_history.hpp ai_assistant.cpp ai_assistant.hpp ai_tools.cpp ai_chat.cpp ai_chat.hpp ai_permissions.cpp ai_permissions.hpp updater.cpp updater.hpp
         workspace_cards.cpp workspace_search.cpp typst_editor_search.cpp workspace_labels.cpp workspace_compile.cpp

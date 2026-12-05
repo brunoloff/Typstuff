@@ -1,5 +1,7 @@
 #include "latex/latex_world.hpp"
 
+#include "latex/latex_editing.hpp"
+
 #include <typstuff_latex.h>
 
 #include <QJsonArray>
@@ -114,6 +116,44 @@ std::optional<document::PagePosition> Result::positionAt(std::size_t page, doubl
 std::optional<int> Result::pageAt(const QString &path, qsizetype position) const {
     const std::vector<document::Caret> found = carets(path, position);
     return found.empty() ? std::nullopt : std::optional<int>(static_cast<int>(found.front().page));
+}
+
+namespace {
+
+// What surrounds a position of a file as this build had it.
+QVariantMap around(const Result &result, const QString &path, qsizetype position,
+                   const QString &what) {
+    const std::optional<QString> text = result.sourceText(path);
+    if (!text || position < 0)
+        return {};
+    return inspectAt(*text, position).value(what).toMap();
+}
+
+} // namespace
+
+std::optional<document::Equation> Result::equationAt(const QString &path,
+                                                     qsizetype position) const {
+    const QVariantMap math = around(*this, path, position, QStringLiteral("math"));
+    if (math.isEmpty())
+        return std::nullopt;
+    const auto at = [&math](const char *key) {
+        return math.value(QLatin1StringView(key)).toLongLong();
+    };
+    return document::Equation{at("start"), at("end"), math.value(QStringLiteral("block")).toBool(),
+                              at("innerStart"), at("innerEnd")};
+}
+
+std::optional<document::Link> Result::linkAt(const QString &path, qsizetype position) const {
+    const QVariantMap link = around(*this, path, position, QStringLiteral("link"));
+    if (link.isEmpty())
+        return std::nullopt;
+    const auto at = [&link](const char *key) {
+        return link.value(QLatin1StringView(key)).toLongLong();
+    };
+    document::Link found{at("start"), at("end"), at("targetStart"), at("targetEnd"), {}};
+    if (link.value(QStringLiteral("hasBody")).toBool())
+        found.body = std::pair(at("bodyStart"), at("bodyEnd"));
+    return found;
 }
 
 QImage Result::render(std::size_t page, float pixelsPerPoint) const {

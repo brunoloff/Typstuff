@@ -5,6 +5,7 @@
 // commands and environments offered before a document defines any. Positions are UTF-16.
 
 #include <QString>
+#include <QVariantMap>
 
 #include <optional>
 #include <vector>
@@ -66,5 +67,11 @@ struct Catalog {
 };
 // Read once.
 [[nodiscard]] const Catalog &catalog();
+
+// What surrounds a position (pt_latex_inspect), in the shape of Typst's inspection
+// (typst::inspectAt: mode, calls innermost first, reference, labelled), with "math" ({start, end,
+// innerStart, innerEnd, block}, else null) and "link" ({start, end, targetStart, targetEnd,
+// bodyStart, bodyEnd, hasBody, label}, else null) besides.
+[[nodiscard]] QVariantMap inspectAt(const QString &text, qsizetype position);
 
 } // namespace typstuff::latex

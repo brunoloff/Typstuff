@@ -1,11 +1,7 @@
 #include "ui/typst_editor.hpp"
 
-#include "latex/latex_editing.hpp"
-#include "project/async.hpp"
 #include "project/authorship.hpp"
 #include "text/conflicts.hpp"
-#include "typst/formatting.hpp"
-#include "typst/inspect.hpp"
 #include "ui/language_map.hpp"
 #include "ui/typst_highlighter.hpp"
 #include "ui/workspace.hpp"
@@ -23,47 +19,6 @@ namespace {
 project::Project *currentProject() {
     Workspace *workspace = Workspace::create(nullptr, nullptr);
     return workspace == nullptr ? nullptr : &workspace->project();
-}
-
-// The toolbar's view of the styles at a place.
-QVariantMap stylesMap(const typst::Styles &s) {
-    static const QStringList modes{QStringLiteral("markup"), QStringLiteral("math"),
-                                   QStringLiteral("code"), QStringLiteral("raw")};
-    return {{QStringLiteral("mode"), modes.value(static_cast<int>(s.mode))},
-            {QStringLiteral("bold"), s.bold},
-            {QStringLiteral("italic"), s.italic},
-            {QStringLiteral("underline"), s.underline},
-            {QStringLiteral("strike"), s.strike},
-            {QStringLiteral("highlight"), s.highlight},
-            {QStringLiteral("code"), s.code},
-            {QStringLiteral("superscript"), s.superscript},
-            {QStringLiteral("subscript"), s.subscript},
-            {QStringLiteral("math"), s.math},
-            {QStringLiteral("displayMath"), s.displayMath},
-            {QStringLiteral("link"), s.link},
-            {QStringLiteral("footnote"), s.footnote},
-            {QStringLiteral("quote"), s.quote},
-            {QStringLiteral("heading"), s.heading},
-            {QStringLiteral("list"), s.list}};
-}
-
-// The styles at a place of a LaTeX text: only its mode (math, verbatim text or a comment as
-// raw, else markup); the format bar's styles are Typst's.
-typst::Styles latexStyles(const QString &text, qsizetype position) {
-    typst::Styles styles;
-    switch (latex::contextAt(text, position).mode) {
-    case latex::Context::Mode::Math:
-        styles.mode = typst::TextMode::Math;
-        styles.math = true;
-        break;
-    case latex::Context::Mode::Verbatim:
-    case latex::Context::Mode::Comment:
-        styles.mode = typst::TextMode::Raw;
-        break;
-    case latex::Context::Mode::Prose:
-        break;
-    }
-    return styles;
 }
 
 } // namespace
@@ -299,71 +254,6 @@ QVariantMap TypstEditor::lineColumn(int position) const {
     const QTextBlock block = text->findBlock(at);
     return {{QStringLiteral("line"), block.blockNumber() + 1},
             {QStringLiteral("column"), at - block.position() + 1}};
-}
-
-QVariantMap TypstEditor::inspect(int position) const {
-    return textDocument() == nullptr ? QVariantMap() : typst::inspectAt(editorText(), position);
-}
-
-QVariantList TypstEditor::spacers() const {
-    return textDocument() == nullptr ? QVariantList() : typst::spacersOf(editorText());
-}
-
-QVariantList TypstEditor::setRules() const {
-    return textDocument() == nullptr ? QVariantList() : typst::setRulesOf(editorText());
-}
-
-QVariantMap TypstEditor::linkAt(int position) const {
-    return textDocument() == nullptr ? QVariantMap() : typst::linkIn(editorText(), position);
-}
-
-void TypstEditor::requestStyles(int position) {
-    if (textDocument() == nullptr)
-        return;
-    const int request = ++stylesRequest_;
-    const bool latex = language::languageFor(path_).id() == QStringLiteral("latex");
-    project::runAsync(
-        this,
-        [text = editorText(), position, latex] {
-            return latex ? latexStyles(text, position) : typst::stylesAt(text, position);
-        },
-        [this, request](const typst::Styles &found) {
-            if (request == stylesRequest_)
-                emit stylesFound(stylesMap(found));
-        });
-}
-
-QVariantMap TypstEditor::format(const QString &command, int start, int end) {
-    using C = typst::FormatCommand;
-    static const QHash<QString, std::pair<C, int>> commands{
-        {QStringLiteral("bold"), {C::Bold, 0}},
-        {QStringLiteral("italic"), {C::Italic, 0}},
-        {QStringLiteral("underline"), {C::Underline, 0}},
-        {QStringLiteral("strike"), {C::Strike, 0}},
-        {QStringLiteral("highlight"), {C::Highlight, 0}},
-        {QStringLiteral("code"), {C::Code, 0}},
-        {QStringLiteral("superscript"), {C::Superscript, 0}},
-        {QStringLiteral("subscript"), {C::Subscript, 0}},
-        {QStringLiteral("math"), {C::Math, 0}},
-        {QStringLiteral("displayMath"), {C::DisplayMath, 0}},
-        {QStringLiteral("link"), {C::Link, 0}},
-        {QStringLiteral("footnote"), {C::Footnote, 0}},
-        {QStringLiteral("paragraph"), {C::Paragraph, 0}},
-        {QStringLiteral("heading1"), {C::Heading, 1}},
-        {QStringLiteral("heading2"), {C::Heading, 2}},
-        {QStringLiteral("heading3"), {C::Heading, 3}},
-        {QStringLiteral("bullet"), {C::Bullet, 0}},
-        {QStringLiteral("numbered"), {C::Numbered, 0}},
-        {QStringLiteral("quote"), {C::Quote, 0}}};
-    const auto found = commands.find(command);
-    if (found == commands.end() || textDocument() == nullptr)
-        return {};
-    const auto edit = typst::formatEdit(editorText(), start, end, found->first, found->second);
-    if (!edit)
-        return {};
-    replaceRange(static_cast<int>(edit->start), static_cast<int>(edit->end), edit->text);
-    return {{QStringLiteral("start"), static_cast<int>(edit->selectionStart)},
-            {QStringLiteral("end"), static_cast<int>(edit->selectionEnd)}};
 }
 
 QString expandSnippet(const QString &snippet, qsizetype *cursor) {

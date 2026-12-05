@@ -36,6 +36,12 @@ class Result final : public document::CompiledDocument {
     [[nodiscard]] std::optional<document::PagePosition> positionAt(std::size_t page, double x,
                                                                    double y) const override;
     [[nodiscard]] std::optional<int> pageAt(const QString &path, qsizetype position) const override;
+    // From the syntax tree of the text as built (latex::inspectAt): math in every delimiter and
+    // the math environments; \href, \url and \hyperref.
+    [[nodiscard]] std::optional<document::Equation> equationAt(const QString &path,
+                                                               qsizetype position) const override;
+    [[nodiscard]] std::optional<document::Link> linkAt(const QString &path,
+                                                       qsizetype position) const override;
     [[nodiscard]] const PtLatexResult *native() const { return result_; }
     [[nodiscard]] const PtLatexWorld *origin() const { return origin_; }
 

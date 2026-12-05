@@ -139,7 +139,9 @@ std::optional<Equation> Result::equationAt(const QString &path, qsizetype positi
     if (pt_result_equation_at(result_, path.toUtf8().constData(),
                               static_cast<std::size_t>(position), &start, &end, &block) != PT_OK)
         return std::nullopt;
-    return Equation{static_cast<qsizetype>(start), static_cast<qsizetype>(end), block != 0};
+    const auto from = static_cast<qsizetype>(start);
+    const auto to = static_cast<qsizetype>(end);
+    return Equation{from, to, block != 0, from + 1, to - 1}; // between its $s
 }
 
 std::optional<int> Result::pageAt(const QString &path, qsizetype position) const {

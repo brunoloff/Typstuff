@@ -109,7 +109,7 @@ Item {
                     selectedTextColor: Theme.ink
                     selectByMouse: true
                     wrapMode: TextEdit.Wrap
-                    TypstColours { document: edit.textDocument }
+                    TypstColours { document: edit.textDocument; path: lens.file }
                     cursorDelegate: Rectangle {
                         width: 2
                         color: Theme.personColor(Workspace.session.myColor)

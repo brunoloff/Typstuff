@@ -39,4 +39,17 @@ TestCase {
         verify(ListItems.typedOver("latex").includes("\\"))
         verify(ListItems.typedOver("typst").includes("-"))
     }
+    function test_rows_enter_makes() {
+        const t = "#stack(\n  bullet[one],\n)"
+        const at = t.indexOf("one") + 3
+        const edit = ListItems.callItem(t, at)
+        compare(edit.text, "\n  bullet[],")
+        compare(edit.cursor, edit.at + 1 + "  bullet[".length)
+        compare(ListItems.callItem("plain words", 5), null)
+        const table = "\\begin{tabular}{ll}\na & b\n\\end{tabular} after"
+        const row = ListItems.tableRow(table, table.indexOf(" b") + 2)
+        compare(row.text, " \\\\\n")
+        compare(ListItems.tableRow(table, table.indexOf("after")), null, "past the table")
+        compare(ListItems.environmentAt("\\begin{a}\\begin{b}\\end{b}x", 27), "a")
+    }
 }

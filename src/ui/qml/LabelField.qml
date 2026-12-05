@@ -15,6 +15,7 @@ RowLayout {
 
     // The keyboard back to the editor; the field lets go of it first (in the pages' own window
     // that is what passes keys on to the editor again).
+    readonly property bool latex: editor.language.id === "latex"
     function done() {
         field.focus = false
         editor.forceEditorFocus()
@@ -26,7 +27,7 @@ RowLayout {
             return
         }
         if (current === "")
-            editor.replaceRange(labelled.insert, labelled.insert, " <" + name + ">")
+            editor.replaceRange(labelled.insert, labelled.insert, latex ? "\\label{" + name + "}" : " <" + name + ">")
         else if (name === "")
             remove()
         else
@@ -36,6 +37,10 @@ RowLayout {
     }
     function remove() {
         const r = labelled.label.range
+        if (latex) { // the whole \label{…}
+            editor.replaceRange(r.start - "\\label{".length, r.end + 1, "")
+            return
+        }
         const space = editor.textRange(r.start - 1, r.start) === " " ? 1 : 0
         editor.replaceRange(r.start - space, r.end, "")
     }
