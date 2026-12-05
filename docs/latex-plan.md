@@ -1,6 +1,6 @@
 # LaTeX alongside Typst: the plan to parity
 
-Status: phases 0 and 1 done (2026-12-05). PhiTeX is a submodule at `third_party/phitex`, on the
+Status: phases 0 to 2 done (2026-12-05). PhiTeX is a submodule at `third_party/phitex`, on the
 fork's `typstuff` branch (`brunoloff/PhiTeX`).
 
 "Parity" means every feature in `docs/features.md` works for a LaTeX project as it does for a
@@ -46,37 +46,39 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
 - **On `latex` only:** `.tex` main files (any file with `\documentclass`) and the stand-in
   `UnavailableWorld`.
 
+### 2. Language objects and capability flags (on `main` and `latex`)
+- **`src/language/`:** one `Language` per kind of file (`languageFor`).
+  - It answers how the file is edited: the comment marker, bracket pairs and completion triggers.
+  - It answers what the document is: incremental feeding, the usual main file, and which files
+    can be one (with the language's own extension).
+  - It answers how the text is read: highlighting, the file's and the document's outline, prose,
+    the human language, labels and their uses, and AI requests.
+  - It explains the engine's diagnostics, and lists the features the file has.
+- **The languages:**
+  - `TypstLanguage` wraps today's code.
+  - `PlainLanguage` (any other file) reads as before but is never the document.
+  - On `latex`, `LatexLanguage` (`.tex`, `.sty`, `.cls`) is a stub: `%`, `{}[]$$`, `main.tex`
+    with `\documentclass`, and no features or readings until phase 3. `.bib` stays plain.
+- **Capability flags:**
+  - per language (`Features`): `formatBar`, `cards`, `slides`, `pageTyping`, `labels`,
+    `sectionMoves`;
+  - per backend (`project::Capabilities`): `completion`, `definitions`, `labelReadings`,
+    `jumpFromClick`.
+  - QML reads them as `editor.language`, `Workspace.language` and `Workspace.languageOf(path)`.
+- **The `.typ` checks are gone** from C++ and QML. The remaining `.typ` literals:
+  - the languages and the Typst backend;
+  - the text-suffix list;
+  - Typst's own unknown-name hint;
+  - the demo tour's file names in `Main.qml`;
+  - the AI tool descriptions (phase 10).
+- **Deferred:**
+  - `mathLens` and `aiRequests` flags come with their first LaTeX consumer (phases 7 and 10).
+  - Highlight tags are still Typst's (`typst::Highlight`); phase 3 gives them a neutral form.
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared
 cursor, after 5), **M3** (everyday editing at Typst's level, after 7), and **M4** (parity, after 12).
-
-### 2. Language objects and capability flags (size M; may go on `main`)
-- **`Language`:** one per file type, chosen by `LanguageFor(path)` (`.typ`, or
-  `.tex`/`.sty`/`.cls`/`.bib`). It answers:
-  - the comment marker;
-  - the bracket pairs;
-  - the default main file and how to recognise one;
-  - the highlighter;
-  - the outline;
-  - prose ranges and the document language;
-  - the label and reference syntax;
-  - completion triggers;
-  - diagnostic post-processing;
-  - the AI-request syntax.
-
-  Typst's `Language` wraps today's code, unchanged.
-- **Capability flags** per document backend and per language, such as `mathLens`, `formatBar`,
-  `cards`, `slides`, `pageTyping` and `aiRequests`. QML reads them from `editor.language` and
-  `Workspace.language`.
-- **Replace the ~15 `.typ` checks,** in C++ and QML, with the language or the flags.
-- **The neutral code that calls Typst parsers goes through `Language`:**
-  - `spell_check.cpp` (`proseOf`);
-  - `publish.cpp` (`outlineOf`);
-  - labels and renames;
-  - `ErrorHelp.js`.
-- **Done when:** no behaviour changes, there is no `.typ` literal outside `Language` and the Typst
-  backend, and all suites are green.
 
 ### 3. A LaTeX syntax tree (size L; `latex` only; MIT, no PhiTeX)
 Most of the Typst UI stands on Typst's own parser: highlighting, the outline, formatting, the
