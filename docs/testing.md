@@ -178,7 +178,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 
 | ID | Tests |
 |---|---|
-| PG-01 | `tst_page_editing` test_typing_edits_the_source, `tst_layouts` test_page_side_works_in_every_layout |
+| PG-01 | `tst_page_editing` test_typing_edits_the_source, `tst_layouts` test_page_side_works_in_every_layout; LaTeX: `tst_latex_pages` test_typing_and_enter_on_the_pages |
 | PG-02 | `tst_page_motion` (right/left through everything, link code), `tst_page_motion_hard` (tables), `tst_page_footnotes`, `footnote_caret.rs`, `tst_real_document` |
 | PG-03 | `tst_page_motion` test_down_and_up_visit_every_line, `tst_page_motion_hard` (table across pages, included file), `table_pages.rs`, `tst_page_motion_book` (chapters with a template, headers, outline), `aside.rs`, `tst_real_document` |
 | PG-04 | `tst_page_motion` test_home_and_end, `tst_page_motion_hard` test_home_end_in_a_table_cell |
@@ -189,12 +189,12 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PG-09 | `tst_page_mouse` test_double_click_selects_a_word, test_triple_click_selects_a_line, test_double_click_and_drag_by_words |
 | PG-10 | `tst_page_mouse` test_right_click_outside/inside_the_selection…, `tst_page_menu` test_show_in_source, test_move_item_down_and_up, test_nothing_to_move_at_the_start, test_slide_commands_in_a_slide; `tst_page_menu` test_right_click_on_another_copy_keeps_the_view |
 | PG-11 | `tst_page_editing` test_copy_and_paste_use_the_source, test_cut_and_select_all |
-| PG-12 | `tst_page_editing` test_enter_*, `caret_breaks.rs` |
-| PG-13 | `tst_page_editing` test_shift_enter_breaks_the_line |
+| PG-12 | `tst_page_editing` test_enter_*, `caret_breaks.rs`; LaTeX: `tst_latex_pages` test_enter_in_an_item_and_a_table_row, `tests/qml/tst_list_items.qml` test_rows_enter_makes |
+| PG-13 | `tst_page_editing` test_shift_enter_breaks_the_line; LaTeX: `tst_latex_pages` test_typing_and_enter_on_the_pages |
 | PG-14 | `tst_page_motion` test_shift_selects_and_escape_clears |
 | PG-15 | `tst_page_mouse` test_drag_across_files_selects_nothing |
-| PG-16 | `tst_page_editing` test_backspace_* |
-| PG-17 | `tst_page_menu` test_alt_click_selects_a_sentence, test_help_says_what_the_mouse_does; `tests/qml/tst_block_moves.qml` test_sentences |
+| PG-16 | `tst_page_editing` test_backspace_*; LaTeX: `tst_latex_pages` test_backspace_takes_a_dash |
+| PG-17 | `tst_page_menu` test_alt_click_selects_a_sentence, test_help_says_what_the_mouse_does; `tests/qml/tst_block_moves.qml` test_sentences; LaTeX: `tests/qml/tst_block_moves.qml` test_sentences |
 | PG-18 | `tst_page_menu` test_drag_a_paragraph_down, test_drag_an_item_up_and_a_paragraph_to_the_end, test_dropped_on_itself_nothing_moves; `tests/qml/tst_block_moves.qml`; `tst_slides` test_step_marks_clear_of_the_handle; `tests/qml/tst_block_moves.qml` test_a_paused_item_dragged_keeps_the_steps |
 | PG-20 | `tst_drawing_click`, `drawings_test` (the function around a place, the call in a range) |
 
@@ -202,10 +202,10 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 
 | ID | Tests |
 |---|---|
-| ML-01…ML-10 | `tst_math_lens` (one or more tests each, named by ID in comments; ML-09 test_the_dollars_stay, ML-10 test_arrows_do_not_open_the_field), `tst_page_motion` test_lens_opens_on_enter_and_closes_with_arrows, `math_positions.rs` |
+| ML-01…ML-10 | `tst_math_lens` (one or more tests each, named by ID in comments; ML-09 test_the_dollars_stay, ML-10 test_arrows_do_not_open_the_field), `tst_page_motion` test_lens_opens_on_enter_and_closes_with_arrows, `math_positions.rs`; LaTeX: `tst_latex_pages` test_the_lens_opens_on_math, test_the_lens_edits_between_the_delimiters, test_the_lens_knows_an_equations_label, engine `latex_syntax::around` |
 | ML-11…ML-13 | `tst_math_lens` test_a_click_at_a_display_equations_edge_opens_it, test_enter_at_a_display_equations_end_keeps_its_label, test_the_pages_stay_after_an_error_fixed_in_the_dock; `tests/qml/tst_typing_helpers.qml` test_where_a_click_by_an_equation_goes |
-| PD-01…PD-08 | `tst_page_dock` (PD-08: test_12_switching_sides_keeps_the_dock), `tst_errors` (PD-06) |
-| LK-01, LK-02 | `tst_link_card` test_opens_on_links, test_field_shows_destination, test_edit_destination_then_come_back, test_field_follows_source_edits, test_edit_label_destination, test_escape_restores; `inspect_test` FindsTheLinkAround…; `link_positions.rs` |
+| PD-01…PD-08 | `tst_page_dock` (PD-08: test_12_switching_sides_keeps_the_dock), `tst_errors` (PD-06); LaTeX: `tst_latex_pages` test_the_dock_names_where_the_cursor_is |
+| LK-01, LK-02 | `tst_link_card` test_opens_on_links, test_field_shows_destination, test_edit_destination_then_come_back, test_field_follows_source_edits, test_edit_label_destination, test_escape_restores; `inspect_test` FindsTheLinkAround…; `link_positions.rs`; LaTeX: `tst_latex_pages` test_the_link_card_edits_the_address, test_remove_link_keeps_the_text, test_new_link_from_a_selection, engine `latex_syntax::around`, `ffi::latex_editing` |
 | LK-03 | Manual: the Open button opens the address in the browser |
 | LK-04 | `tst_link_card` test_remove_link |
 | LK-05 | `tst_link_card` test_typing_edits_body |

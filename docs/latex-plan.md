@@ -243,28 +243,51 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
   - **The format bar** (phase 8), beamer's slide inserts (phase 9), the AI inserts (phase 10),
     and the pages' cursor inspection (phase 7) stay Typst's.
 
+### 7. Editing on the pages, the math lens and the link card → M3 (`latex` only)
+- **The cursor inspection on the pages** (deferred from phase 6):
+  - `latex_syntax::around` reads, from the syntax tree, what surrounds a position: the math
+    (its inside without its delimiters), the link (`\href`, `\url`, `\hyperref`), the commands
+    and environments (innermost first) and the labelled environment with its `\label`.
+  - `pt_latex_inspect` gives it in the shape of Typst's inspection, with the math and link
+    besides.
+  - `TypstEditor`'s readings (`inspect`, `linkAt`, the styles, `format`, now in
+    `typst_editor_reading.cpp`) use it for a LaTeX file. Spacers and set rules are Typst's alone,
+    and so are the format commands, except `link`.
+  - The dock's path names LaTeX's commands and environments. They have no cards yet, so the
+    cards and the table steps are gated by `cards`.
+- **Typing on the pages:**
+  - Enter makes a paragraph, an `\item`, or ends a table's row with ` \\`;
+  - Shift+Enter types `\\`;
+  - Backspace takes `---` and `--` whole, and Typst's `[]` and marker backspaces are left out;
+  - sentences and block places know `\item`, the headings and `\begin`/`\end` lines;
+  - `pageTyping` is on, for the pages' Move item up/down.
+- **The math lens:**
+  - `latex::Result::equationAt` comes from the syntax tree of the text as built.
+  - `document::Equation` carries the formula's inner range, so the lens edits between any
+    delimiters (`$`, `\(`, `\[`, `$$`, `\begin{equation}`…), which stay.
+  - The lens colours as the file's language (`TypstColours.path`).
+  - Its label field writes and removes `\label{…}`.
+- **The link card:**
+  - `latex::Result::linkAt` and the editor's `linkAt` read `\href`, `\url` and `\hyperref`.
+  - The address is written in its braces, `%` and `#` escaped.
+  - Removing a `\url` keeps its address as text.
+  - Ctrl+Shift+K makes `\href{https://}{…}`, with hyperref loaded where it is missing.
+- **No `mathLens` flag:** equations come from each build's result, and a language without math
+  has none.
+- **Deferred:**
+  - **Dragging a paragraph by its margin handle** (PG-18) comes with the cards' marks
+    (phase 8). Alt+Up/Down move it already.
+  - **Clicking a drawing** (PG-20: TikZ, `\includegraphics`) needs where PhiTeX places images;
+    its glyph origins have only text.
+  - **Link regions from PhiTeX's PDF links:** not needed, because the card follows the cursor
+    as Typst's does.
+  - **`labelPlace`:** a `\hyperref`'s Go to falls back to the label's line.
+  - **`LineMoves.depth`** reads `"` and `//` as Typst's when lines move.
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared
 cursor, after 5), **M3** (everyday editing at Typst's level, after 7), and **M4** (parity, after 12).
-
-### 7. Editing on the pages, the math lens and the link card (size L) → **M3**
-- **Typing on the pages** (PG-01–20): the page edits go to the source through the shared cursor.
-  The per-language parts are:
-  - Enter: a blank line, or `\\` inside a tabular;
-  - Shift+Enter: `\\`;
-  - a sentence and a paragraph by the syntax tree;
-  - dragging a paragraph;
-  - clicking a drawing: TikZ or `\includegraphics`.
-- **The math lens** (ML-01–13):
-  - equations come from the syntax tree's math nodes (`equationAt`);
-  - the page region comes from the glyphs;
-  - the lens edits the source between the delimiters, which stay (ML-09);
-  - display math covers `\[…\]`, `equation`, `align` and the rest of that family;
-  - the lens's colouring uses the LaTeX highlighter.
-- **The link card** (LK-01–07): `\href` and `\url` from the syntax tree; the regions come from
-  PhiTeX's PDF links (`phitex-render` `links()`). A new link on the pages inserts `\href`, and
-  `hyperref` if it is missing.
 
 ### 8. The format bar, the cards and the dock (size L)
 Each is the Typst feature's UI over a LaTeX implementation of the same engine calls (`stylesAt`,

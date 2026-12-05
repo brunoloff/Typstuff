@@ -174,7 +174,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| PG-01 | Typing on the pages | Page side, type | Edits the source at the cursor |
+| PG-01 | Typing on the pages | Page side, type | Edits the source at the cursor. LaTeX too |
 | PG-02 | Left / Right | Page side | Step to where the cursor visibly moves, passing over code (a link's `#link(…)[`) to the next text; stop on entering an equation; into an empty footnote (at the foot of the page, its card open) and out of a note back to its marker in the line |
 | PG-03 | Up / Down | Page side | A line of the pages up/down as they show it, keeping the column; an equation counts as one line; through tables across pages (repeated headers too); into and out of included files (opening that file), but a Shift selection stops at a file's edge; down the main text only, passing over running headers and footers, page numbers, the outline and a template's own text (a "Chapter 2" label); a heading's caret is on its own page, not in the outline |
 | PG-04 | Home / End | Page side | Ends of the page line (past math at a line's end, as a proof's box, not into it; before what a function from another file draws there; End at a link's text's end goes past the link; from inside inline math too) |
@@ -185,12 +185,12 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PG-09 | Double / triple click | On the pages | Word / line, dragging on by words or lines |
 | PG-10 | Right-click menu | On the pages | On a misspelt word, its corrections and "Add to the dictionary" first (as in the source); Cut, Copy, Paste, Select all, AI assistant, then Show in source, Move item up / down (as Alt+Up / Alt+Down, greyed where it cannot move) and, in a slide, Duplicate slide and Delete slide (cursor moves there first if outside the selection: onto the copy clicked of text shown on several pages, the place read before the keyboard comes back from a field, so the pages do not move) |
 | PG-11 | Copy and paste | Page side | Uses the source text |
-| PG-12 | Enter | Page side | New paragraph, or new list item; the caret goes to the start of the new line though nothing is drawn there yet |
-| PG-13 | Shift+Enter | Page side | Line break; the caret goes to the next line's start |
-| PG-16 | Backspace over a whitespace run | Page side, in markup, after two or more spaces/newlines (shown as one space or one paragraph break) | The whole run goes in one keystroke |
+| PG-12 | Enter | Page side | New paragraph, or new list item; the caret goes to the start of the new line though nothing is drawn there yet. LaTeX: a new paragraph, a new `\item` in a list, and in a table (`tabular` and its kin) the row ends with ` \\` |
+| PG-13 | Shift+Enter | Page side | Line break; the caret goes to the next line's start. LaTeX: `\\` |
+| PG-16 | Backspace over a whitespace run | Page side, in markup, after two or more spaces/newlines (shown as one space or one paragraph break) | The whole run goes in one keystroke. LaTeX: `---` and `--` go whole too; Typst's `[]` and list markers are left to the usual Backspace |
 | PG-14 | Esc | Page side | Clears the selection |
 | PG-15 | Drag across files | Drag from one file's text into another's | Selects nothing |
-| PG-17 | Select a sentence | Alt+click on the pages (Ctrl+click goes to the source) | The sentence there (to its . ! or ?, within its paragraph or list item, without the item's marker); dragging on extends by sentences. Help → Mouse on the pages lists the clicks |
+| PG-17 | Select a sentence | Alt+click on the pages (Ctrl+click goes to the source) | The sentence there (to its . ! or ?, within its paragraph or list item, without the item's marker); dragging on extends by sentences. Help → Mouse on the pages lists the clicks. LaTeX: a paragraph, an `\item` (without it), a heading or an environment's `\begin`/`\end` line bound a sentence |
 | PG-18 | Drag a paragraph | The handle in the pages' left margin beside the paragraph or list item under the mouse | A line shows where it goes; dropped on another block, it goes after it (down) or before it (up), by Alt+Up / Alt+Down's steps (never out of its slide), one step to undo; the handle stays inside the page, clear of the steps' marks just outside its edge (SL-06) |
 | PG-20 | Clicking a drawing | A click on text drawn by a function defined in another file (a cetz drawing's labels made in `figures.typ`) | The cursor stays in the file being edited, in the call that draws it (found between this file's text above and below the click); the dock offers "Go to the definition in figures.typ" while the cursor stays there. Text of an included file still opens that file, and Ctrl+click still goes where Typst says |
 
@@ -198,7 +198,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| ML-01 | Opens in equations | Page side, a click on `$…$` or Enter with the cursor in it (the arrows into it leave it shut, and the next arrow passes it whole) | The dock under the pages shows the equation's source, with the cursor; the equation is outlined on the page |
+| ML-01 | Opens in equations | Page side, a click on `$…$` or Enter with the cursor in it (the arrows into it leave it shut, and the next arrow passes it whole) | The dock under the pages shows the equation's source, with the cursor; the equation is outlined on the page. LaTeX: `$…$`, `\(…\)`, `$$…$$`, `\[…\]` and the math environments (`equation`, `align` …), from the syntax tree of the text as built |
 | ML-02 | The page stays | Display equation | Nothing moves on the page: the lens is in the dock, not between the lines |
 | ML-03 | Inline math | Inline equation | The same, in the dock |
 | ML-04 | Typing in the lens | Type | Edits the equation in one step (no half-compiled states) |
@@ -206,7 +206,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ML-06 | Shift in the lens | Shift+arrows | Selection carried out of the lens |
 | ML-07 | Errors | Error inside the equation | Shown in the lens footer; the equation faded on the page |
 | ML-08 | Remote edits | Someone edits the equation | Lens shows the new text |
-| ML-09 | The dollars stay | Lens open | It edits what is between the `$`s; emptied, `$$` stays; Backspace in the empty field takes the formula away |
+| ML-09 | The dollars stay | Lens open | It edits what is between the `$`s; emptied, `$$` stays; Backspace in the empty field takes the formula away. LaTeX: whatever its delimiters (`\[` and `\]`, `\begin{equation}` and `\end{equation}`); the lens colours as LaTeX; a label is `\label{…}` inside the environment |
 | ML-10 | Arrows pass formulas | Page side, Right or Left onto an equation | The cursor stops in it with the lens shut; the next press goes past it; Enter opens the lens |
 | ML-11 | A click opens display math | Click on a display equation, at its right edge too | Its field opens in the dock, as for inline math (its area counts, a little round it); a click well beside it leaves the cursor after it |
 | ML-12 | Enter after display math | Enter at a display equation's end on the pages | The new paragraph goes after its label (`$ … $ <eq:x>`), never between the two |
@@ -216,13 +216,13 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| LK-01 | Opens on links | Page side, cursor inside `#link(…)[…]`, `#link(<label>)[…]` or a bare URL | The link card in the dock: the destination, Open, Remove link |
-| LK-02 | Edit the destination | Click the field, type, Enter | The source's destination changes (quoted for addresses, https:// added to one typed without it, as-is for labels), and the cursor goes on in the link's text (a new link without text shows its address there, selected, for typing its own); Esc restores |
+| LK-01 | Opens on links | Page side, cursor inside `#link(…)[…]`, `#link(<label>)[…]` or a bare URL | The link card in the dock: the destination, Open, Remove link. LaTeX: in `\href{…}{…}`, `\url{…}` and `\hyperref[label]{…}` |
+| LK-02 | Edit the destination | Click the field, type, Enter | The source's destination changes (quoted for addresses, https:// added to one typed without it, as-is for labels), and the cursor goes on in the link's text (a new link without text shows its address there, selected, for typing its own); Esc restores. LaTeX: written in its braces as typed (`%` and `#` escaped), https:// added to an address without a scheme |
 | LK-03 | Open | Open button (addresses only) | Opens in the browser |
 | LK-06 | Go to | Go to button (label links, `#link(<x>)[…]`) | Source and pages go to what the label marks, the cursor at its first text |
-| LK-04 | Remove link | Button (links with text) | Keeps the text, drops the link |
+| LK-04 | Remove link | Button (links with text) | Keeps the text, drops the link. LaTeX: `\url{…}` leaves its address as text |
 | LK-05 | Typing stays on the page | Card open, type | Edits the link's visible text |
-| LK-07 | New link on the pages | Select text on the pages, Ctrl+Shift+K | The card opens with its address field selected; type the address, Enter |
+| LK-07 | New link on the pages | Select text on the pages, Ctrl+Shift+K | The card opens with its address field selected; type the address, Enter. LaTeX: `\href{https://}{…}`, hyperref loaded where the preamble lacks it |
 
 ## 9. Formatting toolbar and shortcuts
 
@@ -421,7 +421,7 @@ Along the bottom of the pages: the path to the cursor and the tool for one of it
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| PD-01 | The path to the cursor | Page side, cursor anywhere | The section, then each call around the cursor (Figure › Table, Block › Emphasis…), then a reference, an equation, an error or completions; the innermost step's tool below it (nothing is outlined on the pages); in plain text only the section and no tool. A long path loses its start (faded), never the innermost steps or the zoom |
+| PD-01 | The path to the cursor | Page side, cursor anywhere | The section, then each call around the cursor (Figure › Table, Block › Emphasis…), then a reference, an equation, an error or completions; the innermost step's tool below it (nothing is outlined on the pages); in plain text only the section and no tool. A long path loses its start (faded), never the innermost steps or the zoom. LaTeX: its commands and environments, named (Emphasis, List, Table, Equation…), else as written; they have no cards yet, and only its links open one |
 | PD-02 | Another step | Click a step; Alt+Shift+Up / Alt+Shift+Down | That step's tool (a figure's around its table); it holds while the cursor stays inside the step, the innermost again once it leaves |
 | PD-03 | Select a step | Double-click it | Selects all of its source |
 | PD-04 | Fold | The chevron on the right | Only the path stays; the chevron brings the tool back. The keyboard stays with the text through clicks in the dock |
