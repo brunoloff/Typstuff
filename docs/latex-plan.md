@@ -364,20 +364,37 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
     `\end{frame}` would end a frame early.
   - **`allowframebreaks`'s pages** count as a frame's steps.
 
+### 10. The AI assistant for LaTeX (`latex` only)
+- **The requests** are `\ai{…}` and `\aiconversation{…}`, their parts brace groups after the
+  command (`text::latexAiCalls`). They are read as `typstuff.sty` reads them: spaces and a line
+  break between groups, a blank line ending them; comments and definitions are no requests.
+  - Answers and follow-ups are written as groups, their unpaired braces escaped
+    (`latexAiPartText`).
+  - `Language` gains `aiPartText` and `aiCallText`, so the assistant writes each file's own
+    syntax.
+- **`typstuff.sty`**, harmless elsewhere:
+  - The app writes it beside the main file, where the project has none, when a request is first
+    inserted, and adds `\usepackage{typstuff}`. It is the project's to keep: its macros take
+    their parts and add nothing.
+  - Its last line loads `typstuff-app.sty` where that exists. The host gives every build that
+    file (a builtin after the project's files), and it draws the requests: a badge, light or
+    bold once answered, the question set in no width for a click to find; a conversation under
+    "You" and "AI".
+  - Checked: the corpus article with `\ai{…}{…}{…}` and an `\aiconversation{…}{…}`, plus the
+    project's `typstuff.sty`, compiles with TeX Live's `latexmk -pdf`, and the requests leave
+    nothing ("Before after.").
+- **Fixed in the LaTeX world:** a file added to the project after a build looked for it in vain
+  (`\usepackage` of a package written after) was never found, since no read recorded it. A file
+  new to the project now starts the session again (one cold build).
+- **The prompt and tool descriptions** speak of the request's file's markup (Typst or LaTeX).
+  **AiText.js** shows LaTeX's answers as Markdown. The AI card opens on `\ai` and
+  `\aiconversation`, and the dock names them.
+- **Deferred:** none beyond phase 12's.
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared
 cursor, after 5), **M3** (everyday editing at Typst's level, after 7), and **M4** (parity, after 12).
-
-### 10. The AI assistant for LaTeX (size M)
-- **`\ai{…}` and `\aiconversation{…}` requests** (AI-01–12): a `typstuff.sty` is given to every
-  build through the `Host` as a virtual file. It draws the request badges, as the Typst AI
-  library does, and adds nothing when the file is compiled elsewhere: the macros swallow their
-  argument.
-- **Parsing:** `text/ai_calls` gets a LaTeX parser.
-- **The prompt and tool descriptions** are per language.
-- **AiText.js** converts LaTeX to Markdown.
-- **Proposed edits** and the rest of the AI plumbing are already neutral.
 
 ### 11. The engine's semantic layer (size M)
 After each build, our fork of PhiTeX reports which source ranges became:

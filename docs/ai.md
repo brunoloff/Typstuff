@@ -20,6 +20,15 @@ This document records the design as discussed, and what the first version implem
 | **A review** | "Review chapter 3 for typos and consistency" in the AI panel | Many proposed edits, each in the thread and marked in the source, "Accept all" or "Reject all" |
 | **In the conversation** | The AI panel's box: "Ask, or ask for an edit…" | An answer in the panel's thread, and edits anywhere in the project, each accepted or rejected there |
 
+In a LaTeX document the requests are `\ai{my question}` and `\aiconversation{my question}`,
+their parts brace groups after them (`\ai{my question}{the answer}{a follow-up}`), answered in
+LaTeX. They are `typstuff.sty`'s: typstuff writes that file beside the main file, and loads it
+with `\usepackage{typstuff}`, when a request is first inserted (one already there is kept). The
+file is the project's, to keep with it: compiled elsewhere (`latexmk`, Overleaf) the requests
+take their parts and add nothing. In typstuff, every build is given `typstuff-app.sty` too,
+which `typstuff.sty` loads where it exists, and which draws them: a small badge, and a
+conversation under "You" and "AI".
+
 The requests are written in the document, so collaborators see them, they survive restarts, and
 `git` records them while they are there. typstuff defines `ai` and `ai-conversation` in Typst's
 library inside the app, so files need no import (the plain `typst` command outside typstuff

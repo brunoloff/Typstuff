@@ -248,7 +248,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-23 | `tst_reach` test_one_width_for_the_side_panels, `authorship_test` Settings.RoundTripAndClamp |
 | LY-24 | `tst_layouts` test_page_thumbnails_item_in_both_modes |
 | LY-25 | `tst_toolbar_tools` test_a_tip_goes_when_a_menu_opens; `tst_sections` test_no_outline_tip_from_a_menu_closing |
-| AI-01…AI-05 | `tst_ai` (a stand-in agent, `tests/app/data/fake_agent.py`, through the relay and the MCP server), `ai_test` (the commands, the MCP answers), `ai_library.rs`, `text_test` AiCalls, `project_test` OpeningAProjectRenamesItsOldAppFolder and AppFolder.* (the history folder of the old name); manual: with Claude Code installed, `#ai[…]`, Send |
+| AI-01…AI-05 | `tst_ai` (a stand-in agent, `tests/app/data/fake_agent.py`, through the relay and the MCP server), `ai_test` (the commands, the MCP answers), `ai_library.rs`, `text_test` AiCalls, `project_test` OpeningAProjectRenamesItsOldAppFolder and AppFolder.* (the history folder of the old name); manual: with Claude Code installed, `#ai[…]`, Send; LaTeX: `tst_latex_ai`, engine `latex_ai.rs`, `text_test` LatexAiCalls.*, `tests/qml/tst_ai_text.qml` test_latex_answers |
 | AI-06…AI-08 | `tst_ai` test_7…test_9c (the thread, the box and its context, Accept then Ctrl+Z, Reject, the refusal of an `old_text` that occurs twice), `ai_test` AiEdit.OldTextOccursOnce; manual: with Claude Code installed, ask for a change in the AI panel |
 | AI-09…AI-11 | `tst_ai` test_9d (marks and the source's card, Accept all), test_9z (edits kept across a reopening, Reject all), test_9f (Stop), test_9g (Ctrl+Shift+A with the selection, the right button's Improve the writing, Ask AI to fix on an error's card); manual: the Problems list's sparkles |
 
