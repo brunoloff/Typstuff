@@ -156,6 +156,14 @@ std::optional<document::Link> Result::linkAt(const QString &path, qsizetype posi
     return found;
 }
 
+std::optional<document::SourcePosition> Result::labelPlace(const QString &name) const {
+    const char *path = nullptr;
+    std::size_t position = 0;
+    if (pt_latex_result_label_place(result_, name.toUtf8().constData(), &path, &position) != PT_OK)
+        return std::nullopt;
+    return document::SourcePosition{QString::fromUtf8(path), static_cast<qsizetype>(position)};
+}
+
 QImage Result::render(std::size_t page, float pixelsPerPoint) const {
     const std::lock_guard lock(mutex_);
     PtImage *image = pt_latex_result_render_page(result_, page, pixelsPerPoint);

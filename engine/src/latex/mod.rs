@@ -6,6 +6,7 @@
 
 mod compiled;
 mod host;
+mod label_place;
 mod origins;
 mod pages;
 mod program;

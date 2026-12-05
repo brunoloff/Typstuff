@@ -23,6 +23,7 @@ struct SyntaxEntry {
     int level{0};          // headings: \part 1 ... \subparagraph 7, a beamer frame 8
     QString text;          // a heading's or caption's words, a label's or an included file's name
     bool slide{false};     // a beamer frame
+    QString detail;        // a frame's first words, telling frames of one title apart
     bool operator==(const SyntaxEntry &) const = default;
 };
 [[nodiscard]] std::vector<SyntaxEntry> outline(const QString &text);

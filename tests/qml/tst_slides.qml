@@ -228,4 +228,14 @@ TestCase {
         verify(out.indexOf("  \\note{}\n\\end{frame}") > 0, out)
         compare(out.slice(note.cursor - 6, note.cursor), "\\note{")
     }
+    // Beamer's command form, verbatim text, and frames that break over pages.
+    function test_beamer_frame_forms() {
+        const t = "\\frame{\\frametitle{A} x}\n\\begin{frame}[fragile]\n\\begin{verbatim}\n\\end{frame}\n\\end{verbatim}\n\\end{frame}\n"
+                + "\\begin{frame}[allowframebreaks]{Long}\nmany\n\\end{frame}\n"
+        const list = SlideText.slides(t, "latex")
+        compare(list.length, 3, JSON.stringify(list))
+        compare(t.slice(list[0].start, list[0].end), "\\frame{\\frametitle{A} x}")
+        verify(t.slice(list[1].start, list[1].end).endsWith("\\end{verbatim}\n\\end{frame}"), "its \\end{frame} in verbatim is text")
+        verify(!list[1].breaks && list[2].breaks, "allowframebreaks")
+    }
 }

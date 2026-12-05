@@ -26,6 +26,8 @@ pub struct Entry {
     pub text: String,
     /// A beamer frame.
     pub slide: bool,
+    /// A frame's first words (telling apart frames of one title), else empty.
+    pub detail: String,
 }
 
 /// The outline of one file, in order.
@@ -58,6 +60,7 @@ fn command(node: &Node, source: &str, out: &mut Vec<Entry>) {
         level,
         text,
         slide: false,
+        detail: String::new(),
     };
     match name {
         "\\label" | "\\input" | "\\include" | "\\subfile" => {
@@ -71,6 +74,20 @@ fn command(node: &Node, source: &str, out: &mut Vec<Entry>) {
             }
         }
         "\\frametitle" => {}
+        // beamer's command form, \frame{…}: a slide too.
+        "\\frame" => {
+            if let Some(body) = last_group() {
+                let title = find_command(body.inner_children(), source, "\\frametitle")
+                    .and_then(|t| t.groups().last())
+                    .map(|g| plain(g.inner_children(), source));
+                out.push(frame_entry(
+                    node.range.start,
+                    title,
+                    body.inner_children(),
+                    source,
+                ));
+            }
+        }
         _ => {
             if let (Some(level), Some(title)) = (section_rank(name), last_group()) {
                 out.push(entry(
@@ -92,14 +109,8 @@ fn environment(node: &Node, source: &str, out: &mut Vec<Entry>) {
     let name = node.environment_name(source).unwrap_or("");
     let start = node.range.start;
     if name == "frame" {
-        let title = frame_title(node, source).unwrap_or_default();
-        out.push(Entry {
-            kind: EntryKind::Heading,
-            start,
-            level: 8,
-            text: title,
-            slide: true,
-        });
+        let body = &node.children[1..node.children.len().saturating_sub(1).max(1)];
+        out.push(frame_entry(start, frame_title(node, source), body, source));
     } else if matches!(
         name.trim_end_matches('*'),
         "figure" | "table" | "wrapfigure" | "wraptable"
@@ -115,7 +126,30 @@ fn environment(node: &Node, source: &str, out: &mut Vec<Entry>) {
             level: 0,
             text: text.unwrap_or_default(),
             slide: false,
+            detail: String::new(),
         });
+    }
+}
+
+/// A frame's entry: its title, and its body's first words.
+fn frame_entry(start: usize, title: Option<String>, body: &[Node], source: &str) -> Entry {
+    let shown: Vec<Node> = body
+        .iter()
+        .filter(|n| !(n.kind == Kind::Command && n.command_name(source) == Some("\\frametitle")))
+        .cloned()
+        .collect();
+    let words: Vec<String> = plain(&shown, source)
+        .split_whitespace()
+        .take(6)
+        .map(str::to_owned)
+        .collect();
+    Entry {
+        kind: EntryKind::Heading,
+        start,
+        level: 8,
+        text: title.unwrap_or_default(),
+        slide: true,
+        detail: words.join(" "),
     }
 }
 
@@ -188,5 +222,16 @@ mod tests {
     fn nothing_in_plain_text() {
         assert!(outline("just words").is_empty());
         assert!(outline("").is_empty());
+    }
+
+    #[test]
+    fn frames_keep_their_first_words_and_the_command_form_is_one() {
+        let text = "\\begin{frame}{Results}\n  Growth was \\emph{fast} in every group we saw.\n\\end{frame}\n\
+                    \\frame{\\frametitle{Results} Then it slowed.}";
+        let found = outline(text);
+        assert_eq!(found.len(), 2);
+        assert!(found.iter().all(|e| e.slide && e.text == "Results"));
+        assert_eq!(found[0].detail, "Growth was fast in every group");
+        assert_eq!(found[1].detail, "Then it slowed.");
     }
 }

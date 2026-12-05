@@ -335,3 +335,30 @@ pub unsafe extern "C" fn pt_latex_result_position_at(
             .and_then(|()| write_out(aside, c_int::from(place.aside), "aside"))
     })
 }
+
+/// Where the element the label `name` marks starts (Compiled::label_place): *path owned by the
+/// result.
+///
+/// # Safety
+/// `result` is null or live; `name` is a C string; the out pointers are valid for writes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_label_place(
+    result: *const PtLatexResult,
+    name: *const c_char,
+    path: *mut *const c_char,
+    position: *mut usize,
+) -> c_int {
+    // SAFETY: the caller promises the pointers are null or valid.
+    let (Some(result), Ok(name)) = (unsafe { result.as_ref() }, unsafe { str_arg(name, "name") })
+    else {
+        return code(Err(Error::argument("result or name is null")));
+    };
+    let Some((file, at)) = result.built.label_place(name) else {
+        return code(Err(Error::not_found("no such label")));
+    };
+    let file = result.path_string(&file);
+    // SAFETY: the caller promises the out pointers are valid for writes.
+    code(unsafe {
+        write_out(path, file, "path").and_then(|()| write_out(position, at, "position"))
+    })
+}

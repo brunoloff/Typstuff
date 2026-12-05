@@ -21,7 +21,7 @@ text::OutlineEntry entryOf(const QString &path, const latex::SyntaxEntry &e) {
     // A beamer frame without a title reads as Typst's untitled slides do.
     const QString text =
         e.slide && e.text.trimmed().isEmpty() ? QStringLiteral("Untitled slide") : e.text;
-    return {kind, path, e.position, e.line, e.level, text, e.slide, {}};
+    return {kind, path, e.position, e.line, e.level, text, e.slide, e.detail};
 }
 
 // Headings ranked from 1: the highest the entries have (\section in an article) is 1.

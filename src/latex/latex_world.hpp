@@ -42,6 +42,9 @@ class Result final : public document::CompiledDocument {
                                                                qsizetype position) const override;
     [[nodiscard]] std::optional<document::Link> linkAt(const QString &path,
                                                        qsizetype position) const override;
+    // Where the element a label marks starts: its environment, else the heading before it.
+    [[nodiscard]] std::optional<document::SourcePosition>
+    labelPlace(const QString &name) const override;
     [[nodiscard]] const PtLatexResult *native() const { return result_; }
     [[nodiscard]] const PtLatexWorld *origin() const { return origin_; }
 

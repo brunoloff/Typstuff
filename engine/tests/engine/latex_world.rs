@@ -281,3 +281,20 @@ fn carets_inside_math() {
     let display = built.carets("main.tex", unit_of("math", "\\int_0^1"));
     assert!(!display.is_empty(), "display math too");
 }
+
+#[test]
+fn a_label_places_its_element() {
+    let mut world = world("article");
+    let built = build(&mut world, "article");
+    let text = std::fs::read_to_string(corpus("article").join("main.tex")).unwrap();
+    let (path, at) = built.label_place("eq:model").expect("the label");
+    assert_eq!(path, "main.tex");
+    let place: String = text
+        .encode_utf16()
+        .skip(at)
+        .take(16)
+        .map(|u| u as u8 as char)
+        .collect();
+    assert!(place.starts_with("\\begin{"), "its environment: {place:?}");
+    assert!(built.label_place("no-such-label").is_none());
+}

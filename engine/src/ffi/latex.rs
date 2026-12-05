@@ -47,7 +47,7 @@ fn entry_json(entry: &Entry, places: &Places) -> Value {
     };
     let (position, line) = places.line(entry.start);
     json!({"kind": kind, "position": position, "line": line, "level": entry.level,
-           "text": entry.text, "slide": entry.slide})
+           "text": entry.text, "slide": entry.slide, "detail": entry.detail})
 }
 
 /// # Safety

@@ -125,6 +125,10 @@ size_t pt_latex_result_carets(const PtLatexResult *result, const char *path, siz
                               PtCaret *out, size_t capacity);
 size_t pt_latex_result_selection(const PtLatexResult *result, const char *path, size_t from,
                                  size_t to, PtArea *out, size_t capacity);
+/* Where the element a label marks starts (its environment, else the heading before its \label):
+ * *path (owned by the result) and *position (UTF-16); PT_ERR_NOT_FOUND for no such label. */
+int pt_latex_result_label_place(const PtLatexResult *result, const char *name, const char **path,
+                                size_t *position);
 int pt_latex_result_position_at(const PtLatexResult *result, size_t page, double x, double y,
                                 const char **path, size_t *position, int *exact, int *aside);
 int pt_latex_result_source_text(const PtLatexResult *result, const char *path,

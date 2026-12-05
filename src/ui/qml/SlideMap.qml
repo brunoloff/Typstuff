@@ -34,7 +34,16 @@ QtObject {
         const all = SlideText.slides(t, editor.language.id).map(s => Object.assign({}, s, { pages: pagesOf(path, s) }))
         if (beamer)
             filledGaps(all)
+        // A frame that allows frame breaks makes a frame of each page it breaks onto.
+        const shown = []
         for (const s of all) {
+            if (beamer && s.breaks && s.pages.length > 1)
+                for (const p of s.pages)
+                    shown.push(Object.assign({}, s, { pages: [p] }))
+            else
+                shown.push(s)
+        }
+        for (const s of shown) {
             const pages = s.pages
             const steps = SlideText.steps(t, s, editor.language.id)
             const missing = stepsPast(steps, pages)
@@ -52,7 +61,7 @@ QtObject {
                 past.push(marked)
         }
         source = t
-        slides = all.filter(s => s.pages.length > 0).map(s => ({ start: s.start, end: s.end, pages: s.pages }))
+        slides = shown.filter(s => s.pages.length > 0).map(s => ({ start: s.start, end: s.end, pages: s.pages }))
         stepPlaces = SlideText.mergedMarks(places, nearPt).concat(past)
     }
     // The pages showing a slide's text, in order.

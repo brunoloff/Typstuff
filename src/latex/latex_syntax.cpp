@@ -44,12 +44,12 @@ std::vector<SyntaxEntry> outline(const QString &text) {
     std::vector<SyntaxEntry> entries;
     for (const QJsonValue &value : read(pt_latex_outline, text)) {
         const QJsonObject e = value.toObject();
-        entries.push_back({kindOf(e.value(QStringLiteral("kind")).toString()),
-                           e.value(QStringLiteral("position")).toInteger(),
-                           e.value(QStringLiteral("line")).toInt(),
-                           e.value(QStringLiteral("level")).toInt(),
-                           e.value(QStringLiteral("text")).toString(),
-                           e.value(QStringLiteral("slide")).toBool()});
+        entries.push_back(
+            {kindOf(e.value(QStringLiteral("kind")).toString()),
+             e.value(QStringLiteral("position")).toInteger(),
+             e.value(QStringLiteral("line")).toInt(), e.value(QStringLiteral("level")).toInt(),
+             e.value(QStringLiteral("text")).toString(), e.value(QStringLiteral("slide")).toBool(),
+             e.value(QStringLiteral("detail")).toString()});
     }
     return entries;
 }

@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Typstuff
 import "SlideText.js" as SlideText
 import "RevealEdits.js" as RevealEdits
+import "BeamerReveal.js" as BeamerReveal
 import "SlideCount.js" as SlideCount
 
 // In the dock, while the cursor is in a slide: the commands on the whole slide (select,
@@ -27,8 +28,7 @@ RowLayout {
         const i = SlideText.slideAt(list, editor.cursorPosition)
         if (i < 0)
             return null
-        // Reveal from step writes Typst's #pause and #uncover: beamer's overlays are typed in the source.
-        const reveal = latex ? { step: "", possible: false, by: "" } : RevealEdits.stepAt(t, list[i], editor.cursorPosition)
+        const reveal = (latex ? BeamerReveal : RevealEdits).stepAt(t, list[i], editor.cursorPosition)
         return { slide: list[i], step: reveal.step, possible: reveal.possible, by: reveal.by,
                  notes: notePattern.test(t.slice(list[i].start, list[i].end)), offer: SlideCount.offer(t, list[i]) }
     }
@@ -41,11 +41,12 @@ RowLayout {
 
     function reveal(typed) {
         const t = editor.textRange(0, editor.length)
-        const checked = here ? RevealEdits.checkStep(t, here.slide, typed) : { step: NaN }
+        const reveals = latex ? BeamerReveal : RevealEdits
+        const checked = here ? reveals.checkStep(t, here.slide, typed) : { step: NaN }
         problem = checked.error ?? ""
         if (problem !== "")
             return // the keyboard stays in the field, to type another
-        const edit = here ? RevealEdits.reveal(t, here.slide, editor.cursorPosition, checked.step) : null
+        const edit = here ? reveals.reveal(t, here.slide, editor.cursorPosition, checked.step) : null
         if (edit) {
             host.applyEdit(edit)
             editor.setCursor(edit.cursor)
