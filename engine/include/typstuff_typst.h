@@ -316,6 +316,9 @@ void pt_edit_free(PtEdit *edit);
 int pt_edit_range(const PtEdit *edit, size_t *start, size_t *end);
 int pt_edit_selection(const PtEdit *edit, size_t *start, size_t *end);
 const char *pt_edit_text(const PtEdit *edit);
+/* The package the edit needs loaded (LaTeX's \sout: "ulem"), owned by the edit; NULL for none
+ * (always, for Typst's). */
+const char *pt_edit_package(const PtEdit *edit);
 
 /* ---- Editing help ----------------------------------------------------------------------- */
 

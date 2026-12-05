@@ -27,12 +27,21 @@ pub struct Link {
     pub label: bool,
 }
 
-/// A command (`\href`) or an environment (`figure`) around a position.
+/// A command (`\href`) or an environment (`figure`) around a position, and its arguments: each
+/// `{…}` or `[…]` (whether optional), all of it and its inside.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Call {
     pub name: String,
     pub range: Range<usize>,
     pub environment: bool,
+    pub arguments: Vec<Argument>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Argument {
+    pub range: Range<usize>,
+    pub inside: Range<usize>,
+    pub optional: bool,
 }
 
 /// An environment that can be labelled ("equation" for math, else its name), its `\label`'s
@@ -86,10 +95,24 @@ pub fn around(text: &str, at: usize) -> Around {
 }
 
 fn call(node: &Node, name: String, environment: bool) -> Call {
+    let arguments = if environment {
+        &[][..]
+    } else {
+        &node.children[..]
+    };
     Call {
         name,
         range: node.range.clone(),
         environment,
+        arguments: arguments
+            .iter()
+            .filter(|c| matches!(c.kind, Kind::Group | Kind::OptionalArg))
+            .map(|c| Argument {
+                range: c.range.clone(),
+                inside: c.inside(),
+                optional: c.kind == Kind::OptionalArg,
+            })
+            .collect(),
     }
 }
 

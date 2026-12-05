@@ -54,6 +54,17 @@ char *pt_latex_catalog(void);
  * end, targetStart, targetEnd, bodyStart, bodyEnd, hasBody, label}: \\href, \\url,
  * \\hyperref) or null. */
 char *pt_latex_inspect(const char *utf8, size_t len, size_t position);
+/* The format bar on LaTeX, as pt_format_styles and pt_format_apply on Typst: the styles at a
+ * UTF-16 position (from the commands and environments around it), and the edit a command
+ * makes (\textbf{...}, \section{...}, itemize...; pt_edit_package names a package it needs). */
+/* The preamble's settings, for the style panel: [{group: "class" | "geometry" | "hyperref" |
+ * "length" | "font", start, end (the command holding them), list ({start, end, text}: its
+ * key=value list's inside, where items are added; null without one), items: [{key: {start,
+ * end, text}, value: {start, end, text} | null}]}], in order. */
+char *pt_latex_preamble(const char *utf8, size_t len);
+int pt_latex_format_styles(const char *utf8, size_t len, size_t position, PtStyles *out);
+PtEdit *pt_latex_format_apply(const char *utf8, size_t len, size_t start, size_t end, int command,
+                              int level);
 
 /* ---- LaTeX documents built by PhiTeX (only in a build with the latex feature) ----------- */
 

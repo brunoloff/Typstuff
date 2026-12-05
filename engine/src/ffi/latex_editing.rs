@@ -13,6 +13,7 @@ use crate::latex_syntax::around::{Around, around};
 use crate::latex_syntax::catalog::{COMMANDS, ENVIRONMENTS};
 use crate::latex_syntax::context::{Mode, context_at};
 use crate::latex_syntax::definitions::{Defines, definitions};
+use crate::latex_syntax::preamble::settings;
 use crate::latex_syntax::utf16::Utf16;
 
 fn mode_name(mode: Mode) -> &'static str {
@@ -124,9 +125,23 @@ fn inspection_json(text: &str, position: usize) -> Value {
         .calls
         .iter()
         .map(|c| {
+            // Its arguments as Typst's items: a `{…}` a content block, a `[…]` an option list.
+            let items: Vec<Value> = c
+                .arguments
+                .iter()
+                .map(|a| {
+                    let kind = if a.optional {
+                        "options"
+                    } else {
+                        "content block"
+                    };
+                    json!({"name": null, "range": range_json(&places, &a.range),
+                           "value": range_json(&places, &a.inside), "kind": kind, "call": null})
+                })
+                .collect();
             json!({"name": c.name, "range": range_json(&places, &c.range),
                    "callee": range_json(&places, &c.range), "parens": null, "args": null,
-                   "items": [], "set": false, "params": null, "summary": null,
+                   "items": items, "set": false, "params": null, "summary": null,
                    "environment": c.environment})
         })
         .collect();
@@ -166,6 +181,36 @@ pub unsafe extern "C" fn pt_latex_inspect(
         // SAFETY: passed on from the caller.
         let text = unsafe { text_arg(utf8, len) }?;
         Ok(inspection_json(text, position))
+    }))
+}
+
+/// The preamble's settings (crate::latex_syntax::preamble), in UTF-16 positions.
+fn preamble_json(text: &str) -> Value {
+    let places = Places::new(text);
+    let part = |r: &std::ops::Range<usize>| json!({"start": places.unit(r.start), "end": places.unit(r.end), "text": &text[r.clone()]});
+    settings(text)
+        .iter()
+        .map(|s| {
+            let items: Vec<Value> = s
+                .items
+                .iter()
+                .map(|kv| json!({"key": part(&kv.key), "value": kv.value.as_ref().map(part)}))
+                .collect();
+            json!({"group": s.group, "start": places.unit(s.command.start),
+                   "end": places.unit(s.command.end), "list": s.list.as_ref().map(part),
+                   "items": items})
+        })
+        .collect()
+}
+
+/// # Safety
+/// `utf8` is null (with len 0) or points to len readable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_preamble(utf8: *const c_char, len: usize) -> *mut c_char {
+    into_c(catch(|| {
+        // SAFETY: passed on from the caller.
+        let text = unsafe { text_arg(utf8, len) }?;
+        Ok(preamble_json(text))
     }))
 }
 
