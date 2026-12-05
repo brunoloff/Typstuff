@@ -1,6 +1,6 @@
 # LaTeX alongside Typst: the plan to parity
 
-Status: phases 0 to 3 done (2026-12-05). PhiTeX is a submodule at `third_party/phitex`, on the
+Status: phases 0 to 4 done (2026-12-05): M1, a LaTeX preview. PhiTeX is a submodule at `third_party/phitex`, on the
 fork's `typstuff` branch (`brunoloff/PhiTeX`).
 
 "Parity" means every feature in `docs/features.md` works for a LaTeX project as it does for a
@@ -110,50 +110,62 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
     6 (the references themselves are found now);
   - catcode changes made by packages are not followed (phase 11's semantic layer would).
 
+### 4. The LaTeX engine: compile and preview → M1 (`latex` only)
+- **The build option:** `-DTYPSTUFF_LATEX=ON` (off by default, so the default build stays Typst
+  only and MIT) builds `engine/src/latex/` (the `latex` cargo feature) and `src/latex/latex_world`.
+- **The world:** `LatexWorld` keeps the project's files in memory under a folder of their own and
+  one PhiTeX session for the main file, each build an edit of the last.
+  - **Packages:** TeX Live through kpathsea, with the project's files first. Without TeX Live,
+    and with downloads allowed, Shelf's packs: fetched once, checked against the release's pack
+    table, kept in `<data>/latex/shelf/`. Without either, it says what to do.
+  - **Formats** are kept on disk in `<data>/latex/formats`; the records stay in memory.
+  - **The engine:** pdfLaTeX, or XeLaTeX from `% !TEX program = xelatex`. XeLaTeX uses system
+    and TeX Live fonts through a font index made once (fontconfig's list and TeX Live's OpenType
+    and TrueType faces), and xdvipdfmx in process. It works here although TeX Live has no
+    `xelatex` format: PhiTeX makes its own. LuaLaTeX and other programs say plainly that they
+    are not supported.
+- **What the app gets:**
+  - the pages, drawn by phitex-render;
+  - page hashes, so only changed pages are drawn again;
+  - TeX's errors at their places in UTF-16, with help and context as hints;
+  - the warnings later, once the typing pauses (`DocumentWorld::lateDiagnostics`);
+  - a note while a slow build runs (`compileNote`, the status strip): the first build, or one
+    after the preamble changed;
+  - the PDF for export;
+  - the history preview, a second session.
+- **Errors on the pages:** carets come from PhiTeX's glyph origins: the place's glyph, or else
+  the next one. Pages a build did not make again keep their last origins, shifted by the edits,
+  as PhiTeX's viewer does. This is enough to place errors; phase 5 makes it the shared cursor.
+- **Fixed in passing:** a project opened with a main file of another engine raced its first
+  compile against the engine switch. The main file is now chosen before the first compile is
+  asked for.
+- **Timings** (this laptop, 2 threads):
+
+  | | Time |
+  |---|---|
+  | First build that makes the pdfLaTeX format | ~7.5 s |
+  | First build that makes the XeLaTeX format and font index | ~14 s |
+  | A cold build once they are kept | 0.1–1.3 s (XeLaTeX 0.5 s) |
+  | An edit | 7–250 ms (a beamer page break the slowest) |
+- **Memory:**
+  - a session takes about 180 MB, and the history preview's second session about as much (two
+    sessions, the process ~600 MB);
+  - making a format peaks near 1 GB, once per engine.
+- **Deferred:**
+  - **Absorbing edits into a running build.** Edits made while a build runs are queued and go
+    into one build right after it, and the GUI never waits. Absorbing would only save that one
+    build after a slow build.
+  - **Pages streamed as they settle.**
+  - **Filtering overfull and underfull boxes** (they come as warnings).
+  - **An engine setting per project** (phase 12, ST-01).
+  - **XeLaTeX over Shelf** (it says TeX Live is needed).
+  - **A real Shelf download**, which needs the user's OK. It is tested with a release made in
+    memory.
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared
 cursor, after 5), **M3** (everyday editing at Typst's level, after 7), and **M4** (parity, after 12).
-
-### 4. The LaTeX engine: compile and preview (size L) → **M1**
-`engine/src/latex/` behind the `latex` feature implements `DocumentWorld`/`CompiledDocument`
-for PhiTeX's `Session`. Its FFI is a parallel `pt_latex_*` set, or the shared `pt_doc_*` set
-where the shapes are equal.
-- **Edits** (CP-01, CP-09, PF-01/02/06): our UTF-16 range edits become `EditSender::send_edit`
-  with a prefix and suffix hint. Typing goes into a running build (`absorb`). Other files go
-  through `set_buffer`, and binaries through the `Host`.
-- **Pages** (CP-03–07, CP-17):
-  - PDF → RGBA with phitex-render, premultiplied;
-  - page hashes come from `Report.page_hashes`, so only changed pages are redrawn;
-  - visible pages are drawn first;
-  - streamed pages are drawn as they settle.
-- **Diagnostics** (CP-14/15/18, CP-20/21):
-  - byte ranges → UTF-16;
-  - TeX's context and help become hints;
-  - warnings that arrive late (`diagnostics_now`) update the problems list without a recompile;
-  - overfull/underfull boxes are warnings that can be filtered.
-- **Host, Store and Sink:**
-  - the format and caches are kept in the app's data folder, keyed by the engine version and
-    the TeX Live tree, so a start takes ~130 ms, not 10 s;
-  - output files stay in memory.
-- **Packages and fonts** (CP-10/11):
-  - TeX Live through kpathsea when it is installed;
-  - otherwise PhiTeX's Shelf, under the existing download setting;
-  - for XeTeX, system fonts through fontconfig.
-- **The engine per project:** pdfLaTeX or XeLaTeX. It is read from `% !TEX program = …` as
-  other editors do, else from a project setting, else pdfLaTeX. LuaLaTeX is unsupported until
-  PhiTeX has it; say so plainly.
-- **Bibliographies and indexes** (CP-12): PhiTeX runs BibTeX, biber and makeindex inside the
-  build.
-- **Several files** (CP-13, PR-23): `\input`, `\include` and `\subfile`. Ctrl+Enter compiles the
-  file at hand.
-- **Export PDF** (PR-19): the build's own PDF.
-- **History preview** (HI-06/07): a second session for the past commit, sharing the format store.
-  Check its memory.
-- **Slow rebuilds:** a preamble edit means a full build of several seconds. The status (CP-02)
-  says so, and the old pages stay (CP-03).
-- **Done when:** a real paper (the corpus) previews live, with errors in the source and on the
-  pages, and no click-to-source yet.
 
 ### 5. The shared cursor (size L) → **M2**
 - **Geometry:** `GlyphBox`es come from PhiTeX's `PageOrigins`, with the ascent and descent

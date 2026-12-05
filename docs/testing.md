@@ -73,7 +73,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PR-15, PR-16 | `project_test` FolderFiles.ClassifiesTextsAndBinaries, TakesImagesWhileOpen |
 | PR-17 | `tst_project` test_opens_with_its_files, `project_test` HiddenCommittedFilesAreLeftAlone, FolderFiles.HiddenPaths… |
 | PR-18 | `tst_formatting` test_import_image |
-| PR-19 | `tst_project` test_export_pdf, `tst_feedback` test_export_says_pages_and_offers_to_open, test_export_of_one_page; manual: Open and Show in folder open the PDF and its folder |
+| PR-19 | `tst_project` test_export_pdf, `tst_feedback` test_export_says_pages_and_offers_to_open, test_export_of_one_page; manual: Open and Show in folder open the PDF and its folder; LaTeX: `tst_latex_preview` test_export_pdf_is_the_builds |
 | PR-20 | Manual: File → Quit saves (and pushes if set, see CM-10) and the app exits |
 | PR-23 | `tst_project` test_ctrl_enter_compiles_an_unused_file, engine `a_compile_lists_the_files_it_used` |
 | PR-24 | `submodule_test` SubmoduleTest.* (texts as of the gitlink, no spurious edits, commits keep the gitlink, push inside then move the gitlink, a moved remote stops it, untouched left alone, clone with submodules, missing one reported, session key, an origin with the branch checked out keeps the commit here), `tst_app_misc` test_save_icon_says_why, `file_tree_test` FileTree.SubmodulesAreMarked, `commit_diff` (submodule pointer changes) |
@@ -136,7 +136,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 
 | ID | Tests |
 |---|---|
-| CP-01, CP-02 | `tst_source_editor` test_typing_compiles, `typst_world_test` Compiler.* |
+| CP-01, CP-02 | `tst_source_editor` test_typing_compiles, `typst_world_test` Compiler.*; LaTeX: `latex_world.rs` (the corpus built and edited, timings), `tst_latex_preview` test_an_article_previews_and_follows_an_edit, test_a_preamble_edit_says_it_rebuilds_everything, `document_test` Compiler.SaysASlowCompileAndBringsTheLateDiagnostics |
 | CP-03 | `tst_source_editor` test_error_count_shows, `tst_project` test_errors_keep_the_pages |
 | CP-04 | `tst_app_misc` test_no_pages_yet; manual: the explanation reads well (`NoPages.qml`) |
 | CP-05 | `tst_app_misc` test_only_changed_pages_redrawn |
@@ -148,7 +148,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | CP-11 | Manual (needs the network): `#import "@preview/…"` downloads once into the data folder's `packages` |
 | CP-12 | `tst_project` test_bibliography_and_include_compile |
 | CP-13 | `tst_project`, `tst_page_motion_hard`, `caret_positions.rs`, `relayout_positions.rs` |
-| CP-14, CP-15 | `tst_errors`, `shown_errors.rs`, `page_carets_test` APointOnOldPagesIsAPlaceInTheTextNow, `text_test` EditMap (insertions too); `tst_errors` test_the_card_stays_inside_the_view |
+| CP-14, CP-15 | `tst_errors`, `shown_errors.rs`, `page_carets_test` APointOnOldPagesIsAPlaceInTheTextNow, `text_test` EditMap (insertions too); `tst_errors` test_the_card_stays_inside_the_view; LaTeX: `latex_world.rs` errors_are_placed_in_the_source_and_warnings_come_later, typed_a_key_at_a_time_the_carets_stay, `tst_latex_preview` test_an_error_shows_in_the_source_and_on_the_pages, test_warnings_come_once_the_typing_pauses |
 | CP-16 | `tst_page_mouse` test_fit_width_and_fit_page, test_the_sideways_bar_shows_while_wider |
 | CP-17 | `tst_errors` test_a_badge_while_the_pages_are_behind (the state where even marked code does not compile is set on a badge of its own: no document reliably reaches it) |
 | CP-18 | `tst_reach` test_the_status_bar_names_the_first_error_and_f8_goes_through_them, test_a_packages_problems_are_never_opened_in_the_package, test_no_typing_into_a_file_the_project_has_not; `tests/qml/tst_error_steps.qml` (test_package_files_are_not_gone_to); engine `tests/engine.rs` package_errors_point_at_the_projects_call, package_warnings_without_a_call_stay_in_the_package |
@@ -310,7 +310,7 @@ over a local DHT node.
 | AU-03 | `tst_project` test_identity |
 | HI-01…HI-04 | `tst_project` test_save_and_push_and_history, test_history_filters, `authorship_test` History.* |
 | HI-05 | `commit_diff_test` AFirstCommitListsItsFilesBySize |
-| HI-06 | `tst_project` test_preview_a_commit; `tst_slide_follow` test_history_preview_counts_pages |
+| HI-06 | `tst_project` test_preview_a_commit; `tst_slide_follow` test_history_preview_counts_pages; LaTeX: `tst_latex_preview` test_a_past_commit_previews |
 | HI-07, HI-08 | `tst_project` test_compare_and_restore, `project_test` ReplacedTextsReachTheEditors… |
 | HI-09 | `authorship_test` History.GroupsPushesAndLabelsTimes, History.CollapsesSavesInARow, `tst_feedback` test_history_rows, test_a_rows_numbers_are_its_diffs |
 | ST-01 | `tst_app_misc` test_dialogs_open; manual: each page of the dialog |
