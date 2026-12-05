@@ -136,14 +136,16 @@ TEST(Project, TakesImagesWhileOpen) {
     QTemporaryDir folder;
     write(folder.filePath(QStringLiteral("main.typ")), "#image(\"images/dot.svg\")");
     project::Project project(offline);
+    QSignalSpy compiled(&project.compiler(), &document::Compiler::compiled);
     project.open(folder.path(), me);
+    ASSERT_TRUE(compiled.wait(20000)); // the opening's compile, before the image is there
+    compiled.clear();
     const QByteArray svg = "<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'/>";
     EXPECT_TRUE(project.addBinary(QStringLiteral("images/dot.svg"), svg));
     EXPECT_TRUE(QFileInfo::exists(folder.filePath(QStringLiteral("images/dot.svg"))));
     EXPECT_EQ(project.binaries().at(QStringLiteral("images/dot.svg")), svg);
     EXPECT_FALSE(project.addBinary(QStringLiteral("../outside.png"), svg));
     EXPECT_FALSE(project.addBinary(QStringLiteral("notes.typ"), svg));
-    QSignalSpy compiled(&project.compiler(), &document::Compiler::compiled);
     project.compiler().requestCompile();
     ASSERT_TRUE(compiled.wait(20000));
     EXPECT_FALSE(

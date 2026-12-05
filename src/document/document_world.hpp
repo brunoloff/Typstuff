@@ -35,6 +35,13 @@ class DocumentWorld {
     [[nodiscard]] virtual std::optional<QByteArray> pdf(const CompiledDocument &result) = 0;
 
     // What only some engines answer; nothing by default.
+    // Said while a compile that will be slow runs ("Rebuilding everything after the preamble
+    // changed…"); empty for one that will not.
+    [[nodiscard]] virtual QString compileNote() const;
+    // A compile's diagnostics with those that come after it (an engine that leaves its warnings
+    // for when the typing pauses); none when it had them all.
+    [[nodiscard]] virtual std::optional<std::vector<Diagnostic>>
+    lateDiagnostics(const CompiledDocument &result);
     // What made the thing at a point on a page (a figure, a shape).
     [[nodiscard]] virtual std::optional<SourcePosition>
     jumpFromClick(const CompiledDocument &result, std::size_t page, double x, double y);

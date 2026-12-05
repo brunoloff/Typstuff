@@ -30,9 +30,9 @@ struct Capabilities {
 [[nodiscard]] Capabilities capabilitiesOf(Backend backend);
 // The language of the backend's documents (plain for None).
 [[nodiscard]] const language::Language &languageOf(Backend backend);
-// Makes the backend's world. A backend this build lacks (LaTeX, for now) gets a world whose
-// compiles fail and say so.
-[[nodiscard]] document::WorldFactory worldFactory(Backend backend,
-                                                  const typst::WorldOptions &options);
+// Makes the backend's world; LaTeX's keeps the formats it makes in latexCache. A backend this
+// build lacks (LaTeX without TYPSTUFF_LATEX) gets a world whose compiles fail and say so.
+[[nodiscard]] document::WorldFactory
+worldFactory(Backend backend, const typst::WorldOptions &options, const QString &latexCache);
 
 } // namespace typstuff::project

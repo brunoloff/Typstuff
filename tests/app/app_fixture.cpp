@@ -174,6 +174,14 @@ QString AppFixture::keySequence(const QString &text) const {
 
 QString AppFixture::dataFolder() const { return qEnvironmentVariable("TYPSTUFF_DATA_DIR"); }
 
+bool AppFixture::hasLatexEngine() const {
+#ifdef TYPSTUFF_LATEX
+    return true;
+#else
+    return false;
+#endif
+}
+
 QString AppFixture::clipboardText() const { return QGuiApplication::clipboard()->text(); }
 
 void AppFixture::setClipboardText(const QString &text) {

@@ -13,11 +13,17 @@ endif()
 set(typstuff_engine_library
     "${typstuff_engine_target_dir}/${typstuff_engine_profile}/${CMAKE_STATIC_LIBRARY_PREFIX}typstuff_typst${CMAKE_STATIC_LIBRARY_SUFFIX}")
 
+# With LaTeX's engine (TYPSTUFF_LATEX): the crate's latex feature, which links PhiTeX.
+set(typstuff_engine_features)
+if(TYPSTUFF_LATEX)
+    set(typstuff_engine_features --features latex)
+endif()
+
 find_program(TYPSTUFF_CARGO cargo REQUIRED)
 add_custom_target(typstuff_typst_cargo
     COMMAND ${CMAKE_COMMAND} -E env RUSTUP_TOOLCHAIN=1.96.1 CARGO_TARGET_DIR=${typstuff_engine_target_dir}
         ${TYPSTUFF_CARGO} build --locked --manifest-path ${typstuff_engine_dir}/Cargo.toml
-        --lib ${typstuff_engine_profile_flag}
+        --lib ${typstuff_engine_profile_flag} ${typstuff_engine_features}
     BYPRODUCTS "${typstuff_engine_library}"
     WORKING_DIRECTORY "${typstuff_engine_dir}"
     USES_TERMINAL

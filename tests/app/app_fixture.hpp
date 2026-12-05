@@ -33,6 +33,9 @@ class AppFixture : public QObject {
     Q_INVOKABLE bool copyData(const QString &name, const QString &folder, const QString &path);
     // The app's data folder (settings, keys) for these tests.
     Q_INVOKABLE QString dataFolder() const;
+    // The LaTeX corpus's folder (tests/latex), and whether this build has LaTeX's engine.
+    Q_INVOKABLE QString latexCorpus() const { return QStringLiteral(TYPSTUFF_LATEX_CORPUS); }
+    Q_INVOKABLE bool hasLatexEngine() const;
     Q_INVOKABLE QString clipboardText() const;
     Q_INVOKABLE void setClipboardText(const QString &text);
     // git's output in a folder (for checking commits), or "" when it fails.

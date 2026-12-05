@@ -72,7 +72,8 @@ Rectangle {
             color: Theme.muted
             objectName: "compileTime"
             // After a failed compile the pages are the last good ones: no "Compiled in" then.
-            text: Workspace.errorsShownAsCode ? "Errors shown as code on the pages"
+            text: Workspace.compileNote !== "" ? Workspace.compileNote
+                : Workspace.errorsShownAsCode ? "Errors shown as code on the pages"
                 : Workspace.errorCount > 0 ? "Pages from the last compile without errors"
                 : Workspace.compileMs > 0 ? "Compiled in " + Workspace.compileMs + " ms" : Workspace.compileStatus
         }

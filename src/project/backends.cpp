@@ -2,6 +2,13 @@
 
 #include "document/unavailable_world.hpp"
 
+#include <algorithm>
+#ifdef TYPSTUFF_LATEX
+#include "latex/latex_world.hpp"
+
+#include <QThread>
+#endif
+
 namespace typstuff::project {
 
 Backend backendOf(const QString &path) {
@@ -37,13 +44,23 @@ const language::Language &languageOf(Backend backend) {
     return language::plainLanguage();
 }
 
-document::WorldFactory worldFactory(Backend backend, const typst::WorldOptions &options) {
+document::WorldFactory worldFactory(Backend backend, const typst::WorldOptions &options,
+                                    [[maybe_unused]] const QString &latexCache) {
+#ifdef TYPSTUFF_LATEX
+    // Half the cores, at most four: PhiTeX's threads each hold a share of the document.
+    const int threads = std::clamp(QThread::idealThreadCount() / 2, 1, 4);
+    if (backend == Backend::LaTeX)
+        return [latexCache, threads, downloads = options.allowDownloads] {
+            return std::make_unique<latex::World>(latexCache, threads, downloads);
+        };
+#else
     if (backend == Backend::LaTeX)
         return [] {
             return std::make_unique<document::UnavailableWorld>(
-                QStringLiteral("This build of typstuff cannot compile LaTeX documents yet. "
+                QStringLiteral("This build of typstuff cannot compile LaTeX documents. "
                                "Choose a Typst file to compile instead."));
         };
+#endif
     return [options] { return std::make_unique<typst::World>(options); };
 }
 

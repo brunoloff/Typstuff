@@ -23,13 +23,6 @@ QString localPath(const QString &folderOrUrl) {
     return url.isLocalFile() ? url.toLocalFile() : folderOrUrl;
 }
 
-// Line and column (both from 1) of a UTF-16 position.
-std::pair<int, int> lineColumn(const QString &text, qsizetype position) {
-    const QStringView before = QStringView(text).left(std::min(position, text.size()));
-    const auto line = static_cast<int>(before.count(QLatin1Char('\n'))) + 1;
-    const auto column = static_cast<int>(before.size() - before.lastIndexOf(QLatin1Char('\n')));
-    return {line, column};
-}
 
 } // namespace
 
@@ -43,6 +36,7 @@ Workspace::Workspace(const QString &dataFolder, const session::DeviceKeys &keys,
                            dataFolder, QString::fromLatin1(keys.signingPublic.toHex()))),
       dataFolder_(dataFolder) {
     project_ = std::make_unique<project::Project>(worldOptions(dataFolder, settings_->values()));
+    project_->setLatexCache(QDir(dataFolder).filePath(QStringLiteral("latex")));
     session_ = std::make_unique<session::LiveSession>(*project_, keys);
     scribe_ = std::make_unique<session::Scribe>(*project_, *session_);
     history_ = std::make_unique<HistoryModel>(*project_);
@@ -82,8 +76,19 @@ Workspace::Workspace(const QString &dataFolder, const session::DeviceKeys &keys,
     connect(session_.get(), &session::LiveSession::cursorsChanged, &outlineTimer_,
             qOverload<>(&QTimer::start));
     connect(&project_->compiler(), &document::Compiler::compiled, this, &Workspace::takeResult);
+    connect(&project_->compiler(), &document::Compiler::lateDiagnostics, this,
+            &Workspace::takeLateDiagnostics);
+    connect(&project_->compiler(), &document::Compiler::slowCompile, this,
+            [this](const QString &note) {
+                compileNote_ = note;
+                emit compileStatusChanged();
+            });
     connect(&project_->compiler(), &document::Compiler::engineFailed, this,
-            &Workspace::showMessage);
+            [this](const QString &message) {
+                compileNote_.clear();
+                emit compileStatusChanged();
+                showMessage(message);
+            });
     connect(project_.get(), &project::Project::filesChanged, this, &Workspace::filesChanged);
     connect(project_.get(), &project::Project::unsavedChanged, this, &Workspace::unsavedChanged);
 }
@@ -343,44 +348,6 @@ void Workspace::copyToClipboard(const QString &text) {
 void Workspace::showMessage(const QString &text) {
     message_ = text;
     emit messageChanged();
-}
-
-QVariantMap Workspace::describe(const document::Diagnostic &diagnostic) const {
-    const QString text = project_->doc().text(diagnostic.path).value_or(QString());
-    const auto [line, column] = lineColumn(text, diagnostic.start);
-    return {{QStringLiteral("error"), diagnostic.error},
-            {QStringLiteral("message"), diagnostic.message},
-            {QStringLiteral("hints"), diagnostic.hints},
-            {QStringLiteral("path"), diagnostic.path},
-            {QStringLiteral("start"), static_cast<int>(diagnostic.start)},
-            {QStringLiteral("end"), static_cast<int>(diagnostic.end)},
-            {QStringLiteral("line"), line},
-            {QStringLiteral("column"), column}};
-}
-
-void Workspace::takeResult(const std::shared_ptr<document::CompiledDocument> &result,
-                           qint64 milliseconds) {
-    // A compile of the file that was main before a change (it was already under way).
-    if (result->mainFile() != project_->mainFile())
-        return;
-    diagnostics_.clear();
-    for (const document::Diagnostic &diagnostic :
-         project_->documentLanguage().explained(result->diagnostics(), project_->doc().texts()))
-        diagnostics_.append(describe(diagnostic));
-    // A failed compile keeps the last pages in the preview, so it does not flash empty.
-    if (!result->pages().empty()) {
-        latest_ = result;
-        pageSource_->add(result);
-        if (previewing_.isEmpty()) { // a past commit's pages stay until the preview ends
-            pages_.setPages(result->pages());
-            carets_->setResult(result);
-        }
-    }
-    compileStatus_ = result->failed() ? QStringLiteral("Errors")
-                                      : QStringLiteral("Compiled in %1 ms").arg(milliseconds);
-    lastCompileMs_ = milliseconds;
-    emit compiled();
-    outlineTimer_.start(); // errors per section
 }
 
 } // namespace typstuff::ui

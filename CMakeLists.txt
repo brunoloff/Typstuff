@@ -30,6 +30,12 @@ include(GNUInstallDirs)
 # builds have them on (docs/bug-reports.md).
 option(TYPSTUFF_RELEASE_BUILD "Build a release rather than a development build" OFF)
 option(TYPSTUFF_WERROR "Treat compiler warnings as errors in typstuff targets" ON)
+# LaTeX documents built by PhiTeX (third_party/phitex, AGPL-3.0-only): a binary built with it is
+# AGPL as a whole. Off: Typst only, MIT.
+option(TYPSTUFF_LATEX "Build LaTeX's engine (PhiTeX) into the app" OFF)
+if(TYPSTUFF_LATEX)
+    add_compile_definitions(TYPSTUFF_LATEX)
+endif()
 set(typstuff_warning_flags -Wall -Wextra -Wpedantic)
 if(TYPSTUFF_WERROR)
     list(APPEND typstuff_warning_flags -Werror)

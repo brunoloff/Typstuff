@@ -141,6 +141,44 @@ TEST(CompiledDocument, FailsOnErrorsAndAnswersNothingOptional) {
     EXPECT_TRUE(world.complete(&broken, QStringLiteral("a"), 0, true).items.empty());
     EXPECT_FALSE(world.definition(&broken, QStringLiteral("a"), 0));
     EXPECT_TRUE(world.labels(&broken).empty());
+    EXPECT_TRUE(world.compileNote().isEmpty());
+    EXPECT_FALSE(world.lateDiagnostics(broken));
+}
+
+// A slow engine's world: its compiles say so, and its warnings come once nothing else is asked.
+class SlowWorld final : public DocumentWorld {
+  public:
+    void setMain(const QString &) override {}
+    void setText(const QString &, const QString &) override {}
+    void edit(const QString &, qsizetype, qsizetype, const QString &) override {}
+    void setBytes(const QString &, const QByteArray &) override {}
+    void remove(const QString &) override {}
+    std::shared_ptr<CompiledDocument> compile() override {
+        return std::make_shared<FakeDocument>(1, std::vector<Diagnostic>());
+    }
+    std::optional<QByteArray> pdf(const CompiledDocument &) override { return std::nullopt; }
+    QString compileNote() const override { return QStringLiteral("Building everything"); }
+    std::optional<std::vector<Diagnostic>> lateDiagnostics(const CompiledDocument &) override {
+        return std::vector<Diagnostic>{{false, QStringLiteral("late"), {}, {}, 0, 0}};
+    }
+};
+
+TEST(Compiler, SaysASlowCompileAndBringsTheLateDiagnostics) {
+    Compiler compiler([] { return std::make_unique<SlowWorld>(); });
+    QSignalSpy slow(&compiler, &Compiler::slowCompile);
+    QSignalSpy compiled(&compiler, &Compiler::compiled);
+    QSignalSpy late(&compiler, &Compiler::lateDiagnostics);
+    compiler.requestCompile();
+    ASSERT_TRUE(late.wait(5000));
+    ASSERT_EQ(slow.size(), 1);
+    EXPECT_EQ(slow.takeFirst().at(0).toString(), QStringLiteral("Building everything"));
+    ASSERT_EQ(compiled.size(), 1);
+    const auto args = late.takeFirst();
+    EXPECT_EQ(args.at(0).value<std::shared_ptr<CompiledDocument>>(),
+              compiled.takeFirst().at(0).value<std::shared_ptr<CompiledDocument>>());
+    const auto diagnostics = args.at(1).value<std::vector<Diagnostic>>();
+    ASSERT_EQ(diagnostics.size(), 1U);
+    EXPECT_EQ(diagnostics.front().message, QStringLiteral("late"));
 }
 
 int main(int argc, char **argv) {

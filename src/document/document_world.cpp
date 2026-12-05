@@ -26,6 +26,12 @@ std::optional<SourcePosition> CompiledDocument::labelPlace(const QString &) cons
     return std::nullopt;
 }
 
+QString DocumentWorld::compileNote() const { return {}; }
+
+std::optional<std::vector<Diagnostic>> DocumentWorld::lateDiagnostics(const CompiledDocument &) {
+    return std::nullopt;
+}
+
 std::optional<SourcePosition> DocumentWorld::jumpFromClick(const CompiledDocument &, std::size_t,
                                                            double, double) {
     return std::nullopt;

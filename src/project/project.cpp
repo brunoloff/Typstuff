@@ -10,7 +10,7 @@
 namespace typstuff::project {
 
 Project::Project(const typst::WorldOptions &options, QObject *parent)
-    : QObject(parent), options_(options), compiler_(project::worldFactory(backend_, options)),
+    : QObject(parent), options_(options), compiler_(project::worldFactory(backend_, options, {})),
       doc_(std::make_unique<doc::ProjectDoc>()) {
     qRegisterMetaType<typstuff::doc::FileChange>();
     settle_.setSingleShot(true);
@@ -113,18 +113,17 @@ void Project::load(const Binaries &disk) {
         else
             doc_->edit(change.path, change.position, change.removed, change.inserted);
     }
-    feedAll();
-    chooseMainFile();
+    // A LaTeX world starts again with the folder: no file nor session of the last one stays.
+    if (backend_ == Backend::LaTeX)
+        compiler_.setEngine(worldFactory());
+    feedFiles();
+    chooseMainFile(); // its engine and main file before the first compile asks for them
+    compiler_.requestCompile();
     watchFiles();
     refreshAuthorship(origin_.commit, mePerson_); // the working tree's changes are this device's
     emit opened();
     emit filesChanged();
     emit unsavedChanged();
-}
-
-void Project::feedAll() {
-    feedFiles();
-    compiler_.requestCompile();
 }
 
 void Project::feedFiles() {
@@ -141,7 +140,7 @@ bool Project::inDocumentLanguage(const QString &path) const {
 }
 
 document::WorldFactory Project::worldFactory() const {
-    return project::worldFactory(backend_, options_);
+    return project::worldFactory(backend_, options_, latexCache_);
 }
 
 // A main file of another language gets a world of its engine, given every file again.

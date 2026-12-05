@@ -240,9 +240,9 @@ void Workspace::previewCommit(const QString &hash) {
     if (!repository)
         return;
     if (!pastCompiler_) {
-        pastCompiler_ = std::make_unique<document::Compiler>(
-            project::worldFactory(project::backendOf(project_->mainFile()),
-                                  worldOptions(dataFolder_, settings_->values())));
+        pastCompiler_ = std::make_unique<document::Compiler>(project::worldFactory(
+            project::backendOf(project_->mainFile()),
+            worldOptions(dataFolder_, settings_->values()), project_->latexCache()));
         connect(pastCompiler_.get(), &document::Compiler::compiled, this,
                 [this](const std::shared_ptr<document::CompiledDocument> &result) {
                     if (previewing_.isEmpty() || result->pages().empty())

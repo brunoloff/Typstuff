@@ -103,6 +103,7 @@ target_link_libraries(typstuff_app_tests PRIVATE typstuff_ui typstuff_uiplugin t
 target_compile_definitions(typstuff_app_tests PRIVATE
     QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/app"
     TYPSTUFF_APP_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/app/data"
+    TYPSTUFF_LATEX_CORPUS="${CMAKE_CURRENT_SOURCE_DIR}/latex"
     TYPSTUFF_RELAY="$<TARGET_FILE:typstuff>")
 add_dependencies(typstuff_app_tests typstuff) # the AI tests' relay
 target_compile_options(typstuff_app_tests PRIVATE

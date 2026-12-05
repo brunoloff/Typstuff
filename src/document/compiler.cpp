@@ -38,21 +38,35 @@ void Compiler::Worker::compileNow() {
     QElapsedTimer elapsed;
     elapsed.start();
     try {
+        if (const QString note = world().compileNote(); !note.isEmpty())
+            emit slowCompile(note);
         latest_ = world().compile();
         latest_->setMainFile(main_);
         emit compiled(latest_, elapsed.elapsed());
+        // After the calls queued meanwhile: typing that goes on puts the warnings off.
+        QMetaObject::invokeMethod(this, &Worker::askLateDiagnostics, Qt::QueuedConnection);
     } catch (const EngineError &error) {
         emit engineFailed(QString::fromUtf8(error.what()));
     }
 }
 
+void Compiler::Worker::askLateDiagnostics() {
+    if (scheduled_ || !latest_)
+        return;
+    if (auto late = world().lateDiagnostics(*latest_))
+        emit lateDiagnostics(latest_, std::move(*late));
+}
+
 Compiler::Compiler(WorldFactory factory, QObject *parent)
     : QObject(parent), worker_(new Worker(std::move(factory))) {
     qRegisterMetaType<std::shared_ptr<typstuff::document::CompiledDocument>>();
+    qRegisterMetaType<std::vector<typstuff::document::Diagnostic>>();
     worker_->moveToThread(&thread_);
     connect(&thread_, &QThread::finished, worker_, &QObject::deleteLater);
     connect(worker_, &Worker::compiled, this, &Compiler::compiled);
     connect(worker_, &Worker::engineFailed, this, &Compiler::engineFailed);
+    connect(worker_, &Worker::slowCompile, this, &Compiler::slowCompile);
+    connect(worker_, &Worker::lateDiagnostics, this, &Compiler::lateDiagnostics);
     thread_.setObjectName(QStringLiteral("Compiler"));
     thread_.start();
     // Loads the fonts now, while the window opens, rather than at the first compile.

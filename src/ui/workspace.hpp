@@ -50,8 +50,10 @@ class Workspace : public QObject {
     Q_PROPERTY(QString mainFile READ mainFile WRITE setMainFile NOTIFY filesChanged)
     // The document's language and its engine's capabilities, as QML reads them (language_map.hpp).
     Q_PROPERTY(QVariantMap language READ language NOTIFY filesChanged)
-    Q_PROPERTY(QVariantList diagnostics READ diagnostics NOTIFY compiled)
-    Q_PROPERTY(QString compileStatus READ compileStatus NOTIFY compiled)
+    Q_PROPERTY(QVariantList diagnostics READ diagnostics NOTIFY diagnosticsChanged)
+    Q_PROPERTY(QString compileStatus READ compileStatus NOTIFY compileStatusChanged)
+    // What a slow compile under way does ("Rebuilding everything…"); empty otherwise.
+    Q_PROPERTY(QString compileNote READ compileNote NOTIFY compileStatusChanged)
     Q_PROPERTY(PageModel *pages READ pages CONSTANT)
     Q_PROPERTY(bool unsaved READ unsaved NOTIFY unsavedChanged)
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
@@ -103,6 +105,7 @@ class Workspace : public QObject {
     void setMainFile(const QString &path);
     [[nodiscard]] QVariantList diagnostics() const { return diagnostics_; }
     [[nodiscard]] QString compileStatus() const { return compileStatus_; }
+    [[nodiscard]] QString compileNote() const { return compileNote_; }
     [[nodiscard]] bool errorsShownAsCode() const { return latest_ && !latest_->marked().empty(); }
     [[nodiscard]] PageModel *pages() { return &pages_; }
     [[nodiscard]] bool unsaved() const { return project_->unsaved(); }
@@ -264,6 +267,10 @@ class Workspace : public QObject {
     void opened();
     void filesChanged();
     void compiled();
+    // Also on a compile, and when a compile's late warnings come.
+    void diagnosticsChanged();
+    // Also on a compile, and when a slow one starts (what it does).
+    void compileStatusChanged();
     void unsavedChanged();
     void messageChanged();
     void jumpTo(const QString &path, int position);
@@ -285,6 +292,9 @@ class Workspace : public QObject {
     void showOutline(const std::vector<text::OutlineEntry> &entries);
     void setBusy(const QString &message);
     void takeResult(const std::shared_ptr<document::CompiledDocument> &result, qint64 milliseconds);
+    void takeLateDiagnostics(const std::shared_ptr<document::CompiledDocument> &result,
+                             const std::vector<document::Diagnostic> &diagnostics);
+    void showDiagnostics(const std::vector<document::Diagnostic> &diagnostics);
     [[nodiscard]] QVariantMap describe(const document::Diagnostic &diagnostic) const;
     // Whether completions include labels; then completionItems gives each label's reading
     // ("Equation 2"; for a key of the project's .bib files its authors and year, "Knuth 1968",
@@ -325,9 +335,12 @@ class Workspace : public QObject {
     qint64 lastCompileMs_{0};
     std::shared_ptr<PageSource> pageSource_ = std::make_shared<PageSource>();
     std::shared_ptr<document::CompiledDocument> latest_;
+    // The latest compile of the main file, pages or not: whose late warnings are still news.
+    std::shared_ptr<document::CompiledDocument> lastCompiled_;
     PageModel pages_;
     QVariantList diagnostics_;
     QString compileStatus_;
+    QString compileNote_;
     QString message_;
     doc::ClientInfo localMe_; // from git's configuration
     doc::ClientInfo me_;      // with the settings' name and email

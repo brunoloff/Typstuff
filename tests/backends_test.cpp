@@ -1,6 +1,7 @@
 #include "project/backends.hpp"
 #include "project/project.hpp"
 
+#include <QDir>
 #include <QFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -15,6 +16,24 @@ namespace {
 const doc::ClientInfo me{QByteArray(32, 'm'), QStringLiteral("Me"), QStringLiteral("me@x"), 1};
 const typst::WorldOptions offline{false, {}, false};
 const QByteArray article = "\\documentclass{article}\n\\begin{document}\nHi\n\\end{document}\n";
+
+// Where LaTeX's engine keeps its formats in these tests (made once, kept for the next runs).
+QString latexCache() { return QDir::temp().filePath(QStringLiteral("typstuff-tests-latex")); }
+
+// A LaTeX document's compile: pages from LaTeX's engine where it is built in, else the engine's
+// failure saying it is not.
+void expectLatexCompile(QSignalSpy &compiled, QSignalSpy &failed) {
+#ifdef TYPSTUFF_LATEX
+    ASSERT_TRUE(compiled.wait(60000)) << failed.value(0).value(0).toString().toStdString();
+    const auto result =
+        compiled.takeFirst().at(0).value<std::shared_ptr<document::CompiledDocument>>();
+    EXPECT_FALSE(result->failed());
+    EXPECT_EQ(result->pages().size(), 1U);
+#else
+    ASSERT_TRUE(failed.wait(20000));
+    EXPECT_TRUE(failed.takeFirst().at(0).toString().contains(QStringLiteral("LaTeX")));
+#endif
+}
 
 void write(const QTemporaryDir &folder, const QString &name, const QByteArray &content) {
     QFile file(folder.filePath(name));
@@ -56,14 +75,22 @@ TEST(Backends, LaTeXAnswersNothingYet) {
     EXPECT_EQ(project::capabilitiesOf(Backend::LaTeX), project::Capabilities{});
 }
 
-TEST(Backends, LaTeXSaysThisBuildCannotCompileIt) {
-    const auto world = project::worldFactory(Backend::LaTeX, offline)();
+TEST(Backends, LaTeXCompilesWhereItsEngineIsBuiltIn) {
+    const auto world = project::worldFactory(Backend::LaTeX, offline, latexCache())();
     world->setText(QStringLiteral("main.tex"), QString::fromUtf8(article));
+    world->setMain(QStringLiteral("main.tex"));
+#ifdef TYPSTUFF_LATEX
+    const auto built = world->compile();
+    EXPECT_EQ(built->pages().size(), 1U);
+    EXPECT_FALSE(built->failed());
+    EXPECT_TRUE(world->pdf(*built).has_value());
+#else
     EXPECT_THROW((void)world->compile(), document::EngineError);
+#endif
 }
 
 TEST(Backends, MakeAWorldThatCompiles) {
-    const auto world = project::worldFactory(Backend::Typst, offline)();
+    const auto world = project::worldFactory(Backend::Typst, offline, {})();
     world->setText(QStringLiteral("main.typ"), QStringLiteral("Hi"));
     world->setMain(QStringLiteral("main.typ"));
     EXPECT_EQ(world->compile()->pages().size(), 1U);
@@ -97,13 +124,14 @@ TEST(Project, PrefersTypstAndTakesALaTeXMainFileWhenThereIsNone) {
     write(folder, QStringLiteral("main.tex"), article);
     write(folder, QStringLiteral("chapter.tex"), "\\section{One}\n");
     project::Project project(offline);
+    project.setLatexCache(latexCache());
+    QSignalSpy compiled(&project.compiler(), &document::Compiler::compiled);
     QSignalSpy failed(&project.compiler(), &document::Compiler::engineFailed);
     project.open(folder.path(), me);
     EXPECT_EQ(project.mainFile(), QStringLiteral("main.tex"));
     EXPECT_EQ(project.documentLanguage().id(), QStringLiteral("latex"));
     EXPECT_FALSE(project.capabilities().completion);
-    ASSERT_TRUE(failed.wait(20000));
-    EXPECT_TRUE(failed.takeFirst().at(0).toString().contains(QStringLiteral("LaTeX")));
+    expectLatexCompile(compiled, failed);
     project.setMainFile(QStringLiteral("chapter.tex")); // not a document: ignored
     EXPECT_EQ(project.mainFile(), QStringLiteral("main.tex"));
     write(folder, QStringLiteral("main.typ"), "Hi");
@@ -116,13 +144,15 @@ TEST(Project, SwitchesEngineWithTheMainFilesLanguage) {
     write(folder, QStringLiteral("main.typ"), "Hello");
     write(folder, QStringLiteral("paper.tex"), article);
     project::Project project(offline);
+    project.setLatexCache(latexCache());
     QSignalSpy compiled(&project.compiler(), &document::Compiler::compiled);
     QSignalSpy failed(&project.compiler(), &document::Compiler::engineFailed);
     project.open(folder.path(), me);
     ASSERT_TRUE(compiled.wait(20000));
+    compiled.clear();
     project.setMainFile(QStringLiteral("paper.tex"));
     EXPECT_EQ(project.mainFile(), QStringLiteral("paper.tex"));
-    ASSERT_TRUE(failed.wait(20000));
+    expectLatexCompile(compiled, failed);
     // Back to Typst: a new Typst world, given the files again, compiles.
     compiled.clear();
     project.setMainFile(QStringLiteral("main.typ"));

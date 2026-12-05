@@ -41,6 +41,11 @@ class Compiler : public QObject {
                   qint64 milliseconds);
     // The engine refused a call or could not compile at all.
     void engineFailed(const QString &message);
+    // A compile that will be slow has started: what it does (DocumentWorld::compileNote).
+    void slowCompile(const QString &note);
+    // A compile's diagnostics with those that came once the typing paused.
+    void lateDiagnostics(std::shared_ptr<typstuff::document::CompiledDocument> result,
+                         std::vector<typstuff::document::Diagnostic> diagnostics);
 
   private:
     class Worker;
@@ -65,9 +70,14 @@ class Compiler::Worker : public QObject {
     void compiled(std::shared_ptr<typstuff::document::CompiledDocument> result,
                   qint64 milliseconds);
     void engineFailed(const QString &message);
+    void slowCompile(const QString &note);
+    void lateDiagnostics(std::shared_ptr<typstuff::document::CompiledDocument> result,
+                         std::vector<typstuff::document::Diagnostic> diagnostics);
 
   private:
     void compileNow();
+    // The latest compile's late diagnostics, unless another compile is coming.
+    void askLateDiagnostics();
     WorldFactory factory_;
     std::unique_ptr<DocumentWorld> world_;
     std::shared_ptr<CompiledDocument> latest_;

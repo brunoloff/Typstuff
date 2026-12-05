@@ -55,6 +55,9 @@ target_compile_options(typstuff_typst PRIVATE
 
 # LaTeX's syntax as the engine reads it (no TeX engine: typstuff's own reading).
 add_library(typstuff_latex STATIC latex/latex_syntax.cpp)
+if(TYPSTUFF_LATEX)
+    target_sources(typstuff_latex PRIVATE latex/latex_world.cpp)
+endif()
 target_include_directories(typstuff_latex PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(typstuff_latex PUBLIC typstuff_document Qt6::Core
     PRIVATE typstuff_typst typstuff_typst_engine)
@@ -75,7 +78,7 @@ add_library(typstuff_project STATIC project/app_folder.cpp project/folder_files.
     project/publish.cpp project/authorship.cpp project/history.cpp project/commit_diff.cpp project/file_tree.cpp project/submodules.cpp project/settings_store.cpp
     project/project_authors.cpp project/backends.cpp)
 target_include_directories(typstuff_project PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(typstuff_project PUBLIC typstuff_doc typstuff_document typstuff_language typstuff_git typstuff_typst typstuff_text Qt6::Core)
+target_link_libraries(typstuff_project PUBLIC typstuff_doc typstuff_document typstuff_language typstuff_latex typstuff_git typstuff_typst typstuff_text Qt6::Core)
 target_compile_options(typstuff_project PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 
