@@ -20,7 +20,7 @@ FileDialog {
     currentFolder: Workspace.folder !== "" ? "file://" + Workspace.folder : ""
     selectedFile: lastFile !== "" ? lastFile
                   : Workspace.folder !== "" ? "file://" + Workspace.folder + "/"
-                                            + Workspace.mainFile.replace(/^.*\//, "").replace(/\.typ$/, "") + ".pdf" : ""
+                                            + Workspace.mainFile.replace(/^.*\//, "").replace(/\.[^.]*$/, "") + ".pdf" : ""
     onAccepted: Workspace.exportPdf(selectedFile)
 
     // "Exported main.pdf (31 pages)", with Open and Show in folder.

@@ -36,6 +36,11 @@ TestCase {
         compare(CompletionTriggers.asked(" @", "raw"), "")
         compare(CompletionTriggers.asked("ab", "markup"), "")
     }
+    function test_only_the_languages_triggers_ask() {
+        compare(CompletionTriggers.asked("a#", "markup", "@"), "", "not one of the language's")
+        compare(CompletionTriggers.asked(" @", "markup", "@"), "@")
+        compare(CompletionTriggers.asked("", "markup", "#@"), "", "nothing typed")
+    }
     function test_what_narrows_the_list() {
         verify(CompletionTriggers.goesOn("eq:bin", false, true), "a label's colon")
         verify(!CompletionTriggers.goesOn("eq:bin", false, false), "not a name's")

@@ -28,6 +28,11 @@ TestCase {
         compare(toggled("// a\nb\n", 0, 6), "// // a\n// b\n")
         compare(toggled("// // a\n// b\n", 0, 10), "// a\nb\n")
     }
+    function test_another_languages_marker() {
+        compare(Comments.toggle("a\n  b", 0, 4, "%").text, "% a\n%   b")
+        compare(Comments.toggle("% a\n%b", 0, 5, "%").text, "a\nb", "uncommented, with or without a space")
+        compare(Comments.toggle("// a", 0, 0, "%").text, "% // a", "another language's marks are text")
+    }
     function test_blank_lines_alone_are_not_changed() {
         compare(Comments.toggle("a\n\n  \nb", 2, 5), null)
     }

@@ -25,7 +25,7 @@ T.Popup {
         delegate: Rectangle {
             id: row
             required property var modelData
-            readonly property string hints: ErrorHelp.hints(modelData) // Typst's, and what to do
+            readonly property string hints: ErrorHelp.hints(modelData, Workspace.language.id) // the engine's, and what to do
             readonly property bool inPackage: ErrorSteps.inPackage(modelData.path)
             readonly property bool placed: modelData.path !== "" && !inPackage
             width: ListView.view.width

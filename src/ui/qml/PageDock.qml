@@ -314,7 +314,7 @@ Rectangle {
             UiText {
                 visible: text !== ""
                 Layout.fillWidth: true
-                text: errorTool.error ? ErrorHelp.hints(errorTool.error) : ""
+                text: errorTool.error ? ErrorHelp.hints(errorTool.error, Workspace.language.id) : ""
                 color: Theme.muted
                 font.pixelSize: Theme.small
                 wrapMode: Text.Wrap

@@ -155,7 +155,7 @@ Item {
                         objectName: "mainFileTip"
                         visible: dotHover.hovered
                         delay: 300
-                        text: "The main file: the one compiled into the pages. Another .typ file's right-click menu can make it the one compiled."
+                        text: "The main file: the one compiled into the pages. Another file's right-click menu (Compile this file) can make it the one compiled."
                     }
                 }
             }

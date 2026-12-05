@@ -7,9 +7,12 @@
 
 // The character just typed if it asks for completions ("#" or "@"), else "". last: the two
 // characters before the cursor, the one typed last; mode: the toolbar's where it was typed
-// ("markup", "math", "code", "raw").
-function asked(last, mode) {
+// ("markup", "math", "code", "raw"); triggers: the language's (Language::completionTriggers),
+// Typst's unless others are given.
+function asked(last, mode, triggers = "#@") {
     const typed = last.slice(-1)
+    if (typed === "" || triggers.indexOf(typed) < 0)
+        return ""
     if (typed === "#")
         return "#"
     const before = last.length > 1 ? last[0] : ""

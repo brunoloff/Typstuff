@@ -13,7 +13,7 @@ QtObject {
     required property var editor // EditorPane
 
     function text() { return editor.textRange(0, editor.length) }
-    function slides() { return editor.path.endsWith(".typ") ? SlideText.slides(text()) : [] }
+    function slides() { return editor.language.slides ? SlideText.slides(text()) : [] }
 
     // Runs a "slide-..." action at the cursor; false for any other (or one the pages run).
     function run(action) {
