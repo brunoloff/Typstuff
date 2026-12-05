@@ -82,6 +82,15 @@ Phase 1 is behaviour-neutral, so it could also land on `main` to keep the branch
   - Interned names and format state are process-global.
 
 ### 1. Abstract the document backend (C++, no behaviour change)
+
+**Done (2026-12-05).**
+- The seam is on branch `backend-seam` (cut from `main`, merged into `latex`), so that `main`
+  can take it too: `src/document/`, `typst::Result`/`World` implementing it, the backend chosen
+  in `project/backends`, and `isIncrementalSource`.
+- `.tex` main files and the LaTeX stand-in world (`UnavailableWorld`) are on `latex` only: on
+  `main` they would change behaviour.
+- **Capability flags are deferred to phase 2.** Optional calls return nothing by default. The
+  flags come with the `Language` object, where QML first reads them.
 - `World` → an abstract `DocumentWorld`; `Result` → `CompiledDocument`.
   - Required: `pages`, `render`, `diagnostics`, `positionAt`, `carets`, `selection`, `pageAt`,
     `sourceText`.
