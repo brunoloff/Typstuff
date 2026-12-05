@@ -561,7 +561,12 @@ Rectangle {
                     }
                     // Scrolling: four lines a notch (Qt's own step is slow in a long text), a
                     // touchpad's movement as it is, both times Settings → Editor → Scrolling speed.
+                    // A WheelHandler takes only a mouse's events unless told: under Wayland a
+                    // laptop's wheel can come as the touchpad's device, and then the ScrollView
+                    // scrolled at Qt's own pace.
                     WheelHandler {
+                        objectName: "sourceWheel"
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                         acceptedModifiers: Qt.NoModifier
                         onWheel: event => {
                             const delta = Wheel.pixels(event.angleDelta.y, event.pixelDelta.y,
@@ -574,6 +579,8 @@ Rectangle {
                     // Fine-grained wheels and touchpads send parts of a notch: they add up to steps.
                     WheelHandler {
                         property real pending: 0
+                        objectName: "zoomWheel"
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                         acceptedModifiers: Qt.ControlModifier
                         onWheel: event => {
                             pending += event.angleDelta.y / 120

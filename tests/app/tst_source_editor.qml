@@ -279,6 +279,10 @@ AppCase {
         mouseWheel(area, 50, editor.flick.contentY + 50, 0, 600)
         settle(50)
         compare(editor.flick.contentY, 0, "not above the top")
+        // Wayland can send a laptop's wheel as the touchpad's: both devices must be taken.
+        for (const name of ["sourceWheel", "zoomWheel"])
+            compare(findChild(editor, name).acceptedDevices & (PointerDevice.Mouse | PointerDevice.TouchPad),
+                    PointerDevice.Mouse | PointerDevice.TouchPad, name)
     }
     // ED-12
     function test_ctrl_wheel_font_size() {
