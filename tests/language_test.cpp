@@ -128,3 +128,50 @@ TEST(Languages, TypstSaysWhereAnUnknownNameIsDefined) {
     ASSERT_EQ(shown.size(), 1U);
     EXPECT_TRUE(shown[0].hints.contains(QStringLiteral("lib.typ")));
 }
+
+TEST(Languages, LaTeXFilesAreLaTeX) {
+    EXPECT_EQ(languageFor(QStringLiteral("main.tex")).id(), QStringLiteral("latex"));
+    EXPECT_EQ(&languageFor(QStringLiteral("mystyle.sty")), &language::latexLanguage());
+    EXPECT_EQ(&languageFor(QStringLiteral("thesis.cls")), &language::latexLanguage());
+    EXPECT_EQ(&languageFor(QStringLiteral("refs.bib")), &language::plainLanguage());
+}
+
+TEST(Languages, LaTeXIsAStubWithItsMarks) {
+    const language::Language &latex = language::latexLanguage();
+    EXPECT_EQ(latex.extension(), QStringLiteral("tex"));
+    EXPECT_EQ(latex.commentMarker(), QStringLiteral("%"));
+    EXPECT_EQ(latex.bracketPairs(), QStringLiteral("{}[]$$"));
+    EXPECT_TRUE(latex.completionTriggers().isEmpty());
+    EXPECT_EQ(latex.features(), language::Features{});
+    EXPECT_FALSE(latex.incremental());
+    const QString text = QStringLiteral("\\section{One}\\label{sec:one}\nSee \\ref{sec:one}.\n");
+    EXPECT_TRUE(latex.highlight(text).empty());
+    EXPECT_TRUE(latex.outline(QStringLiteral("a.tex"), text).empty());
+    EXPECT_TRUE(latex.prose(text).empty());
+    EXPECT_TRUE(latex.labelUses(text, QStringLiteral("sec:one")).empty());
+    EXPECT_TRUE(latex.aiCalls(text).empty());
+}
+
+TEST(Languages, ALaTeXMainFileHasADocumentClass) {
+    const language::Language &latex = language::latexLanguage();
+    EXPECT_EQ(latex.usualMainFile(), QStringLiteral("main.tex"));
+    EXPECT_TRUE(latex.canBeMain(QStringLiteral("\\documentclass{article}")));
+    EXPECT_TRUE(
+        latex.canBeMain(QStringLiteral("% !TEX program = xelatex\n  \\documentclass{book}")));
+    EXPECT_FALSE(latex.canBeMain(QStringLiteral("% \\documentclass{article}")));
+    EXPECT_FALSE(latex.canBeMain(QStringLiteral("\\chapter{One}")));
+}
+
+TEST(Languages, LaTeXLabelsTakeMostCharacters) {
+    const language::Language &latex = language::latexLanguage();
+    EXPECT_TRUE(latex.isLabelName(QStringLiteral("fig:a-b_c.1")));
+    EXPECT_FALSE(latex.isLabelName(QStringLiteral("two words")));
+    EXPECT_FALSE(latex.isLabelName(QStringLiteral("a}b")));
+    EXPECT_FALSE(latex.isLabelName({}));
+}
+
+TEST(Languages, LaTeXShowsTheEnginesDiagnosticsAsTheyAre) {
+    const std::vector<document::Diagnostic> all{
+        error(QStringLiteral("main.tex"), 3, QStringLiteral("Undefined control sequence"))};
+    EXPECT_EQ(language::latexLanguage().explained(all, {}), all);
+}

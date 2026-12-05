@@ -52,6 +52,10 @@ TEST(Backends, AMainLaTeXFileHasADocumentClass) {
     EXPECT_FALSE(project::isMainCandidate(QStringLiteral("a.sty"), QString::fromUtf8(article)));
 }
 
+TEST(Backends, LaTeXAnswersNothingYet) {
+    EXPECT_EQ(project::capabilitiesOf(Backend::LaTeX), project::Capabilities{});
+}
+
 TEST(Backends, LaTeXSaysThisBuildCannotCompileIt) {
     const auto world = project::worldFactory(Backend::LaTeX, offline)();
     world->setText(QStringLiteral("main.tex"), QString::fromUtf8(article));
@@ -96,6 +100,8 @@ TEST(Project, PrefersTypstAndTakesALaTeXMainFileWhenThereIsNone) {
     QSignalSpy failed(&project.compiler(), &document::Compiler::engineFailed);
     project.open(folder.path(), me);
     EXPECT_EQ(project.mainFile(), QStringLiteral("main.tex"));
+    EXPECT_EQ(project.documentLanguage().id(), QStringLiteral("latex"));
+    EXPECT_FALSE(project.capabilities().completion);
     ASSERT_TRUE(failed.wait(20000));
     EXPECT_TRUE(failed.takeFirst().at(0).toString().contains(QStringLiteral("LaTeX")));
     project.setMainFile(QStringLiteral("chapter.tex")); // not a document: ignored
