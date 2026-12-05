@@ -161,6 +161,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ID | Tests |
 |---|---|
 | CU-01, CU-05 | `tst_page_mouse` test_ctrl_enter_switches_sides, `tst_layouts` |
+| CU-02…CU-04, CU-06…CU-13, PF-03, PF-04 (LaTeX) | `tst_latex_cursor`, engine `latex::pages::tests`, `latex_world.rs` carets_and_clicks_meet_in_the_source, a_selection_is_drawn_as_an_editors_over_pages, carets_inside_math, `page_geometry::tests` |
 | CU-02 | `tst_page_motion` test_caret_follows_source_cursor, `caret_positions.rs` |
 | CU-03 | `tst_page_motion` test_caret_in_code, `caret_breaks.rs` |
 | CU-04 | `tst_page_editing` test_trailing_space_moves_the_caret, `caret_breaks.rs` |
@@ -285,7 +286,7 @@ over a local DHT node.
 | LS-08 | Manual (two devices on different commits): listed in Share, "On commit …", not synced |
 | LS-10 | Manual: Settings → Network fields are used on the next session (`mesh_config.cpp`) |
 | LS-11 | `session_test` Parts.* |
-| RC-01, RC-02, RC-05 | `session_test` TwoDevicesEditTogether (cursors reach the peer); manual: the colours on both sides |
+| RC-01, RC-02, RC-05 | `session_test` TwoDevicesEditTogether (cursors reach the peer), APeersCursorShowsOnLaTeXPages; manual: the colours on both sides |
 | RC-03 | Manual: Settings → Collaboration → names on/off |
 | RC-04 | `tst_app_misc` test_cursors_on_pages_toggle |
 | CM-01, CM-05 | `session_test` TheScribeCommitsPerAuthorAndMergesWithTheRemote, `attribution_test` |

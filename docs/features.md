@@ -157,17 +157,17 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ID | Feature | How | Expected |
 |---|---|---|---|
 | CU-01 | One cursor, two sides | — | Source and pages share a cursor; one side is active (blinks, takes typing) |
-| CU-02 | Cursor on the pages | Move the cursor in the source | Drawn at the right place on the pages, faded while the source is active |
-| CU-03 | Code positions | Cursor in code that draws nothing | Faded caret at the nearest text |
+| CU-02 | Cursor on the pages | Move the cursor in the source | Drawn at the right place on the pages, faded while the source is active. LaTeX: placed from PhiTeX's glyph origins (a glyph's height estimated from its font size); inside a ligature, a share of its width |
+| CU-03 | Code positions | Cursor in code that draws nothing | Faded caret at the nearest text. LaTeX: a command, an argument that shows nothing or an empty line: faded at the text that comes next in its paragraph, else after the text before it (a command ending a paragraph) |
 | CU-04 | Trailing space | Type a space after a word | The page caret moves a space on |
 | CU-05 | Switch sides | Ctrl+Enter, the button beside Share, Ctrl+click | Switches; with others in the session, my name shown 2 s on both sides |
-| CU-06 | Click on the pages | Click text on a page | Cursor goes there in the source; pages become active; neither view jumps (the source scrolls only if the cursor is out of view) |
+| CU-06 | Click on the pages | Click text on a page | Cursor goes there in the source; pages become active; neither view jumps (the source scrolls only if the cursor is out of view). LaTeX: what a macro made (a section's number, a running head) goes to its call |
 | CU-07 | Ctrl+click on the pages | Ctrl+click | Cursor goes there, the source becomes active (my name tag shown with others in the session) |
 | CU-08 | Reveal the cursor | Ctrl+Enter / View → Switch sides | Pages scroll to it (unless in view) and a ring pulses |
 | CU-09 | Pages follow the cursor | Page side: arrows, typing, PgDown past the view's edge | Pages scroll just enough to keep it in view |
 | CU-10 | Selections on the pages | Select in the source | Drawn on the pages like an editor's selection |
-| CU-11 | Math carets | Cursor in a complex equation | Carets at sensible glyph edges, tall for big operators |
-| CU-12 | Stale pages | Latest compile failed | My page caret hides where the pages are out of date |
+| CU-11 | Math carets | Cursor in a complex equation | Carets at sensible glyph edges, tall for big operators. LaTeX: at the glyph edges, each caret as tall as its glyph's font size (a big operator's is not taller yet) |
+| CU-12 | Stale pages | Latest compile failed | My page caret hides where the pages are out of date. LaTeX: a build that stops with no pages (a missing file) leaves the last pages, what was typed since drawn where it goes and my caret where it was in what they show |
 | CU-13 | Typing ahead of the compile | Type, at the end of a paragraph or anywhere | Until the pages show the new text, each caret stays where it was in the text they show (the end of what was there), never jumping to another line for a moment |
 
 ## 6. Editing on the pages
@@ -322,7 +322,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ID | Feature | How | Expected |
 |---|---|---|---|
 | RC-01 | In the editor | A peer moves | Their cursor and selection in their colour |
-| RC-02 | On the pages | A peer moves | Their caret and selection drawn on the pages |
+| RC-02 | On the pages | A peer moves | Their caret and selection drawn on the pages (LaTeX too) |
 | RC-03 | Names | Settings → Collaboration → names | Names by their cursors, or not |
 | RC-04 | Cursors on pages toggle | Settings → Show cursors on the pages | On or off for everyone's carets |
 | RC-05 | Lossy channel | — | Cursor updates use the unreliable (UDP-like) channel |

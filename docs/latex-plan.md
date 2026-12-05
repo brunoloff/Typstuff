@@ -162,32 +162,36 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
   - **A real Shelf download**, which needs the user's OK. It is tested with a release made in
     memory.
 
+### 5. The shared cursor → M2 (`latex` only, but for the shared geometry)
+- **Shared geometry:** `engine/src/page_geometry.rs` holds what only walks glyph boxes: the box
+  nearest a point, lines, a selection's column and shape. Typst's `hit.rs` and `selection.rs`
+  stand on it now, unchanged in what they answer.
+- **LaTeX's pages** (`engine/src/latex/pages.rs`): glyph boxes from PhiTeX's `PageOrigins`, the
+  ascent and descent estimated from the font size (PhiTeX gives no heights). Its own fallbacks:
+  - a ligature split by its share of the bytes;
+  - the space just typed after a word: a space on (CU-04);
+  - a command, an argument that shows nothing, an empty line: faded at the next text of its
+    paragraph, else after the text before it;
+  - a macro's output (`synth`: a section's number, a running head) maps to its call, and a click
+    on it is a place aside.
+- **Only the pages that show a place** are searched (`pages_of_source`), else all: a caret takes
+  about 25 µs, a selection over pages about 35 µs (PF-03/04).
+- **The C interface:** `pt_latex_result_carets`, `pt_latex_result_selection` and
+  `pt_latex_result_position_at`, as Typst's; the app's cursor code is the same for both.
+- **Pages a build did not redraw** keep their last origins, shifted by the edits (phase 4), so
+  carets and clicks work on them too.
+- **Deferred:**
+  - **Glyph heights** are estimated; a big operator's caret is not taller (CU-11's "tall for big
+    operators"). PhiTeX's origins would need each glyph's height and depth.
+  - **The syntax tree's math nodes** for carets inside math: the glyph edges are enough for the
+    tests; arrows through math come with the math lens (phase 7).
+  - **The first glyph of a figure or picture** for `pageAt`: the first caret's page stands in.
+  - **`jumpFromClick`** (a click on a link) stays off; links come with the link card (phase 7).
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared
 cursor, after 5), **M3** (everyday editing at Typst's level, after 7), and **M4** (parity, after 12).
-
-### 5. The shared cursor (size L) → **M2**
-- **Geometry:** `GlyphBox`es come from PhiTeX's `PageOrigins`, with the ascent and descent
-  estimated from the font size and font metrics. The aside flag covers headers, footers, the ToC
-  and running heads. `synth` glyphs, those a macro produced, map to the macro call.
-- **Shared code:** split `hit.rs`, `caret.rs` and `selection.rs` into a part that walks only
-  glyph boxes (shared) and Typst's syntax fallbacks. LaTeX gets its own fallbacks:
-  - empty lines;
-  - commands with no output;
-  - a cursor inside an argument;
-  - `pages_of_source` for code;
-  - the first glyph of a figure or picture (as `page_at` does for Typst).
-- **Features:**
-  - click → source and Ctrl+click (CU-06/07);
-  - carets and selections on the pages (CU-02, CU-10);
-  - code positions and trailing space (CU-03/04);
-  - following the cursor and revealing it (CU-08/09);
-  - stale pages and typing ahead (CU-12/13);
-  - other people's cursors on the pages (RC-02).
-- **Math carets** (CU-11): positions inside math, from the glyphs plus the syntax tree's math
-  nodes.
-- **Done when:** the CU and PF-03/04 tests pass over a `.tex` project.
 
 ### 6. The source editor for LaTeX (size L)
 - **Basics:**
