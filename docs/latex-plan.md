@@ -188,43 +188,65 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
   - **The first glyph of a figure or picture** for `pageAt`: the first caret's page stands in.
   - **`jumpFromClick`** (a click on a link) stays off; links come with the link card (phase 7).
 
+### 6. The source editor for LaTeX (`latex` only)
+- **Read from the syntax tree, not the engine:**
+  - what is at a position (prose, math, verbatim, a comment; the command typed; the argument
+    and what it names), `latex_syntax::context`;
+  - what a text defines (`\newcommand`, `\def`, `\DeclareMathOperator`, `\newenvironment`,
+    `\newtheorem`), `latex_syntax::definitions`;
+  - a catalog of common commands and environments, `latex_syntax::catalog`.
+
+  `src/latex/latex_ide` builds completions, definitions and label readings from them over the
+  project's texts as they are now, on the GUI side. So LaTeX answers `completion`,
+  `definitions` and `labelReadings` in the default build too, and never reads a text the
+  compiler has not been given yet.
+- **Completion** (SY-04–06, SY-11):
+  - `\` opens the commands (math's only in math);
+  - `\begin{` the environments, and choosing one writes its body and `\end`;
+  - `{` and `,` an argument's labels, .bib keys or files.
+
+  A `{` typed with its `}` asks between them.
+- **Go to definition** (ED-20) for commands, environments, labels, .bib entries and files.
+- **The label-references strip** (ED-22, deferred from phase 3) on `\label{…}` and `\ref{…}`,
+  through `NavHelp.tokenAt`'s LaTeX tokens.
+- **Labels' readings** (NV-15) from the syntax: "Section: Intro", "Figure: caption",
+  "Equation", a theorem's name. They carry no numbers.
+- **Editing:**
+  - Enter continues `\item` and leaves the list past its `\end` (ED-07, `ListItems.js`);
+  - `\(`/`\[` are typed in pairs: a backslash and a character make one unit in `bracketPairs`
+    (ED-24);
+  - sections move by `\section` and its kin, never past `\end{document}`, `\appendix` or the
+    bibliography (ED-31, NV-20);
+  - Shift+Enter types `\\`;
+  - the mode (prose, math, raw) comes from LaTeX's reading, not Typst's parser.
+- **Inserts** (`LatexInserts.js`, `latex::articleSetup`):
+  - theorems with labels, a `\newtheorem` added where none is (ED-25);
+  - amsthm's proof and numbered equations (ED-25);
+  - `\cite{}` and `\ref{}` (ED-26);
+  - a new entry's `\cite{key}`, and the bibliography added (BibTeX's, or biblatex's) (ED-27);
+  - beamer's `\note{}` (ED-28);
+  - an image as a figure, with graphicx loaded (PR-18).
+
+  A LaTeX deck leaves out the new-slide inserts, which are Typst's.
+- **Errors:**
+  - "Missing $ inserted" is placed at the `$` left open (CP-19);
+  - TeX's commonest errors and fontspec's missing font say what to do (CP-20, `ErrorHelp.js`).
+- **The documentation link** (LY-13) is LaTeX's for a LaTeX document.
+- **Already there from earlier phases:** `%` comments (ED-32), spelling (ED-29) and the
+  default main file (PR-12).
+- **Deferred:**
+  - **The packages' own commands and environments** in completion, and package names in
+    `\usepackage{` (phase 11's semantic layer).
+  - **Numbers in labels' readings** ("Section 2"): they need the build's `.aux`.
+  - **A preamble line for an insert goes only into the editor's file** when that file has
+    `\begin{document}`. In a chapter's file the insert comes without it.
+  - **The format bar** (phase 8), beamer's slide inserts (phase 9), the AI inserts (phase 10),
+    and the pages' cursor inspection (phase 7) stay Typst's.
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared
 cursor, after 5), **M3** (everyday editing at Typst's level, after 7), and **M4** (parity, after 12).
-
-### 6. The source editor for LaTeX (size L)
-- **Basics:**
-  - `%` comments (ED-32);
-  - bracket pairs `{}`, `[]`, `$$` and `\(\)` (ED-24);
-  - Enter in a list continues with `\item` (ED-07);
-  - moving sections (ED-31, NV-20).
-- **Completion** (SY-04–06, SY-11):
-  - commands and environments from a static base list, and later from the packages actually
-    loaded (phase 11);
-  - `\begin{` and `\end{` paired;
-  - `\ref{`, `\cite{` and their kin, from labels and the `.bib` files;
-  - placeholders (SY-05, ED-30).
-- **Navigation:**
-  - go to definition (ED-20): `\newcommand`/`\def`/`\DeclareMathOperator`, labels, `\input`
-    files, bib entries;
-  - a label's references (ED-22);
-  - what a label marks (NV-15), and the section in the top bar (NV-16).
-- **Inserts:**
-  - an article's parts (ED-25): `\documentclass`, `amsthm` theorem environments, a bibliography;
-  - citations and references (ED-26);
-  - a new bib entry, which adds `\addbibresource` or `\bibliography` if missing (ED-27);
-  - an imported image becomes `\includegraphics` in a `figure` (PR-18);
-  - beamer's `\note` (ED-28).
-- **Errors:**
-  - a stray `$` (CP-19) from the syntax tree;
-  - error help (`ErrorHelp.js`/`ErrorSteps.js`) for the common TeX errors: undefined control
-    sequence, missing `$`, runaway argument, missing file;
-  - font warnings say what to do (CP-20).
-- **Spelling** (ED-29): prose ranges from the syntax tree, skipping arguments that aren't prose
-  (`\label`, `\ref`, `\cite`, `\usepackage`, the key=value lists).
-- **Documentation** (LY-13): a LaTeX documentation link, shown by language.
-- **Default main file** (PR-12): `main.tex`.
 
 ### 7. Editing on the pages, the math lens and the link card (size L) → **M3**
 - **Typing on the pages** (PG-01–20): the page edits go to the source through the shared cursor.

@@ -72,7 +72,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PR-14 | `tst_project` test_changes_by_other_programs, `project_test` EditsFromOtherPrograms… |
 | PR-15, PR-16 | `project_test` FolderFiles.ClassifiesTextsAndBinaries, TakesImagesWhileOpen |
 | PR-17 | `tst_project` test_opens_with_its_files, `project_test` HiddenCommittedFilesAreLeftAlone, FolderFiles.HiddenPaths… |
-| PR-18 | `tst_formatting` test_import_image |
+| PR-18 | `tst_formatting` test_import_image; LaTeX: `tst_latex_editor` test_a_figure_from_an_image |
 | PR-19 | `tst_project` test_export_pdf, `tst_feedback` test_export_says_pages_and_offers_to_open, test_export_of_one_page; manual: Open and Show in folder open the PDF and its folder; LaTeX: `tst_latex_preview` test_export_pdf_is_the_builds |
 | PR-20 | Manual: File → Quit saves (and pushes if set, see CM-10) and the app exits |
 | PR-23 | `tst_project` test_ctrl_enter_compiles_an_unused_file, engine `a_compile_lists_the_files_it_used` |
@@ -96,7 +96,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-03 | `tst_source_editor` test_wrap_long_lines |
 | ED-04, ED-05 | `tst_source_editor` test_undo_redo_cut_copy_paste, `tst_page_editing` test_undo_and_redo |
 | ED-06 | `tst_source_editor` test_right_click_menu |
-| ED-07 | `tst_source_editor` test_enter_in_a_list_continues_it, test_enter_on_an_empty_item_ends_the_list |
+| ED-07 | `tst_source_editor` test_enter_in_a_list_continues_it, test_enter_on_an_empty_item_ends_the_list; LaTeX: `tst_latex_editor` test_enter_in_a_list, `tests/qml/tst_list_items.qml` |
 | ED-08 | `tst_source_editor` test_shift_enter_inserts_a_line_break |
 | ED-09 | `tst_source_editor` test_ctrl_down_and_up_by_paragraphs |
 | ED-10 | `tst_source_editor` test_page_down_and_up |
@@ -107,16 +107,16 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-16 | `tst_source_editor` test_cursor_blinks_only_on_the_source_side; manual: watch the blink |
 | ED-17 | `tst_page_mouse` test_ctrl_enter_switches_sides (name shown, then hidden after 2 s) |
 | ED-18, ED-19 | `tst_file_switcher` (test_a_file_seen_first_opens_at_its_top) |
-| ED-20, ED-21, ED-22 | `tst_go_to`, `ffi.rs` definitions_of_names_files_labels_and_typst_s_own_functions |
+| ED-20, ED-21, ED-22 | `tst_go_to`, `ffi.rs` definitions_of_names_files_labels_and_typst_s_own_functions; LaTeX: `tst_latex_editor` test_f12_goes_to_definitions, test_the_strip_lists_a_labels_references, `latex_ide_test` LatexIde.GoesToDefinitions, `tests/qml/tst_nav_help.qml` |
 | ED-23 | `tests/qml/tst_line_moves.qml` (lines, paragraphs, list items, on the pages; test_an_item_passes_the_pauses_to_the_next_item) |
-| ED-24 | `tst_source_editor` test_closing_brackets, test_closing_bracket_after_a_completion_list; `tst_typing_pairs` (`$[0, 1]$` typed a key at a time in several places, and on the pages; test_backspace_on_the_pages_next_to_brackets, test_backspace_in_the_source_after_a_closer); `tests/qml/tst_brackets.qml`; `authorship_test` Settings.RoundTripAndClamp |
-| ED-25 | `tst_insert` test_inserts_without_packages, test_the_projects_own_theorem_function, test_palette_insert_with_a_selection; `tests/qml/tst_inserts.qml` (test_the_projects_own_functions_with_their_parameters, test_menu_order_for_a_deck_and_an_article); `article_test` ArticleSetup.* (HowTheProjectsOwnTheoremsAreCalled); `text_test` Outline.TheoremFiguresAreNamedByTheirKind; `tst_insert` test_insert_menu_puts_the_articles_parts_first, `tst_slides` test_insert_menu_puts_the_slides_first, `tests/qml/tst_inserts.qml` test_menu_order_for_a_deck_and_an_article; `tst_slide_follow` test_insert_menu_items_survive_garbage_collection, test_insert_menu_keeps_its_items_while_open; `tests/qml/tst_block_places.qml`, `tst_insert` test_block_inserts_go_after_the_heading_or_the_paragraph, test_a_numbered_equation_stays_in_its_sentence (where a block goes) |
-| ED-26 | `tst_insert` test_citation_completes_bib_keys, test_reference_completions_say_what_they_read |
-| ED-27 | `tst_insert` test_new_bibliography_entry, test_new_entry_cited_inside_a_footnote; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked, JournalBooktitlePublisherAndPages; `tests/qml/tst_inserts.qml` test_a_bibliography_key_from_author_and_year; `tst_citations` test_not_cited_in_math, test_cited_apart_from_a_word, test_undo_takes_back_both, test_refusals_are_marked_in_place, test_the_key_from_the_first_keys; `tests/qml/tst_inserts.qml` test_a_new_entrys_citation |
-| ED-28 | `tst_insert` test_speaker_note; `tests/qml/tst_inserts.qml` test_a_speaker_note_on_a_line_of_its_own; `tst_slide_follow` test_speaker_note_at_the_end_of_the_slide, test_speaker_note_outside_a_slide; `tests/qml/tst_slides.qml` test_speaker_note_at_a_slides_end; `tst_slide_follow` test_speaker_note_at_the_end_of_the_slide (the dock's notes button goes to the note) |
+| ED-24 | `tst_source_editor` test_closing_brackets, test_closing_bracket_after_a_completion_list; `tst_typing_pairs` (`$[0, 1]$` typed a key at a time in several places, and on the pages; test_backspace_on_the_pages_next_to_brackets, test_backspace_in_the_source_after_a_closer); `tests/qml/tst_brackets.qml`; `authorship_test` Settings.RoundTripAndClamp; LaTeX: `tst_latex_editor` test_escaped_parentheses_pair, `tests/qml/tst_brackets.qml` test_latexs_escaped_pairs |
+| ED-25 | `tst_insert` test_inserts_without_packages, test_the_projects_own_theorem_function, test_palette_insert_with_a_selection; `tests/qml/tst_inserts.qml` (test_the_projects_own_functions_with_their_parameters, test_menu_order_for_a_deck_and_an_article); `article_test` ArticleSetup.* (HowTheProjectsOwnTheoremsAreCalled); `text_test` Outline.TheoremFiguresAreNamedByTheirKind; `tst_insert` test_insert_menu_puts_the_articles_parts_first, `tst_slides` test_insert_menu_puts_the_slides_first, `tests/qml/tst_inserts.qml` test_menu_order_for_a_deck_and_an_article; `tst_slide_follow` test_insert_menu_items_survive_garbage_collection, test_insert_menu_keeps_its_items_while_open; `tests/qml/tst_block_places.qml`, `tst_insert` test_block_inserts_go_after_the_heading_or_the_paragraph, test_a_numbered_equation_stays_in_its_sentence (where a block goes); LaTeX: `tst_latex_editor` test_insert_theorems, `tests/qml/tst_latex_inserts.qml`, `latex_ide_test` LatexIde.ReadsAnArticlesSetup |
+| ED-26 | `tst_insert` test_citation_completes_bib_keys, test_reference_completions_say_what_they_read; LaTeX: `tests/qml/tst_latex_inserts.qml` test_citations_references_and_notes |
+| ED-27 | `tst_insert` test_new_bibliography_entry, test_new_entry_cited_inside_a_footnote; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked, JournalBooktitlePublisherAndPages; `tests/qml/tst_inserts.qml` test_a_bibliography_key_from_author_and_year; `tst_citations` test_not_cited_in_math, test_cited_apart_from_a_word, test_undo_takes_back_both, test_refusals_are_marked_in_place, test_the_key_from_the_first_keys; `tests/qml/tst_inserts.qml` test_a_new_entrys_citation; LaTeX: `latex_ide_test` LatexIde.ABibliographyIsAddedAsTheDocumentCitesThem |
+| ED-28 | `tst_insert` test_speaker_note; `tests/qml/tst_inserts.qml` test_a_speaker_note_on_a_line_of_its_own; `tst_slide_follow` test_speaker_note_at_the_end_of_the_slide, test_speaker_note_outside_a_slide; `tests/qml/tst_slides.qml` test_speaker_note_at_a_slides_end; `tst_slide_follow` test_speaker_note_at_the_end_of_the_slide (the dock's notes button goes to the note); LaTeX: `tests/qml/tst_latex_inserts.qml` test_citations_references_and_notes |
 | ED-29 | `spelling_test` Spelling.LanguageFromTheSetRule, WhetherADictionaryCoversTheLanguage; `tst_spelling` test_a_missing_dictionary_is_said_once; `tst_page_menu` test_corrections_on_the_pages; `tst_spelling` (skipped without Hunspell or en_US; test_many_words_on_the_pages: placed on the pages a few at a time), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed; `tst_spelling` test_wavy_line_follows_a_new_wrap, `tst_layouts` test_source_marks_follow_a_new_wrap; `tst_spelling` test_f7_goes_through_the_misspelt_words, test_f7_with_no_misspelt_word; `tst_navigation` test_the_listed_keys_are_the_apps (F7 listed); LaTeX: engine `latex_syntax::prose::tests`, `latex_syntax::language::tests`, `latex_language_test` LatexLanguage.ReadsProseAndTheDocumentsLanguage |
 | ED-30 | `tst_insert` test_tab_through_the_projects_theorem, test_tab_out_of_a_proof, test_tab_through_a_tables_cells, test_insert_menu_items_are_made_in_the_menu; `tests/qml/tst_inserts.qml` (the stops of each insert), test_a_theorems_name_is_left_out; `tests/qml/tst_typing_helpers.qml` test_places_in_their_order; `article_test` ArticleSetup.HowTheProjectsOwnTheoremsAreCalled |
-| ED-31 | `tests/qml/tst_section_moves.qml`; `tst_sections` test_alt_down_on_a_heading_moves_its_section, test_a_section_stays_in_its_parent, test_on_the_pages_too; `tst_page_menu` test_nothing_to_move_at_the_start |
+| ED-31 | `tests/qml/tst_section_moves.qml`; `tst_sections` test_alt_down_on_a_heading_moves_its_section, test_a_section_stays_in_its_parent, test_on_the_pages_too; `tst_page_menu` test_nothing_to_move_at_the_start; LaTeX: `tst_latex_editor` test_alt_down_moves_a_section, `tests/qml/tst_section_moves.qml` test_latexs_sections |
 
 ### 3. Syntax colouring and completion
 
@@ -124,13 +124,13 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 |---|---|
 | SY-01, SY-02 | `highlight_positions.rs`, `typst_highlighter_test`; LaTeX: engine `latex_syntax::highlight::tests`, `latex_corpus.rs`, `latex_language_test` LatexLanguage.ColoursFromTheSyntaxTree |
 | SY-03 | `typst_highlighter_test` ReplacingAllTheTextColoursTheNewText, SaysWhenItHasColouredAParse, TheTextItemCanBeToldToDrawItsColours; manual: a file opened in a project with many files shows its colours without typing |
-| SY-04, SY-05 | `tst_formatting` test_completion_on_hash, test_completion_matching, test_completion_narrows_and_closes, test_undo_after_a_completion |
+| SY-04, SY-05 | `tst_formatting` test_completion_on_hash, test_completion_matching, test_completion_narrows_and_closes, test_undo_after_a_completion; LaTeX: `tst_latex_editor` test_a_command_completes, test_maths_commands_in_math, test_begin_brings_its_end, `latex_ide_test` LatexIde.*, engine `latex_syntax::context`, `latex_syntax::definitions`, `ffi::latex_editing` |
 | SY-07 | `tst_param_card`, `inspect.rs` documentation_comes_as_plain_text |
-| SY-06 | `tst_formatting` test_reference_offers_labels |
+| SY-06 | `tst_formatting` test_reference_offers_labels; LaTeX: `tst_latex_editor` test_references_and_citations_complete |
 | SY-08 | `tst_insert` test_reference_completions_say_what_they_read; `label_reading.rs`; `typst_world_test` World.SaysWhatReferencesToLabelsRead; `labels_test` BibTeX.CitationReadingIsAuthorsAndYear; `tst_insert` test_citation_completes_bib_keys (authors, year and title) |
 | SY-09 | `typst_highlighter_test` SpeakerNotesHaveAColourOfTheirOwn |
 | SY-10 | `tst_hints` test_the_parameter_card_goes_beside_the_code, `tests/qml/tst_param_place.qml` |
-| SY-11 | `tst_citations` test_at_asks_for_references; `tests/qml/tst_typing_helpers.qml` test_what_asks_for_completions, test_what_narrows_the_list |
+| SY-11 | `tst_citations` test_at_asks_for_references; `tests/qml/tst_typing_helpers.qml` test_what_asks_for_completions, test_what_narrows_the_list; LaTeX: `tst_latex_editor` test_references_and_citations_complete, `tests/qml/tst_typing_helpers.qml` test_latexs_triggers |
 
 ### 4. Compiling and the preview
 
@@ -152,8 +152,8 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | CP-16 | `tst_page_mouse` test_fit_width_and_fit_page, test_the_sideways_bar_shows_while_wider |
 | CP-17 | `tst_errors` test_a_badge_while_the_pages_are_behind (the state where even marked code does not compile is set on a badge of its own: no document reliably reaches it) |
 | CP-18 | `tst_reach` test_the_status_bar_names_the_first_error_and_f8_goes_through_them, test_a_packages_problems_are_never_opened_in_the_package, test_no_typing_into_a_file_the_project_has_not; `tests/qml/tst_error_steps.qml` (test_package_files_are_not_gone_to); engine `tests/engine.rs` package_errors_point_at_the_projects_call, package_warnings_without_a_call_stay_in_the_package |
-| CP-19 | `tst_reach` test_a_stray_dollar_is_marked_where_it_is, `text_test` StrayDollar.* |
-| CP-20 | `tests/qml/tst_error_help.qml` test_a_missing_font_says_what_to_do |
+| CP-19 | `tst_reach` test_a_stray_dollar_is_marked_where_it_is, `text_test` StrayDollar.*; LaTeX: `latex_language_test` LatexLanguage.PlacesAMissingDollarAtTheDollarLeftOpen |
+| CP-20 | `tests/qml/tst_error_help.qml` test_a_missing_font_says_what_to_do; LaTeX: `tests/qml/tst_error_help.qml` test_texs_common_errors_say_what_they_mean |
 | CP-21 | `page_images_test` PageImages.AMissingPageIsEmptyAndSaysNothing, AMalformedIdIsEmptyToo; manual: delete slides of a deck, no "no longer in the document" in the log |
 
 ### 5. The shared cursor and the active side
@@ -240,7 +240,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-09 | Manual: the window and the task bar show typstuff's icon at small and large sizes |
 | LY-10 | `tst_app_misc` test_edit_menu_actions, test_dialogs_open, `tst_layouts` test_left_and_right_walk_the_menus; manual: each menu opens and shows its shortcuts |
 | LY-11, LY-12 | `tst_app_misc` test_dialogs_open, `tst_navigation` test_keyboard_shortcuts_are_listed, `tests/qml/tst_typing_helpers.qml` test_the_shortcuts_list; manual: read them; `tst_navigation` test_the_listed_keys_are_the_apps, test_edit_go_to_opens_the_line_box (AppTest.shortcutKeys) |
-| LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser |
+| LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser; LaTeX: `tst_latex_editor` test_the_documentation_is_latexs |
 | LY-15 | `tst_single_page` |
 | LY-16 | `tst_single_page` test_a_page_sits_in_the_middle |
 | LY-17…LY-19 | `tst_go_to` test_ctrl_g_on_the_pages_moves_the_cursor (continuous pages: the cursor and the source follow); `tst_slides` test_ctrl_g_takes_the_cursor_to_the_slide, test_typing_a_number_goes_to_that_slide (the hint); `tst_single_page_long` test_the_page_strip, test_the_wheel_over_the_strip_turns_pages, test_ctrl_g_goes_to_a_page, test_shift_wheel_turns_five_pages; `authorship_test` Settings.RoundTripAndClamp (the strip remembered) |
@@ -266,11 +266,11 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | NV-12 | `tst_find` test_replace_in_the_file, test_replace_with_no_match, test_replace_bar_keyboard, test_replace_keeps_the_case, test_replace_lowercases_for_a_lowercase_match; `search_test` Search.ReplacementsTakeTheMatchsCase, CaseLikeLowercaseMatch, CaseLikeEdgeCases; `search_test` Search.ReplacementEdits*; `tst_find` test_undo_of_replace_all_goes_to_the_change |
 | NV-13 | `tst_find` test_project_search_options_and_counts; `search_test` Search.PreviewsAreCutAtWords, CountsPerFile, EveryMatchAndOptions, ALineOfSeveralCountsThem; `tst_find` test_project_counts_agree |
 | NV-14 | `tst_find` test_f3_steps_the_project_search, test_project_replace; `file_undo_test` FileUndo.ARecordedEdit*, RecordedStepsAreCapped; `tst_find` test_project_replace_undo_and_other_files, test_replace_toggle_focuses_its_field, test_project_replace_keeps_the_case |
-| NV-15 | `tst_insert` test_palette_labels_say_what_they_mark; `label_reading.rs`; `tst_insert` test_palette_in_an_article; `tests/qml/tst_typing_helpers.qml` test_the_palettes_order |
-| NV-16, NV-17 | `tst_reach` test_the_top_bar_names_the_cursors_section, test_the_pages_follow_a_file_change |
+| NV-15 | `tst_insert` test_palette_labels_say_what_they_mark; `label_reading.rs`; `tst_insert` test_palette_in_an_article; `tests/qml/tst_typing_helpers.qml` test_the_palettes_order; LaTeX: `tst_latex_editor` test_the_palette_says_what_labels_mark, `latex_ide_test` LatexIde.ReadsWhatLabelsMark |
+| NV-16, NV-17 | `tst_reach` test_the_top_bar_names_the_cursors_section, test_the_pages_follow_a_file_change; LaTeX: `tst_latex_editor` test_the_top_bar_names_the_section |
 | NV-18 | `tst_go_to` test_ctrl_g_goes_to_a_line |
 | NV-19 | `tst_navigation` test_the_outline_is_filtered; `text_test` Outline.FigureCaptionsArePlainText |
-| NV-20 | `tst_sections` test_outline_menu_moves_a_section, test_outline_drag_moves_a_section |
+| NV-20 | `tst_sections` test_outline_menu_moves_a_section, test_outline_drag_moves_a_section; LaTeX: `tests/qml/tst_section_moves.qml` test_latexs_sections |
 
 ### 12–15. Sessions, cursors, committing, conflicts
 
