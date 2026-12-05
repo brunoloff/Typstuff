@@ -2,6 +2,8 @@
 
 #include "document/unavailable_world.hpp"
 
+#include <QDir>
+
 #include <algorithm>
 #ifdef TYPSTUFF_LATEX
 #include "latex/latex_world.hpp"
@@ -48,14 +50,22 @@ const language::Language &languageOf(Backend backend) {
     return language::plainLanguage();
 }
 
+QString searchPathWith(const QString &path, const QString &folder) {
+    const QString first = QDir::cleanPath(folder.trimmed());
+    if (folder.trimmed().isEmpty() || path.section(QDir::listSeparator(), 0, 0) == first)
+        return path;
+    return path.isEmpty() ? first : first + QDir::listSeparator() + path;
+}
+
 document::WorldFactory worldFactory(Backend backend, const typst::WorldOptions &options,
-                                    [[maybe_unused]] const QString &latexCache) {
+                                    [[maybe_unused]] const LatexOptions &latex) {
 #ifdef TYPSTUFF_LATEX
     // Half the cores, at most four: PhiTeX's threads each hold a share of the document.
     const int threads = std::clamp(QThread::idealThreadCount() / 2, 1, 4);
     if (backend == Backend::LaTeX)
-        return [latexCache, threads, downloads = options.allowDownloads] {
-            return std::make_unique<latex::World>(latexCache, threads, downloads);
+        return [latex, threads] {
+            return std::make_unique<latex::World>(latex.cache, threads, latex.shelfDownloads,
+                                                  latex.defaultProgram);
         };
 #else
     if (backend == Backend::LaTeX)

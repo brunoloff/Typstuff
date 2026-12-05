@@ -190,6 +190,25 @@ TEST(Settings, MissingFieldsComeFromTheDefaults) {
     EXPECT_EQ(settingsJson(chosen).value(QStringLiteral("bugReports")), QJsonValue(false));
 }
 
+// LaTeX's engine is pdfLaTeX unless XeLaTeX is chosen (another name reads as the default);
+// the TeX Live folder and Shelf's downloads are kept as chosen.
+TEST(Settings, LatexsEngineAndTexLive) {
+    QTemporaryDir folder;
+    Settings chosen;
+    chosen.latexProgram = QStringLiteral("xelatex");
+    chosen.texLivePath = QStringLiteral("/opt/texlive/bin");
+    chosen.shelfDownloads = false;
+    chosen.boxWarnings = true;
+    saveSettings(folder.path(), chosen);
+    EXPECT_EQ(loadSettings(folder.path()), chosen);
+    QFile file(folder.filePath(QStringLiteral("settings.json")));
+    ASSERT_TRUE(file.open(QIODevice::WriteOnly));
+    file.write(R"({"latexProgram": "lualatex"})");
+    file.close();
+    EXPECT_EQ(loadSettings(folder.path()).latexProgram, QStringLiteral("pdflatex"));
+    EXPECT_TRUE(loadSettings(folder.path()).shelfDownloads);
+}
+
 // The assistant's model is Sonnet unless chosen; "" (Claude Code's own default) is kept as chosen.
 TEST(Settings, TheAssistantsModelIsSonnetUnlessChosen) {
     QTemporaryDir folder;

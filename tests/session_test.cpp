@@ -161,7 +161,8 @@ TEST_F(SessionTest, APeersCursorShowsOnLaTeXPages) {
                            QStringLiteral("main"));
     const QString other = cloneRemote(QStringLiteral("other"));
     project::Project ana(offline), ben(offline);
-    ana.setLatexCache(QDir::temp().filePath(QStringLiteral("typstuff-tests-latex")));
+    ana.setLatexOptions({QDir::temp().filePath(QStringLiteral("typstuff-tests-latex")),
+                         QStringLiteral("pdflatex"), false});
     QSignalSpy compiled(&ana.compiler(), &document::Compiler::compiled);
     ana.open(clone, {keysFor('a').signingPublic, QStringLiteral("Ana"), QStringLiteral("a@x"), 1});
     ben.open(other, {keysFor('b').signingPublic, QStringLiteral("Ben"), QStringLiteral("b@x"), 2});

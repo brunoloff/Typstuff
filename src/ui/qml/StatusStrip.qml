@@ -12,6 +12,9 @@ Rectangle {
     property var position: ({ line: 1, column: 1 })
     property bool pagesActive: false // typing goes through the pages (Enter starts a paragraph)
     signal problemsRequested()
+    // TeX's box warnings not listed (Settings → LaTeX), and whether the list has anything to show.
+    readonly property int boxesHidden: Workspace.settings.boxWarnings ? 0 : Workspace.boxWarningCount
+    readonly property bool listed: Workspace.diagnostics.length > 0 || Workspace.boxWarningCount > 0
     signal errorChosen(string path, int position)
     readonly property var firstError: ErrorSteps.first(Workspace.diagnostics)
     implicitHeight: 28
@@ -35,11 +38,12 @@ Rectangle {
                 font.pixelSize: Theme.small
                 color: Workspace.errorCount > 0 ? Theme.dangerText : Theme.successText
                 text: Workspace.errorCount === 0 ? (Workspace.diagnostics.length > 0
-                        ? Workspace.diagnostics.length + (Workspace.diagnostics.length === 1 ? " warning" : " warnings") : "No errors")
+                        ? Workspace.diagnostics.length + (Workspace.diagnostics.length === 1 ? " warning" : " warnings")
+                        : "No errors" + (strip.boxesHidden > 0 ? " (" + strip.boxesHidden + " box warnings hidden)" : ""))
                       : Workspace.errorCount + (Workspace.errorCount === 1 ? " error" : " errors")
             }
-            HoverHandler { cursorShape: Workspace.diagnostics.length > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor }
-            TapHandler { enabled: Workspace.diagnostics.length > 0; onTapped: strip.problemsRequested() }
+            HoverHandler { cursorShape: strip.listed ? Qt.PointingHandCursor : Qt.ArrowCursor }
+            TapHandler { enabled: strip.listed; onTapped: strip.problemsRequested() }
         }
         UiText {
             objectName: "firstError"

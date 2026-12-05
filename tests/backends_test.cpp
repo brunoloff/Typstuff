@@ -18,7 +18,10 @@ const typst::WorldOptions offline{false, {}, false};
 const QByteArray article = "\\documentclass{article}\n\\begin{document}\nHi\n\\end{document}\n";
 
 // Where LaTeX's engine keeps its formats in these tests (made once, kept for the next runs).
-QString latexCache() { return QDir::temp().filePath(QStringLiteral("typstuff-tests-latex")); }
+project::LatexOptions latexOptions() {
+    return {QDir::temp().filePath(QStringLiteral("typstuff-tests-latex")),
+            QStringLiteral("pdflatex"), false};
+}
 
 // A LaTeX document's compile: pages from LaTeX's engine where it is built in, else the engine's
 // failure saying it is not.
@@ -78,7 +81,7 @@ TEST(Backends, LaTeXAnswersTheEditorFromItsSyntax) {
 }
 
 TEST(Backends, LaTeXCompilesWhereItsEngineIsBuiltIn) {
-    const auto world = project::worldFactory(Backend::LaTeX, offline, latexCache())();
+    const auto world = project::worldFactory(Backend::LaTeX, offline, latexOptions())();
     world->setText(QStringLiteral("main.tex"), QString::fromUtf8(article));
     world->setMain(QStringLiteral("main.tex"));
 #ifdef TYPSTUFF_LATEX
@@ -126,7 +129,7 @@ TEST(Project, PrefersTypstAndTakesALaTeXMainFileWhenThereIsNone) {
     write(folder, QStringLiteral("main.tex"), article);
     write(folder, QStringLiteral("chapter.tex"), "\\section{One}\n");
     project::Project project(offline);
-    project.setLatexCache(latexCache());
+    project.setLatexOptions(latexOptions());
     QSignalSpy compiled(&project.compiler(), &document::Compiler::compiled);
     QSignalSpy failed(&project.compiler(), &document::Compiler::engineFailed);
     project.open(folder.path(), me);
@@ -146,7 +149,7 @@ TEST(Project, SwitchesEngineWithTheMainFilesLanguage) {
     write(folder, QStringLiteral("main.typ"), "Hello");
     write(folder, QStringLiteral("paper.tex"), article);
     project::Project project(offline);
-    project.setLatexCache(latexCache());
+    project.setLatexOptions(latexOptions());
     QSignalSpy compiled(&project.compiler(), &document::Compiler::compiled);
     QSignalSpy failed(&project.compiler(), &document::Compiler::engineFailed);
     project.open(folder.path(), me);
@@ -164,4 +167,16 @@ TEST(Project, SwitchesEngineWithTheMainFilesLanguage) {
     EXPECT_EQ(result->mainFile(), QStringLiteral("main.typ"));
     EXPECT_FALSE(result->failed());
     EXPECT_EQ(result->pages().size(), 1U);
+}
+
+TEST(Backends, TexLivesFolderGoesFirstOnThePath) {
+    const QString sep = QDir::listSeparator();
+    EXPECT_EQ(project::searchPathWith(QStringLiteral("/usr/bin"), QStringLiteral("/opt/tl/bin/")),
+              QStringLiteral("/opt/tl/bin") + sep + QStringLiteral("/usr/bin"));
+    EXPECT_EQ(project::searchPathWith(QStringLiteral("/usr/bin"), QStringLiteral("  ")),
+              QStringLiteral("/usr/bin"));
+    const QString already = QStringLiteral("/opt/tl/bin") + sep + QStringLiteral("/usr/bin");
+    EXPECT_EQ(project::searchPathWith(already, QStringLiteral("/opt/tl/bin")), already);
+    EXPECT_EQ(project::searchPathWith({}, QStringLiteral("/opt/tl/bin")),
+              QStringLiteral("/opt/tl/bin"));
 }

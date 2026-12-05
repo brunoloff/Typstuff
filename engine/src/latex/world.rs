@@ -23,6 +23,8 @@ pub struct Options {
     pub threads: usize,
     /// Without TeX Live, whether LaTeX's packages may be downloaded from Shelf.
     pub allow_downloads: bool,
+    /// The engine of a document that names none (`% !TEX program`): one of program::PROGRAMS.
+    pub default_program: &'static str,
 }
 
 /// The project's files and its main file's session (made at the first build, made again when
@@ -147,7 +149,7 @@ impl LatexWorld {
             .get(&main)
             .cloned()
             .ok_or_else(|| format!("{main} is not a text of the project"))?;
-        let engine = program(&text)?;
+        let engine = program(&text, self.options.default_program)?;
         if self.session.as_ref().is_none_or(|(e, _)| *e != engine) {
             self.session = Some((engine, self.open(&main, &text, engine)?));
             self.origins = KeptOrigins::default();

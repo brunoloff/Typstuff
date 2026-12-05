@@ -12,6 +12,16 @@ namespace typstuff::project {
 
 enum class Backend { None, Typst, LaTeX };
 
+// What LaTeX's worlds are made with: where the formats PhiTeX makes are kept, the engine of a
+// document naming none (% !TEX program: "pdflatex" or "xelatex"), and whether, without TeX
+// Live, packages are downloaded from Shelf.
+struct LatexOptions {
+    QString cache;
+    QString defaultProgram{QStringLiteral("pdflatex")};
+    bool shelfDownloads{true};
+    bool operator==(const LatexOptions &) const = default;
+};
+
 // What a backend's compiles answer beyond pages, diagnostics and carets; the interface does not
 // ask for the others.
 struct Capabilities {
@@ -30,9 +40,13 @@ struct Capabilities {
 [[nodiscard]] Capabilities capabilitiesOf(Backend backend);
 // The language of the backend's documents (plain for None).
 [[nodiscard]] const language::Language &languageOf(Backend backend);
-// Makes the backend's world; LaTeX's keeps the formats it makes in latexCache. A backend this
-// build lacks (LaTeX without TYPSTUFF_LATEX) gets a world whose compiles fail and say so.
+// A search path (PATH's value) with folder first, where TeX Live's programs are found before
+// any other; path as it is for an empty folder or one already first.
+[[nodiscard]] QString searchPathWith(const QString &path, const QString &folder);
+
+// Makes the backend's world: Typst's with options, LaTeX's with latex. A backend this build
+// lacks (LaTeX without TYPSTUFF_LATEX) gets a world whose compiles fail and say so.
 [[nodiscard]] document::WorldFactory
-worldFactory(Backend backend, const typst::WorldOptions &options, const QString &latexCache);
+worldFactory(Backend backend, const typst::WorldOptions &options, const LatexOptions &latex);
 
 } // namespace typstuff::project

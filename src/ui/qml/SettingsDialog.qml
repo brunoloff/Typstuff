@@ -84,6 +84,7 @@ T.Popup {
                 Section { name: "collaboration"; label: "Collaboration"; iconName: "users" }
                 Section { name: "network"; label: "Network"; iconName: "network" }
                 Section { name: "packages"; label: "Packages and fonts"; iconName: "packageIcon" }
+                Section { name: "latex"; label: "LaTeX"; iconName: "math"; visible: Workspace.latexEngine }
                 Item { Layout.fillHeight: true }
             }
         }
@@ -96,7 +97,7 @@ T.Popup {
             RowLayout {
                 Layout.fillWidth: true
                 UiText {
-                    text: ({ account: "Account", editor: "Editor", collaboration: "Collaboration", network: "Network", packages: "Packages and fonts" })[dialog.page]
+                    text: ({ account: "Account", editor: "Editor", collaboration: "Collaboration", network: "Network", packages: "Packages and fonts", latex: "LaTeX" })[dialog.page]
                     font.pixelSize: Theme.title
                     font.weight: Font.Medium
                     Layout.fillWidth: true
@@ -240,6 +241,51 @@ T.Popup {
                 Field { text: "Fonts" }
                 PCheckBox { Layout.fillWidth: true; text: "Use the fonts installed on this computer"; checked: dialog.s.systemFonts; onToggled: dialog.s.systemFonts = checked }
                 Note { text: "These apply the next time typstuff starts. Typst's own fonts are always available." }
+            }
+
+            GridLayout {
+                Layout.fillWidth: true // the page's width: long values wrap, not overflow
+                visible: dialog.page === "latex"
+                columns: 2
+                columnSpacing: 14
+                rowSpacing: 10
+                Field { text: "Engine" }
+                PComboBox {
+                    objectName: "latexProgram"
+                    readonly property var values: ["pdflatex", "xelatex"]
+                    model: ["pdfLaTeX", "XeLaTeX (system fonts, Unicode)"]
+                    currentIndex: Math.max(0, values.indexOf(dialog.s.latexProgram))
+                    onActivated: index => dialog.s.latexProgram = values[index]
+                }
+                Item { width: 1; height: 1 } // under "Engine"
+                UiText { Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.faint; font.pixelSize: Theme.small; text: "For documents that do not name theirs with a first line % !TEX program = xelatex (or pdflatex)" }
+                Field { text: "TeX Live" }
+                PTextField {
+                    id: texLive
+                    objectName: "texLivePath"
+                    Layout.fillWidth: true
+                    mono: true
+                    placeholderText: "The folder of tex, pdflatex… (empty: the PATH's)"
+                    text: dialog.s.texLivePath
+                    onEditingFinished: dialog.s.texLivePath = text.trim()
+                }
+                Item { width: 1; height: 1 } // under "TeX Live"
+                UiText {
+                    objectName: "texLiveFound"
+                    readonly property string found: Workspace.texLiveIn(texLive.text)
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.small
+                    color: found !== "" ? Theme.muted : Theme.warningText
+                    text: found !== "" ? "Found in " + found
+                        : texLive.text.trim() !== "" ? "No tex in that folder"
+                        : "Not found: install TeX Live (texlive on most systems), or let LaTeX's packages be downloaded below"
+                }
+                Field { text: "Without TeX Live" }
+                PCheckBox { objectName: "shelfDownloads"; Layout.fillWidth: true; text: "Download LaTeX's packages from Shelf (shelf.phitex.org) as a document needs them"; checked: dialog.s.shelfDownloads; onToggled: dialog.s.shelfDownloads = checked }
+                Field { text: "Box warnings" }
+                PCheckBox { objectName: "boxWarnings"; Layout.fillWidth: true; text: "List TeX's overfull and underfull boxes with the other warnings"; checked: dialog.s.boxWarnings; onToggled: dialog.s.boxWarnings = checked }
+                Note { text: "The engine, the TeX Live folder and Shelf apply the next time typstuff starts. TeX Live is recommended: with Shelf, pdfLaTeX works without installing anything, but XeLaTeX needs TeX Live's fonts." }
             }
             Item { Layout.fillHeight: true }
         }

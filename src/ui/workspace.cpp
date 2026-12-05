@@ -32,12 +32,28 @@ typst::WorldOptions worldOptions(const QString &dataFolder, const project::Setti
             settings.allowDownloads};
 }
 
+namespace {
+
+// LaTeX's worlds from Settings: formats kept in the data folder, the engine of a document naming
+// none, Shelf's downloads. A TeX Live folder chosen goes first on the PATH, where kpathsea and
+// the programs PhiTeX runs look.
+project::LatexOptions latexOptions(const QString &dataFolder, const project::Settings &settings) {
+    const QString path = QString::fromLocal8Bit(qgetenv("PATH"));
+    const QString wanted = project::searchPathWith(path, settings.texLivePath);
+    if (wanted != path)
+        qputenv("PATH", wanted.toLocal8Bit());
+    return {QDir(dataFolder).filePath(QStringLiteral("latex")), settings.latexProgram,
+            settings.shelfDownloads};
+}
+
+} // namespace
+
 Workspace::Workspace(const QString &dataFolder, const session::DeviceKeys &keys, QObject *parent)
     : QObject(parent), settings_(std::make_unique<AppSettings>(
                            dataFolder, QString::fromLatin1(keys.signingPublic.toHex()))),
       dataFolder_(dataFolder) {
     project_ = std::make_unique<project::Project>(worldOptions(dataFolder, settings_->values()));
-    project_->setLatexCache(QDir(dataFolder).filePath(QStringLiteral("latex")));
+    project_->setLatexOptions(latexOptions(dataFolder, settings_->values()));
     session_ = std::make_unique<session::LiveSession>(*project_, keys);
     scribe_ = std::make_unique<session::Scribe>(*project_, *session_);
     history_ = std::make_unique<HistoryModel>(*project_);

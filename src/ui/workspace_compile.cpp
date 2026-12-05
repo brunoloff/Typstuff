@@ -29,10 +29,17 @@ QVariantMap Workspace::describe(const document::Diagnostic &diagnostic) const {
 }
 
 void Workspace::showDiagnostics(const std::vector<document::Diagnostic> &diagnostics) {
+    shownFrom_ = diagnostics;
     diagnostics_.clear();
+    boxWarningCount_ = 0;
+    const bool boxes = settings_->values().boxWarnings;
     for (const document::Diagnostic &diagnostic :
-         project_->documentLanguage().explained(diagnostics, project_->doc().texts()))
-        diagnostics_.append(describe(diagnostic));
+         project_->documentLanguage().explained(diagnostics, project_->doc().texts())) {
+        const bool box = document::isBoxWarning(diagnostic);
+        boxWarningCount_ += box ? 1 : 0;
+        if (boxes || !box)
+            diagnostics_.append(describe(diagnostic));
+    }
     emit diagnosticsChanged();
 }
 

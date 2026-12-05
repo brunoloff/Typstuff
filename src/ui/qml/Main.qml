@@ -318,6 +318,7 @@ ApplicationWindow {
         onOpenRequested: folderDialog.open()
         onCloneRequested: cloneDialog.open()
         onJoinRequested: joinDialog.open()
+        onNewProjectRequested: newProjectDialog.open()
     }
 
     ColumnLayout {
@@ -497,6 +498,7 @@ ApplicationWindow {
     }
     CloneDialog { id: cloneDialog }
     JoinDialog { id: joinDialog }
+    NewProjectDialog { id: newProjectDialog; objectName: "newProjectDialog" }
     AboutDialog { id: aboutDialog }
     NewFileDialog { id: newFileDialog; onCreated: path => window.openFile(path) }
     BugReporter { window: window; editor: editor; preview: preview }

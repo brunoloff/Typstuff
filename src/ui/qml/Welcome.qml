@@ -2,13 +2,15 @@ import QtQuick
 import QtQuick.Layouts
 import Typstuff
 
-// Before a project is open: the three ways in, and the projects opened lately.
+// Before a project is open: the ways in (a new project, a folder, a clone, a shared session),
+// and the projects opened lately.
 Rectangle {
     id: welcome
     color: Theme.background
     signal openRequested()
     signal cloneRequested()
     signal joinRequested()
+    signal newProjectRequested()
 
     component Action: Card {
         id: action
@@ -37,7 +39,7 @@ Rectangle {
         spacing: 0
         Logo { inkHeight: 34 }
         UiText {
-            text: "Write Typst together, peer to peer. Your projects stay plain git repositories."
+            text: "Write " + (Workspace.latexEngine ? "Typst or LaTeX" : "Typst") + " together, peer to peer. Your projects stay plain git repositories."
             color: Theme.muted
             Layout.topMargin: 10
             Layout.bottomMargin: 22
@@ -45,6 +47,7 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
+            Action { objectName: "newProject"; iconName: "filePlus"; title: "New project"; detail: Workspace.latexEngine ? "A Typst document or a LaTeX article" : "A Typst document"; onPressed: welcome.newProjectRequested() }
             Action { iconName: "folderOpen"; title: "Open folder"; detail: "A checkout on this computer"; onPressed: welcome.openRequested() }
             Action { iconName: "download"; title: "Clone repository"; detail: "From a URL, then open it"; onPressed: welcome.cloneRequested() }
             Action { iconName: "usersPlus"; title: "Join with a code"; detail: "Someone shared a session"; onPressed: welcome.joinRequested() }

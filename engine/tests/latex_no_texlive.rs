@@ -12,6 +12,7 @@ fn without_tex_live_or_downloads_it_says_what_to_do() {
         cache: std::env::temp_dir(),
         threads: 1,
         allow_downloads: false,
+        default_program: "pdflatex",
     });
     world.set_text(
         "main.tex",

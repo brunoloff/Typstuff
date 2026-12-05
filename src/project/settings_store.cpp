@@ -72,7 +72,13 @@ Settings loadSettings(const QString &folder, const Settings &d) {
             o.value(QStringLiteral("aiModel")).toString(d.aiModel),
             flag("listHintShown", d.listHintShown),
             clampedInt(o, "sidePanelWidth", d.sidePanelWidth, 180, 480),
-            flag("bugReports", d.bugReports)};
+            flag("bugReports", d.bugReports),
+            o.value(QStringLiteral("latexProgram")).toString() == QStringLiteral("xelatex")
+                ? QStringLiteral("xelatex")
+                : d.latexProgram,
+            text("texLivePath"),
+            flag("shelfDownloads", d.shelfDownloads),
+            flag("boxWarnings", d.boxWarnings)};
 }
 
 QJsonObject settingsJson(const Settings &s) {
@@ -105,7 +111,11 @@ QJsonObject settingsJson(const Settings &s) {
             {QStringLiteral("aiModel"), s.aiModel},
             {QStringLiteral("listHintShown"), s.listHintShown},
             {QStringLiteral("sidePanelWidth"), s.sidePanelWidth},
-            {QStringLiteral("bugReports"), s.bugReports}};
+            {QStringLiteral("bugReports"), s.bugReports},
+            {QStringLiteral("latexProgram"), s.latexProgram},
+            {QStringLiteral("texLivePath"), s.texLivePath},
+            {QStringLiteral("shelfDownloads"), s.shelfDownloads},
+            {QStringLiteral("boxWarnings"), s.boxWarnings}};
 }
 
 void saveSettings(const QString &folder, const Settings &s) {

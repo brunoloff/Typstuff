@@ -179,10 +179,11 @@ QImage Result::render(std::size_t page, float pixelsPerPoint) const {
     return copy;
 }
 
-World::World(const QString &cacheDir, int threads, bool allowDownloads)
+World::World(const QString &cacheDir, int threads, bool allowDownloads,
+             const QString &defaultProgram)
     : world_(pt_latex_world_new(cacheDir.toUtf8().constData(),
                                 static_cast<std::size_t>(std::max(threads, 1)),
-                                allowDownloads ? 1 : 0)) {
+                                allowDownloads ? 1 : 0, defaultProgram.toUtf8().constData())) {
     if (world_ == nullptr)
         throw document::EngineError("LaTeX's engine could not start");
 }

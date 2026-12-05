@@ -44,6 +44,12 @@ struct Settings {
     bool listHintShown{false}; // the hint after the list button's first list ("Enter splits…")
     int sidePanelWidth{240};   // the side panel's width (Files, Outline, Search, Style, History)
     bool bugReports{false}; // the Record button for bug reports (docs/bug-reports.md)
+    // LaTeX: the engine of a document naming none ("pdflatex" or "xelatex"), the folder holding
+    // TeX Live's programs ("" for the PATH's), and Shelf's packages without TeX Live.
+    QString latexProgram{QStringLiteral("pdflatex")};
+    QString texLivePath;
+    bool shelfDownloads{true};
+    bool boxWarnings{false}; // TeX's overfull and underfull box warnings listed with the others
     bool operator==(const Settings &) const = default;
 };
 

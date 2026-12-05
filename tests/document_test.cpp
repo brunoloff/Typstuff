@@ -181,6 +181,19 @@ TEST(Compiler, SaysASlowCompileAndBringsTheLateDiagnostics) {
     EXPECT_EQ(diagnostics.front().message, QStringLiteral("late"));
 }
 
+TEST(Diagnostics, BoxWarningsAreTold) {
+    const auto warning = [](const char *message) {
+        return Diagnostic{false, QString::fromUtf8(message), {}, {}, 0, 0};
+    };
+    EXPECT_TRUE(isBoxWarning(warning("Overfull \\hbox (1.0pt too wide) in paragraph")));
+    EXPECT_TRUE(isBoxWarning(warning("Underfull \\vbox (badness 10000) has occurred")));
+    EXPECT_FALSE(isBoxWarning(warning("Citation `knuth' undefined")));
+    EXPECT_FALSE(isBoxWarning(warning("Overfull \\hboxes everywhere")));
+    Diagnostic error = warning("Overfull \\hbox (1.0pt too wide)");
+    error.error = true;
+    EXPECT_FALSE(isBoxWarning(error));
+}
+
 int main(int argc, char **argv) {
     QCoreApplication application(argc, argv);
     ::testing::InitGoogleTest(&argc, argv);

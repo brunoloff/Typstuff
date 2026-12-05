@@ -60,8 +60,10 @@ class Result final : public document::CompiledDocument {
 class World final : public document::DocumentWorld {
   public:
     // cacheDir keeps the formats PhiTeX makes (a start is then quick) and, without TeX Live,
-    // the packages downloaded when allowDownloads; threads build in parallel.
-    World(const QString &cacheDir, int threads, bool allowDownloads);
+    // the packages downloaded when allowDownloads; threads build in parallel. defaultProgram:
+    // the engine of a document that names none ("pdflatex" or "xelatex").
+    World(const QString &cacheDir, int threads, bool allowDownloads,
+          const QString &defaultProgram = QStringLiteral("pdflatex"));
     ~World() override;
 
     void setMain(const QString &path) override;

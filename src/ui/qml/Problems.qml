@@ -15,13 +15,35 @@ T.Popup {
     padding: 6
     implicitHeight: Math.min(320, list.contentHeight + 12)
     // Nothing left to show (the errors fixed while it was open): it goes.
-    readonly property bool empty: Workspace.diagnostics.length === 0
+    readonly property bool empty: Workspace.diagnostics.length === 0 && Workspace.boxWarningCount === 0
     onEmptyChanged: if (empty) close()
     background: Rectangle { color: Theme.surface; radius: Theme.menuRadius; border.width: 1; border.color: Theme.borderStrong }
     contentItem: ListView {
         id: list
         clip: true
         model: Workspace.diagnostics
+        // TeX's overfull and underfull boxes: how many, and Show or Hide them (Settings → LaTeX).
+        footer: RowLayout {
+            width: ListView.view ? ListView.view.width : 0
+            visible: Workspace.boxWarningCount > 0
+            height: visible ? 30 : 0
+            spacing: 6
+            UiText {
+                Layout.leftMargin: 8
+                Layout.fillWidth: true
+                color: Theme.muted
+                font.pixelSize: Theme.small
+                text: Workspace.boxWarningCount + (Workspace.boxWarningCount === 1 ? " overfull or underfull box warning" : " overfull or underfull box warnings")
+                      + (Workspace.settings.boxWarnings ? "" : " hidden")
+            }
+            PButton {
+                objectName: "boxWarningsToggle"
+                variant: "ghost"
+                implicitHeight: 24
+                text: Workspace.settings.boxWarnings ? "Hide" : "Show"
+                onClicked: Workspace.settings.boxWarnings = !Workspace.settings.boxWarnings
+            }
+        }
         delegate: Rectangle {
             id: row
             required property var modelData

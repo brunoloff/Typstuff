@@ -1,8 +1,16 @@
 #include "document/document_world.hpp"
 
+#include <QRegularExpression>
+
 #include <algorithm>
 
 namespace typstuff::document {
+
+bool isBoxWarning(const Diagnostic &diagnostic) {
+    static const QRegularExpression box(
+        QStringLiteral(R"(^(Overfull|Underfull|Tight|Loose) \\[hv]box\b)"));
+    return !diagnostic.error && box.match(diagnostic.message).hasMatch();
+}
 
 bool CompiledDocument::failed() const {
     const std::vector<Diagnostic> &all = diagnostics();

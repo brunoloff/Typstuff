@@ -40,7 +40,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| PR-01 | Welcome screen | Start without a project | Open folder, Clone repository, Join with a code, and a Recent list |
+| PR-01 | Welcome screen | Start without a project | Open folder, Clone repository, Join with a code, and a Recent list. New project (first): a Typst document, or in a build with LaTeX's engine a LaTeX article (`main.tex`: article, geometry, amsmath, graphicx, hyperref, a title and a section), written into an empty folder (made when missing), which opens; a folder with files is refused with a message. The tagline names LaTeX too |
 | PR-02 | Open a folder | Ctrl+O, File → Open project…, Welcome → Open folder | The folder opens; its last commit is the session's starting text; uncommitted working-tree changes count as your edits |
 | PR-03 | Open a folder inside a repository | Open a subfolder of a git checkout | Works on that folder only (paths relative to it); commits replace only that folder's files |
 | PR-04 | Folder without git | Open a plain folder | Edits save to the folder only ("Saves to folder only"); no history, no push |
@@ -48,7 +48,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PR-06 | Open from the command line | `typstuff path/to/project` | Opens that project directly |
 | PR-07 | Clone a repository | File → Clone repository…, Welcome | Clones with git (your credentials) into the chosen folder and opens it |
 | PR-08 | Files panel | Rail → Files | A tree: folders (collapsible, chevron) before files, each by name; text files open on click, others dimmed; the main file marked |
-| PR-09 | New file | File → New file | Creates a text file at a path (subfolders allowed), opens it |
+| PR-09 | New file | File → New file | Creates a text file at a path (subfolders allowed), opens it. A name without an extension gets the document's (`.tex` in a LaTeX project); beside the name a choice of `.typ` or `.tex` (in a build with LaTeX's engine) |
 | PR-21 | New folder | Files panel's folder button, a folder's row button or its right-click menu | Made on disk inside the project (or that folder) and shown, though empty (git keeps no empty folders) |
 | PR-22 | New file in a folder | A folder's row button (on hover) or right-click → New file here | The file is made inside that folder, which opens to show it |
 | PR-10 | Delete a file | Files panel → file menu → Delete | Removes the file from the project (and the session) |
@@ -144,7 +144,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | CP-11 | Packages | `#import "@preview/…"` | Downloaded once into the cache if allowed |
 | CP-12 | Bibliographies | `#bibliography("refs.bib")` | Compiles with the project's .bib |
 | CP-13 | Include other files | `#include "notes.typ"` | Compiled, and their positions map to that file |
-| CP-14 | Errors in the source | A compile error or warning | A red (amber) mark behind the line number, a wavy line under it (to its line's end for one that runs on); a card with Typst's message and hints, and typstuff's for common slips (a `<` or `@` meant as text), while the cursor is on it or the mouse over its line or mark; the card goes over the line instead when the view has no room for it under (the last lines), never past the editor's edge. LaTeX: TeX's errors at their place in the source (its help and context as hints); its warnings (undefined references, overfull boxes) come a moment after the typing pauses |
+| CP-14 | Errors in the source | A compile error or warning | A red (amber) mark behind the line number, a wavy line under it (to its line's end for one that runs on); a card with Typst's message and hints, and typstuff's for common slips (a `<` or `@` meant as text), while the cursor is on it or the mouse over its line or mark; the card goes over the line instead when the view has no room for it under (the last lines), never past the editor's edge. LaTeX: TeX's errors at their place in the source (its help and context as hints); its warnings (undefined references, overfull boxes) come a moment after the typing pauses. LaTeX: TeX's overfull, underfull, tight and loose boxes are counted, not listed ("No errors (3 box warnings hidden)"); the problems list says how many with Show / Hide, as Settings → LaTeX does |
 | CP-15 | Errors on the pages | Type so that the document does not compile | The pages still show the text as it is now: each error's text set as marked code (a tinted box, in a monospace font, nothing in it read as markup or code; a call or equation with an error in it whole), the rest laid out as usual; the cursor, clicks and typing work in the marked code too; the project's text is never changed. A wavy line under each error; while the cursor rests in one (not while typing), the error in the dock under the pages (PD-06), and its card while the mouse is over it. The status says "Errors shown as code on the pages"; PDF export refuses until they are fixed. When even that does not compile, the last good pages stay, with what was typed since drawn where it goes. LaTeX: each error is placed on the pages at the first glyph of its place, or the next one (the pages are those of the build with the error: TeX goes on past it) |
 | CP-16 | Fit width, fit page | A click on the zoom bar's percentage: Actual size, Fit width, Fit page | Fit width: the page as wide as the view (100% with continuous pages); Fit page: all of the page in view. While the pages are wider than the view, the sideways scroll bar stays shown |
 | CP-17 | Pages behind an error | An error that even marked code cannot compile | A small "Not up to date" badge at the top right of the pages while they are the last good compile's (none while the errors show as code) |
@@ -380,7 +380,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| ST-01 | Settings dialog | Ctrl+, | Account, Editor, Collaboration, Network, Packages and fonts |
+| ST-01 | Settings dialog | Ctrl+, | Account, Editor, Collaboration, Network, Packages and fonts. LaTeX (a build with its engine): the engine of documents naming none (pdfLaTeX or XeLaTeX; `% !TEX program` wins), TeX Live's folder (empty: the PATH's; what is found shown under it, put first on the PATH), Shelf's downloads without TeX Live, and box warnings listed or not; the first three apply the next time typstuff starts |
 | ST-02 | Persistence | Change, restart | Kept in the data folder's `settings.json`; bad values clamped |
 | ST-03 | Environment | `TYPSTUFF_*` variables (see README) | Take precedence over settings |
 | ST-04 | Data folder | `TYPSTUFF_DATA_DIR` | Keys, settings, secrets, package cache there; moved over once from the app's old data folder (from before it was renamed) |

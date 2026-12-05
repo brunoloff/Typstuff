@@ -8,7 +8,7 @@ qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
         page_images.hpp typst_editor.cpp typst_editor_reading.cpp typst_editor.hpp file_undo.cpp file_undo.hpp typst_highlighter.cpp
         typst_highlighter.hpp editor_gutter.cpp editor_gutter.hpp history_model.cpp
         history_model.hpp page_carets.cpp page_carets.hpp app_settings.cpp app_settings.hpp workspace_tools.cpp workspace_navigation.cpp ai_server.cpp ai_server.hpp ai_runner.cpp ai_runner.hpp ai_history.cpp ai_history.hpp ai_assistant.cpp ai_assistant.hpp ai_tools.cpp ai_chat.cpp ai_chat.hpp ai_permissions.cpp ai_permissions.hpp updater.cpp updater.hpp
-        workspace_cards.cpp workspace_search.cpp typst_editor_search.cpp workspace_labels.cpp workspace_compile.cpp
+        workspace_cards.cpp workspace_search.cpp typst_editor_search.cpp workspace_labels.cpp workspace_compile.cpp workspace_start.cpp
         spell_check.cpp spell_check.hpp snippet_stops.cpp snippet_stops.hpp language_map.cpp language_map.hpp
         bug_recorder.cpp bug_recorder.hpp dev_reload.cpp dev_reload.hpp
     QML_FILES qml/AboutDialog.qml qml/CloneDialog.qml qml/CommandPalette.qml
@@ -16,7 +16,7 @@ qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
         qml/ConflictBanner.qml qml/ConflictCard.qml qml/DiffRow.qml qml/EditMenu.qml qml/FormatBar.qml qml/FormatShortcuts.qml
         qml/EditorPane.qml qml/FileMenu.qml qml/FilesPanel.qml qml/HelpMenu.qml
         qml/HistoryPanel.qml qml/Icons.qml qml/JoinDialog.qml qml/Main.qml
-        qml/MenuButton.qml qml/NewFileDialog.qml qml/OutlinePanel.qml qml/OutlineSections.qml qml/Tips.qml qml/PageCursors.qml qml/PageImage.qml qml/PageLens.qml qml/LinkLens.qml qml/PageMotion.qml qml/PagesWindow.qml qml/UpdateStatus.qml qml/PageMouse.qml
+        qml/MenuButton.qml qml/NewFileDialog.qml qml/NewProjectDialog.qml qml/OutlinePanel.qml qml/OutlineSections.qml qml/Tips.qml qml/PageCursors.qml qml/PageImage.qml qml/PageLens.qml qml/LinkLens.qml qml/PageMotion.qml qml/PagesWindow.qml qml/UpdateStatus.qml qml/PageMouse.qml
         qml/PreviewPane.qml qml/Problems.qml qml/PushPopover.qml qml/Rail.qml
         qml/RemoteCursors.qml qml/SearchPanel.qml qml/SessionMenu.qml
         qml/SaveIcon.qml qml/SettingsDialog.qml qml/SourceLens.qml qml/SourceText.qml qml/ShareDialog.qml qml/SidePanel.qml qml/StatusStrip.qml

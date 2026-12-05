@@ -80,8 +80,10 @@ typedef struct PtLatexWorld PtLatexWorld;
 typedef struct PtLatexResult PtLatexResult;
 /* allow_downloads: without TeX Live, LaTeX's packages are fetched from Shelf (PhiTeX's TeX Live in
  * packs, shelf.phitex.org) as a document needs them, and kept in cache_dir; 0: say TeX Live is
- * needed. */
-PtLatexWorld *pt_latex_world_new(const char *cache_dir, size_t threads, int allow_downloads);
+ * needed. default_program: the engine of a document that names none with % !TEX program,
+ * "pdflatex" or "xelatex" (another fails). */
+PtLatexWorld *pt_latex_world_new(const char *cache_dir, size_t threads, int allow_downloads,
+                                 const char *default_program);
 void pt_latex_world_free(PtLatexWorld *world);
 const char *pt_latex_world_last_error(const PtLatexWorld *world);
 int pt_latex_world_set_main(PtLatexWorld *world, const char *path);

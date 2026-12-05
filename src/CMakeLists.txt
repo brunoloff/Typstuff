@@ -78,7 +78,7 @@ target_compile_options(typstuff_language PRIVATE
 # An open project: its folder, document and compiler.
 add_library(typstuff_project STATIC project/app_folder.cpp project/folder_files.cpp project/project.cpp project/project_disk.cpp
     project/publish.cpp project/authorship.cpp project/history.cpp project/commit_diff.cpp project/file_tree.cpp project/submodules.cpp project/settings_store.cpp
-    project/project_authors.cpp project/backends.cpp)
+    project/project_authors.cpp project/backends.cpp project/starter.cpp)
 target_include_directories(typstuff_project PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(typstuff_project PUBLIC typstuff_doc typstuff_document typstuff_language typstuff_latex typstuff_git typstuff_typst typstuff_text Qt6::Core)
 target_compile_options(typstuff_project PRIVATE

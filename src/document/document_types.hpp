@@ -29,6 +29,10 @@ struct Diagnostic {
     bool operator==(const Diagnostic &) const = default;
 };
 
+// TeX's warning of a box it could not fill or fit (Overfull \hbox, Underfull \vbox, Tight,
+// Loose): many in a typical document, hidden unless asked for.
+[[nodiscard]] bool isBoxWarning(const Diagnostic &diagnostic);
+
 struct PageInfo {
     double width{0}; // points
     double height{0};

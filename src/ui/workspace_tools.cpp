@@ -59,6 +59,8 @@ void Workspace::applySettings() {
     } catch (const std::invalid_argument &error) {
         showMessage(QStringLiteral("Network settings: ") + QString::fromUtf8(error.what()));
     }
+    if (const auto copy = shownFrom_; !copy.empty()) // box warnings shown or hidden again
+        showDiagnostics(copy);
 }
 
 QString Workspace::branch() const {
@@ -242,7 +244,7 @@ void Workspace::previewCommit(const QString &hash) {
     if (!pastCompiler_) {
         pastCompiler_ = std::make_unique<document::Compiler>(project::worldFactory(
             project::backendOf(project_->mainFile()),
-            worldOptions(dataFolder_, settings_->values()), project_->latexCache()));
+            worldOptions(dataFolder_, settings_->values()), project_->latexOptions()));
         connect(pastCompiler_.get(), &document::Compiler::compiled, this,
                 [this](const std::shared_ptr<document::CompiledDocument> &result) {
                     if (previewing_.isEmpty() || result->pages().empty())

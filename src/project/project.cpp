@@ -140,7 +140,7 @@ bool Project::inDocumentLanguage(const QString &path) const {
 }
 
 document::WorldFactory Project::worldFactory() const {
-    return project::worldFactory(backend_, options_, latexCache_);
+    return project::worldFactory(backend_, options_, latexOptions_);
 }
 
 // A main file of another language gets a world of its engine, given every file again.

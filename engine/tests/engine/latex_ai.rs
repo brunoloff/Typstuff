@@ -14,6 +14,7 @@ fn world(main: &str) -> LatexWorld {
         cache: Path::new(env!("CARGO_TARGET_TMPDIR")).join("latex-cache"),
         threads: 2,
         allow_downloads: false,
+        default_program: "pdflatex",
     });
     world.set_text("typstuff.sty", PROJECT_STY.into());
     world.set_text("main.tex", main.into());
@@ -62,6 +63,7 @@ fn a_package_written_after_a_build_that_missed_it_is_found() {
         cache: Path::new(env!("CARGO_TARGET_TMPDIR")).join("latex-cache"),
         threads: 2,
         allow_downloads: false,
+        default_program: "pdflatex",
     });
     world.set_text(
         "main.tex",

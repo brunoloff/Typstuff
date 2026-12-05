@@ -55,6 +55,10 @@ class AppSettings : public QObject {
     TYPSTUFF_SETTING(bool, listHintShown)
     TYPSTUFF_SETTING(int, sidePanelWidth)
     TYPSTUFF_SETTING(bool, bugReports)
+    TYPSTUFF_SETTING(QString, latexProgram)
+    TYPSTUFF_SETTING(QString, texLivePath)
+    TYPSTUFF_SETTING(bool, shelfDownloads)
+    TYPSTUFF_SETTING(bool, boxWarnings)
 #undef TYPSTUFF_SETTING
     // Who this device writes as, after the settings and git's configuration.
     Q_PROPERTY(QString shownName READ shownName NOTIFY identityChanged)

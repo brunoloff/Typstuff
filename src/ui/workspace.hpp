@@ -51,6 +51,9 @@ class Workspace : public QObject {
     // The document's language and its engine's capabilities, as QML reads them (language_map.hpp).
     Q_PROPERTY(QVariantMap language READ language NOTIFY filesChanged)
     Q_PROPERTY(QVariantList diagnostics READ diagnostics NOTIFY diagnosticsChanged)
+    // TeX's box warnings in the last compile (document::isBoxWarning), listed in diagnostics
+    // only when Settings' boxWarnings says so.
+    Q_PROPERTY(int boxWarningCount READ boxWarningCount NOTIFY diagnosticsChanged)
     Q_PROPERTY(QString compileStatus READ compileStatus NOTIFY compileStatusChanged)
     // What a slow compile under way does ("Rebuilding everything…"); empty otherwise.
     Q_PROPERTY(QString compileNote READ compileNote NOTIFY compileStatusChanged)
@@ -80,6 +83,8 @@ class Workspace : public QObject {
     Q_PROPERTY(int errorCount READ errorCount NOTIFY compiled)
     // The pages show the text now, its errors set as marked code (it did not compile as it is).
     Q_PROPERTY(bool errorsShownAsCode READ errorsShownAsCode NOTIFY compiled)
+    // Whether this build compiles LaTeX (TYPSTUFF_LATEX): Settings shows LaTeX's page then.
+    Q_PROPERTY(bool latexEngine READ latexEngine CONSTANT)
     Q_PROPERTY(int compileMs READ compileMs NOTIFY compiled)
 
   public:
@@ -104,9 +109,11 @@ class Workspace : public QObject {
     [[nodiscard]] QVariantMap language() const;
     void setMainFile(const QString &path);
     [[nodiscard]] QVariantList diagnostics() const { return diagnostics_; }
+    [[nodiscard]] int boxWarningCount() const { return boxWarningCount_; }
     [[nodiscard]] QString compileStatus() const { return compileStatus_; }
     [[nodiscard]] QString compileNote() const { return compileNote_; }
     [[nodiscard]] bool errorsShownAsCode() const { return latest_ && !latest_->marked().empty(); }
+    [[nodiscard]] static bool latexEngine();
     [[nodiscard]] PageModel *pages() { return &pages_; }
     [[nodiscard]] bool unsaved() const { return project_->unsaved(); }
     [[nodiscard]] QString message() const { return message_; }
@@ -130,6 +137,10 @@ class Workspace : public QObject {
     [[nodiscard]] int compileMs() const { return static_cast<int>(lastCompileMs_); }
 
     Q_INVOKABLE bool openFolder(const QString &folderOrUrl);
+    // A new project in an empty (or new) folder (~/ is the home folder): kind's starter ("typst",
+    // "latex-article", project/starter.hpp) written there, then opened; false, with a message, when
+    // it cannot be.
+    Q_INVOKABLE bool newProject(const QString &folderOrUrl, const QString &kind);
     // The preview's pages on screen now, so that they are drawn first.
     Q_INVOKABLE void showingPages(int first, int last);
     Q_INVOKABLE bool newFile(const QString &path);
@@ -163,6 +174,9 @@ class Workspace : public QObject {
     // An image for a figure: its path in the project, copied into images/ when it is outside
     // the folder; "" (with a message) when it cannot be.
     Q_INVOKABLE QString importImage(const QUrl &file);
+    // The folder TeX Live's `tex` is found in: chosen when it holds it, else the PATH's; "" for
+    // none (LaTeX then uses Shelf's packages, where allowed).
+    Q_INVOKABLE static QString texLiveIn(const QString &chosen);
     Q_INVOKABLE bool removeFile(const QString &path);
     // The Files panel's refresh: the folder read again for files other programs added,
     // changed or removed. Returns whether it found any.
@@ -352,6 +366,8 @@ class Workspace : public QObject {
     std::shared_ptr<document::CompiledDocument> lastCompiled_;
     PageModel pages_;
     QVariantList diagnostics_;
+    std::vector<document::Diagnostic> shownFrom_; // the compile's, before the box warnings' filter
+    int boxWarningCount_{0};
     QString compileStatus_;
     QString compileNote_;
     QString message_;

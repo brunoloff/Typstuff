@@ -8,7 +8,7 @@ use serde_json::json;
 use super::latex_result::PtLatexResult;
 use super::{bytes_arg, c_string, catch, free, into_raw, query, str_arg, text_arg};
 use crate::error::{Error, Result};
-use crate::latex::{Diagnostic, LatexWorld, Options};
+use crate::latex::{Diagnostic, LatexWorld, Options, PROGRAMS};
 
 /// PtLatexWorld: a world and the last error of a call on it.
 pub struct PtLatexWorld {
@@ -47,20 +47,29 @@ fn code(result: Result<()>) -> c_int {
 }
 
 /// # Safety
-/// `cache_dir` is a NUL-terminated string.
+/// `cache_dir` and `default_program` are NUL-terminated strings.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_latex_world_new(
     cache_dir: *const c_char,
     threads: usize,
     allow_downloads: c_int,
+    default_program: *const c_char,
 ) -> *mut PtLatexWorld {
     into_raw(catch(|| {
         // SAFETY: passed on from the caller.
         let cache = PathBuf::from(unsafe { str_arg(cache_dir, "cache_dir") }?);
+        // SAFETY: passed on from the caller.
+        let asked = unsafe { str_arg(default_program, "default_program") }?;
+        let default_program = PROGRAMS.into_iter().find(|p| *p == asked).ok_or_else(|| {
+            Error::argument(format!(
+                "{asked} is not an engine typstuff runs: pdflatex or xelatex"
+            ))
+        })?;
         let world = LatexWorld::new(Options {
             cache,
             threads,
             allow_downloads: allow_downloads != 0,
+            default_program,
         });
         Ok(Some(PtLatexWorld {
             world,

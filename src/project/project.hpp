@@ -74,9 +74,10 @@ class Project : public QObject {
     [[nodiscard]] Capabilities capabilities() const { return capabilitiesOf(backend_); }
     // Whether a file is in the document's language (a Typst file of a Typst document).
     [[nodiscard]] bool inDocumentLanguage(const QString &path) const;
-    // Where LaTeX's engine keeps the formats it makes (the app's data folder's).
-    void setLatexCache(const QString &folder) { latexCache_ = folder; }
-    [[nodiscard]] const QString &latexCache() const { return latexCache_; }
+    // What LaTeX's worlds are made with (formats kept in the app's data folder; Settings'
+    // engine and Shelf downloads); the next world made takes them.
+    void setLatexOptions(const LatexOptions &options) { latexOptions_ = options; }
+    [[nodiscard]] const LatexOptions &latexOptions() const { return latexOptions_; }
     // Makes a world of the engine that compiles the main file (for another compiler).
     [[nodiscard]] document::WorldFactory worldFactory() const;
     [[nodiscard]] const doc::ClientInfo &me() const { return me_; }
@@ -155,7 +156,7 @@ class Project : public QObject {
     [[nodiscard]] Origin readOrigin() const;
 
     typst::WorldOptions options_;
-    QString latexCache_;
+    LatexOptions latexOptions_;
     Backend backend_{Backend::Typst}; // the main file's, once it has one of another language
     document::Compiler compiler_;
     QString folder_;

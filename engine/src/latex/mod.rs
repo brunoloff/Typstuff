@@ -18,4 +18,5 @@ mod xetex;
 
 pub use compiled::{Caret, Compiled, Diagnostic, Page};
 pub use pages::Place;
+pub use program::PROGRAMS;
 pub use world::{LatexWorld, Options};

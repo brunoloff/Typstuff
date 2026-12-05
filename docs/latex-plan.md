@@ -418,6 +418,20 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
 - **Not done:** `\pause` lines are not moved by Reveal from step, as typslides' `#pause` lines
   are; a step after them is written as `\uncover<n->{…}`.
 
+### 12. The parity sweep, part 2: Settings, starting out, box warnings (`latex` only)
+- **Settings → LaTeX** (ST-01, shown in a build with LaTeX's engine): the engine of documents
+  naming none (`LatexWorld`'s `default_program`, through `pt_latex_world_new`; a document's
+  `% !TEX program` still wins), TeX Live's folder (put first on the `PATH` at start, where
+  kpathsea and the programs PhiTeX runs look; what is found shown under it), Shelf's downloads
+  without TeX Live (apart from Typst's package downloads now), and box warnings listed or not.
+  `project::LatexOptions` carries the first three to each LaTeX world.
+- **New project** (PR-01): Welcome's first card writes a starter (`project/starter.cpp`: a Typst
+  document or a LaTeX article) into an empty folder and opens it.
+- **New file** (PR-09): `.typ` or `.tex` beside the name, the document's by default.
+- **Box warnings** (CP-14): TeX's overfull, underfull, tight and loose boxes
+  (`document::isBoxWarning`) are counted, not listed, until Settings or the problems list's Show
+  asks for them.
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared

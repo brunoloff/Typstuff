@@ -230,7 +230,7 @@ AppCase {
         const dialog = win.settingsDialogItem
         dialog.open()
         try {
-            for (const page of ["account", "editor", "collaboration", "network", "packages"]) {
+            for (const page of ["account", "editor", "collaboration", "network", "packages"].concat(Workspace.latexEngine ? ["latex"] : [])) {
                 dialog.page = page
                 settle(100)
                 const box = dialog.contentItem

@@ -21,6 +21,7 @@ fn world(project: &str) -> LatexWorld {
         cache,
         threads: 2,
         allow_downloads: false,
+        default_program: "pdflatex",
     });
     let root = corpus(project);
     for path in files(&root) {
@@ -147,6 +148,7 @@ fn lualatex_is_said_plainly() {
         cache: std::env::temp_dir(),
         threads: 1,
         allow_downloads: false,
+        default_program: "pdflatex",
     });
     world.set_text(
         "main.tex",
@@ -297,4 +299,29 @@ fn a_label_places_its_element() {
         .collect();
     assert!(place.starts_with("\\begin{"), "its environment: {place:?}");
     assert!(built.label_place("no-such-label").is_none());
+}
+
+#[test]
+fn a_box_too_full_is_a_warning() {
+    let mut world = LatexWorld::new(Options {
+        cache: Path::new(env!("CARGO_TARGET_TMPDIR")).join("latex-cache"),
+        threads: 2,
+        allow_downloads: false,
+        default_program: "pdflatex",
+    });
+    world.set_text(
+        "main.tex",
+        "\\documentclass{article}\n\\begin{document}\n\\hbox to 10pt{Far too many words.}\n\n\\end{document}\n"
+            .into(),
+    );
+    world.set_main("main.tex");
+    let built = build(&mut world, "box");
+    let all = world.warnings(&built).unwrap_or(built.diagnostics.clone());
+    assert!(
+        all.iter()
+            .chain(&built.diagnostics)
+            .any(|d| !d.error && d.message.starts_with("Overfull \\hbox")),
+        "{all:?} {:?}",
+        built.diagnostics
+    );
 }
