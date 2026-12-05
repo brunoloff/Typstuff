@@ -102,6 +102,21 @@ Rectangle {
         flick.contentY = Math.max(0, Math.min(flick.contentY + direction * step, flick.contentHeight - flick.height))
         moveCursor(target, select)
     }
+    // The wheel: the view `delta` pixels up (down when negative), within the text, at once or
+    // gliding (after the notches already on their way).
+    function wheelScroll(delta, smooth) {
+        const highest = Math.max(0, flick.contentHeight - flick.height)
+        const from = glide.running ? glide.to : flick.contentY
+        const to = Math.max(0, Math.min(from - delta, highest))
+        glide.stop()
+        if (!smooth) {
+            flick.contentY = to
+            return
+        }
+        glide.from = flick.contentY
+        glide.to = to
+        glide.start()
+    }
     // The cursor keys that move differently from a plain text editor; true when handled.
     function moveKey(event) {
         const control = (event.modifiers & Qt.ControlModifier) !== 0
@@ -569,12 +584,20 @@ Rectangle {
                         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                         acceptedModifiers: Qt.NoModifier
                         onWheel: event => {
-                            const delta = Wheel.pixels(event.angleDelta.y, event.pixelDelta.y,
-                                                       event.phase !== Qt.NoScrollPhase,
+                            const gesture = event.phase !== Qt.NoScrollPhase
+                            const delta = Wheel.pixels(event.angleDelta.y, event.pixelDelta.y, gesture,
                                                        fontMetrics.height, Workspace.settings.scrollSpeed)
-                            const highest = Math.max(0, pane.flick.contentHeight - pane.flick.height)
-                            pane.flick.contentY = Math.max(0, Math.min(pane.flick.contentY - delta, highest))
+                            pane.wheelScroll(delta, Workspace.settings.smoothScrolling && !gesture)
                         }
+                    }
+                    // Settings → Editor → Smooth scrolling: a notch glides to its place. Notches
+                    // during a glide add to where it is going; a touchpad already moves smoothly.
+                    NumberAnimation {
+                        id: glide
+                        target: pane.flick
+                        property: "contentY"
+                        duration: 150
+                        easing.type: Easing.OutCubic
                     }
                     // Fine-grained wheels and touchpads send parts of a notch: they add up to steps.
                     WheelHandler {

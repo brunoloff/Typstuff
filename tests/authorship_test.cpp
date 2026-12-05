@@ -163,6 +163,7 @@ TEST(Settings, RoundTripAndClamp) {
     settings.pageStrip = false;
     settings.sidePanelWidth = 300;
     settings.scrollSpeed = 250;
+    settings.smoothScrolling = true;
     saveSettings(folder.path(), settings);
     EXPECT_EQ(loadSettings(folder.path()), settings);
     EXPECT_EQ(loadSettings(folder.filePath(QStringLiteral("none"))), Settings());
