@@ -6,6 +6,7 @@ use typst::syntax::{FileId, LinkedNode, Source, SyntaxKind};
 use typst_layout::PagedDocument;
 
 use crate::glyphs::{GlyphBox, Sources, glyphs};
+use crate::page_geometry::nearest;
 use crate::string_hit;
 
 /// A byte of a source file.
@@ -32,25 +33,15 @@ pub fn position_at(
 ) -> Option<Hit> {
     let content = document.pages().get(page)?;
     let found = glyphs(&content.frame, sources);
-    // Nearest line first, then nearest along it.
-    let distance = |glyph: &GlyphBox| {
-        (
-            outside(y, glyph.top, glyph.bottom),
-            outside(x, glyph.left, glyph.right),
-        )
-    };
-    let (index, glyph) = found.iter().enumerate().min_by(|(_, a), (_, b)| {
-        distance(a)
-            .partial_cmp(&distance(b))
-            .unwrap_or(std::cmp::Ordering::Equal)
-    })?;
+    let rects: Vec<_> = found.iter().map(GlyphBox::rect).collect();
+    let (index, exact) = nearest(&rects, x, y)?;
+    let glyph = &found[index];
     // Beyond a space that ends a line, its far side would be the next line's start.
     let space = sources
         .get(glyph.file)
         .and_then(|source| source.text().get(glyph.bytes.clone()))
         .is_some_and(|text| text.trim().is_empty());
     let before = x < (glyph.left + glyph.right) / 2.0 || (space && x > glyph.right);
-    let exact = distance(glyph) == (0.0, 0.0);
     // Text a string value put there through code: the string as written, if it can be found.
     if let Some((file, byte)) = string_hit::literal_hit(&found, index, before, sources) {
         return Some(Hit {
@@ -90,9 +81,4 @@ fn in_template(source: &Source, byte: usize) -> bool {
         node = here.parent().cloned();
     }
     false
-}
-
-/// How far a coordinate is outside [low, high]; 0 inside.
-fn outside(value: f64, low: f64, high: f64) -> f64 {
-    (low - value).max(value - high).max(0.0)
 }

@@ -34,6 +34,18 @@ pub struct GlyphBox {
     pub shown: Option<Shown>,
 }
 
+impl GlyphBox {
+    /// Its box, as geometry.
+    pub fn rect(&self) -> crate::page_geometry::Rect {
+        crate::page_geometry::Rect {
+            left: self.left,
+            right: self.right,
+            top: self.top,
+            bottom: self.bottom,
+        }
+    }
+}
+
 /// The characters of a glyph shown by code, and where they are in the text it shows.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Shown {

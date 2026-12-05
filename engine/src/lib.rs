@@ -30,6 +30,7 @@ pub mod link;
 pub mod math_caret;
 pub mod packages;
 pub mod page_at;
+pub mod page_geometry;
 pub mod params;
 pub mod paths;
 pub mod pending_caret;
