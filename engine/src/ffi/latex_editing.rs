@@ -214,6 +214,19 @@ pub unsafe extern "C" fn pt_latex_preamble(utf8: *const c_char, len: usize) -> *
     }))
 }
 
+/// The project's typstuff.sty: typstuff's AI requests, harmless where it is compiled elsewhere.
+const AI_PACKAGE: &std::ffi::CStr = match std::ffi::CStr::from_bytes_with_nul(
+    concat!(include_str!("../latex/builtin/typstuff.sty"), "\0").as_bytes(),
+) {
+    Ok(text) => text,
+    Err(_) => panic!("typstuff.sty holds a NUL"),
+};
+
+#[unsafe(no_mangle)]
+pub extern "C" fn pt_latex_ai_package() -> *const c_char {
+    AI_PACKAGE.as_ptr()
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn pt_latex_catalog() -> *mut c_char {
     let commands: Vec<Value> = COMMANDS

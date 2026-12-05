@@ -62,6 +62,9 @@ char *pt_latex_inspect(const char *utf8, size_t len, size_t position);
  * key=value list's inside, where items are added; null without one), items: [{key: {start,
  * end, text}, value: {start, end, text} | null}]}], in order. */
 char *pt_latex_preamble(const char *utf8, size_t len);
+/* The text of the project's typstuff.sty (\ai{...} and \aiconversation{...}: typstuff's AI
+ * requests, adding nothing where the document is compiled elsewhere); static, not freed. */
+const char *pt_latex_ai_package(void);
 int pt_latex_format_styles(const char *utf8, size_t len, size_t position, PtStyles *out);
 PtEdit *pt_latex_format_apply(const char *utf8, size_t len, size_t start, size_t end, int command,
                               int level);

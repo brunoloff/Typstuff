@@ -1,0 +1,16 @@
+% typstuff.sty: the AI requests typstuff's assistant writes in a document. typstuff adds this
+% file to the project, beside its main file, when a request is first written; it may be kept
+% with the project and compiled anywhere.
+%
+%   \ai{question}{answer}{follow-up}...            a question and its thread
+%   \aiconversation{question}{answer}{follow-up}... a conversation
+%
+% Compiled elsewhere, they add nothing: each takes its parts and writes none of them (and, as
+% any command reading on, the spaces after it). In typstuff, typstuff-app.sty draws them.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{typstuff}[2026/12/05 typstuff's AI requests]
+\newcommand\typstuff@gobble{\@ifnextchar\bgroup\typstuff@gobble@part{}}
+\newcommand\typstuff@gobble@part[1]{\typstuff@gobble}
+\newcommand\ai{\typstuff@gobble}
+\newcommand\aiconversation{\typstuff@gobble}
+\IfFileExists{typstuff-app.sty}{\RequirePackage{typstuff-app}}{}

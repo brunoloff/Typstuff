@@ -13,6 +13,13 @@ use phitex_tex::{Finder, ToolFinder, ToolSearch, XeTeX};
 /// Where the project's files seem to be, to the engine.
 pub const ROOT: &str = "/typstuff-project";
 
+/// Files typstuff gives every build after the project's own: how it draws its AI requests
+/// (`typstuff.sty`, in the project, loads it where it exists).
+const BUILTIN: &[(&str, &[u8])] = &[(
+    "typstuff-app.sty",
+    include_bytes!("builtin/typstuff-app.sty"),
+)];
+
 /// The project's files by their project path, as the editor has them.
 #[derive(Default)]
 pub struct Project {
@@ -24,16 +31,27 @@ impl Project {
         self.write().insert(path.to_owned(), Arc::new(bytes));
     }
 
+    /// Whether the project has a file at a path (a builtin's name aside).
+    pub fn contains(&self, path: &str) -> bool {
+        self.files
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .contains_key(path)
+    }
+
     pub fn remove(&self, path: &str) {
         self.write().remove(path);
     }
 
+    /// A project file's bytes, else a builtin's (BUILTIN).
     pub fn get(&self, path: &str) -> Option<Arc<Vec<u8>>> {
-        self.files
+        let found = self
+            .files
             .read()
             .unwrap_or_else(PoisonError::into_inner)
             .get(path)
-            .cloned()
+            .cloned();
+        found.or_else(|| builtin(path).map(|bytes| Arc::new(bytes.to_vec())))
     }
 
     fn write(&self) -> std::sync::RwLockWriteGuard<'_, HashMap<String, Arc<Vec<u8>>>> {
@@ -52,7 +70,7 @@ impl Project {
         let with = format!("{name}{extension}");
         [name, with.as_str()]
             .into_iter()
-            .find(|n| files.contains_key(*n))
+            .find(|n| files.contains_key(*n) || builtin(n).is_some())
             .map(str::to_owned)
     }
 
@@ -66,6 +84,14 @@ impl Project {
         let rest = place.strip_prefix(ROOT).ok()?;
         Some(rest.to_string_lossy().into_owned())
     }
+}
+
+/// A builtin file's bytes (BUILTIN), by its name.
+fn builtin(path: &str) -> Option<&'static [u8]> {
+    BUILTIN
+        .iter()
+        .find(|(name, _)| *name == path)
+        .map(|(_, bytes)| *bytes)
 }
 
 /// kpathsea for `progname`, its `texmf.cnf` found beside `tex` on `PATH`; none without TeX

@@ -60,9 +60,10 @@ impl LatexWorld {
     }
 
     pub fn set_text(&mut self, path: &str, text: String) {
+        let added = !self.project.contains(path);
         self.project.put(path, text.as_bytes().to_vec());
         self.texts.insert(path.to_owned(), text);
-        self.changed(path);
+        self.changed(path, added);
     }
 
     /// Replaces the UTF-16 range [start, end) of a text file.
@@ -88,9 +89,10 @@ impl LatexWorld {
         match String::from_utf8(bytes) {
             Ok(text) => self.set_text(path, text),
             Err(bytes) => {
+                let added = !self.project.contains(path);
                 self.texts.remove(path);
                 self.project.put(path, bytes.into_bytes());
-                self.changed(path);
+                self.changed(path, added);
             }
         }
     }
@@ -98,11 +100,18 @@ impl LatexWorld {
     pub fn remove(&mut self, path: &str) {
         self.texts.remove(path);
         self.project.remove(path);
-        self.changed(path);
+        self.changed(path, false);
     }
 
-    /// Tells the session: the main file's text, another file as changed (read again).
-    fn changed(&mut self, path: &str) {
+    /// Tells the session: the main file's text, another file as changed (read again). A file
+    /// new to the project starts the session again: an earlier build may have looked for it in
+    /// vain (`\usepackage` of a package written after), which no read recorded.
+    fn changed(&mut self, path: &str, added: bool) {
+        if added && self.session.is_some() {
+            self.session = None;
+            self.origins = KeptOrigins::default();
+            return;
+        }
         let main = self.main.clone();
         let Some((_, session)) = self.session.as_mut() else {
             return;

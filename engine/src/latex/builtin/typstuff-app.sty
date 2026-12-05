@@ -1,0 +1,26 @@
+% typstuff-app.sty: how typstuff draws its AI requests on the pages. typstuff gives this file to
+% the documents it builds (typstuff.sty, in the project, loads it where it exists); compiled
+% elsewhere, typstuff.sty's own definitions draw nothing.
+%
+%   \ai{question}{answer}{follow-up}...            a request, shown as a small badge
+%   \aiconversation{question}{answer}{follow-up}... a conversation, set on the page
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{typstuff-app}[2026/12/05 typstuff's drawing of AI requests]
+
+% A question: a badge, light while it waits, bold once answered. Its text is set in a box of
+% no width, so that a click on the badge finds the request.
+\newcount\typstuff@parts
+\renewcommand\ai{\typstuff@parts=0 \typstuff@ai@next}
+\newcommand\typstuff@ai@next{\@ifnextchar\bgroup\typstuff@ai@part\typstuff@ai@badge}
+\newcommand\typstuff@ai@part[1]{\advance\typstuff@parts 1
+  \ifnum\typstuff@parts=1 \makebox[0pt][l]{\phantom{#1}}\fi\typstuff@ai@next}
+\newcommand\typstuff@ai@badge{\textsuperscript{\fbox{\tiny\ifnum\typstuff@parts>1 \bfseries\fi AI}}}
+
+% A conversation: each question under "You", each answer under "AI".
+\renewcommand\aiconversation{\par\medskip\noindent\typstuff@parts=0 \typstuff@conv@next}
+\newcommand\typstuff@conv@next{\@ifnextchar\bgroup\typstuff@conv@part\typstuff@conv@end}
+\newcommand\typstuff@conv@part[1]{\advance\typstuff@parts 1
+  \ifodd\typstuff@parts\textbf{You:}\else\textbf{AI:}\fi\ #1\par\noindent\typstuff@conv@next}
+\newcommand\typstuff@conv@end{%
+  \ifnum\typstuff@parts=0 \textit{Ask a question\ldots}\par
+  \else\ifodd\typstuff@parts\textit{No answer yet.}\par\fi\fi\medskip}
