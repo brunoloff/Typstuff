@@ -113,18 +113,14 @@ void Project::load(const Binaries &disk) {
         else
             doc_->edit(change.path, change.position, change.removed, change.inserted);
     }
-    feedAll();
-    chooseMainFile();
+    feedFiles();
+    chooseMainFile(); // its engine and main file before the first compile asks for them
+    compiler_.requestCompile();
     watchFiles();
     refreshAuthorship(origin_.commit, mePerson_); // the working tree's changes are this device's
     emit opened();
     emit filesChanged();
     emit unsavedChanged();
-}
-
-void Project::feedAll() {
-    feedFiles();
-    compiler_.requestCompile();
 }
 
 void Project::feedFiles() {

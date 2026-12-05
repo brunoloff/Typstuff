@@ -139,7 +139,6 @@ class Project : public QObject {
   private:
     void load(const Binaries &disk);
     void feed(const doc::FileChange &change);
-    void feedAll();
     void feedFiles();
     void useBackendOf(const QString &mainFile);
     [[nodiscard]] QString firstMainCandidate(Backend backend) const;
