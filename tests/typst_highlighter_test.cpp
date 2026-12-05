@@ -43,7 +43,7 @@ TEST(TypstHighlighter, ColoursTheTextOnceItIsParsed) {
 // A language that colours nothing.
 class Uncoloured final : public language::TypstLanguage {
   public:
-    std::vector<typst::Highlight> highlight(const QString &) const override { return {}; }
+    std::vector<document::Highlight> highlight(const QString &) const override { return {}; }
 };
 
 TEST(TypstHighlighter, ColoursInTheLanguageItIsGiven) {

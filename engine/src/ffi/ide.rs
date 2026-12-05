@@ -2,8 +2,6 @@
 
 use std::ffi::{CString, c_char, c_int};
 
-use typst::syntax::Tag;
-
 use super::{PtResult, PtWorld, c_string, catch, free, into_raw, path_arg, query, text_arg};
 use crate::highlight::{self, Highlight};
 use crate::ide::{self, Completion, Defined, Kind};
@@ -218,17 +216,9 @@ pub unsafe extern "C" fn pt_highlights_tag(highlights: *const PtHighlights, inde
     // SAFETY: passed on from the caller.
     unsafe {
         query(highlights, 0, |highlights| {
-            tag_code(highlights.0.get(index)?.tag)
+            Some(highlights.0.get(index)?.tag as c_int)
         })
     }
-}
-
-/// PT_TAG_*: the tag's place in typst_syntax::Tag's order.
-fn tag_code(tag: Tag) -> Option<c_int> {
-    Tag::LIST
-        .iter()
-        .position(|&listed| listed == tag)
-        .and_then(|i| c_int::try_from(i).ok())
 }
 
 /// # Safety
@@ -263,11 +253,11 @@ mod tests {
 
     #[test]
     fn tag_codes_follow_the_header() {
-        assert_eq!(Tag::LIST.len(), 22, "PT_TAG_* lists 22 tags");
-        assert_eq!(tag_code(Tag::Comment), Some(0));
-        assert_eq!(tag_code(Tag::Heading), Some(9));
-        assert_eq!(tag_code(Tag::MathGroupingParens), Some(14));
-        assert_eq!(tag_code(Tag::Error), Some(21));
+        use crate::highlight::HighlightTag;
+        assert_eq!(HighlightTag::Comment as c_int, 0);
+        assert_eq!(HighlightTag::Heading as c_int, 9);
+        assert_eq!(HighlightTag::MathGrouping as c_int, 14);
+        assert_eq!(HighlightTag::Error as c_int, 21);
     }
 
     #[test]

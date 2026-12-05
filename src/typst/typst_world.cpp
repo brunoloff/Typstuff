@@ -1,5 +1,7 @@
 #include "typst/typst_world.hpp"
 
+#include "typst/highlights.hpp"
+
 #include <typstuff_typst.h>
 
 #include <QJsonDocument>
@@ -325,18 +327,7 @@ std::vector<LabelReading> World::labels(const CompiledDocument *compiled) {
 
 std::vector<Highlight> World::highlight(const QString &text) {
     const QByteArray utf8 = text.toUtf8();
-    PtHighlights *found = pt_highlight(utf8.constData(), static_cast<std::size_t>(utf8.size()));
-    if (found == nullptr)
-        return {};
-    std::vector<Highlight> highlights;
-    const std::size_t count = pt_highlights_count(found);
-    highlights.reserve(count);
-    for (std::size_t i = 0; i < count; ++i)
-        highlights.push_back({static_cast<qsizetype>(pt_highlights_start(found, i)),
-                              static_cast<qsizetype>(pt_highlights_end(found, i)),
-                              pt_highlights_tag(found, i)});
-    pt_highlights_free(found);
-    return highlights;
+    return takeHighlights(pt_highlight(utf8.constData(), static_cast<std::size_t>(utf8.size())));
 }
 
 } // namespace typstuff::typst

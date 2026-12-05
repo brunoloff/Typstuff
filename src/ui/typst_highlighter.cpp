@@ -2,8 +2,6 @@
 
 #include "project/async.hpp"
 
-#include <typstuff_typst.h>
-
 #include <QTextBlock>
 #include <QTextDocument>
 #include <QTextLayout>
@@ -24,48 +22,47 @@ QTextCharFormat format(const char *color, bool bold = false, bool italic = false
 }
 
 // The "Paper" palette's inks, one per kind of syntax.
-QTextCharFormat formatFor(int tag) {
+QTextCharFormat formatFor(document::HighlightTag tag) {
+    using Tag = document::HighlightTag;
     switch (tag) {
-    case PT_TAG_COMMENT:
+    case Tag::Comment:
         return format("#8A867E", false, true);
-    case PT_TAG_HEADING:
+    case Tag::Heading:
         return format("#1E40AF", true);
-    case PT_TAG_STRONG:
+    case Tag::Strong:
         return format("#1C1B19", true);
-    case PT_TAG_EMPH:
+    case Tag::Emphasis:
         return format("#1C1B19", false, true);
-    case PT_TAG_LINK:
-    case PT_TAG_REF:
-    case PT_TAG_LABEL:
+    case Tag::Link:
+    case Tag::Reference:
+    case Tag::Label:
         return format("#0D9488");
-    case PT_TAG_RAW:
-        return format("#5E5B55");
-    case PT_TAG_KEYWORD:
+    case Tag::Keyword:
         return format("#9333EA", true);
-    case PT_TAG_FUNCTION:
+    case Tag::Function:
         return format("#2563EB");
-    case PT_TAG_STRING:
+    case Tag::String:
         return format("#16A34A");
-    case PT_TAG_NUMBER:
+    case Tag::Number:
         return format("#CA8A04");
-    case PT_TAG_MATH_DELIMITER:
-    case PT_TAG_MATH_OPERATOR:
-    case PT_TAG_MATH_GROUPING_PARENS:
+    case Tag::MathDelimiter:
+    case Tag::MathOperator:
+    case Tag::MathGrouping:
         return format("#DB2777");
-    case PT_TAG_ERROR:
+    case Tag::Error:
         return format("#DC2626");
-    case PT_TAG_ESCAPE:
-    case PT_TAG_INTERPOLATED:
+    case Tag::Escape:
+    case Tag::Interpolated:
         return format("#EA580C");
-    default:
+    default: // raw text, punctuation, list markers and terms, operators
         return format("#5E5B55");
     }
 }
 
 // A speaker note (a comment starting `// NOTE:`) in a colour of its own, as on a sticky note:
 // it is read aloud, not code left aside.
-QTextCharFormat formatFor(int tag, QStringView shown) {
-    if (tag != PT_TAG_COMMENT || !isSpeakerNote(shown))
+QTextCharFormat formatFor(document::HighlightTag tag, QStringView shown) {
+    if (tag != document::HighlightTag::Comment || !isSpeakerNote(shown))
         return formatFor(tag);
     QTextCharFormat note = format("#854F0B");
     note.setBackground(QColor(QStringLiteral("#FAEEDA")));
@@ -102,9 +99,9 @@ void TypstHighlighter::changed(int position, int removed, int added) {
     ++edits_;
     const qsizetype delta = added - removed;
     const qsizetype editEnd = position + removed;
-    std::vector<typst::Highlight> moved;
+    std::vector<document::Highlight> moved;
     moved.reserve(highlights_.size());
-    for (typst::Highlight h : highlights_) {
+    for (document::Highlight h : highlights_) {
         if (h.end <= position) {
             moved.push_back(h);
         } else if (h.start >= editEnd) {
@@ -129,14 +126,14 @@ void TypstHighlighter::reparse() {
     const int edits = edits_;
     project::runAsync(
         this, [text = std::move(text), language = language_] { return language->highlight(text); },
-        [this, edits](std::vector<typst::Highlight> fresh) {
+        [this, edits](std::vector<document::Highlight> fresh) {
             if (document_ != nullptr && edits_ == edits)
                 apply(std::move(fresh));
         });
 }
 
-void TypstHighlighter::apply(std::vector<typst::Highlight> fresh) {
-    const auto same = [](const typst::Highlight &a, const typst::Highlight &b) {
+void TypstHighlighter::apply(std::vector<document::Highlight> fresh) {
+    const auto same = [](const document::Highlight &a, const document::Highlight &b) {
         return a.start == b.start && a.end == b.end && a.tag == b.tag;
     };
     std::size_t front = 0;
@@ -175,7 +172,7 @@ void TypstHighlighter::recolour(qsizetype from, qsizetype to) {
         const qsizetype blockEnd = blockStart + block.length() - 1;
         it = std::lower_bound(
             it, highlights_.end(), blockStart,
-            [](const typst::Highlight &h, qsizetype position) { return h.end <= position; });
+            [](const document::Highlight &h, qsizetype position) { return h.end <= position; });
         QList<QTextLayout::FormatRange> formats;
         for (auto h = it; h != highlights_.end() && h->start < blockEnd; ++h) {
             const qsizetype a = std::max(h->start, blockStart);

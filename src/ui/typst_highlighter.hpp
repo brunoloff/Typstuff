@@ -36,12 +36,12 @@ class TypstHighlighter : public QObject {
     void changed(int position, int removed, int added);
     void reparse();
     // Takes a parse's colours, recolouring the lines whose colours changed.
-    void apply(std::vector<typst::Highlight> fresh);
+    void apply(std::vector<document::Highlight> fresh);
     // Recolours the lines from the one at `from` to the one at `to` (text positions).
     void recolour(qsizetype from, qsizetype to);
     QPointer<QTextDocument> document_;
     const language::Language *language_{&language::typstLanguage()};
-    std::vector<typst::Highlight> highlights_;
+    std::vector<document::Highlight> highlights_;
     QTimer reparse_;
     int edits_{0}; // edits seen so far: a parse started before the latest one is out of date
     bool recolouring_{false};

@@ -16,7 +16,7 @@ class TypstLanguage : public Language {
     [[nodiscard]] bool incremental() const override { return true; }
     [[nodiscard]] QString usualMainFile() const override { return QStringLiteral("main.typ"); }
     [[nodiscard]] bool canBeMain(const QString &) const override { return true; }
-    [[nodiscard]] std::vector<typst::Highlight> highlight(const QString &text) const override;
+    [[nodiscard]] std::vector<document::Highlight> highlight(const QString &text) const override;
     [[nodiscard]] std::vector<text::OutlineEntry> outline(const QString &path,
                                                           const QString &text) const override;
     [[nodiscard]] std::vector<text::OutlineEntry>

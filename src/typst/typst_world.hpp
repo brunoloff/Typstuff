@@ -17,12 +17,6 @@ struct PtResult;
 
 namespace typstuff::typst {
 
-struct Highlight {
-    qsizetype start{0};
-    qsizetype end{0};
-    int tag{0};
-};
-
 // One Typst compile's outcome. Rendering locks; the queries need no lock: they only read.
 class Result final : public document::CompiledDocument {
   public:
@@ -99,7 +93,7 @@ class World final : public document::DocumentWorld {
     [[nodiscard]] std::vector<document::LabelReading>
     labels(const document::CompiledDocument *result) override;
 
-    [[nodiscard]] static std::vector<Highlight> highlight(const QString &text);
+    [[nodiscard]] static std::vector<document::Highlight> highlight(const QString &text);
 
   private:
     void check(int status) const;

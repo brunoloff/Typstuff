@@ -105,6 +105,40 @@ struct Equation {
     bool block{false}; // display math
 };
 
+// One kind of syntax, whatever the language: the engines give theirs as these (PT_TAG_*'s order).
+enum class HighlightTag {
+    Comment,
+    Punctuation,
+    Escape,
+    Strong,
+    Emphasis,
+    Link,
+    Raw,
+    Label,
+    Reference,
+    Heading,
+    ListMarker,
+    ListTerm,
+    MathDelimiter,
+    MathOperator,
+    MathGrouping,
+    Keyword,
+    Operator,
+    Number,
+    String,
+    Function,
+    Interpolated,
+    Error,
+};
+
+// A range of a text in one kind of syntax.
+struct Highlight {
+    qsizetype start{0};
+    qsizetype end{0};
+    HighlightTag tag{HighlightTag::Comment};
+    bool operator==(const Highlight &) const = default;
+};
+
 // A link in a file: all of it, where it goes as written, and its text.
 struct Link {
     qsizetype start{0};

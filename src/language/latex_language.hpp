@@ -18,7 +18,7 @@ class LatexLanguage final : public Language {
     [[nodiscard]] QString usualMainFile() const override { return QStringLiteral("main.tex"); }
     // A file with a \documentclass (not a chapter it inputs, nor a package).
     [[nodiscard]] bool canBeMain(const QString &text) const override;
-    [[nodiscard]] std::vector<typst::Highlight> highlight(const QString &) const override {
+    [[nodiscard]] std::vector<document::Highlight> highlight(const QString &) const override {
         return {};
     }
     [[nodiscard]] std::vector<text::OutlineEntry> outline(const QString &,

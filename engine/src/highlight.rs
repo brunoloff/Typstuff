@@ -1,13 +1,70 @@
-//! Syntax highlighting: Typst's tags for ranges of a text, in UTF-16.
+//! Syntax highlighting: typstuff's tags for ranges of a text, in UTF-16. Typst's are mapped to
+//! them; LaTeX's syntax tree (crate::latex_syntax) gives them directly.
 
 use typst::syntax::{LinkedNode, SyntaxKind, SyntaxNode, Tag, highlight, parse};
+
+/// One kind of syntax, whatever the language; PT_TAG_*'s order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HighlightTag {
+    Comment,
+    Punctuation,
+    Escape,
+    Strong,
+    Emphasis,
+    Link,
+    Raw,
+    Label,
+    Reference,
+    Heading,
+    ListMarker,
+    ListTerm,
+    MathDelimiter,
+    MathOperator,
+    MathGrouping,
+    Keyword,
+    Operator,
+    Number,
+    String,
+    Function,
+    Interpolated,
+    Error,
+}
+
+impl From<Tag> for HighlightTag {
+    fn from(tag: Tag) -> Self {
+        match tag {
+            Tag::Comment => Self::Comment,
+            Tag::Punctuation => Self::Punctuation,
+            Tag::Escape => Self::Escape,
+            Tag::Strong => Self::Strong,
+            Tag::Emph => Self::Emphasis,
+            Tag::Link => Self::Link,
+            Tag::Raw => Self::Raw,
+            Tag::Label => Self::Label,
+            Tag::Ref => Self::Reference,
+            Tag::Heading => Self::Heading,
+            Tag::ListMarker => Self::ListMarker,
+            Tag::ListTerm => Self::ListTerm,
+            Tag::MathDelimiter => Self::MathDelimiter,
+            Tag::MathOperator => Self::MathOperator,
+            Tag::MathGroupingParens => Self::MathGrouping,
+            Tag::Keyword => Self::Keyword,
+            Tag::Operator => Self::Operator,
+            Tag::Number => Self::Number,
+            Tag::String => Self::String,
+            Tag::Function => Self::Function,
+            Tag::Interpolated => Self::Interpolated,
+            Tag::Error => Self::Error,
+        }
+    }
+}
 
 /// A highlighted UTF-16 range.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Highlight {
     pub start: usize,
     pub end: usize,
-    pub tag: Tag,
+    pub tag: HighlightTag,
 }
 
 /// Parses a text and tags its leaves, in order and without overlaps.
@@ -34,7 +91,7 @@ fn walk(node: &LinkedNode, inherited: Option<Tag>, position: &mut usize, out: &m
             out.push(Highlight {
                 start,
                 end: *position,
-                tag,
+                tag: tag.into(),
             });
         }
         return;
@@ -94,10 +151,14 @@ mod tests {
             Highlight {
                 start: 0,
                 end: 4,
-                tag: Tag::Comment
+                tag: HighlightTag::Comment
             }
         );
-        assert!(found.iter().any(|h| h.tag == Tag::Heading && h.end == 8));
+        assert!(
+            found
+                .iter()
+                .any(|h| h.tag == HighlightTag::Heading && h.end == 8)
+        );
     }
 
     #[test]

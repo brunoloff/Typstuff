@@ -16,7 +16,7 @@ Features TypstLanguage::features() const {
 
 QString TypstLanguage::bracketPairs() const { return QStringLiteral("()[]{}\"\"$$"); }
 
-std::vector<typst::Highlight> TypstLanguage::highlight(const QString &text) const {
+std::vector<document::Highlight> TypstLanguage::highlight(const QString &text) const {
     return typst::World::highlight(text);
 }
 

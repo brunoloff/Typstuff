@@ -3,8 +3,8 @@
 mod common;
 
 use common::{RICH, at, boundaries};
-use typst::syntax::Tag;
-use typstuff_typst::highlight::{Highlight, highlights};
+
+use typstuff_typst::highlight::{Highlight, HighlightTag, highlights};
 
 const TEXT: &str = "// A comment ü\n= Heading <lbl>\n*strong* _emph_ `raw` https://typst.app @lbl \\# 😀\n- item\n#let x = 1 + 2.5\n#link(\"s\")[t] $a^2 + b$ /* block */ #nope(\n";
 
@@ -13,7 +13,7 @@ fn utf16(text: &str, byte: usize) -> usize {
 }
 
 /// The tag of the highlight covering the UTF-16 unit at a byte of TEXT.
-fn tag_at(found: &[Highlight], byte: usize) -> Option<Tag> {
+fn tag_at(found: &[Highlight], byte: usize) -> Option<HighlightTag> {
     let unit = utf16(TEXT, byte);
     found
         .iter()
@@ -25,23 +25,23 @@ fn tag_at(found: &[Highlight], byte: usize) -> Option<Tag> {
 fn each_kind_of_syntax_has_its_colour() {
     let found = highlights(TEXT);
     let cases = [
-        ("A comment", Tag::Comment),
-        ("Heading", Tag::Heading),
-        ("<lbl>", Tag::Label),
-        ("strong", Tag::Strong),
-        ("emph", Tag::Emph),
-        ("raw`", Tag::Raw),
-        ("typst.app", Tag::Link),
-        ("@lbl", Tag::Ref),
-        ("\\#", Tag::Escape),
-        ("- item", Tag::ListMarker),
-        ("let", Tag::Keyword),
-        ("1 +", Tag::Number),
-        ("2.5", Tag::Number),
-        ("link(", Tag::Function),
-        ("\"s\"", Tag::String),
-        ("^2", Tag::MathOperator),
-        ("block */", Tag::Comment),
+        ("A comment", HighlightTag::Comment),
+        ("Heading", HighlightTag::Heading),
+        ("<lbl>", HighlightTag::Label),
+        ("strong", HighlightTag::Strong),
+        ("emph", HighlightTag::Emphasis),
+        ("raw`", HighlightTag::Raw),
+        ("typst.app", HighlightTag::Link),
+        ("@lbl", HighlightTag::Reference),
+        ("\\#", HighlightTag::Escape),
+        ("- item", HighlightTag::ListMarker),
+        ("let", HighlightTag::Keyword),
+        ("1 +", HighlightTag::Number),
+        ("2.5", HighlightTag::Number),
+        ("link(", HighlightTag::Function),
+        ("\"s\"", HighlightTag::String),
+        ("^2", HighlightTag::MathOperator),
+        ("block */", HighlightTag::Comment),
     ];
     for (place, tag) in cases {
         assert_eq!(tag_at(&found, at(TEXT, place)), Some(tag), "at {place:?}");
@@ -79,7 +79,10 @@ fn colours_start_and_end_at_utf16_positions() {
         (comment.start, comment.end),
         (0, utf16(TEXT, at(TEXT, "\n=")))
     );
-    let label = found.iter().find(|h| h.tag == Tag::Label).expect("a label");
+    let label = found
+        .iter()
+        .find(|h| h.tag == HighlightTag::Label)
+        .expect("a label");
     let start = at(TEXT, "<lbl>");
     assert_eq!(
         (label.start, label.end),
@@ -88,7 +91,7 @@ fn colours_start_and_end_at_utf16_positions() {
     // An error is coloured where it is.
     let error = found
         .iter()
-        .find(|h| h.tag == Tag::Error)
+        .find(|h| h.tag == HighlightTag::Error)
         .expect("an error");
     assert!(error.start >= utf16(TEXT, at(TEXT, "#nope")), "{error:?}");
 }

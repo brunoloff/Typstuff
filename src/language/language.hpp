@@ -67,7 +67,7 @@ class Language {
     [[nodiscard]] virtual bool canBeMain(const QString &text) const = 0;
 
     // Reading the text.
-    [[nodiscard]] virtual std::vector<typst::Highlight> highlight(const QString &text) const = 0;
+    [[nodiscard]] virtual std::vector<document::Highlight> highlight(const QString &text) const = 0;
     [[nodiscard]] virtual std::vector<text::OutlineEntry> outline(const QString &path,
                                                                   const QString &text) const = 0;
     // The outline of the document whose entry point is mainFile, over the project's texts.

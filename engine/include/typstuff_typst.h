@@ -355,7 +355,8 @@ void pt_highlights_free(PtHighlights *highlights);
 size_t pt_highlights_count(const PtHighlights *highlights);
 size_t pt_highlights_start(const PtHighlights *highlights, size_t index);
 size_t pt_highlights_end(const PtHighlights *highlights, size_t index);
-/* Typst's highlighting tags, in typst_syntax::Tag's order. */
+/* typstuff's highlighting tags, one per kind of syntax whatever the language (each language's
+ * syntax is mapped to them). */
 enum {
     PT_TAG_COMMENT = 0,
     PT_TAG_PUNCTUATION,

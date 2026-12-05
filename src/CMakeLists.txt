@@ -45,7 +45,8 @@ target_compile_options(typstuff_document PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 
 # The Typst engine (engine/, Rust) for C++, as a document engine.
-add_library(typstuff_typst STATIC typst/typst_world.cpp typst/formatting.cpp typst/inspect.cpp)
+add_library(typstuff_typst STATIC typst/typst_world.cpp typst/highlights.cpp typst/formatting.cpp
+    typst/inspect.cpp)
 target_include_directories(typstuff_typst PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(typstuff_typst PUBLIC typstuff_document Qt6::Core Qt6::Gui
     PRIVATE typstuff_typst_engine)
