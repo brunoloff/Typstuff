@@ -2,10 +2,13 @@
 #include "session/live_session.hpp"
 #include "session/mesh_parts.hpp"
 #include "session/scribe.hpp"
+#include "ui/page_carets.hpp"
 #include "wait.hpp"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QProcess>
+#include <QSignalSpy>
 
 #include <opendht.h>
 #include <sodium.h>
@@ -143,6 +146,49 @@ TEST_F(SessionTest, TwoDevicesEditTogether) {
     EXPECT_TRUE(waitUntil([&] { return anaSession.cursors().size() == 1; }, 10000));
     benSession.leave();
     EXPECT_TRUE(waitUntil([&] { return anaSession.people().isEmpty(); }, 30000));
+}
+
+// RC-02 over a LaTeX document: a peer's caret and selection, placed on the pages a LaTeX build
+// made (only in a build with LaTeX's engine).
+TEST_F(SessionTest, APeersCursorShowsOnLaTeXPages) {
+#ifndef TYPSTUFF_LATEX
+    GTEST_SKIP() << "this build has no LaTeX engine";
+#else
+    const QString text = QStringLiteral(
+        "\\documentclass{article}\n\\begin{document}\nHello from both of us.\n\\end{document}\n");
+    commitFiles(clone, {{"main.tex", text.toStdString()}});
+    Repository(clone).push(QStringLiteral("origin"), QStringLiteral("refs/heads/main"),
+                           QStringLiteral("main"));
+    const QString other = cloneRemote(QStringLiteral("other"));
+    project::Project ana(offline), ben(offline);
+    ana.setLatexCache(QDir::temp().filePath(QStringLiteral("typstuff-tests-latex")));
+    QSignalSpy compiled(&ana.compiler(), &document::Compiler::compiled);
+    ana.open(clone, {keysFor('a').signingPublic, QStringLiteral("Ana"), QStringLiteral("a@x"), 1});
+    ben.open(other, {keysFor('b').signingPublic, QStringLiteral("Ben"), QStringLiteral("b@x"), 2});
+    ASSERT_TRUE(compiled.wait(60000));
+    LiveSession anaSession(ana, keysFor('a')), benSession(ben, keysFor('b'));
+    anaSession.setNetwork(local());
+    benSession.setNetwork(local());
+    ASSERT_TRUE(benSession.join(anaSession.start()));
+    ui::PageCarets carets(anaSession);
+    carets.setResult(
+        compiled.takeFirst().at(0).value<std::shared_ptr<document::CompiledDocument>>());
+    const auto from = static_cast<int>(text.indexOf(QStringLiteral("from")));
+    benSession.setCursor(QStringLiteral("main.tex"), from + 4, from); // "from" selected
+    const auto bens = [](const QVariantList &list) {
+        return std::count_if(list.begin(), list.end(), [](const QVariant &v) {
+            return !v.toMap().value(QStringLiteral("mine")).toBool();
+        });
+    };
+    ASSERT_TRUE(waitUntil([&] { return bens(carets.carets()) == 1; }, 60000))
+        << anaSession.status().toStdString();
+    EXPECT_GE(bens(carets.selections()), 1);
+    const QVariantMap caret = carets.carets().back().toMap();
+    EXPECT_EQ(caret.value(QStringLiteral("name")).toString(), QStringLiteral("Ben"));
+    EXPECT_TRUE(caret.value(QStringLiteral("exact")).toBool());
+    EXPECT_GT(caret.value(QStringLiteral("height")).toDouble(), 0);
+    benSession.leave();
+#endif
 }
 
 namespace {

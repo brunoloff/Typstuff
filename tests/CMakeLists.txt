@@ -48,7 +48,7 @@ add_executable(typstuff_session_tests session_test.cpp)
 target_compile_definitions(typstuff_session_tests PRIVATE MSGPACK_NO_BOOST)
 target_include_directories(typstuff_session_tests SYSTEM PRIVATE "${SODIUM_INCLUDE_DIR}"
     "${TYPSTUFF_MSGPACK_INCLUDE_DIR}")
-target_link_libraries(typstuff_session_tests PRIVATE typstuff_session Qt6::Test GTest::gtest
+target_link_libraries(typstuff_session_tests PRIVATE typstuff_session typstuff_ui Qt6::Test GTest::gtest
     "${SODIUM_LIBRARY}" "${TYPSTUFF_OPENDHT_LIBRARY}")
 target_compile_options(typstuff_session_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
