@@ -169,7 +169,7 @@ pub fn link_json(found: &Link, lines: &Lines<String>) -> Result<Value> {
 }
 
 /// Hands JSON over as a C string, or NULL.
-fn into_c(json: Result<Value>) -> *mut c_char {
+pub(super) fn into_c(json: Result<Value>) -> *mut c_char {
     match json {
         Ok(value) => c_string(&value.to_string()).into_raw(),
         Err(_) => std::ptr::null_mut(),

@@ -7,6 +7,7 @@ mod format;
 mod ide;
 mod image;
 mod inspect;
+mod latex;
 mod places;
 mod result;
 mod world;

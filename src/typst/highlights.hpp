@@ -8,7 +8,7 @@ struct PtHighlights;
 
 namespace typstuff::typst {
 
-// The engine's highlights (pt_highlight's) as typstuff's, freeing them;
+// The engine's highlights (pt_highlight's, pt_latex_highlight's) as typstuff's, freeing them;
 // none for null.
 [[nodiscard]] std::vector<document::Highlight> takeHighlights(PtHighlights *found);
 

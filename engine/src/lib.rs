@@ -22,6 +22,7 @@ pub mod inspect;
 pub mod kept_equations;
 pub mod label_place;
 pub mod label_reading;
+pub mod latex_syntax;
 pub mod line_caret;
 pub mod link;
 pub mod math_caret;

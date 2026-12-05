@@ -167,6 +167,19 @@ pub unsafe extern "C" fn pt_highlight(utf8: *const c_char, len: usize) -> *mut P
 }
 
 /// # Safety
+/// `utf8` is null (with len 0) or points to len readable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_highlight(utf8: *const c_char, len: usize) -> *mut PtHighlights {
+    into_raw(catch(|| {
+        // SAFETY: passed on from the caller.
+        let text = unsafe { text_arg(utf8, len) }?;
+        Ok(Some(PtHighlights(
+            crate::latex_syntax::highlight::highlights(text),
+        )))
+    }))
+}
+
+/// # Safety
 /// `highlights` is null or live, not used afterwards.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pt_highlights_free(highlights: *mut PtHighlights) {
