@@ -15,6 +15,8 @@ Rectangle {
     id: pane
     color: Theme.surface
     property alias path: binding.path
+    // The file's language: its marks and which features it has (language_map.hpp).
+    readonly property var language: binding.language
     // The text's structure for the preview's cards: inspect(position), spacers(), setRules().
     readonly property TypstEditor source: binding
     property int nextConflict: 0
@@ -133,7 +135,7 @@ Rectangle {
         return true
     }
     readonly property TextEdit textArea: area
-    readonly property SourceText sourceText: SourceText { area: pane.textArea; replaceRange: pane.replaceRange; closeBrackets: Workspace.settings.closeBrackets }
+    readonly property SourceText sourceText: SourceText { area: pane.textArea; replaceRange: pane.replaceRange; closeBrackets: Workspace.settings.closeBrackets; language: pane.language }
     readonly property PageKeys pageKeys: PageKeys { editor: pane }
     function unitBounds(position, unit) { return sourceText.unitBounds(position, unit) }
     function paragraphMove(direction, select) { sourceText.paragraphFrom(direction, select) }
@@ -510,7 +512,7 @@ Rectangle {
                     onLengthChanged: {
                         Qt.callLater(pane.followCompletions)
                         // Asked once the edit has reached the compiler (it hears of it next).
-                        const asked = pane.keysHere ? CompletionTriggers.asked(getText(Math.max(0, cursorPosition - 2), cursorPosition), pane.styles.mode) : ""
+                        const asked = pane.keysHere ? CompletionTriggers.asked(getText(Math.max(0, cursorPosition - 2), cursorPosition), pane.styles.mode, pane.language.completionTriggers) : ""
                         const at = cursorPosition
                         if (asked !== "")
                             Qt.callLater(() => Workspace.complete(binding.path, at, asked === "@"))

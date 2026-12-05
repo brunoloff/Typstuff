@@ -1,5 +1,7 @@
 #include "ui/ai_assistant.hpp"
 
+#include "language/language.hpp"
+
 #include <QCoreApplication>
 #include <QCryptographicHash>
 
@@ -82,19 +84,16 @@ QString AiAssistant::idOf(const QString &path, const AiCall &call) {
 
 std::optional<AiAssistant::Found> AiAssistant::find(const QString &id) const {
     for (const auto &[path, text] : project_.doc().texts())
-        if (text.contains(QStringLiteral("#ai")))
-            for (const AiCall &call : text::aiCalls(text))
-                if (idOf(path, call) == id)
-                    return Found{path, call};
+        for (const AiCall &call : language::languageFor(path).aiCalls(text))
+            if (idOf(path, call) == id)
+                return Found{path, call};
     return std::nullopt;
 }
 
 void AiAssistant::refresh() {
     QVariantList found;
     for (const auto &[path, text] : project_.doc().texts()) {
-        if (!text.contains(QStringLiteral("#ai")))
-            continue;
-        for (const AiCall &call : text::aiCalls(text)) {
+        for (const AiCall &call : language::languageFor(path).aiCalls(text)) {
             const QString id = idOf(path, call);
             const QString status = sent_.contains(id)           ? QStringLiteral("working")
                                    : call.parts.size() % 2 == 0 ? QStringLiteral("answered")

@@ -8,7 +8,15 @@
 // (pairsBefore), nor, for the quotes and $, right after a word or an open one, nor after a
 // backslash (an escape).
 
-const closerOf = { "(": ")", "[": "]", "{": "}", "\"": "\"", "$": "$" }
+// A language's brackets typed in pairs, each opener then its closer (Language::bracketPairs);
+// Typst's unless another is given.
+const typstPairs = "()[]{}\"\"$$"
+function closerOf(pairs, ch) {
+    for (let i = 0; i + 1 < pairs.length; i += 2)
+        if (pairs[i] === ch)
+            return pairs[i + 1]
+    return undefined
+}
 
 function wordChar(c) {
     return c !== undefined && c !== "" && (c.toLowerCase() !== c.toUpperCase() || /[0-9_]/.test(c))
@@ -49,8 +57,8 @@ function liveClosers(text, at, closers) { return (closers || []).filter(c => clo
 // (liveClosers): an edit {from, to, text, cursor, selectFrom, selectTo, closer} (selectFrom and
 // selectTo only when it selects; closer, {ch, tail}, when it puts one in; stepped, the closer
 // stepped over), or null for the usual typing.
-function typed(text, start, end, ch, closers) {
-    const closer = closerOf[ch]
+function typed(text, start, end, ch, closers, pairs = typstPairs) {
+    const closer = closerOf(pairs, ch)
     const lineEnd = text.indexOf("\n", end) < 0 ? text.length : text.indexOf("\n", end)
     if (start !== end) {
         if (closer === undefined)
@@ -62,7 +70,7 @@ function typed(text, start, end, ch, closers) {
     }
     const next = text[start]
     const previous = text[start - 1]
-    const symmetric = ch === "\"" || ch === "$"
+    const symmetric = closer === ch
     const own = (closers || []).find(c => c.ch === ch && closerPlace(text, start, c) === start)
     if (next === ch && own !== undefined)
         return { from: start, to: start, text: "", cursor: start + 1, stepped: own }
@@ -75,8 +83,8 @@ function typed(text, start, end, ch, closers) {
 
 // Backspace at `at` (no selection) right between an opener and its closer: both go
 // ({from, to}); null otherwise.
-function backspaced(text, at) {
-    const closer = closerOf[text[at - 1]]
+function backspaced(text, at, pairs = typstPairs) {
+    const closer = closerOf(pairs, text[at - 1])
     return closer !== undefined && text[at] === closer ? { from: at - 1, to: at + 1 } : null
 }
 

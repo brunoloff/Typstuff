@@ -30,9 +30,15 @@ TEST(Backends, ComeFromTheMainFilesName) {
     EXPECT_EQ(project::backendOf(QStringLiteral("thesis/main.tex")), Backend::LaTeX);
     EXPECT_EQ(project::backendOf(QStringLiteral("refs.bib")), Backend::None);
     EXPECT_EQ(project::backendOf(QStringLiteral("typ")), Backend::None);
-    EXPECT_EQ(project::usualMainFile(Backend::Typst), QStringLiteral("main.typ"));
-    EXPECT_EQ(project::usualMainFile(Backend::LaTeX), QStringLiteral("main.tex"));
-    EXPECT_TRUE(project::usualMainFile(Backend::None).isEmpty());
+    EXPECT_EQ(project::languageOf(Backend::Typst).id(), QStringLiteral("typst"));
+    EXPECT_EQ(project::languageOf(Backend::LaTeX).id(), QStringLiteral("latex"));
+    EXPECT_EQ(project::languageOf(Backend::None).id(), QStringLiteral("plain"));
+}
+
+TEST(Backends, TypstAnswersEverythingAndNoneNothing) {
+    EXPECT_EQ(project::capabilitiesOf(Backend::Typst),
+              (project::Capabilities{true, true, true, true}));
+    EXPECT_EQ(project::capabilitiesOf(Backend::None), project::Capabilities{});
 }
 
 TEST(Backends, AMainLaTeXFileHasADocumentClass) {
@@ -71,6 +77,10 @@ TEST(Project, CompilesOnlyAFileThatCanBeTheDocument) {
     EXPECT_FALSE(project.canBeMainFile(QStringLiteral("missing.typ")));
     project.setMainFile(QStringLiteral("refs.bib")); // ignored
     EXPECT_EQ(project.mainFile(), QStringLiteral("main.typ"));
+    EXPECT_EQ(project.documentLanguage().id(), QStringLiteral("typst"));
+    EXPECT_TRUE(project.capabilities().completion);
+    EXPECT_TRUE(project.inDocumentLanguage(QStringLiteral("ch/one.typ")));
+    EXPECT_FALSE(project.inDocumentLanguage(QStringLiteral("refs.bib")));
     ASSERT_TRUE(compiled.wait(20000));
     const auto result =
         compiled.takeFirst().at(0).value<std::shared_ptr<document::CompiledDocument>>();

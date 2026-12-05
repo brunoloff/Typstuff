@@ -2,43 +2,39 @@
 
 #include "document/unavailable_world.hpp"
 
-#include <QRegularExpression>
-
 namespace typstuff::project {
 
 Backend backendOf(const QString &path) {
-    if (path.endsWith(QStringLiteral(".typ")))
+    const language::Language &language = language::languageFor(path);
+    if (&language == &language::typstLanguage())
         return Backend::Typst;
-    if (path.endsWith(QStringLiteral(".tex")))
+    if (&language == &language::latexLanguage())
         return Backend::LaTeX;
     return Backend::None;
 }
 
+// With the language's own extension: a LaTeX package or class is no document.
 bool isMainCandidate(const QString &path, const QString &text) {
-    // At a line's start, so that a commented-out one does not count.
-    static const QRegularExpression documentClass(QStringLiteral(R"(^[ \t]*\\documentclass\b)"),
-                                                  QRegularExpression::MultilineOption);
-    switch (backendOf(path)) {
-    case Backend::Typst:
-        return true;
-    case Backend::LaTeX:
-        return documentClass.match(text).hasMatch();
-    case Backend::None:
-        return false;
-    }
-    return false;
+    const language::Language &language = language::languageFor(path);
+    return path.endsWith(QLatin1Char('.') + language.extension()) && language.canBeMain(text);
 }
 
-QString usualMainFile(Backend backend) {
+Capabilities capabilitiesOf(Backend backend) {
+    const bool typst = backend == Backend::Typst;
+    return {
+        .completion = typst, .definitions = typst, .labelReadings = typst, .jumpFromClick = typst};
+}
+
+const language::Language &languageOf(Backend backend) {
     switch (backend) {
     case Backend::Typst:
-        return QStringLiteral("main.typ");
+        return language::typstLanguage();
     case Backend::LaTeX:
-        return QStringLiteral("main.tex");
+        return language::latexLanguage();
     case Backend::None:
-        return {};
+        return language::plainLanguage();
     }
-    return {};
+    return language::plainLanguage();
 }
 
 document::WorldFactory worldFactory(Backend backend, const typst::WorldOptions &options) {

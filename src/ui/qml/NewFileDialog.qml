@@ -23,7 +23,7 @@ PDialog {
     PTextField {
         id: name
         Layout.fillWidth: true
-        placeholderText: dialog.makeFolder ? "figures" : "introduction.typ"
+        placeholderText: dialog.makeFolder ? "figures" : "introduction." + Workspace.language.extension
         onAccepted: create.clicked()
     }
     RowLayout {
@@ -39,7 +39,7 @@ PDialog {
                 if (typed === "")
                     return
                 const inside = (dialog.folder !== "" ? dialog.folder + "/" : "") + typed
-                const path = dialog.makeFolder || typed.indexOf(".") >= 0 ? inside : inside + ".typ"
+                const path = dialog.makeFolder || typed.indexOf(".") >= 0 ? inside : inside + "." + Workspace.language.extension
                 if (dialog.makeFolder ? Workspace.newFolder(path) : Workspace.newFile(path)) {
                     dialog.created(path)
                     dialog.close()

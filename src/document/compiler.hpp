@@ -72,7 +72,7 @@ class Compiler::Worker : public QObject {
     std::unique_ptr<DocumentWorld> world_;
     std::shared_ptr<CompiledDocument> latest_;
     bool scheduled_{false};
-    QString main_{QStringLiteral("main.typ")};
+    QString main_; // until setMain
 };
 
 // The compiler outlives its thread (its destructor waits for the thread), so the worker may

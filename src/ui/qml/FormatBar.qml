@@ -17,10 +17,10 @@ Rectangle {
 
     readonly property var s: editor.styles
     readonly property string mode: s.mode !== undefined ? s.mode : "markup"
-    // Formatting is for Typst files; a .bib or other text file has none.
-    readonly property bool markup: mode === "markup" && editor.path.endsWith(".typ")
+    // Formatting is for the languages that have a format bar; a .bib or other text file has none.
+    readonly property bool markup: mode === "markup" && editor.language.formatBar
     // Why the buttons are greyed where the cursor is (a tip over each says so), or "".
-    readonly property string greyedBecause: markup ? "" : !editor.path.endsWith(".typ") ? "formatting is for Typst files"
+    readonly property string greyedBecause: markup ? "" : !editor.language.formatBar ? "formatting is for Typst files"
                                           : mode === "math" ? "not available inside math"
                                           : mode === "raw" ? "formatting is for text; the cursor is in raw text"
                                           : "formatting is for text; the cursor is in code"

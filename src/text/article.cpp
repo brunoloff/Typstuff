@@ -96,7 +96,8 @@ QString projectPath(const QString &file, const QString &named) {
 
 } // namespace
 
-ArticleSetup articleSetup(const std::map<QString, QString> &texts) {
+ArticleSetup articleSetup(const std::map<QString, QString> &texts,
+                          const std::function<bool(const QString &)> &isSource) {
     static const QRegularExpression numbering(
         QStringLiteral("set\\s+math\\.equation\\s*\\([^)]*numbering\\s*:"));
     static const QRegularExpression bibliography(
@@ -105,7 +106,7 @@ ArticleSetup articleSetup(const std::map<QString, QString> &texts) {
     for (const auto &[path, text] : texts) {
         if (path.endsWith(QStringLiteral(".bib")))
             setup.bibFiles.append(path);
-        if (!path.endsWith(QStringLiteral(".typ")))
+        if (!isSource(path))
             continue;
         for (const QString &name : definedIn(text, setup.helpers))
             if (theoremNames.contains(name) && !setup.theorems.contains(name))

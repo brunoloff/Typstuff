@@ -113,4 +113,13 @@ TestCase {
         compare(Brackets.pageBackspaced("a \\]", 4), null, "escaped")
         compare(Brackets.pageBackspaced("plain", 5), null)
     }
+    function test_another_languages_pairs() {
+        const latex = "{}[]$$"
+        compare(Brackets.typed("", 0, 0, "{", [], latex).text, "{}")
+        compare(Brackets.typed("", 0, 0, "(", [], latex), null, "not one of its pairs")
+        compare(Brackets.typed("", 0, 0, "\"", [], latex), null)
+        compare(Brackets.typed("", 0, 0, "$", [], latex).text, "$$", "a symmetric pair")
+        compare(Brackets.backspaced("{}", 1, latex), { from: 0, to: 2 })
+        compare(Brackets.backspaced("()", 1, latex), null)
+    }
 }

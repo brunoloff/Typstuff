@@ -18,7 +18,7 @@ EditContextMenu {
 
     function movable(direction) {
         const e = menu.editor
-        return e.path.endsWith(".typ")
+        return e.language.pageTyping
                && e.sourceText.lineMove(e.textRange(0, e.length), e.selectionStart, e.selectionEnd, direction, true) !== null
     }
     onAboutToShow: {

@@ -48,6 +48,8 @@ class Workspace : public QObject {
     // Files that are not edited as text (images, fonts), for the file list.
     Q_PROPERTY(QStringList otherFiles READ otherFiles NOTIFY filesChanged)
     Q_PROPERTY(QString mainFile READ mainFile WRITE setMainFile NOTIFY filesChanged)
+    // The document's language and its engine's capabilities, as QML reads them (language_map.hpp).
+    Q_PROPERTY(QVariantMap language READ language NOTIFY filesChanged)
     Q_PROPERTY(QVariantList diagnostics READ diagnostics NOTIFY compiled)
     Q_PROPERTY(QString compileStatus READ compileStatus NOTIFY compiled)
     Q_PROPERTY(PageModel *pages READ pages CONSTANT)
@@ -97,6 +99,7 @@ class Workspace : public QObject {
     [[nodiscard]] QStringList files() const { return project_->paths(); }
     [[nodiscard]] QStringList otherFiles() const;
     [[nodiscard]] QString mainFile() const { return project_->mainFile(); }
+    [[nodiscard]] QVariantMap language() const;
     void setMainFile(const QString &path);
     [[nodiscard]] QVariantList diagnostics() const { return diagnostics_; }
     [[nodiscard]] QString compileStatus() const { return compileStatus_; }
@@ -127,6 +130,8 @@ class Workspace : public QObject {
     // The preview's pages on screen now, so that they are drawn first.
     Q_INVOKABLE void showingPages(int first, int last);
     Q_INVOKABLE bool newFile(const QString &path);
+    // A file's language, as QML reads it (language_map.hpp).
+    Q_INVOKABLE QVariantMap languageOf(const QString &path) const;
     // Whether a file can be compiled as the document (a Typst file, a LaTeX one with a class).
     Q_INVOKABLE bool canBeMainFile(const QString &path) const {
         return project_->canBeMainFile(path);

@@ -300,13 +300,13 @@ std::vector<OutlineEntry> outlineOf(const QString &path, const QString &text) {
 }
 
 std::vector<OutlineEntry> outlineOf(const std::map<QString, QString> &texts,
-                                    const QString &mainFile) {
+                                    const QString &mainFile,
+                                    const std::function<bool(const QString &)> &isSource) {
     std::vector<OutlineEntry> entries;
     std::set<QString> listed;
     appendWithIncludes(texts, mainFile, entries, listed);
     for (const auto &[path, text] : texts)
-        if (path.endsWith(QStringLiteral(".typ")) && !listed.contains(path) &&
-            !text.contains(templatePattern))
+        if (isSource(path) && !listed.contains(path) && !text.contains(templatePattern))
             appendWithIncludes(texts, path, entries, listed); // those not included, by path
     return entries;
 }

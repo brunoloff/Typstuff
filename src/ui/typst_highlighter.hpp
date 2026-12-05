@@ -1,5 +1,6 @@
 #pragma once
 
+#include "language/language.hpp"
 #include "typst/typst_world.hpp"
 
 #include <QPointer>
@@ -12,16 +13,19 @@
 
 namespace typstuff::ui {
 
-// Colours Typst's own syntax tags. Typst's markup, code and math depend on what came before,
-// so the whole text is parsed again shortly after each change; meanwhile the colours follow the
-// edit and the edited lines are recoloured from them. Only the lines whose colours changed are
-// recoloured, by setting their formats directly and telling the text view once for all of them:
-// Qt's QSyntaxHighlighter tells it line by line, which in a long text takes seconds.
+// Colours a language's syntax tags (Typst's, by default). Typst's markup, code and math depend on
+// what came before, so the whole text is parsed again shortly after each change; meanwhile the
+// colours follow the edit and the edited lines are recoloured from them. Only the lines whose
+// colours changed are recoloured, by setting their formats directly and telling the text view once
+// for all of them: Qt's QSyntaxHighlighter tells it line by line, which in a long text takes
+// seconds.
 class TypstHighlighter : public QObject {
     Q_OBJECT
 
   public:
     explicit TypstHighlighter(QTextDocument *document);
+    // The language the text is read in from now on (it is parsed again when that changes).
+    void setLanguage(const language::Language &language);
 
   signals:
     // A parse's colours were put on lines: the text item showing the document must draw them
@@ -36,6 +40,7 @@ class TypstHighlighter : public QObject {
     // Recolours the lines from the one at `from` to the one at `to` (text positions).
     void recolour(qsizetype from, qsizetype to);
     QPointer<QTextDocument> document_;
+    const language::Language *language_{&language::typstLanguage()};
     std::vector<typst::Highlight> highlights_;
     QTimer reparse_;
     int edits_{0}; // edits seen so far: a parse started before the latest one is out of date

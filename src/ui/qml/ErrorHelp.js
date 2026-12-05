@@ -1,12 +1,18 @@
 .pragma library
 
-// What to say about a compile diagnostic beyond Typst's own words: its hints, and for the
-// slips typing makes most (a < or @ meant as plain text) how to get the plain character.
+// What to say about a compile diagnostic beyond the engine's own words: its hints, and for the
+// slips typing makes most in Typst (a < or @ meant as plain text) how to get the plain character.
 
-// The hint lines for a diagnostic ({message, hints}), Typst's first, as one text.
-function hints(d) {
+// The hint lines for a diagnostic ({message, hints}), the engine's first, as one text. language:
+// the document's (Workspace.language.id), "typst" unless another is given.
+function hints(d, language = "typst") {
     const own = (d.hints || "").replace(/^hint:\s*/i, "")
-    const message = d.message || ""
+    const extra = language === "typst" ? typstHint(d.message || "") : ""
+    return [own, extra].filter(s => s !== "").join("\n")
+}
+
+// What to do about one of Typst's messages, or "".
+function typstHint(message) {
     let extra = ""
     if (/unclosed label/i.test(message))
         extra = "A < before a letter starts a label like <name>. For a plain <, type \\< (or a space after it)."
@@ -17,7 +23,7 @@ function hints(d) {
     else if (/unknown font family/i.test(message))
         extra = "This computer does not have that font: install it (and restart typstuff), or choose another "
                 + "in Document style (the style button on the left: text, font)."
-    return [own, extra].filter(s => s !== "").join("\n")
+    return extra
 }
 
 // The message as a sentence's start: "Unclosed label".

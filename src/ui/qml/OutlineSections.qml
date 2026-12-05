@@ -14,7 +14,7 @@ PMenu {
 
     function isSection(entry) {
         return entry !== null && entry !== undefined && entry.kind === "heading" && !entry.slide
-               && entry.path.endsWith(".typ")
+               && Workspace.languageOf(entry.path).sectionMoves
     }
     function isFor(entry) {
         return visible && menu.entry !== null && entry.path === menu.entry.path && entry.position === menu.entry.position

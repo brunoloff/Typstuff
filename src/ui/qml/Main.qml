@@ -56,7 +56,7 @@ ApplicationWindow {
     property bool revealWhenPlaced: false
     function compileIfUnused() {
         const path = currentFile
-        if (!path.endsWith(".typ") || path === Workspace.mainFile || Workspace.previewing !== ""
+        if (!Workspace.canBeMainFile(path) || path === Workspace.mainFile || Workspace.previewing !== ""
                 || Workspace.compileUses(path))
             return
         Workspace.mainFile = path
@@ -266,7 +266,7 @@ ApplicationWindow {
         editor: editor
         active: Workspace.isOpen && window.panel !== "history" && window.currentFile !== ""
     }
-    SlideKeys { editor: editor; active: Workspace.isOpen && window.panel !== "history" && window.currentFile.endsWith(".typ") }
+    SlideKeys { editor: editor; active: Workspace.isOpen && window.panel !== "history" && Workspace.languageOf(window.currentFile).slides }
     Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.ZoomIn, "Ctrl+="]; enabled: Workspace.isOpen; onActivated: window.menuAction("zoom-in") }
     Shortcut { context: Qt.ApplicationShortcut; sequences: [StandardKey.ZoomOut]; enabled: Workspace.isOpen; onActivated: window.menuAction("zoom-out") }
     Shortcut { context: Qt.ApplicationShortcut; sequence: "Ctrl+0"; enabled: Workspace.isOpen; onActivated: window.menuAction("zoom-reset") }

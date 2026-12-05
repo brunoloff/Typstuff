@@ -2,6 +2,7 @@
 
 #include <QString>
 
+#include <functional>
 #include <map>
 #include <vector>
 
@@ -28,9 +29,11 @@ struct OutlineEntry {
 [[nodiscard]] std::vector<OutlineEntry> outlineOf(const QString &path, const QString &text);
 
 // The outline of several files as the document reads: the main file's, each included file's
-// entries where its #include is; then the files nothing includes, in path order.
-[[nodiscard]] std::vector<OutlineEntry> outlineOf(const std::map<QString, QString> &texts,
-                                                  const QString &mainFile);
+// entries where its #include is; then the document's other files (isSource) that nothing
+// includes, in path order.
+[[nodiscard]] std::vector<OutlineEntry>
+outlineOf(const std::map<QString, QString> &texts, const QString &mainFile,
+          const std::function<bool(const QString &)> &isSource);
 
 // The heading a position falls under, or -1: an index into entries.
 [[nodiscard]] int sectionAt(const std::vector<OutlineEntry> &entries, const QString &path,

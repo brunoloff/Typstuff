@@ -12,6 +12,8 @@ QtObject {
     id: helper
     required property TextEdit area
     required property var replaceRange // (from, to, text): one edit, one step to undo
+    // The file's language (EditorPane.language): its brackets and comment marker.
+    property var language: ({})
     property bool closeBrackets: true  // brackets and quotes typed in pairs in the source
 
     // Where a double click selects a word and a triple click a line, as the same clicks do here:
@@ -209,12 +211,12 @@ QtObject {
         if (side !== "source" || !closeBrackets || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier)))
             return false
         if (event.key === Qt.Key_Backspace) {
-            const both = area.selectionStart === area.selectionEnd ? Brackets.backspaced(area.text, area.cursorPosition) : null
+            const both = area.selectionStart === area.selectionEnd ? Brackets.backspaced(area.text, area.cursorPosition, language.bracketPairs) : null
             if (both)
                 replaceRange(both.from, both.to, "")
             return both !== null
         }
-        const edit = event.text.length === 1 ? Brackets.typed(area.text, area.selectionStart, area.selectionEnd, event.text, closers) : null
+        const edit = event.text.length === 1 ? Brackets.typed(area.text, area.selectionStart, area.selectionEnd, event.text, closers, language.bracketPairs) : null
         if (!edit)
             return false
         if (edit.text !== "" || edit.to !== edit.from)
@@ -253,7 +255,7 @@ QtObject {
     // one step to undo; the cursor stays on its text, a selection grows to the lines changed.
     function toggleComment() {
         const from = area.selectionStart, to = area.selectionEnd, cursor = area.cursorPosition
-        const edit = Comments.toggle(area.text, from, to)
+        const edit = Comments.toggle(area.text, from, to, language.commentMarker)
         if (!edit)
             return
         replaceRange(edit.from, edit.to, edit.text)

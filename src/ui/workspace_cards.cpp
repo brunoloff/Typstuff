@@ -1,6 +1,6 @@
 // Workspace: what the preview's cards need from the whole project (bibliographies, labels).
+#include "language/language.hpp"
 #include "text/bibtex.hpp"
-#include "text/labels.hpp"
 #include "ui/workspace.hpp"
 
 namespace typstuff::ui {
@@ -23,16 +23,18 @@ QVariantList Workspace::bibEntries() const {
 
 QVariantList Workspace::renameLabel(const QString &from, const QString &to,
                                     const QString &editorPath) {
-    if (!text::isLabelName(from) || !text::isLabelName(to)) {
+    const language::Language &document = project_->documentLanguage();
+    if (!document.isLabelName(from) || !document.isLabelName(to)) {
         showMessage(
             QStringLiteral("“%1” cannot be a label: use letters, digits, - and _.").arg(to));
         return {};
     }
     QVariantList mine;
     for (const auto &[path, text] : project_->doc().texts()) {
-        if (!path.endsWith(QStringLiteral(".typ")))
+        const language::Language &language = language::languageFor(path);
+        if (!language.features().labels)
             continue;
-        const std::vector<text::TextEdit> edits = text::labelRenames(text, from, to);
+        const std::vector<text::TextEdit> edits = language.labelRenames(text, from, to);
         for (auto it = edits.rbegin(); it != edits.rend(); ++it) {
             if (path == editorPath)
                 mine.append(QVariantMap{{QStringLiteral("start"), static_cast<int>(it->start)},

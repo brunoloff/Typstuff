@@ -1,5 +1,7 @@
 #include "ui/typst_highlighter.hpp"
 
+#include "language/typst_language.hpp"
+
 #include <QCoreApplication>
 #include <QDeadlineTimer>
 #include <QQmlComponent>
@@ -36,6 +38,24 @@ TEST(TypstHighlighter, ColoursTheTextOnceItIsParsed) {
     new ui::TypstHighlighter(&document);
     EXPECT_TRUE(waitFor([&] { return coloured(document.firstBlock()); }));
     EXPECT_FALSE(coloured(document.lastBlock())); // plain text keeps the default ink
+}
+
+// A language that colours nothing.
+class Uncoloured final : public language::TypstLanguage {
+  public:
+    std::vector<typst::Highlight> highlight(const QString &) const override { return {}; }
+};
+
+TEST(TypstHighlighter, ColoursInTheLanguageItIsGiven) {
+    QTextDocument document;
+    document.setPlainText(QStringLiteral("= Title"));
+    auto *highlighter = new ui::TypstHighlighter(&document);
+    ASSERT_TRUE(waitFor([&] { return coloured(document.firstBlock()); }));
+    const Uncoloured uncoloured;
+    highlighter->setLanguage(uncoloured);
+    EXPECT_TRUE(waitFor([&] { return !coloured(document.firstBlock()); }));
+    highlighter->setLanguage(language::typstLanguage());
+    EXPECT_TRUE(waitFor([&] { return coloured(document.firstBlock()); }));
 }
 
 TEST(TypstHighlighter, TheColoursFollowTheLatestEdit) {

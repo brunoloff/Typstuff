@@ -85,6 +85,14 @@ TypstHighlighter::TypstHighlighter(QTextDocument *document)
     reparse_.start(0);
 }
 
+void TypstHighlighter::setLanguage(const language::Language &language) {
+    if (language_ == &language)
+        return;
+    language_ = &language;
+    ++edits_; // a parse in the old language is out of date
+    reparse_.start(0);
+}
+
 // An edit: the colours after it move with it, those it touched go, and the edited lines are
 // recoloured at once. Recolouring is not an edit. (The document's revision cannot tell edits
 // apart: replacing all the text, as opening a file does, can bring back an earlier number.)
@@ -120,7 +128,7 @@ void TypstHighlighter::reparse() {
     text.replace(QChar::ParagraphSeparator, QLatin1Char('\n'));
     const int edits = edits_;
     project::runAsync(
-        this, [text = std::move(text)] { return typst::World::highlight(text); },
+        this, [text = std::move(text), language = language_] { return language->highlight(text); },
         [this, edits](std::vector<typst::Highlight> fresh) {
             if (document_ != nullptr && edits_ == edits)
                 apply(std::move(fresh));

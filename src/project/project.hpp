@@ -68,6 +68,12 @@ class Project : public QObject {
     [[nodiscard]] const doc::ProjectDoc &doc() const { return *doc_; }
     [[nodiscard]] const Binaries &binaries() const { return binaries_; }
     [[nodiscard]] document::Compiler &compiler() { return compiler_; }
+    // The language of the document's files: its main file's (Typst's until it has one).
+    [[nodiscard]] const language::Language &documentLanguage() const;
+    // What the document's engine answers.
+    [[nodiscard]] Capabilities capabilities() const { return capabilitiesOf(backend_); }
+    // Whether a file is in the document's language (a Typst file of a Typst document).
+    [[nodiscard]] bool inDocumentLanguage(const QString &path) const;
     // Makes a world of the engine that compiles the main file (for another compiler).
     [[nodiscard]] document::WorldFactory worldFactory() const;
     [[nodiscard]] const doc::ClientInfo &me() const { return me_; }

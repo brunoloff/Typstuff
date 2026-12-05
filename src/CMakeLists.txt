@@ -52,12 +52,21 @@ target_link_libraries(typstuff_typst PUBLIC typstuff_document Qt6::Core Qt6::Gui
 target_compile_options(typstuff_typst PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 
+# What typstuff knows of each file's language (Typst, and others): editing, reading, compiling.
+add_library(typstuff_language STATIC language/language.cpp language/typst_language.cpp
+    language/typst_diagnostics.cpp language/latex_language.cpp)
+target_include_directories(typstuff_language PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(typstuff_language PUBLIC typstuff_document typstuff_typst typstuff_text
+    Qt6::Core)
+target_compile_options(typstuff_language PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
+
 # An open project: its folder, document and compiler.
 add_library(typstuff_project STATIC project/app_folder.cpp project/folder_files.cpp project/project.cpp project/project_disk.cpp
     project/publish.cpp project/authorship.cpp project/history.cpp project/commit_diff.cpp project/file_tree.cpp project/submodules.cpp project/settings_store.cpp
     project/project_authors.cpp project/backends.cpp)
 target_include_directories(typstuff_project PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(typstuff_project PUBLIC typstuff_doc typstuff_document typstuff_git typstuff_typst typstuff_text Qt6::Core)
+target_link_libraries(typstuff_project PUBLIC typstuff_doc typstuff_document typstuff_language typstuff_git typstuff_typst typstuff_text Qt6::Core)
 target_compile_options(typstuff_project PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 

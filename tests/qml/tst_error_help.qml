@@ -15,6 +15,11 @@ TestCase {
         compare(h.split("\n")[0], "labels end with >")
         verify(h.indexOf("\\<") > 0, h)
     }
+    function test_typsts_advice_is_for_typst_documents() {
+        const d = { message: "unclosed label", hints: "hint: labels end with >" }
+        compare(ErrorHelp.hints(d, "latex"), "labels end with >", "the engine's own hint only")
+        verify(ErrorHelp.hints(d, "typst").indexOf("\\<") > 0)
+    }
     function test_nothing_to_add() {
         compare(ErrorHelp.hints({ message: "expected expression", hints: "" }), "")
         compare(ErrorHelp.hints({}), "")

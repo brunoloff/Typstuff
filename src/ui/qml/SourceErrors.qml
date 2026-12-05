@@ -130,7 +130,7 @@ Item {
                     UiText {
                         visible: text !== ""
                         Layout.fillWidth: true
-                        text: ErrorHelp.hints(entry.modelData)
+                        text: ErrorHelp.hints(entry.modelData, Workspace.language.id)
                         color: Theme.muted
                         font.pixelSize: Theme.small
                         wrapMode: Text.Wrap
@@ -144,7 +144,7 @@ Item {
                         implicitHeight: 24
                         font.pixelSize: Theme.small
                         onClicked: window.askAiToFix(entry.modelData, ErrorHelp.message(entry.modelData)
-                                                     + (ErrorHelp.hints(entry.modelData) !== "" ? " Hint: " + ErrorHelp.hints(entry.modelData) : ""))
+                                                     + (ErrorHelp.hints(entry.modelData, Workspace.language.id) !== "" ? " Hint: " + ErrorHelp.hints(entry.modelData, Workspace.language.id) : ""))
                     }
                 }
             }

@@ -27,7 +27,7 @@ QtObject {
 
     function refresh() {
         const path = editor.path
-        const t = path.endsWith(".typ") && Workspace.previewing === "" ? editor.textRange(0, editor.length) : ""
+        const t = editor.language.slides && Workspace.previewing === "" ? editor.textRange(0, editor.length) : ""
         const found = [], places = [], past = []
         for (const s of SlideText.slides(t)) {
             const pages = []
