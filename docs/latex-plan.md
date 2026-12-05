@@ -335,21 +335,39 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
     were read (a change to that alignment) or a heuristic over the renderer's marks (an
     image's box, the caption's text, the figure around it). Neither is small.
 
+### 9. Beamer slides (`latex` only)
+- **A LaTeX deck's slides are its beamer frames** (`BeamerText.js`, through `SlideText` with
+  the file's language): `\begin{frame}` to `\end{frame}`, comments left out.
+  - Their steps are `\pause` and the overlay commands with a specification (`\only`,
+    `\uncover`, `\visible`, `\onslide`, `\alt`, `\alert`, `\item<…>`), including
+    incremental `<+->`.
+  - `slides` is on for LaTeX, so the slide commands, keys, map, counter, dock bar, outline menu
+    and drag all work on frames.
+- **New slides** write a frame (the steps one with `\item<n->`, the formula one with
+  `\[ … \]`), after the cursor's frame. A frame's speaker note is `\note{}` before its
+  `\end{frame}`, and the dock's notes button finds it.
+- **The slide map** (beamer's only; Typst's slides keep theirs):
+  - A step's mark goes on the slide's page for that step. Beamer lays a frame's hidden overlay
+    text out on every step's page, so the first page showing it is the wrong one.
+  - A slide whose text no page shows (beamer's title page, whose words are the preamble's)
+    takes the pages between its neighbours'.
+- **The outline:** an untitled frame reads "Untitled slide", and frames of one title in a row
+  are numbered "Title (2/3)" (`text::numberRepeats`, now shared).
+- **Wording:** the slide messages, the step marks' tips and the footnote hint say beamer or
+  speak generally.
+- **Deferred:**
+  - **Reveal from step** (SL-07) for beamer: the dock's field is greyed. Writing
+    `\uncover<n->{…}`, moving `\pause`s and `\item<n->` numbers is RevealEdits.js's job
+    redone for LaTeX.
+  - **The first words of each frame** in the outline (SL-05's detail for repeated titles).
+  - **`\frame{…}`** (the command form) is not read as a slide, and a `verbatim` holding
+    `\end{frame}` would end a frame early.
+  - **`allowframebreaks`'s pages** count as a frame's steps.
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared
 cursor, after 5), **M3** (everyday editing at Typst's level, after 7), and **M4** (parity, after 12).
-
-### 9. Beamer slides (size M)
-SL-01–08 for `beamer`:
-- `frame` environments and `\frametitle`;
-- overlays (`\pause`, `\only`/`\uncover`/`\onslide<…>`, `<n->` on `\item`);
-- slide and step counts;
-- new slides and rearranging them from the outline;
-- steps you can see;
-- footnotes on animated slides.
-
-Like the Typst decks, the slide commands go in the edit menu.
 
 ### 10. The AI assistant for LaTeX (size M)
 - **`\ai{…}` and `\aiconversation{…}` requests** (AI-01–12): a `typstuff.sty` is given to every
