@@ -1,7 +1,7 @@
 //! No place makes the engine panic: every byte, inside multi-byte characters and past the end
 //! too, of finished texts and of texts in the middle of being typed.
 
-mod common;
+use crate::common;
 
 use common::{CHAPTER, RICH, boundaries, compile_main, rich};
 use typst::syntax::Source;

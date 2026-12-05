@@ -1,6 +1,6 @@
 //! The AI requests compile in typstuff without an import, each shown as a small badge.
 
-mod common;
+use crate::common;
 
 use typstuff_typst::compile::compile;
 use typstuff_typst::paths::project_file;

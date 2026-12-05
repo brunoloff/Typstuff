@@ -1,7 +1,7 @@
 //! A table long enough to run over several pages, its header repeated on each (PG-03, CU-02,
 //! CU-06, CU-10).
 
-mod common;
+use crate::common;
 
 use common::{Doc, at, compile_main};
 

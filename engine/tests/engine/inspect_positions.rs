@@ -1,7 +1,7 @@
 //! What the preview's cards see at every place (WG-01 to WG-10): calls, references, labelled
 //! elements and generating code, in bytes and through pt_inspect's UTF-16 JSON.
 
-mod common;
+use crate::common;
 
 use std::ffi::CStr;
 

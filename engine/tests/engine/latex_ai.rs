@@ -7,7 +7,7 @@ use std::path::Path;
 
 use typstuff_typst::latex::{LatexWorld, Options};
 
-const PROJECT_STY: &str = include_str!("../src/latex/builtin/typstuff.sty");
+const PROJECT_STY: &str = include_str!("../../src/latex/builtin/typstuff.sty");
 
 fn world(main: &str) -> LatexWorld {
     let mut world = LatexWorld::new(Options {

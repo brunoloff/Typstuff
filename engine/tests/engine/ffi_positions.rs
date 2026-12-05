@@ -1,7 +1,7 @@
 //! The C interface's places at every UTF-16 position of the rich fixture, the included file too:
 //! the same as the engine's own, in UTF-16 (CU-02, CU-10, ML-01, LK-01, LK-06, FM-06, CP-13).
 
-mod common;
+use crate::common;
 
 use std::ffi::{CStr, CString};
 use std::ptr;

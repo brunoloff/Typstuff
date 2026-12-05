@@ -1,7 +1,7 @@
 //! Carets where nothing shows yet: after spaces just typed (CU-04), after Enter (PG-12) and
 //! Shift+Enter (PG-13), and in code (CU-03).
 
-mod common;
+use crate::common;
 
 use common::{compile_main, same_place};
 use typstuff_typst::caret::Caret;

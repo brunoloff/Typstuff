@@ -1,7 +1,7 @@
 //! Compiling again after edits at every kind of place, from the last compile's answers (CP-09),
 //! gives Typst's own pages and the same carets as a compile from scratch.
 
-mod common;
+use crate::common;
 
 use common::{CHAPTER, RICH, at};
 use typst::World;

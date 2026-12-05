@@ -1,6 +1,6 @@
 //! Syntax colouring (SY-01), and colouring every state of a text while it is typed (SY-02).
 
-mod common;
+use crate::common;
 
 use common::{RICH, at, boundaries};
 

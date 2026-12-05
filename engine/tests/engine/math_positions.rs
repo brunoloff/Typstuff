@@ -1,6 +1,6 @@
 //! Carets inside complex equations (CU-11), and the equation around a cursor (ML-01, ML-05).
 
-mod common;
+use crate::common;
 
 use common::{Doc, at, boundaries_in, compile_main};
 use typstuff_typst::caret::Caret;

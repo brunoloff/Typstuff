@@ -1,7 +1,7 @@
 //! The link around every place of a text (LK-01, LK-02, LK-04, LK-05), in bytes and through the
 //! C interface's JSON in UTF-16 (pt_inspect_link), and where label links go (LK-06).
 
-mod common;
+use crate::common;
 
 use std::ffi::CStr;
 use std::ops::Range;

@@ -27,7 +27,7 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
 ## Done
 
 ### 0. The spike: PhiTeX in process
-`engine/tests/latex_spike.rs`, with `--features latex`.
+`engine/tests/engine/latex_spike.rs`, with `--features latex`.
 - **Toolchain:** stable 1.96.1 builds it, with two one-line changes carried on the fork:
   - `deflate.rs`;
   - the `icu_segmenter` pin.

@@ -1,6 +1,6 @@
 //! Page carets at every kind of place in a document (CU-02, CU-03, CU-04, CP-13).
 
-mod common;
+use crate::common;
 
 use common::{CHAPTER, Doc, RICH, at, boundaries_in, rich, same_place, text_leaves};
 use typstuff_typst::caret::Caret;

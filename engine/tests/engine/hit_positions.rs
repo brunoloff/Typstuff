@@ -1,6 +1,6 @@
 //! The source under a point on the pages (CU-06, PG-08): a click at a caret gives its place back.
 
-mod common;
+use crate::common;
 
 use common::{Doc, boundaries_in, rich, text_leaves};
 use typstuff_typst::glyphs::{Sources, glyphs};

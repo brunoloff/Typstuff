@@ -1,6 +1,6 @@
 //! Selections drawn on the pages for ranges between all kinds of places (CU-10, PG-07, PG-08).
 
-mod common;
+use crate::common;
 
 use common::{Doc, RICH, at, boundaries_in, rich};
 use typstuff_typst::caret::Caret;

@@ -1,7 +1,7 @@
 //! The toolbar's styles at every kind of place (FM-06, FM-07), and its commands at every place
 //! (FM-02 to FM-11): edits always in the text, on character boundaries.
 
-mod common;
+use crate::common;
 
 use common::{at, boundaries};
 use typstuff_typst::format::{Command, Mode, Styles, apply, styles_at};

@@ -14,7 +14,7 @@ Layers:
 
 | Layer | Where | Runs |
 |---|---|---|
-| Engine | `engine/tests/*.rs` (shared fixtures in `engine/tests/common/`) | `cargo test` |
+| Engine | `engine/tests/engine/*.rs`, one binary (shared fixtures in `engine/tests/engine/common/`); `engine/tests/latex_no_texlive.rs` on its own (it empties `PATH`) | `cargo test` |
 | C++ | `tests/*_test.cpp` (GoogleTest) | `ctest` |
 | QML components | `tests/qml/tst_*.qml` (`qmltestrunner`) | `ctest` (`qml_tests`) |
 | The whole app | `tests/app/tst_*.qml` (Qt Quick Test, `typstuff_app_tests`) | `ctest` (`app_tests`) |
@@ -52,7 +52,7 @@ stays a live view of that property in Qt 6: tests copy carets before comparing o
 
 ## Coverage by feature
 
-Files are in `tests/app/` unless another folder is named. Engine files are in `engine/tests/`.
+Files are in `tests/app/` unless another folder is named. Engine files are in `engine/tests/engine/`.
 
 ### 1. Projects and files
 
