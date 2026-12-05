@@ -398,9 +398,18 @@ along with the control sequences that are defined and where each was defined.
   downloads.
 - **Welcome and new project** (PR-01, PR-09): a new file offers `.tex`, and a new project offers
   an article.
-- **Clicking a drawing** (PG-20, from phase 8): where `\includegraphics` and TikZ pictures land
-  on the pages, from PhiTeX (its image and picture nodes' source places) or from the renderer's
-  marks and the figure around them.
+- **Deferred to here from phases 7 and 8** (phase 11 is postponed, so these cannot wait for it):
+  - **The call inspector for LaTeX** (WG-01), from a static catalog of common commands'
+    parameters: `\includegraphics`, `\documentclass`, `\usepackage`, `geometry`, `hyperref`,
+    the `figure`/`table` placement, and the like.
+  - **A LaTeX table model**, and on it the table strip (WG-03), the figure card (WG-07), the
+    generated parts' card (WG-10: ToC, bibliography), the spacer markers (WG-02: `\vspace` and
+    its kin) and the label chip on headings (WG-06).
+  - **Clicking a drawing** (PG-20) by the heuristic route: an image's or picture's box from the
+    renderer's marks, the text nearest it (its caption), and the figure around that text's
+    place, whose `\includegraphics` or `tikzpicture` the cursor goes to.
+  - **`\hyperref`'s Go to** landing on what the label marks (`labelPlace` for LaTeX), not the
+    label's line.
 
 ## Decisions (2026-12-05)
 1. **Packages:** TeX Live when it is installed; Shelf is the fallback, under the download setting.
