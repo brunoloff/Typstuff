@@ -40,6 +40,14 @@ default = []
 # The LaTeX engine (PhiTeX): a build with it is AGPL-3.0-only as a whole.
 latex = ["dep:phitex-live", "dep:phitex-tex", "dep:phitex-kpse", "dep:phitex-render", "dep:phitex-otf", "dep:phitex-shelf", "dep:hayro"]
 
+# Test builds (cargo test): every test binary links all of Typst, and full debug info made each
+# one hundreds of MB. Line tables keep backtraces' files and lines; dependencies carry none.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 # Panics must unwind so that the C interface can catch them (they become PT_ERR_PANIC).
 panic = "unwind"
