@@ -136,20 +136,15 @@ TEST(Languages, LaTeXFilesAreLaTeX) {
     EXPECT_EQ(&languageFor(QStringLiteral("refs.bib")), &language::plainLanguage());
 }
 
-TEST(Languages, LaTeXIsAStubWithItsMarks) {
+TEST(Languages, LaTeXHasItsMarks) {
     const language::Language &latex = language::latexLanguage();
     EXPECT_EQ(latex.extension(), QStringLiteral("tex"));
     EXPECT_EQ(latex.commentMarker(), QStringLiteral("%"));
     EXPECT_EQ(latex.bracketPairs(), QStringLiteral("{}[]$$"));
     EXPECT_TRUE(latex.completionTriggers().isEmpty());
-    EXPECT_EQ(latex.features(), language::Features{});
+    EXPECT_EQ(latex.features(), language::Features{.labels = true});
     EXPECT_FALSE(latex.incremental());
-    const QString text = QStringLiteral("\\section{One}\\label{sec:one}\nSee \\ref{sec:one}.\n");
-    EXPECT_TRUE(latex.highlight(text).empty());
-    EXPECT_TRUE(latex.outline(QStringLiteral("a.tex"), text).empty());
-    EXPECT_TRUE(latex.prose(text).empty());
-    EXPECT_TRUE(latex.labelUses(text, QStringLiteral("sec:one")).empty());
-    EXPECT_TRUE(latex.aiCalls(text).empty());
+    EXPECT_TRUE(latex.aiCalls(QStringLiteral("\\ai{x}")).empty());
 }
 
 TEST(Languages, ALaTeXMainFileHasADocumentClass) {

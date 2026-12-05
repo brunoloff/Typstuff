@@ -53,12 +53,20 @@ target_link_libraries(typstuff_typst PUBLIC typstuff_document Qt6::Core Qt6::Gui
 target_compile_options(typstuff_typst PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 
+# LaTeX's syntax as the engine reads it (no TeX engine: typstuff's own reading).
+add_library(typstuff_latex STATIC latex/latex_syntax.cpp)
+target_include_directories(typstuff_latex PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(typstuff_latex PUBLIC typstuff_document Qt6::Core
+    PRIVATE typstuff_typst typstuff_typst_engine)
+target_compile_options(typstuff_latex PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
+
 # What typstuff knows of each file's language (Typst, and others): editing, reading, compiling.
 add_library(typstuff_language STATIC language/language.cpp language/typst_language.cpp
-    language/typst_diagnostics.cpp language/latex_language.cpp)
+    language/typst_diagnostics.cpp language/latex_language.cpp language/latex_outline.cpp)
 target_include_directories(typstuff_language PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(typstuff_language PUBLIC typstuff_document typstuff_typst typstuff_text
-    Qt6::Core)
+    Qt6::Core PRIVATE typstuff_latex)
 target_compile_options(typstuff_language PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 

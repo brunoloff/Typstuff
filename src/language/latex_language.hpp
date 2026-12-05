@@ -4,13 +4,13 @@
 
 namespace typstuff::language {
 
-// LaTeX (.tex, .sty, .cls), so far a stub: its marks and how a main file is recognised. It reads
-// nothing of its text yet (the syntax tree comes in phase 3) and has none of the features.
+// LaTeX (.tex, .sty, .cls), read with typstuff's LaTeX syntax tree (latex/latex_syntax): colours,
+// the outline across \input and \include, labels, prose and the document's language.
 class LatexLanguage final : public Language {
   public:
     [[nodiscard]] QString id() const override { return QStringLiteral("latex"); }
     [[nodiscard]] QString extension() const override { return QStringLiteral("tex"); }
-    [[nodiscard]] Features features() const override { return {}; }
+    [[nodiscard]] Features features() const override { return {.labels = true}; }
     [[nodiscard]] QString commentMarker() const override { return QStringLiteral("%"); }
     [[nodiscard]] QString bracketPairs() const override { return QStringLiteral("{}[]$$"); }
     [[nodiscard]] QString completionTriggers() const override { return {}; }
@@ -18,28 +18,25 @@ class LatexLanguage final : public Language {
     [[nodiscard]] QString usualMainFile() const override { return QStringLiteral("main.tex"); }
     // A file with a \documentclass (not a chapter it inputs, nor a package).
     [[nodiscard]] bool canBeMain(const QString &text) const override;
-    [[nodiscard]] std::vector<document::Highlight> highlight(const QString &) const override {
-        return {};
-    }
-    [[nodiscard]] std::vector<text::OutlineEntry> outline(const QString &,
-                                                          const QString &) const override {
-        return {};
-    }
+    [[nodiscard]] std::vector<document::Highlight> highlight(const QString &text) const override;
+    // Headings ranked from 1 by the highest the file has.
+    [[nodiscard]] std::vector<text::OutlineEntry> outline(const QString &path,
+                                                          const QString &text) const override;
+    // The main file's, each \input, \include or \subfile file's where it is brought in, then the
+    // LaTeX files nothing brings in (not documents nor packages); headings ranked from 1 by the
+    // highest the document has.
     [[nodiscard]] std::vector<text::OutlineEntry>
-    documentOutline(const std::map<QString, QString> &, const QString &) const override {
-        return {};
-    }
-    [[nodiscard]] std::vector<Range> prose(const QString &) const override { return {}; }
-    [[nodiscard]] QString writtenIn(const QString &) const override { return {}; }
-    // What \label{…} takes: anything but braces, backslashes and white space.
+    documentOutline(const std::map<QString, QString> &texts,
+                    const QString &mainFile) const override;
+    [[nodiscard]] std::vector<Range> prose(const QString &text) const override;
+    [[nodiscard]] QString writtenIn(const QString &text) const override;
+    // What \label{…} takes: anything but braces, backslashes, %, # and white space.
     [[nodiscard]] bool isLabelName(const QString &name) const override;
-    [[nodiscard]] std::vector<text::TextEdit> labelRenames(const QString &, const QString &,
-                                                           const QString &) const override {
-        return {};
-    }
-    [[nodiscard]] std::vector<LabelUse> labelUses(const QString &, const QString &) const override {
-        return {};
-    }
+    [[nodiscard]] std::vector<text::TextEdit> labelRenames(const QString &text, const QString &from,
+                                                           const QString &to) const override;
+    // From the command naming it: \label defines it, \ref and its kin refer to it.
+    [[nodiscard]] std::vector<LabelUse> labelUses(const QString &text,
+                                                  const QString &name) const override;
     [[nodiscard]] std::vector<text::AiCall> aiCalls(const QString &) const override { return {}; }
     // The engine's own, as they are.
     [[nodiscard]] std::vector<document::Diagnostic>
