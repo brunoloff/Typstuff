@@ -209,7 +209,11 @@ fn memory_of_one_session_and_a_second_beside_it() {
     build(&mut second, "article, a second session");
     let two = memory();
     println!("MB resident/peak: before {before:?}, one session {one:?}, two sessions {two:?}");
-    assert!(two.0 < 2048, "{two:?}");
+    // What the sessions add: the tests beside this one share the process and its memory.
+    assert!(
+        two.0.saturating_sub(before.0) < 1024,
+        "{before:?} to {two:?}"
+    );
 }
 
 /// The UTF-16 position of a needle in a corpus file.
