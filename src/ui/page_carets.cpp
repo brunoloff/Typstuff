@@ -78,14 +78,16 @@ QVariantMap PageCarets::equationAt(const QString &path, int position) const {
     const auto found = result_->equationAt(path, compiledPosition(path, position));
     if (!found)
         return {};
-    const auto now = [this, &path](qsizetype at) {
-        return currentPosition(path, static_cast<int>(at));
-    };
-    return {{QStringLiteral("start"), now(found->start)},
-            {QStringLiteral("end"), now(found->end)},
-            {QStringLiteral("innerStart"), now(found->innerStart)},
-            {QStringLiteral("innerEnd"), now(found->innerEnd)},
-            {QStringLiteral("block"), found->block}};
+    // Its ends as the text is now, its delimiters as long as they were: an inside mapped on its
+    // own would leave out what was typed right before the closer since the last compile.
+    const int start = currentPosition(path, static_cast<int>(found->start));
+    const int end = currentPosition(path, static_cast<int>(found->end));
+    return {
+        {QStringLiteral("start"), start},
+        {QStringLiteral("end"), end},
+        {QStringLiteral("innerStart"), start + static_cast<int>(found->innerStart - found->start)},
+        {QStringLiteral("innerEnd"), end - static_cast<int>(found->end - found->innerEnd)},
+        {QStringLiteral("block"), found->block}};
 }
 
 int PageCarets::pageAt(const QString &path, int position) const {

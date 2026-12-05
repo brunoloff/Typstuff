@@ -132,6 +132,16 @@ TEST_F(PageCaretsTest, FindsTheEquationAroundAPosition) {
     EXPECT_EQ(found.value(QStringLiteral("end")).toInt(), 11);
     EXPECT_FALSE(found.value(QStringLiteral("block")).toBool());
     EXPECT_TRUE(carets.equationAt(QStringLiteral("main.typ"), 1).isEmpty());
+    // Typed right before the closing $ since that compile: inside the formula, as the lens
+    // shows it.
+    const QString now = QStringLiteral("Let $x + 1+q$ be");
+    carets.setTextSource([&now](const QString &path) -> std::optional<QString> {
+        return path == QStringLiteral("main.typ") ? std::optional(now) : std::nullopt;
+    });
+    const QVariantMap ahead = carets.equationAt(QStringLiteral("main.typ"), 6);
+    EXPECT_EQ(ahead.value(QStringLiteral("end")).toInt(), 13);
+    EXPECT_EQ(ahead.value(QStringLiteral("innerStart")).toInt(), 5);
+    EXPECT_EQ(ahead.value(QStringLiteral("innerEnd")).toInt(), 12) << "the typed +q inside";
     carets.setResult(nullptr);
     settle();
     EXPECT_TRUE(carets.equationAt(QStringLiteral("main.typ"), 6).isEmpty());
