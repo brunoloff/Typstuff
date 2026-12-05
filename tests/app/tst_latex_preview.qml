@@ -11,9 +11,12 @@ AppCase {
     name: "LatexPreview"
 
     function initTestCase() {
+        if (AppTest.hasLatexEngine())
+            launch()
+    }
+    function init() {
         if (!AppTest.hasLatexEngine())
             skip("this build has no LaTeX engine")
-        launch()
     }
 
     // A corpus project, open, its pages compiled (the first build may make the format).

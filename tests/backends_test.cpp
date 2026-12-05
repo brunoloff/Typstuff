@@ -22,7 +22,8 @@ QString latexCache() { return QDir::temp().filePath(QStringLiteral("typstuff-tes
 
 // A LaTeX document's compile: pages from LaTeX's engine where it is built in, else the engine's
 // failure saying it is not.
-void expectLatexCompile(QSignalSpy &compiled, QSignalSpy &failed) {
+void expectLatexCompile([[maybe_unused]] QSignalSpy &compiled,
+                        [[maybe_unused]] QSignalSpy &failed) {
 #ifdef TYPSTUFF_LATEX
     ASSERT_TRUE(compiled.wait(60000)) << failed.value(0).value(0).toString().toStdString();
     const auto result =
