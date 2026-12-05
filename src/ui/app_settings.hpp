@@ -29,6 +29,7 @@ class AppSettings : public QObject {
     TYPSTUFF_SETTING(QString, email)
     TYPSTUFF_SETTING(int, editorFontSize)
     TYPSTUFF_SETTING(int, scrollSpeed)
+    TYPSTUFF_SETTING(bool, smoothScrolling)
     TYPSTUFF_SETTING(bool, wrapLines)
     TYPSTUFF_SETTING(bool, closeBrackets)
     TYPSTUFF_SETTING(bool, spellCheck)
