@@ -127,7 +127,7 @@ class Workspace : public QObject {
     // The preview's pages on screen now, so that they are drawn first.
     Q_INVOKABLE void showingPages(int first, int last);
     Q_INVOKABLE bool newFile(const QString &path);
-    // Whether a file can be compiled as the document (a Typst file).
+    // Whether a file can be compiled as the document (a Typst file, a LaTeX one with a class).
     Q_INVOKABLE bool canBeMainFile(const QString &path) const {
         return project_->canBeMainFile(path);
     }

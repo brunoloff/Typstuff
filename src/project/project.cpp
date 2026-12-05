@@ -165,10 +165,13 @@ void Project::feed(const doc::FileChange &change) {
     }
 }
 
-// Keeps the main file if it still exists; otherwise main.typ, or else the first Typst file.
+// Keeps the main file if it still exists; otherwise a Typst file, or else a LaTeX one.
 void Project::chooseMainFile() {
-    if (!paths().contains(mainFile_))
+    if (!paths().contains(mainFile_)) {
         mainFile_ = firstMainCandidate(Backend::Typst);
+        if (mainFile_.isEmpty())
+            mainFile_ = firstMainCandidate(Backend::LaTeX);
+    }
     // The compiler is told even when the choice stands: it may be new to it (a reopened folder).
     if (!mainFile_.isEmpty()) {
         useBackendOf(mainFile_);

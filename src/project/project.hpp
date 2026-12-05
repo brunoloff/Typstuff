@@ -46,7 +46,8 @@ class Project : public QObject {
 
     // Opens a folder as this device's `me`; throws ProjectError if it cannot be read.
     // mainFile: the file to compile, if it is there (the one chosen last time); otherwise
-    // main.typ, or else the first Typst file.
+    // main.typ, or else the first Typst file, or else main.tex or the first LaTeX file with a
+    // \documentclass.
     void open(const QString &folder, const doc::ClientInfo &me, const QString &mainFile = {});
     // No folder open any more (back to nothing to edit); what was unsaved is the caller's to
     // save first.

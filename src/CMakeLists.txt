@@ -37,7 +37,8 @@ target_compile_options(typstuff_git PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 
 # A compiled document whatever its language, and compiling it on a thread of its own.
-add_library(typstuff_document STATIC document/document_world.cpp document/compiler.cpp)
+add_library(typstuff_document STATIC document/document_world.cpp document/compiler.cpp
+    document/unavailable_world.cpp)
 target_include_directories(typstuff_document PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(typstuff_document PUBLIC Qt6::Core Qt6::Gui)
 target_compile_options(typstuff_document PRIVATE

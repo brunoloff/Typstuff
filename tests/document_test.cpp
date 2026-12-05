@@ -1,4 +1,5 @@
 #include "document/compiler.hpp"
+#include "document/unavailable_world.hpp"
 
 #include <QCoreApplication>
 #include <QSignalSpy>
@@ -114,6 +115,15 @@ TEST(Compiler, SaysWhyItsEngineCannotCompile) {
     ASSERT_TRUE(failed.wait(5000));
     EXPECT_EQ(failed.takeFirst().at(0).toString(), QStringLiteral("No main file"));
     EXPECT_TRUE(compiled.isEmpty());
+}
+
+TEST(Compiler, SaysWhyAnUnavailableEngineCannotCompile) {
+    Compiler compiler([] { return std::make_unique<UnavailableWorld>(QStringLiteral("No TeX")); });
+    QSignalSpy failed(&compiler, &Compiler::engineFailed);
+    compiler.setText(QStringLiteral("main.tex"), QStringLiteral("\\documentclass{article}"));
+    compiler.requestCompile();
+    ASSERT_TRUE(failed.wait(5000));
+    EXPECT_EQ(failed.takeFirst().at(0).toString(), QStringLiteral("No TeX"));
 }
 
 TEST(CompiledDocument, FailsOnErrorsAndAnswersNothingOptional) {
