@@ -125,7 +125,9 @@ Rectangle {
     }
 
     // The step shown: completions while they are open; the one picked while the cursor is in
-    // it; else the innermost (the section alone has no tool: then none shows).
+    // it; else the innermost (the section alone has no tool: then none shows). In LaTeX, where
+    // most commands and environments have no card, the innermost that has one (a frame's, for
+    // the \item the cursor is on).
     readonly property int current: {
         const n = crumbs.length
         const listing = crumbs.findIndex(c => c.kind === "completions")
@@ -135,6 +137,9 @@ Rectangle {
             for (let i = 0; i < n; ++i)
                 if (crumbs[i].kind === chosen.kind && crumbs[i].start === chosen.start && crumbs[i].end === chosen.end)
                     return i
+        for (let i = n - 1; latex && i >= 0; --i)
+            if (crumbs[i].kind !== "section")
+                return i
         return n - 1
     }
     readonly property var shownCrumb: current >= 0 ? crumbs[current] : null

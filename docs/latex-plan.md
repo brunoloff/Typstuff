@@ -391,6 +391,33 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
   `\aiconversation`, and the dock names them.
 - **Deferred:** none beyond phase 12's.
 
+### 12. The parity sweep, part 1: what phases 7–9 deferred (`latex` only)
+- **The engine's integration tests are one binary** (`tests/engine/main.rs`, a module a file):
+  each binary linked all of Typst and PhiTeX again. `latex_no_texlive.rs` stays apart, since it
+  takes TeX Live off the process's `PATH`. With the dev profile's debug info cut, the target
+  folder went from 30+ GB to about 5.
+- **The call inspector** (WG-01) reads a static catalog (`latex_syntax/params.rs`):
+  `\includegraphics`'s options, `\vspace`, `\hspace`, `\hypersetup` and `\geometry`. Options
+  are the inspector's named items, written `key=value` in `[…]` (in `{…}` for the last two); a
+  bare key (`clip`) is true. `\documentclass` and `\usepackage` stay the style panel's (WG-09).
+- **A tabular model** (`LatexTables.js`) reads rows at `\\`, cells at `&` and `\multicolumn`
+  spans into Tables.js's model, so the table strip's edits serve both languages. Rules between
+  rows are kept; the header is a rule under the first row. Merging down is off: a row span needs
+  the multirow package.
+- **The figure card** (`LatexFigureCard.qml`): the `\includegraphics`'s file, its width as a
+  share of the line, the placement, the label.
+- **The generated parts' card** (WG-10), **the spacer markers** (WG-02) and **the label chip on
+  headings** (WG-06, the `\label` right after the command). A heading command's crumb opens it.
+- **Clicking a drawing** (PG-20): a click above the text nearest it, in a figure, goes to its
+  `\includegraphics` or `tikzpicture`.
+- **`\hyperref`'s Go to** lands on the labelled environment's start, or the heading before the
+  `\label` (`Compiled::label_place`).
+- **Beamer:** Reveal from step (`BeamerReveal.js`); the first words of frames in the outline;
+  `\frame{…}`; a `verbatim` holding `\end{frame}`; `allowframebreaks` frames a slide a page. In
+  a frame the dock shows the slide's tools (the innermost crumb with a card, in LaTeX).
+- **Not done:** `\pause` lines are not moved by Reveal from step, as typslides' `#pause` lines
+  are; a step after them is written as `\uncover<n->{…}`.
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared

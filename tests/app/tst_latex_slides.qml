@@ -5,7 +5,7 @@ import Typstuff
 // Phase 9 of docs/latex-plan.md: beamer decks (the corpus's tests/latex/beamer). Its frames as
 // slides, their overlays' pages as steps (SL-04), their steps marked (SL-06), the slide
 // commands (SL-01), new slides (SL-02), the outline's frames (SL-05) and a frame's speaker note
-// (ED-28). Only in a build with LaTeX's engine (TYPSTUFF_LATEX).
+// (ED-28), Reveal from step (SL-07). Only in a build with LaTeX's engine (TYPSTUFF_LATEX).
 AppCase {
     name: "LatexSlides"
 
@@ -86,5 +86,25 @@ AppCase {
         settle()
         verify(text().indexOf("\\uncover<3->{, and that}.\n  \\note{}\n\\end{frame}") >= 0, JSON.stringify(text().slice(at("First this"), at("First this") + 120)))
         cursorIs(after("\\note{"), "in the note")
+    }
+    // SL-07: an item's step changed and cleared through the dock's "Reveal from step".
+    function test_reveal_from_step() {
+        toPage()
+        place(at("Second point", 2))
+        tryVerify(() => preview.pageCards.isOpen && findChild(preview.pageCards.cardItem, "revealField") !== null, 3000)
+        const field = findChild(preview.pageCards.cardItem, "revealField")
+        tryVerify(() => field.visible && field.enabled, 3000, "the field, in the dock")
+        compare(field.text, "2")
+        mouseClick(field)
+        field.text = "3"
+        keyClick(Qt.Key_Return)
+        settle()
+        verify(text().indexOf("\\item<3-> Second point") >= 0, text())
+        tryCompare(field, "text", "3", 3000)
+        mouseClick(field)
+        field.text = ""
+        keyClick(Qt.Key_Return)
+        settle()
+        verify(text().indexOf("\\item Second point") >= 0, text())
     }
 }

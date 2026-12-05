@@ -191,6 +191,8 @@ Item {
             // In a slide: the commands on it, and the step what is at the cursor shows from.
             SlideBar { Layout.fillWidth: true; host: controller }
             CallInspector {
+                // A LaTeX command's sheet only for the catalog's (in a frame: the slide's tools alone).
+                visible: controller.call.latex === true || controller.editor.language.id !== "latex"
                 Layout.fillWidth: true
                 host: controller
                 call: controller.call

@@ -6,7 +6,7 @@ import "../../src/ui/qml/Cards.js" as Cards
 // Phase 12 of docs/latex-plan.md, the cards deferred from phase 8 in a LaTeX project: the
 // spacer markers (WG-02), the generated parts' card (WG-10), the label chip on headings
 // (WG-06), a click on a figure's image going to its \includegraphics (PG-20), and the call
-// inspector on the commands the engine's catalog describes (WG-01), and the figure card (WG-04). Only in a build with LaTeX's
+// inspector on the commands the engine's catalog describes (WG-01), the figure card (WG-04) and the table strip (WG-03). Only in a build with LaTeX's
 // engine (TYPSTUFF_LATEX).
 AppCase {
     name: "LatexCards"
@@ -15,7 +15,8 @@ AppCase {
         "\\documentclass{article}\n\\usepackage{graphicx}\n\\usepackage{hyperref}\n\\hypersetup{colorlinks}\n\\begin{document}\n\\tableofcontents\n\n"
         + "\\section{Intro}\\label{sec:intro}\nFirst words.\n\n\\vspace{1cm}\n\nAfter the space.\n\n"
         + "\\begin{figure}[htbp]\n  \\centering\n  \\includegraphics[width=4cm]{figure.png}\n"
-        + "  \\caption{A picture.}\\label{fig:pic}\n\\end{figure}\n\n\\end{document}\n"
+        + "  \\caption{A picture.}\\label{fig:pic}\n\\end{figure}\n\n"
+        + "\\begin{tabular}{ll}\n  A1 & B1 \\\\\n  A2 & B2 \\\\\n\\end{tabular}\n\n\\end{document}\n"
     readonly property var cards: preview ? preview.pageCards : null
 
     function initTestCase() {
@@ -86,5 +87,17 @@ AppCase {
         width.moved()
         settle()
         verify(/\\includegraphics\[width=0\.6\\linewidth\]\{figure\.png\}/.test(text()), text())
+    }
+    // WG-03: the table strip on a tabular.
+    function test_the_table_strip() {
+        place(at("A1", 1))
+        tryVerify(() => cards.isOpen && cards.kind === "table", 3000, "the card: " + cards.kind)
+        findChild(cards.cardContent, "tableTool:rowBelow").clicked()
+        settle()
+        verify(/A1 & B1 \\\\\n   & {2}\\\\\n  A2/.test(text()), text())
+        place(at("B2", 1))
+        findChild(cards.cardContent, "tableTool:header").clicked()
+        settle()
+        verify(text().indexOf("A1 & B1 \\\\\n  \\hline\n") >= 0, text())
     }
 }

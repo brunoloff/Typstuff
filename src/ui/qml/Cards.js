@@ -1,4 +1,5 @@
 .pragma library
+.import "LatexTables.js" as LatexTables
 
 // The preview's cards' reasoning, apart from their looks: which card the cursor's place calls
 // for, which control edits a parameter, values as Typst writes them, and the edits that set an
@@ -58,9 +59,9 @@ function chooseCard(info, labels, keys, language = "typst") {
 
 function isAi(name) { return name === "ai" || name === "ai-conversation" }
 
-// A LaTeX file's cards: a \ref's and a \cite's, a \footnote's, the generated parts', a figure's, the
-// inspector for the commands the engine's catalog describes (they come with params), a
-// heading's label.
+// A LaTeX file's cards: a \ref's and a \cite's, a \footnote's, the generated parts', a tabular's, a figure's, the
+// inspector for the commands the engine's catalog describes (they come with params) and, in a
+// beamer frame, the slide's tools, a heading's label.
 function latexCard(info) {
     if (info.reference)
         return info.reference.form === "cite" ? "cite" : "ref"
@@ -71,14 +72,20 @@ function latexCard(info) {
         return "footnote"
     if (latexGenerators.includes(inner))
         return "generated"
+    if (info.calls.some(c => c.environment && LatexTables.isTabular(c.name)))
+        return "table"
     // In a figure, or its image or caption.
     const figure = info.calls.findIndex(c => c.environment && isLatexFigure(c.name))
     if (figure >= 0 && info.calls.slice(0, figure).every(c => c.name === "\\includegraphics" || c.name === "\\caption"))
         return "figure"
-    if (info.calls.length > 0 && info.calls[0].params)
+    // A catalog command's, or in a beamer frame the slide's tools (the inspector card holds them).
+    if (info.calls.length > 0 && info.calls[0].params || info.calls.some(isFrame))
         return "inspector"
     return info.labelled && info.labelled.kind === "heading" ? "label" : ""
 }
+// The heading commands, whose card is their label chip.
+const latexHeadings = ["\\part", "\\chapter", "\\section", "\\subsection", "\\subsubsection", "\\paragraph", "\\subparagraph"]
+function isFrame(call) { return call.environment === true && call.name === "frame" }
 function isLatexFigure(name) { return name === "figure" || name === "figure*" }
 // The commands whose text LaTeX makes from the rest of the document.
 const latexGenerators = ["\\tableofcontents", "\\listoffigures", "\\listoftables", "\\printbibliography",
@@ -90,7 +97,8 @@ function cardForCall(name, language = "typst", call = null) {
     if (language === "latex")
         return name === "\\footnote" ? "footnote" : name === "\\ai" || name === "\\aiconversation" ? "ai"
              : latexGenerators.includes(name) ? "generated" : isLatexFigure(name) ? "figure"
-             : call && call.params ? "inspector" : ""
+             : LatexTables.isTabular(name) ? "table" : latexHeadings.includes(name) ? "label"
+             : call && (call.params || isFrame(call)) ? "inspector" : ""
     if (name === "table" || name === "table.cell")
         return "table"
     if (name === "figure")

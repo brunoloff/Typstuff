@@ -154,5 +154,9 @@ TestCase {
         compare(Cards.chooseCard({ calls: [call], reference: null }, [], [], "latex"), "inspector")
         compare(Cards.cardForCall(call.name, "latex", call), "inspector")
         compare(Cards.cardForCall("\\emph", "latex", { name: "\\emph", params: null }), "")
+        const frame = { name: "frame", environment: true, items: [] }
+        compare(Cards.chooseCard({ calls: [{ name: "itemize", environment: true }, frame], reference: null }, [], [], "latex"), "inspector")
+        compare(Cards.cardForCall("frame", "latex", frame), "inspector")
+        compare(Cards.cardForCall("\\subsection", "latex", { name: "\\subsection" }), "label")
     }
 }

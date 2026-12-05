@@ -17,7 +17,7 @@ AppCase {
         + "\\begin{equation}\n  E = mc^2 \\label{eq:e}\n\\end{equation}\n\n"
         + "\\begin{itemize}\n  \\item One\n\\end{itemize}\n\n"
         + "\\begin{tabular}{ll}\nA & B\n\\end{tabular}\n\n"
-        + "See \\href{https://example.org}{the site} after.\n\nGoal text.\n\n\\end{document}\n"
+        + "See \\href{https://example.org}{the site} after.\n\nBack to \\hyperref[eq:e]{the equation}.\n\nGoal text.\n\n\\end{document}\n"
     readonly property var lens: preview ? preview.mathLens : null
     readonly property var view: lens ? lens.lensItem : null
     readonly property var card: preview ? preview.linkCard : null
@@ -147,5 +147,12 @@ AppCase {
         verify(labels().indexOf("Intro") >= 0, "the section first: " + JSON.stringify(labels()))
         place(after("\\item On"))
         tryVerify(() => labels().indexOf("List") >= 0, 3000, JSON.stringify(labels()))
+    }
+    // LK-06: \\hyperref's Go to lands on what its label marks: the equation, not the \\label.
+    function test_hyperref_goes_to_the_labelled_equation() {
+        place(at("the equation", 3))
+        tryVerify(() => card.isOpen && card.labelTarget !== null, 3000, "the link card and its target")
+        compare(card.labelTarget.path, "main.tex")
+        compare(card.labelTarget.position, at("\\begin{equation}"), "the environment's start")
     }
 }
