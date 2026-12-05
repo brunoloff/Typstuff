@@ -29,11 +29,13 @@ TEST(LanguageMap, AddsTheEnginesCapabilities) {
     EXPECT_TRUE(typst.value(QStringLiteral("labelReadings")).toBool());
 }
 
-TEST(LanguageMap, LaTeXHasItsMarksAndNoFeaturesYet) {
+TEST(LanguageMap, LaTeXHasItsMarksAndTheEditorsAnswers) {
     const QVariantMap latex = ui::languageMap(language::latexLanguage(),
                                               project::capabilitiesOf(project::Backend::LaTeX));
     EXPECT_EQ(latex.value(QStringLiteral("commentMarker")).toString(), QStringLiteral("%"));
     EXPECT_EQ(latex.value(QStringLiteral("extension")).toString(), QStringLiteral("tex"));
     EXPECT_FALSE(latex.value(QStringLiteral("formatBar")).toBool());
-    EXPECT_FALSE(latex.value(QStringLiteral("completion")).toBool());
+    EXPECT_TRUE(latex.value(QStringLiteral("completion")).toBool());
+    EXPECT_TRUE(latex.value(QStringLiteral("sectionMoves")).toBool());
+    EXPECT_FALSE(latex.value(QStringLiteral("jumpFromClick")).toBool());
 }
