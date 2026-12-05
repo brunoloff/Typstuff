@@ -7,6 +7,7 @@ import "Snippets.js" as Snippets
 import "BlockPlaces.js" as BlockPlaces
 import "CompletionTriggers.js" as CompletionTriggers
 import "LatexInserts.js" as LatexInserts
+import "Wheel.js" as Wheel
 
 // The editor for one file: the margin with line numbers and authors, the text with others'
 // cursors and any merge conflicts, completions, and the status strip under it. The cursor is
@@ -573,12 +574,17 @@ Rectangle {
                     }
                     // Scrolling: four lines a notch (Qt's own step is slow in a long text), a
                     // touchpad's movement as it is, both times Settings → Editor → Scrolling speed.
+                    // A WheelHandler takes only a mouse's events unless told: under Wayland a
+                    // laptop's wheel can come as the touchpad's device, and then the ScrollView
+                    // scrolled at Qt's own pace.
                     WheelHandler {
+                        objectName: "sourceWheel"
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                         acceptedModifiers: Qt.NoModifier
                         onWheel: event => {
-                            const delta = (event.pixelDelta.y !== 0 ? event.pixelDelta.y
-                                           : event.angleDelta.y / 120 * 4 * fontMetrics.height)
-                                          * Workspace.settings.scrollSpeed / 100
+                            const delta = Wheel.pixels(event.angleDelta.y, event.pixelDelta.y,
+                                                       event.phase !== Qt.NoScrollPhase,
+                                                       fontMetrics.height, Workspace.settings.scrollSpeed)
                             const highest = Math.max(0, pane.flick.contentHeight - pane.flick.height)
                             pane.flick.contentY = Math.max(0, Math.min(pane.flick.contentY - delta, highest))
                         }
@@ -586,6 +592,8 @@ Rectangle {
                     // Fine-grained wheels and touchpads send parts of a notch: they add up to steps.
                     WheelHandler {
                         property real pending: 0
+                        objectName: "zoomWheel"
+                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                         acceptedModifiers: Qt.ControlModifier
                         onWheel: event => {
                             pending += event.angleDelta.y / 120

@@ -79,7 +79,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | ED-01 | Typing and editing | Type in the source | Ordinary text editing; changes compile and show on the pages |
 | ED-02 | Line numbers | Gutter | Shown; the current line highlighted |
 | ED-03 | Wrap long lines | Settings → Editor → Long lines | Wraps to the editor's width, or not |
-| ED-33 | Scrolling speed | Settings → Editor → Scrolling speed | The source scrolls 4 lines a notch of the wheel, and a touchpad's movement as it is, times the speed chosen (50%–600%; any value from 25% to 1000% in settings.json) |
+| ED-33 | Scrolling speed | Settings → Editor → Scrolling speed | The source scrolls 4 lines a notch of the wheel, and a touchpad's movement as it is, times the speed chosen (50%–600%; any value from 25% to 1000% in settings.json). A wheel counts by its notches even where it also reports pixels (Wayland) |
 | ED-04 | Undo / redo | Ctrl+Z, Ctrl+Shift+Z, Edit menu | Qt's undo (note: also undoes peers' changes) |
 | ED-05 | Cut, copy, paste, select all | Shortcuts, Edit menu, right-click menu | Work on the selection; paste inserts plain text |
 | ED-06 | Right-click menu | Right-click in the source | Cut, Copy, Paste, Select all |
