@@ -325,3 +325,22 @@ fn a_box_too_full_is_a_warning() {
         built.diagnostics
     );
 }
+
+/// A frame's text is drawn on its step pages (the title page holds none of it): exact carets.
+#[test]
+fn a_frames_text_has_carets() {
+    let mut world = world("beamer");
+    let built = build(&mut world, "beamer");
+    let text = std::fs::read_to_string(corpus("beamer").join("main.tex")).unwrap();
+    let at = text[..text.find("First this").unwrap()]
+        .encode_utf16()
+        .count()
+        + 2;
+    let exact: Vec<usize> = built
+        .carets("main.tex", at)
+        .iter()
+        .filter(|c| c.exact)
+        .map(|c| c.page)
+        .collect();
+    assert_eq!(exact, [4, 5, 6], "its frame's three steps");
+}

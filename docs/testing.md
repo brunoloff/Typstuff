@@ -46,6 +46,14 @@ TYPSTUFF_TEST_FOLDER=~/some/project TYPSTUFF_TEST_FILE=main.typ QT_QPA_PLATFORM=
     build/linux/tests/typstuff_app_tests -input tests/app/tst_real_document.qml
 ```
 
+**Both languages.** `tst_both_languages.qml` runs shared features data-driven, a row per
+language over one document written in Typst and in LaTeX (typing reaching the pages, a click on
+them, typing on them, bold, the outline, the math lens, the link card, an error listed, a line
+commented and moved). The LaTeX-only files (`tst_latex_*.qml`) keep what only LaTeX has, and a
+LaTeX row skips in a build without LaTeX's engine. `tst_latex_corpus.qml` opens each corpus
+document (`tests/latex`, but minted): it previews without errors, a click on its text puts the
+cursor there in its file, and a letter typed builds again within 1.5 s, the time printed.
+
 Keys and clicks in a row are given the event loop between them, as a person's are
 (`clicksAt` in `tst_page_mouse.qml`). A map read out of a list property (`Workspace.carets.carets`)
 stays a live view of that property in Qt 6: tests copy carets before comparing old with new.
@@ -91,7 +99,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 
 | ID | Tests |
 |---|---|
-| ED-01 | `tst_source_editor` test_typing_compiles |
+| ED-01 | `tst_source_editor` test_typing_compiles; both languages: `tst_both_languages` test_typing_shows_on_the_pages |
 | ED-02 | `tst_source_editor` test_line_and_column, test_line_and_column_in_a_new_file; manual: the gutter highlights the current line |
 | ED-03 | `tst_source_editor` test_wrap_long_lines |
 | ED-04, ED-05 | `tst_source_editor` test_undo_redo_cut_copy_paste, `tst_page_editing` test_undo_and_redo |
@@ -108,7 +116,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-17 | `tst_page_mouse` test_ctrl_enter_switches_sides (name shown, then hidden after 2 s) |
 | ED-18, ED-19 | `tst_file_switcher` (test_a_file_seen_first_opens_at_its_top) |
 | ED-20, ED-21, ED-22 | `tst_go_to`, `ffi.rs` definitions_of_names_files_labels_and_typst_s_own_functions; LaTeX: `tst_latex_editor` test_f12_goes_to_definitions, test_the_strip_lists_a_labels_references, `latex_ide_test` LatexIde.GoesToDefinitions, `tests/qml/tst_nav_help.qml` |
-| ED-23 | `tests/qml/tst_line_moves.qml` (lines, paragraphs, list items, on the pages; test_an_item_passes_the_pauses_to_the_next_item) |
+| ED-23 | `tests/qml/tst_line_moves.qml` (lines, paragraphs, list items, on the pages; test_an_item_passes_the_pauses_to_the_next_item); both languages: `tst_both_languages` test_move_a_line |
 | ED-24 | `tst_source_editor` test_closing_brackets, test_closing_bracket_after_a_completion_list; `tst_typing_pairs` (`$[0, 1]$` typed a key at a time in several places, and on the pages; test_backspace_on_the_pages_next_to_brackets, test_backspace_in_the_source_after_a_closer); `tests/qml/tst_brackets.qml`; `authorship_test` Settings.RoundTripAndClamp; LaTeX: `tst_latex_editor` test_escaped_parentheses_pair, `tests/qml/tst_brackets.qml` test_latexs_escaped_pairs |
 | ED-25 | `tst_insert` test_inserts_without_packages, test_the_projects_own_theorem_function, test_palette_insert_with_a_selection; `tests/qml/tst_inserts.qml` (test_the_projects_own_functions_with_their_parameters, test_menu_order_for_a_deck_and_an_article); `article_test` ArticleSetup.* (HowTheProjectsOwnTheoremsAreCalled); `text_test` Outline.TheoremFiguresAreNamedByTheirKind; `tst_insert` test_insert_menu_puts_the_articles_parts_first, `tst_slides` test_insert_menu_puts_the_slides_first, `tests/qml/tst_inserts.qml` test_menu_order_for_a_deck_and_an_article; `tst_slide_follow` test_insert_menu_items_survive_garbage_collection, test_insert_menu_keeps_its_items_while_open; `tests/qml/tst_block_places.qml`, `tst_insert` test_block_inserts_go_after_the_heading_or_the_paragraph, test_a_numbered_equation_stays_in_its_sentence (where a block goes); LaTeX: `tst_latex_editor` test_insert_theorems, `tests/qml/tst_latex_inserts.qml`, `latex_ide_test` LatexIde.ReadsAnArticlesSetup |
 | ED-26 | `tst_insert` test_citation_completes_bib_keys, test_reference_completions_say_what_they_read; LaTeX: `tests/qml/tst_latex_inserts.qml` test_citations_references_and_notes |
@@ -117,6 +125,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-29 | `spelling_test` Spelling.LanguageFromTheSetRule, WhetherADictionaryCoversTheLanguage; `tst_spelling` test_a_missing_dictionary_is_said_once; `tst_page_menu` test_corrections_on_the_pages; `tst_spelling` (skipped without Hunspell or en_US; test_many_words_on_the_pages: placed on the pages a few at a time), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed; `tst_spelling` test_wavy_line_follows_a_new_wrap, `tst_layouts` test_source_marks_follow_a_new_wrap; `tst_spelling` test_f7_goes_through_the_misspelt_words, test_f7_with_no_misspelt_word; `tst_navigation` test_the_listed_keys_are_the_apps (F7 listed); LaTeX: engine `latex_syntax::prose::tests`, `latex_syntax::language::tests`, `latex_language_test` LatexLanguage.ReadsProseAndTheDocumentsLanguage |
 | ED-30 | `tst_insert` test_tab_through_the_projects_theorem, test_tab_out_of_a_proof, test_tab_through_a_tables_cells, test_insert_menu_items_are_made_in_the_menu; `tests/qml/tst_inserts.qml` (the stops of each insert), test_a_theorems_name_is_left_out; `tests/qml/tst_typing_helpers.qml` test_places_in_their_order; `article_test` ArticleSetup.HowTheProjectsOwnTheoremsAreCalled |
 | ED-31 | `tests/qml/tst_section_moves.qml`; `tst_sections` test_alt_down_on_a_heading_moves_its_section, test_a_section_stays_in_its_parent, test_on_the_pages_too; `tst_page_menu` test_nothing_to_move_at_the_start; LaTeX: `tst_latex_editor` test_alt_down_moves_a_section, `tests/qml/tst_section_moves.qml` test_latexs_sections |
+| ED-32 | `tst_comment_lines` test_ctrl_slash_comments_lines, test_not_on_the_pages; both languages: `tst_both_languages` test_comment_a_line |
 
 ### 3. Syntax colouring and completion
 
@@ -148,7 +157,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | CP-11 | Manual (needs the network): `#import "@preview/…"` downloads once into the data folder's `packages` |
 | CP-12 | `tst_project` test_bibliography_and_include_compile |
 | CP-13 | `tst_project`, `tst_page_motion_hard`, `caret_positions.rs`, `relayout_positions.rs` |
-| CP-14, CP-15 | `tst_errors`, `shown_errors.rs`, `page_carets_test` APointOnOldPagesIsAPlaceInTheTextNow, `text_test` EditMap (insertions too); `tst_errors` test_the_card_stays_inside_the_view; LaTeX: `latex_world.rs` errors_are_placed_in_the_source_and_warnings_come_later, typed_a_key_at_a_time_the_carets_stay, `tst_latex_preview` test_an_error_shows_in_the_source_and_on_the_pages, test_warnings_come_once_the_typing_pauses; LaTeX's box warnings: `tst_latex_start` test_box_warnings_are_hidden_until_shown, `document_test` Diagnostics.BoxWarningsAreTold, engine `latex_world` a_box_too_full_is_a_warning |
+| CP-14, CP-15 | `tst_errors`, `shown_errors.rs`, `page_carets_test` APointOnOldPagesIsAPlaceInTheTextNow, `text_test` EditMap (insertions too); `tst_errors` test_the_card_stays_inside_the_view; LaTeX: `latex_world.rs` errors_are_placed_in_the_source_and_warnings_come_later, typed_a_key_at_a_time_the_carets_stay, `tst_latex_preview` test_an_error_shows_in_the_source_and_on_the_pages, test_warnings_come_once_the_typing_pauses; LaTeX's box warnings: `tst_latex_start` test_box_warnings_are_hidden_until_shown, `document_test` Diagnostics.BoxWarningsAreTold, engine `latex_world` a_box_too_full_is_a_warning; both languages: `tst_both_languages` test_an_error_is_listed |
 | CP-16 | `tst_page_mouse` test_fit_width_and_fit_page, test_the_sideways_bar_shows_while_wider |
 | CP-17 | `tst_errors` test_a_badge_while_the_pages_are_behind (the state where even marked code does not compile is set on a badge of its own: no document reliably reaches it) |
 | CP-18 | `tst_reach` test_the_status_bar_names_the_first_error_and_f8_goes_through_them, test_a_packages_problems_are_never_opened_in_the_package, test_no_typing_into_a_file_the_project_has_not; `tests/qml/tst_error_steps.qml` (test_package_files_are_not_gone_to); engine `tests/engine.rs` package_errors_point_at_the_projects_call, package_warnings_without_a_call_stay_in_the_package |
@@ -165,7 +174,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | CU-02 | `tst_page_motion` test_caret_follows_source_cursor, `caret_positions.rs` |
 | CU-03 | `tst_page_motion` test_caret_in_code, `caret_breaks.rs` |
 | CU-04 | `tst_page_editing` test_trailing_space_moves_the_caret, `caret_breaks.rs` |
-| CU-06 | `tst_page_mouse` test_click_puts_the_cursor_there, test_click_far_down…, `hit_positions.rs` |
+| CU-06 | `tst_page_mouse` test_click_puts_the_cursor_there, test_click_far_down…, `hit_positions.rs`; both languages: `tst_both_languages` test_a_click_on_the_pages; the LaTeX corpus: `tst_latex_corpus`; beamer's frame text placed where it is drawn: `page_carets_test` ChosenCaret.*, engine `latex_world` a_frames_text_has_carets |
 | CU-07 | `tst_page_mouse` test_ctrl_click_makes_the_source_active |
 | CU-08 | `tst_page_mouse` test_reveal_scrolls_to_the_cursor; manual: the ring pulses |
 | CU-09 | `tst_page_motion_hard` test_pages_follow_the_cursor, test_page_down_and_up |
@@ -178,7 +187,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 
 | ID | Tests |
 |---|---|
-| PG-01 | `tst_page_editing` test_typing_edits_the_source, `tst_layouts` test_page_side_works_in_every_layout; LaTeX: `tst_latex_pages` test_typing_and_enter_on_the_pages |
+| PG-01 | `tst_page_editing` test_typing_edits_the_source, `tst_layouts` test_page_side_works_in_every_layout; LaTeX: `tst_latex_pages` test_typing_and_enter_on_the_pages; both languages: `tst_both_languages` test_typing_on_the_pages |
 | PG-02 | `tst_page_motion` (right/left through everything, link code), `tst_page_motion_hard` (tables), `tst_page_footnotes`, `footnote_caret.rs`, `tst_real_document` |
 | PG-03 | `tst_page_motion` test_down_and_up_visit_every_line, `tst_page_motion_hard` (table across pages, included file), `table_pages.rs`, `tst_page_motion_book` (chapters with a template, headers, outline), `aside.rs`, `tst_real_document` |
 | PG-04 | `tst_page_motion` test_home_and_end, `tst_page_motion_hard` test_home_end_in_a_table_cell |
@@ -202,10 +211,10 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 
 | ID | Tests |
 |---|---|
-| ML-01…ML-10 | `tst_math_lens` (one or more tests each, named by ID in comments; ML-09 test_the_dollars_stay, ML-10 test_arrows_do_not_open_the_field), `tst_page_motion` test_lens_opens_on_enter_and_closes_with_arrows, `math_positions.rs`; LaTeX: `tst_latex_pages` test_the_lens_opens_on_math, test_the_lens_edits_between_the_delimiters, test_the_lens_knows_an_equations_label, engine `latex_syntax::around` |
+| ML-01…ML-10 | `tst_math_lens` (one or more tests each, named by ID in comments; ML-09 test_the_dollars_stay, ML-10 test_arrows_do_not_open_the_field), `tst_page_motion` test_lens_opens_on_enter_and_closes_with_arrows, `math_positions.rs`; LaTeX: `tst_latex_pages` test_the_lens_opens_on_math, test_the_lens_edits_between_the_delimiters, test_the_lens_knows_an_equations_label, engine `latex_syntax::around`; both languages: `tst_both_languages` test_the_math_lens |
 | ML-11…ML-13 | `tst_math_lens` test_a_click_at_a_display_equations_edge_opens_it, test_enter_at_a_display_equations_end_keeps_its_label, test_the_pages_stay_after_an_error_fixed_in_the_dock; `tests/qml/tst_typing_helpers.qml` test_where_a_click_by_an_equation_goes |
 | PD-01…PD-08 | `tst_page_dock` (PD-08: test_12_switching_sides_keeps_the_dock), `tst_errors` (PD-06); LaTeX: `tst_latex_pages` test_the_dock_names_where_the_cursor_is |
-| LK-01, LK-02 | `tst_link_card` test_opens_on_links, test_field_shows_destination, test_edit_destination_then_come_back, test_field_follows_source_edits, test_edit_label_destination, test_escape_restores; `inspect_test` FindsTheLinkAround…; `link_positions.rs`; LaTeX: `tst_latex_pages` test_the_link_card_edits_the_address, test_remove_link_keeps_the_text, test_new_link_from_a_selection, engine `latex_syntax::around`, `ffi::latex_editing` |
+| LK-01, LK-02 | `tst_link_card` test_opens_on_links, test_field_shows_destination, test_edit_destination_then_come_back, test_field_follows_source_edits, test_edit_label_destination, test_escape_restores; `inspect_test` FindsTheLinkAround…; `link_positions.rs`; LaTeX: `tst_latex_pages` test_the_link_card_edits_the_address, test_remove_link_keeps_the_text, test_new_link_from_a_selection, engine `latex_syntax::around`, `ffi::latex_editing`; both languages: `tst_both_languages` test_the_link_card |
 | LK-03 | Manual: the Open button opens the address in the browser |
 | LK-04 | `tst_link_card` test_remove_link |
 | LK-05 | `tst_link_card` test_typing_edits_body |
@@ -217,7 +226,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ID | Tests |
 |---|---|
 | FM-01 | `tst_formatting` test_paragraph_styles, test_quote_style; LaTeX: `tst_latex_format` test_paragraph_styles, engine `latex_syntax::format_blocks` |
-| FM-02…FM-05 | `tst_formatting` test_inline_shortcuts, test_more_styles_and_toggle_off, test_word_at_the_cursor, test_inside_a_word…; `format_positions.rs`; LaTeX: `tst_latex_format` test_bold_on_and_off, test_strike_loads_its_package, engine `latex_syntax::format` |
+| FM-02…FM-05 | `tst_formatting` test_inline_shortcuts, test_more_styles_and_toggle_off, test_word_at_the_cursor, test_inside_a_word…; `format_positions.rs`; LaTeX: `tst_latex_format` test_bold_on_and_off, test_strike_loads_its_package, engine `latex_syntax::format`; both languages: `tst_both_languages` test_bold |
 | FM-06, FM-07 | `tst_formatting` test_lit_and_faded_buttons, test_format_in_code_does_not_apply |
 | FM-08 | `tst_formatting` test_lists_toggle, `tst_toolbar_tools` test_a_tight_list_from_paragraphs, `format.rs` lists_from_paragraphs_are_tight; LaTeX: `tst_latex_format` test_paragraph_styles |
 | FM-09 | `tst_formatting` test_inline_shortcuts (math), test_display_math |
@@ -256,7 +265,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 
 | ID | Tests |
 |---|---|
-| NV-01, NV-02 | `tst_navigation` test_outline_*, `text_test` Outline.*; LaTeX: engine `latex_syntax::outline::tests`, `latex_corpus.rs`, `latex_language_test` LatexLanguage.Outlines*, `tst_latex_source` test_the_outline_reads_across_includes |
+| NV-01, NV-02 | `tst_navigation` test_outline_*, `text_test` Outline.*; LaTeX: engine `latex_syntax::outline::tests`, `latex_corpus.rs`, `latex_language_test` LatexLanguage.Outlines*, `tst_latex_source` test_the_outline_reads_across_includes; both languages: `tst_both_languages` test_the_outline |
 | NV-03 | Manual (two devices): the outline shows a dot in each person's colour by their section |
 | NV-04, NV-08 | `tst_navigation` test_problems |
 | NV-05, NV-06 | `tst_navigation` test_search, test_ctrl_shift_f_takes_the_selection, test_search_escape_goes_back |

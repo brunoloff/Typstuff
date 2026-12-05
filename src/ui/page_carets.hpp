@@ -45,7 +45,7 @@ class PageCarets : public QObject {
     // or an empty map when there is none.
     Q_INVOKABLE QVariantMap positionAt(int page, double x, double y) const;
     // Where a position of a file (in its text now) shows, placed by the text the pages were
-    // compiled from (the first place, for text shown more than once):
+    // compiled from (for text shown more than once, the first place it is drawn: chosenCaret):
     // {page, x, top, height, exact}, or an empty map.
     Q_INVOKABLE QVariantMap caretAt(const QString &path, int position) const;
     // The same, for text shown on several pages (a table's repeated header): the place on the
@@ -115,5 +115,14 @@ class PageCarets : public QObject {
     [[nodiscard]] QVariantMap findTypedAhead() const;
     QTimer refreshTimer_;
 };
+
+// Of the places a position shows (found, not empty), the one to show it at: where its text is
+// drawn (exact) before where only the text nearest it is (beamer draws a frame's text on its
+// step pages, the title page holding none of it), then the nearest to page nearPage (-1: any).
+[[nodiscard]] const document::Caret &chosenCaret(const std::vector<document::Caret> &found,
+                                                 int nearPage);
+// The places a cursor is drawn at: where its text is drawn when it is drawn anywhere, else
+// every place found.
+[[nodiscard]] std::vector<document::Caret> drawnCarets(std::vector<document::Caret> found);
 
 } // namespace typstuff::ui

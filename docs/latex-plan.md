@@ -432,6 +432,22 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
   (`document::isBoxWarning`) are counted, not listed, until Settings or the problems list's Show
   asks for them.
 
+### 12. The parity sweep, part 3: the features' rows, both languages' tests, the corpus
+- **`docs/features.md`:** every row says how it applies to LaTeX ("LaTeX: the same." where
+  nothing differs).
+- **Both languages' tests:** `tst_both_languages.qml` runs shared features over one document in
+  Typst and in LaTeX, a row each. The LaTeX-only test files keep what only LaTeX has.
+- **The corpus** (`tst_latex_corpus.qml`): every document but minted previews without errors, a
+  click on its text puts the cursor there (in an `\include`d chapter too), and an edit builds
+  again in 7–40 ms (first builds 0.1–8.6 s, the article's with biber the slowest).
+- **Fixed on the way:** a beamer frame's text has an exact place only on its step pages, and the
+  title page an approximate one; the cursor's caret and `caretAt` took the first (the title
+  page's). Both now take where the text is drawn (`chosenCaret`, `drawnCarets`).
+- **Not done:** a click inside a word in XeLaTeX lands a character or two off: PhiTeX gives
+  XeTeX's native words one origin each (the word's first character has the box, the rest are
+  guessed). The corpus test marks it as an expected failure; the fix is per-glyph origins for
+  native words in the fork.
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared

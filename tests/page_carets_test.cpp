@@ -198,6 +198,18 @@ TEST_F(PageCaretsTest, TextOnSeveralPagesIsPlacedOnTheNearest) {
     EXPECT_EQ(carets.pageHeight(-1), 0.0);
 }
 
+// A beamer frame's text on its step pages, and only the nearest text's place on the title page.
+TEST(ChosenCaret, WhereTheTextIsDrawnComesFirst) {
+    const std::vector<document::Caret> found{
+        {0, 200, 120, 10, false}, {4, 37, 120, 10, true}, {5, 37, 120, 10, true}};
+    EXPECT_EQ(ui::chosenCaret(found, -1).page, 4U);
+    EXPECT_EQ(ui::chosenCaret(found, 0).page, 4U);
+    EXPECT_EQ(ui::chosenCaret(found, 5).page, 5U);
+    EXPECT_EQ(ui::chosenCaret({{2, 0, 0, 1, false}, {1, 0, 0, 1, false}}, 1).page, 1U);
+    EXPECT_EQ(ui::drawnCarets(found).size(), 2U);
+    EXPECT_EQ(ui::drawnCarets({{0, 1, 1, 1, false}}).size(), 1U);
+}
+
 TEST_F(PageCaretsTest, ReportsWhereARangeShows) {
     carets.setResult(compiled(QStringLiteral("Let $x + 1$ be")));
     settle();

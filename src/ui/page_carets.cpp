@@ -40,6 +40,20 @@ QVariantMap PageCarets::positionAt(int page, double x, double y) const {
             {QStringLiteral("aside"), found->aside}};
 }
 
+const document::Caret &chosenCaret(const std::vector<document::Caret> &found, int nearPage) {
+    const auto rank = [nearPage](const document::Caret &c) {
+        return std::pair(!c.exact, nearPage < 0 ? 0 : std::abs(static_cast<int>(c.page) - nearPage));
+    };
+    return *std::min_element(found.begin(), found.end(),
+                             [&rank](const auto &a, const auto &b) { return rank(a) < rank(b); });
+}
+
+std::vector<document::Caret> drawnCarets(std::vector<document::Caret> found) {
+    if (std::any_of(found.begin(), found.end(), [](const auto &c) { return c.exact; }))
+        std::erase_if(found, [](const auto &c) { return !c.exact; });
+    return found;
+}
+
 QVariantMap PageCarets::caretAt(const QString &path, int position) const {
     return caretNear(path, position, -1);
 }
@@ -52,13 +66,7 @@ QVariantMap PageCarets::caretNear(const QString &path, int position, int nearPag
         result_->carets(path, compiledPosition(path, position));
     if (found.empty())
         return {};
-    const auto distance = [nearPage](const document::Caret &c) {
-        return nearPage < 0 ? 0 : std::abs(static_cast<int>(c.page) - nearPage);
-    };
-    const document::Caret &caret =
-        *std::min_element(found.begin(), found.end(), [&distance](const auto &a, const auto &b) {
-            return distance(a) < distance(b);
-        });
+    const document::Caret &caret = chosenCaret(found, nearPage);
     return {{QStringLiteral("page"), static_cast<int>(caret.page)},
             {QStringLiteral("x"), caret.x},
             {QStringLiteral("top"), caret.top},
@@ -266,7 +274,7 @@ void PageCarets::place(const Cursor &cursor, const QVariantMap &who, QVariantLis
     const int anchor = cursor.anchor == cursor.position || cursor.anchor < 0
                            ? (cursor.anchor < 0 ? cursor.anchor : position)
                            : compiledPosition(cursor.path, cursor.anchor);
-    for (const document::Caret &caret : result_->carets(cursor.path, position)) {
+    for (const document::Caret &caret : drawnCarets(result_->carets(cursor.path, position))) {
         QVariantMap entry = who;
         entry.insert(QStringLiteral("page"), static_cast<int>(caret.page));
         entry.insert(QStringLiteral("x"), caret.x);
