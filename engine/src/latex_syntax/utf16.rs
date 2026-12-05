@@ -18,6 +18,15 @@ impl Utf16 {
         Self { starts }
     }
 
+    /// The byte position of a UTF-16 position (one inside a character counts as its start; one
+    /// past the end, the end).
+    pub fn byte(&self, unit: usize) -> usize {
+        match self.starts.binary_search_by_key(&unit, |&(_, u)| u) {
+            Ok(i) => self.starts[i].0,
+            Err(i) => self.starts[i.saturating_sub(1)].0,
+        }
+    }
+
     /// The UTF-16 position of a byte position (one inside a character counts as its start).
     pub fn at(&self, byte: usize) -> usize {
         match self.starts.binary_search_by_key(&byte, |&(b, _)| b) {
@@ -40,5 +49,9 @@ mod tests {
         assert_eq!(map.at(7), 4); // b
         assert_eq!(map.at(8), 5);
         assert_eq!(map.at(99), 5);
+        assert_eq!(map.byte(2), 3);
+        assert_eq!(map.byte(3), 3, "inside 😀: its start");
+        assert_eq!(map.byte(4), 7);
+        assert_eq!(map.byte(99), 8);
     }
 }

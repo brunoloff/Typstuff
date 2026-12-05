@@ -80,10 +80,17 @@ size_t pt_latex_result_diagnostic_count(const PtLatexResult *result);
 int pt_latex_result_diagnostic(const PtLatexResult *result, size_t index, int *error,
                                size_t *start, size_t *end, const char **strings);
 int pt_latex_result_uses(const PtLatexResult *result, const char *path);
-/* Where a position of a project file shows, from the pages' glyph origins: the glyph there, else
- * the next one, on the first page that shows it; PT_ERR_NOT_FOUND where no page does. */
-int pt_latex_result_caret(const PtLatexResult *result, const char *path, size_t position,
-                          PtCaret *out);
+/* Where the pages show the source, from PhiTeX's glyph origins (as pt_result_carets,
+ * pt_result_selection and pt_result_position_at do for Typst): a position of a project file
+ * once on each page that shows it (the glyph there; in code, faded, at the text that comes
+ * next), a range drawn as an editor's selection, and the place nearest a point on a page (*path
+ * owned by the result; *aside 1 when a macro made the glyph there: a running head, a number). */
+size_t pt_latex_result_carets(const PtLatexResult *result, const char *path, size_t position,
+                              PtCaret *out, size_t capacity);
+size_t pt_latex_result_selection(const PtLatexResult *result, const char *path, size_t from,
+                                 size_t to, PtArea *out, size_t capacity);
+int pt_latex_result_position_at(const PtLatexResult *result, size_t page, double x, double y,
+                                const char **path, size_t *position, int *exact, int *aside);
 int pt_latex_result_source_text(const PtLatexResult *result, const char *path,
                                 const char **text, size_t *len);
 

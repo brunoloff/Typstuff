@@ -116,8 +116,9 @@ fn errors_are_placed_in_the_source_and_warnings_come_later() {
         error.start <= at16 && at16 < error.end + 16,
         "{error:?} at {at16}"
     );
-    let caret = broken
-        .caret("main.tex", at16)
+    let caret = *broken
+        .carets("main.tex", at16)
+        .first()
         .expect("the error's place shows");
     assert_eq!(caret.page, 0);
     assert!(
@@ -126,7 +127,7 @@ fn errors_are_placed_in_the_source_and_warnings_come_later() {
     );
     let later = world.warnings(&broken).expect("the warnings");
     assert!(
-        broken.caret("main.tex", at16).is_some(),
+        !broken.carets("main.tex", at16).is_empty(),
         "the caret after the warnings were made"
     );
     assert!(later.iter().any(|d| d.error), "{later:?}");
@@ -169,7 +170,7 @@ fn typed_a_key_at_a_time_the_carets_stay() {
             .edit("main.tex", at16 + i, at16 + i, &c.to_string())
             .unwrap();
         let built = world.compile().unwrap();
-        assert!(built.caret("main.tex", at16).is_some(), "after {i} keys");
+        assert!(!built.carets("main.tex", at16).is_empty(), "after {i} keys");
     }
 }
 
@@ -209,4 +210,70 @@ fn memory_of_one_session_and_a_second_beside_it() {
     let two = memory();
     println!("MB resident/peak: before {before:?}, one session {one:?}, two sessions {two:?}");
     assert!(two.0 < 2048, "{two:?}");
+}
+
+/// The UTF-16 position of a needle in a corpus file.
+fn unit_of(project: &str, needle: &str) -> usize {
+    let text = std::fs::read_to_string(corpus(project).join("main.tex")).unwrap();
+    text[..text.find(needle).expect(needle)]
+        .encode_utf16()
+        .count()
+}
+
+#[test]
+fn carets_and_clicks_meet_in_the_source() {
+    let mut world = world("article");
+    let built = build(&mut world, "article");
+    let at = unit_of("article", "We fit the model");
+    let started = Instant::now();
+    let carets = built.carets("main.tex", at);
+    println!("a caret in {:?}", started.elapsed());
+    assert_eq!(carets.len(), 1, "{carets:?}");
+    let caret = carets[0];
+    assert!(caret.exact && caret.height > 5.0, "{caret:?}");
+    // A click just right of the caret's place, on the line: back at the same place.
+    let place = built
+        .place_at(caret.page, caret.x + 1.0, caret.top + caret.height / 2.0)
+        .expect("a place");
+    assert_eq!(
+        (place.path.as_str(), place.position, place.exact),
+        ("main.tex", at, true),
+        "{place:?}"
+    );
+    // Code shows nothing: faded, at the text after.
+    let code = built.carets("main.tex", unit_of("article", "\\usepackage{amsmath}"));
+    assert!(code.iter().all(|c| !c.exact), "{code:?}");
+}
+
+#[test]
+fn a_selection_is_drawn_as_an_editors_over_pages() {
+    let mut world = world("beamer");
+    let built = build(&mut world, "beamer");
+    let from = unit_of("beamer", "First point");
+    let to = unit_of("beamer", "Then \\only");
+    let started = Instant::now();
+    let areas = built.selection("main.tex", from, to);
+    println!("a selection over pages in {:?}", started.elapsed());
+    let pages: std::collections::BTreeSet<usize> = areas.iter().map(|a| a.page).collect();
+    assert!(pages.len() >= 2, "across frames: {areas:?}");
+    assert!(areas.iter().all(|a| a.width > 0.0 && a.height > 0.0));
+    assert!(built.selection("main.tex", from, from).is_empty());
+    assert!(started.elapsed().as_millis() < 200);
+}
+
+#[test]
+fn carets_inside_math() {
+    let mut world = world("math");
+    let built = build(&mut world, "math");
+    let plus = unit_of("math", "+ b^2 = c^2");
+    let carets = built.carets("main.tex", plus);
+    assert!(carets.first().is_some_and(|c| c.exact), "{carets:?}");
+    let before = built.carets("main.tex", plus - 1)[0];
+    assert!(
+        before.x < carets[0].x,
+        "left to right in math: {before:?} {:?}",
+        carets[0]
+    );
+    let display = built.carets("main.tex", unit_of("math", "\\int_0^1"));
+    assert!(!display.is_empty(), "display math too");
 }

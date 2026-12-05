@@ -1,8 +1,8 @@
 #pragma once
 
 // A project's LaTeX document built by PhiTeX (the engine's pt_latex_world_*): only in a build
-// with LaTeX's engine (TYPSTUFF_LATEX). No click-to-source yet: carets, selections and places on
-// the pages come with the shared cursor.
+// with LaTeX's engine (TYPSTUFF_LATEX). Carets, selections and places on the pages come from
+// PhiTeX's glyph origins.
 
 #include "document/document_world.hpp"
 
@@ -27,18 +27,14 @@ class Result final : public document::CompiledDocument {
     [[nodiscard]] bool uses(const QString &path) const override;
     [[nodiscard]] std::optional<QString> sourceText(const QString &path) const override;
     [[nodiscard]] QImage render(std::size_t page, float pixelsPerPoint) const override;
-    // The place's glyph (else the next one's) on the first page that shows it: an
-    // approximation until the shared cursor reads LaTeX's pages.
+    // From PhiTeX's glyph origins: the place's glyph on each page that shows it (in code,
+    // faded, at the text that comes next).
     [[nodiscard]] std::vector<document::Caret> carets(const QString &path,
                                                       qsizetype position) const override;
-    [[nodiscard]] std::vector<document::Area> selection(const QString &, qsizetype,
-                                                        qsizetype) const override {
-        return {};
-    }
-    [[nodiscard]] std::optional<document::PagePosition> positionAt(std::size_t, double,
-                                                                   double) const override {
-        return std::nullopt;
-    }
+    [[nodiscard]] std::vector<document::Area> selection(const QString &path, qsizetype from,
+                                                        qsizetype to) const override;
+    [[nodiscard]] std::optional<document::PagePosition> positionAt(std::size_t page, double x,
+                                                                   double y) const override;
     [[nodiscard]] std::optional<int> pageAt(const QString &path, qsizetype position) const override;
     [[nodiscard]] const PtLatexResult *native() const { return result_; }
     [[nodiscard]] const PtLatexWorld *origin() const { return origin_; }

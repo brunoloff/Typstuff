@@ -11,6 +11,7 @@ use phitex_render::Renderer;
 use phitex_tex::Severity;
 
 use super::host::Project;
+use crate::latex_syntax::utf16::Utf16;
 use crate::render::Image;
 
 /// A diagnostic at a place in a project file (UTF-16; none when `path` is empty: a package's).
@@ -55,10 +56,12 @@ pub struct Compiled {
     /// The project's texts as built.
     pub texts: Arc<HashMap<String, String>>,
     /// The pages' glyph origins, as the build had them.
-    reads: Option<Reads>,
+    pub(super) reads: Option<Reads>,
     /// Each page's glyph origins, taken of the live session after the build (a page the build
     /// did not make again has its glyphs there only).
     origins: Vec<Option<PageGlyphs>>,
+    /// The texts' UTF-16 maps, made as first needed.
+    pub(super) utf16: Mutex<HashMap<String, Arc<Utf16>>>,
     renderer: Mutex<Renderer>,
 }
 
@@ -93,6 +96,7 @@ impl Compiled {
             texts,
             reads,
             origins,
+            utf16: Mutex::default(),
             renderer: Mutex::default(),
         }
     }
@@ -119,91 +123,31 @@ impl Compiled {
 }
 
 impl Compiled {
-    /// Where a UTF-16 position of a project file shows: on the first page that shows it.
-    pub fn caret(&self, path: &str, position: usize) -> Option<Caret> {
-        let reads = self.reads.as_ref()?;
-        let byte = byte_of(self.texts.get(path)?, position);
-        let (files, _) = self.page_origins(0)?;
-        let name = files
-            .iter()
-            .find(|f| origin_path(f, &self.texts).as_deref() == Some(path))?;
-        let at = u32::try_from(byte).ok()?;
-        reads
-            .pages_of_source(name, byte)
-            .into_iter()
-            .find_map(|page| {
-                let (files, origins) = self.page_origins(page)?;
-                let file = u32::try_from(files.iter().position(|f| f == name)?).ok()?;
-                let (x, top, height, exact) = glyph_caret(&origins, file, at)?;
-                Some(Caret {
-                    page,
-                    x,
-                    top,
-                    height,
-                    exact,
-                })
+    /// A page's glyph origins and the files they name, as the build left them.
+    pub(super) fn page_origins(&self, page: usize) -> Option<PageGlyphs> {
+        self.origins.get(page).cloned().flatten()
+    }
+
+    /// The project path of a file as the engine names it (its place, or its name).
+    pub(super) fn project_path(&self, name: &str) -> Option<String> {
+        Project::path_of(Path::new(name))
+            .or_else(|| self.texts.contains_key(name).then(|| name.to_owned()))
+            .or_else(|| {
+                name.strip_prefix("./")
+                    .filter(|n| self.texts.contains_key(*n))
+                    .map(str::to_owned)
             })
     }
 
-    /// A page's glyph origins and the files they name, as the build left them.
-    fn page_origins(&self, page: usize) -> Option<PageGlyphs> {
-        self.origins.get(page).cloned().flatten()
+    /// The engine's name of a project file, as its origins name it.
+    pub(super) fn origin_name(&self, path: &str) -> Option<String> {
+        self.origins
+            .iter()
+            .flatten()
+            .flat_map(|(files, _)| files.iter())
+            .find(|f| self.project_path(f).as_deref() == Some(path))
+            .cloned()
     }
-}
-
-/// The glyph of `file` at `at` (bytes) on a page, else the first after it: its left, its line's
-/// top and height (from its font size), whether it is the place's own.
-fn glyph_caret(
-    origins: &phitex_tex::PageOrigins,
-    file: u32,
-    at: u32,
-) -> Option<(f64, f64, f64, bool)> {
-    let mut after: Option<usize> = None;
-    for i in 0..origins.len() {
-        if origins.file[i] != file || origins.is_synth(i) {
-            continue;
-        }
-        if origins.start[i] <= at && at < origins.end[i] {
-            return Some(place(origins, i, true));
-        }
-        if origins.start[i] >= at && after.is_none_or(|a| origins.start[i] < origins.start[a]) {
-            after = Some(i);
-        }
-    }
-    after.map(|i| place(origins, i, false))
-}
-
-fn place(origins: &phitex_tex::PageOrigins, i: usize, exact: bool) -> (f64, f64, f64, bool) {
-    let size = f64::from(origins.size[i]);
-    (
-        f64::from(origins.x[i]),
-        f64::from(origins.y[i]) - 0.8 * size,
-        size,
-        exact,
-    )
-}
-
-/// The byte of a UTF-16 position.
-fn byte_of(text: &str, position: usize) -> usize {
-    let mut units = 0;
-    for (byte, c) in text.char_indices() {
-        if units >= position {
-            return byte;
-        }
-        units += c.len_utf16();
-    }
-    text.len()
-}
-
-/// The project path of a file as the engine names it (its place, or its name).
-fn origin_path(name: &str, texts: &HashMap<String, String>) -> Option<String> {
-    Project::path_of(Path::new(name))
-        .or_else(|| texts.contains_key(name).then(|| name.to_owned()))
-        .or_else(|| {
-            name.strip_prefix("./")
-                .filter(|n| texts.contains_key(*n))
-                .map(str::to_owned)
-        })
 }
 
 /// Each page's size in points, as drawn (rotation applied).

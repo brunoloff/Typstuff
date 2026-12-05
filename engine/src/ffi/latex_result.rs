@@ -1,8 +1,11 @@
 //! LaTeX's builds (the `latex` feature): crate::latex::Compiled for C.
 
+use std::collections::HashMap;
 use std::ffi::{CString, c_char, c_int};
+use std::sync::{Mutex, PoisonError};
 
 use super::image::PtImage;
+use super::places::PtArea;
 use super::result::PtCaret;
 use super::{c_string, catch, free, into_raw, query, str_arg, write_out};
 use crate::error::{Error, Result};
@@ -12,6 +15,8 @@ use crate::latex::Compiled;
 pub struct PtLatexResult {
     pub(super) built: Compiled,
     strings: Vec<[CString; 3]>,
+    /// Project paths as C strings, made as position_at names them.
+    paths: Mutex<HashMap<String, CString>>,
 }
 
 fn code(result: Result<()>) -> c_int {
@@ -19,13 +24,26 @@ fn code(result: Result<()>) -> c_int {
 }
 
 impl PtLatexResult {
+    /// A project path as a C string the result keeps (valid until it is freed).
+    fn path_string(&self, path: &str) -> *const c_char {
+        let mut paths = self.paths.lock().unwrap_or_else(PoisonError::into_inner);
+        paths
+            .entry(path.to_owned())
+            .or_insert_with(|| c_string(path))
+            .as_ptr()
+    }
+
     pub(super) fn new(built: Compiled) -> Self {
         let strings = built
             .diagnostics
             .iter()
             .map(|d| [c_string(&d.message), c_string(&d.hints), c_string(&d.path)])
             .collect();
-        Self { built, strings }
+        Self {
+            built,
+            strings,
+            paths: Mutex::default(),
+        }
     }
 }
 
@@ -200,37 +218,120 @@ pub unsafe extern "C" fn pt_latex_result_source_text(
     }))
 }
 
-/// Where a UTF-16 position of a project file shows (the glyph there, else the next): its page,
-/// left, top and height in points, and whether exact. PT_ERR_NOT_FOUND where no page shows it.
+/// Writes up to `capacity` items to `out` (none when it is null) and gives how many there are.
 ///
 /// # Safety
-/// `result` is null or live; `path` NUL-terminated; the out pointers valid for writes.
+/// `out` is null or valid for `capacity` writes.
+unsafe fn write_all<T, C>(
+    found: &[T],
+    out: *mut C,
+    capacity: usize,
+    convert: impl Fn(&T) -> C,
+) -> usize {
+    if !out.is_null() {
+        for (i, item) in found.iter().take(capacity).enumerate() {
+            // SAFETY: the caller promises room for `capacity` items.
+            unsafe { out.add(i).write(convert(item)) };
+        }
+    }
+    found.len()
+}
+
+/// Where a UTF-16 position of a project file shows, once on each page that shows it.
+///
+/// # Safety
+/// `result` is null or live; `path` NUL-terminated; `out` null or valid for `capacity` writes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn pt_latex_result_caret(
+pub unsafe extern "C" fn pt_latex_result_carets(
     result: *const PtLatexResult,
     path: *const c_char,
     position: usize,
     out: *mut PtCaret,
-) -> c_int {
+    capacity: usize,
+) -> usize {
     // SAFETY: passed on from the caller.
-    let found = unsafe { str_arg(path, "path") }.and_then(|path| {
-        // SAFETY: passed on from the caller.
-        let result = unsafe { result.as_ref() }.ok_or_else(|| Error::argument("result is null"))?;
-        catch(|| Ok(result.built.caret(path, position)))?
-            .ok_or_else(|| Error::not_found("no page shows it"))
-    });
+    let Ok(path) = (unsafe { str_arg(path, "path") }) else {
+        return 0;
+    };
     // SAFETY: passed on from the caller.
-    code(found.and_then(|c| unsafe {
-        write_out(
-            out,
-            PtCaret {
+    unsafe {
+        query(result, 0, |r| {
+            let carets = r.built.carets(path, position);
+            Some(write_all(&carets, out, capacity, |c| PtCaret {
                 page: c.page,
                 x: c.x,
                 top: c.top,
                 height: c.height,
                 exact: c_int::from(c.exact),
-            },
-            "out",
-        )
-    }))
+            }))
+        })
+    }
+}
+
+/// The areas the UTF-16 range [from, to) of a project file covers on the pages.
+///
+/// # Safety
+/// `result` is null or live; `path` NUL-terminated; `out` null or valid for `capacity` writes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_selection(
+    result: *const PtLatexResult,
+    path: *const c_char,
+    from: usize,
+    to: usize,
+    out: *mut PtArea,
+    capacity: usize,
+) -> usize {
+    // SAFETY: passed on from the caller.
+    let Ok(path) = (unsafe { str_arg(path, "path") }) else {
+        return 0;
+    };
+    // SAFETY: passed on from the caller.
+    unsafe {
+        query(result, 0, |r| {
+            let areas = r.built.selection(path, from, to);
+            Some(write_all(&areas, out, capacity, |a| PtArea {
+                page: a.page,
+                x: a.x,
+                y: a.y,
+                width: a.width,
+                height: a.height,
+            }))
+        })
+    }
+}
+
+/// The source place nearest a point on a page: its path (owned by the result), UTF-16
+/// position, and whether exact and aside; PT_ERR_NOT_FOUND where the page shows no project text.
+///
+/// # Safety
+/// `result` is null or live; the out pointers valid for writes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_result_position_at(
+    result: *const PtLatexResult,
+    page: usize,
+    x: f64,
+    y: f64,
+    path: *mut *const c_char,
+    position: *mut usize,
+    exact: *mut c_int,
+    aside: *mut c_int,
+) -> c_int {
+    // SAFETY: the caller promises the pointer is null or valid.
+    let Some(result) = (unsafe { result.as_ref() }) else {
+        return code(Err(Error::argument("result is null")));
+    };
+    let Some(place) = catch(|| Ok(result.built.place_at(page, x, y)))
+        .ok()
+        .flatten()
+    else {
+        return code(Err(Error::not_found("no project text on that page")));
+    };
+    let name = result.path_string(&place.path);
+    // SAFETY: the caller promises the out pointers are valid for writes.
+    code(unsafe {
+        write_out(path, name, "path")
+            .and_then(|()| write_out(position, place.position, "position"))
+            .and_then(|()| write_out(exact, c_int::from(place.exact), "exact"))
+            .and_then(|()| write_out(aside, c_int::from(place.aside), "aside"))
+    })
 }

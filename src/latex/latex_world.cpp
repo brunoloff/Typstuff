@@ -68,11 +68,47 @@ std::optional<QString> Result::sourceText(const QString &path) const {
 }
 
 std::vector<document::Caret> Result::carets(const QString &path, qsizetype position) const {
-    PtCaret found{};
-    if (position < 0 || pt_latex_result_caret(result_, path.toUtf8().constData(),
-                                              static_cast<std::size_t>(position), &found) != PT_OK)
+    if (position < 0)
         return {};
-    return {{found.page, found.x, found.top, found.height, found.exact != 0}};
+    const QByteArray file = path.toUtf8();
+    const auto at = static_cast<std::size_t>(position);
+    std::vector<PtCaret> found(pt_latex_result_carets(result_, file.constData(), at, nullptr, 0));
+    found.resize(std::min(found.size(), pt_latex_result_carets(result_, file.constData(), at,
+                                                               found.data(), found.size())));
+    std::vector<document::Caret> carets;
+    for (const PtCaret &c : found)
+        carets.push_back({c.page, c.x, c.top, c.height, c.exact != 0});
+    return carets;
+}
+
+std::vector<document::Area> Result::selection(const QString &path, qsizetype from,
+                                              qsizetype to) const {
+    if (from < 0 || to <= from)
+        return {};
+    const QByteArray file = path.toUtf8();
+    const auto [start, end] =
+        std::pair(static_cast<std::size_t>(from), static_cast<std::size_t>(to));
+    std::vector<PtArea> found(
+        pt_latex_result_selection(result_, file.constData(), start, end, nullptr, 0));
+    found.resize(
+        std::min(found.size(), pt_latex_result_selection(result_, file.constData(), start, end,
+                                                         found.data(), found.size())));
+    std::vector<document::Area> areas;
+    for (const PtArea &a : found)
+        areas.push_back({a.page, a.x, a.y, a.width, a.height});
+    return areas;
+}
+
+std::optional<document::PagePosition> Result::positionAt(std::size_t page, double x,
+                                                         double y) const {
+    const char *path = nullptr;
+    std::size_t position = 0;
+    int exact = 0;
+    int aside = 0;
+    if (pt_latex_result_position_at(result_, page, x, y, &path, &position, &exact, &aside) != PT_OK)
+        return std::nullopt;
+    return document::PagePosition{QString::fromUtf8(path), static_cast<qsizetype>(position),
+                                  exact != 0, aside != 0};
 }
 
 std::optional<int> Result::pageAt(const QString &path, qsizetype position) const {

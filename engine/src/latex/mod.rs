@@ -7,6 +7,7 @@
 mod compiled;
 mod host;
 mod origins;
+mod pages;
 mod program;
 mod shelf;
 mod sink;
@@ -15,4 +16,5 @@ mod world;
 mod xetex;
 
 pub use compiled::{Caret, Compiled, Diagnostic, Page};
+pub use pages::Place;
 pub use world::{LatexWorld, Options};
