@@ -8,6 +8,7 @@ mod ide;
 mod image;
 mod inspect;
 mod latex;
+mod latex_editing;
 #[cfg(feature = "latex")]
 mod latex_result;
 #[cfg(feature = "latex")]

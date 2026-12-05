@@ -32,6 +32,19 @@ char *pt_latex_prose(const char *utf8, size_t len);
 /* The language the document is written in, as a dictionary's name ("de", "en_GB"), from
  * polyglossia, babel or the class's options; NULL when it does not say. Not JSON. */
 char *pt_latex_language(const char *utf8, size_t len);
+/* What is at a UTF-16 position, for the editor: {mode: "prose" | "math" | "verbatim" |
+ * "comment", environment (the innermost around it, or null), command ({start, end, name}: the
+ * command name the position ends or is inside, or null), argument ({command, index, optional,
+ * role: "environment" | "reference" | "label" | "citation" | "file" | "package" | "", start,
+ * end (its inside)}: the argument it is in, or null)}. */
+char *pt_latex_context(const char *utf8, size_t len, size_t position);
+/* What the text defines: [{defines: "command" | "environment", name ("\foo", "lemma"), detail,
+ * arguments, nameStart, nameEnd, start, end}], in order. */
+char *pt_latex_definitions(const char *utf8, size_t len);
+/* The commands and environments offered before a document defines any: {commands: [{name,
+ * apply (a snippet: ${name} a place to type), detail, math}], environments: [{name, detail,
+ * math, line (what a line of its body starts with: "\item ")}]}. */
+char *pt_latex_catalog(void);
 
 /* ---- LaTeX documents built by PhiTeX (only in a build with the latex feature) ----------- */
 

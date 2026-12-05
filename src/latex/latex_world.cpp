@@ -148,12 +148,14 @@ void World::check(int status) const {
 
 void World::setMain(const QString &path) {
     check(pt_latex_world_set_main(world_, path.toUtf8().constData()));
+    main_ = path;
 }
 
 void World::setText(const QString &path, const QString &text) {
     const QByteArray utf8 = text.toUtf8();
     check(pt_latex_world_set_text(world_, path.toUtf8().constData(), utf8.constData(),
                                   static_cast<std::size_t>(utf8.size())));
+    texts_[path] = text;
 }
 
 void World::edit(const QString &path, qsizetype start, qsizetype end, const QString &text) {
@@ -161,16 +163,20 @@ void World::edit(const QString &path, qsizetype start, qsizetype end, const QStr
     check(pt_latex_world_edit(world_, path.toUtf8().constData(), static_cast<std::size_t>(start),
                               static_cast<std::size_t>(end), utf8.constData(),
                               static_cast<std::size_t>(utf8.size())));
+    texts_[path].replace(start, end - start, text);
 }
 
 void World::setBytes(const QString &path, const QByteArray &data) {
     check(pt_latex_world_set_bytes(world_, path.toUtf8().constData(),
                                    reinterpret_cast<const std::uint8_t *>(data.constData()),
                                    static_cast<std::size_t>(data.size())));
+    // Known by path (an image to complete); a text's words kept (no NUL in a text).
+    texts_[path] = data.contains('\0') ? QString() : QString::fromUtf8(data);
 }
 
 void World::remove(const QString &path) {
     check(pt_latex_world_remove(world_, path.toUtf8().constData()));
+    texts_.erase(path);
 }
 
 std::shared_ptr<document::CompiledDocument> World::compile() {
@@ -214,6 +220,20 @@ World::lateDiagnostics(const document::CompiledDocument &compiled) {
     for (const QJsonValue &d : found)
         diagnostics.push_back(diagnosticOf(d.toObject()));
     return diagnostics;
+}
+
+document::Completions World::complete(const document::CompiledDocument *, const QString &path,
+                                      qsizetype position, bool) {
+    return latex::complete(texts_, path, position);
+}
+
+std::optional<document::Definition> World::definition(const document::CompiledDocument *,
+                                                      const QString &path, qsizetype position) {
+    return latex::definition(texts_, path, position);
+}
+
+std::vector<document::LabelReading> World::labels(const document::CompiledDocument *) {
+    return labelReadings(texts_, main_);
 }
 
 } // namespace typstuff::latex

@@ -91,6 +91,27 @@ pub fn is_citation(name: &str) -> bool {
         )
 }
 
+/// What a command's argument names: "environment", "reference" (a label's), "label",
+/// "citation", "file" or "package"; "" for an argument that names nothing.
+pub fn argument_role(command: &str, index: usize, optional: bool) -> &'static str {
+    match command {
+        "\\hyperref" if optional => "reference",
+        _ if optional => "",
+        "\\begin" | "\\end" if index == 0 => "environment",
+        "\\label" if index == 0 => "label",
+        "\\input" | "\\include" | "\\subfile" | "\\includegraphics" | "\\addbibresource"
+        | "\\bibliography" | "\\lstinputlisting" | "\\includeonly"
+            if index == 0 =>
+        {
+            "file"
+        }
+        "\\usepackage" | "\\RequirePackage" if index == 0 => "package",
+        _ if is_reference(command) && command != "\\hyperref" => "reference",
+        _ if is_citation(command) => "citation",
+        _ => "",
+    }
+}
+
 /// Commands that read or define rather than write prose: their arguments are not checked for
 /// spelling.
 pub fn is_not_prose(name: &str) -> bool {

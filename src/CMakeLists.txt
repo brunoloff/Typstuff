@@ -54,13 +54,14 @@ target_compile_options(typstuff_typst PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 
 # LaTeX's syntax as the engine reads it (no TeX engine: typstuff's own reading).
-add_library(typstuff_latex STATIC latex/latex_syntax.cpp)
+add_library(typstuff_latex STATIC latex/latex_syntax.cpp latex/latex_editing.cpp
+    latex/latex_completion.cpp latex/latex_navigation.cpp)
 if(TYPSTUFF_LATEX)
     target_sources(typstuff_latex PRIVATE latex/latex_world.cpp)
 endif()
 target_include_directories(typstuff_latex PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(typstuff_latex PUBLIC typstuff_document Qt6::Core
-    PRIVATE typstuff_typst typstuff_typst_engine)
+    PRIVATE typstuff_typst typstuff_typst_engine typstuff_text)
 target_compile_options(typstuff_latex PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 

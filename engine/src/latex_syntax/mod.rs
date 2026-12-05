@@ -7,7 +7,11 @@
 //! classes), and verbatim environments and `\verb` are text as it is. Catcode changes made by
 //! packages are not followed.
 
+pub mod catalog;
 mod commands;
+pub use commands::argument_role;
+pub mod context;
+pub mod definitions;
 pub mod highlight;
 pub mod labels;
 pub mod language;

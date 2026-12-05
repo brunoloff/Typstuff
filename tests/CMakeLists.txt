@@ -20,8 +20,8 @@ target_compile_options(typstuff_document_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 gtest_discover_tests(typstuff_document_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-add_executable(typstuff_language_tests language_test.cpp latex_language_test.cpp)
-target_link_libraries(typstuff_language_tests PRIVATE typstuff_language GTest::gtest_main)
+add_executable(typstuff_language_tests language_test.cpp latex_language_test.cpp latex_ide_test.cpp)
+target_link_libraries(typstuff_language_tests PRIVATE typstuff_language typstuff_latex GTest::gtest_main)
 target_compile_definitions(typstuff_language_tests PRIVATE
     TYPSTUFF_LATEX_CORPUS="${CMAKE_CURRENT_SOURCE_DIR}/latex")
 target_compile_options(typstuff_language_tests PRIVATE

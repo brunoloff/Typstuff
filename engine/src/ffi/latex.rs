@@ -13,20 +13,20 @@ use crate::latex_syntax::prose::prose;
 use crate::latex_syntax::utf16::Utf16;
 
 /// UTF-16 positions and line numbers of one text.
-struct Places<'a> {
+pub(super) struct Places<'a> {
     utf16: Utf16,
     text: &'a str,
 }
 
 impl<'a> Places<'a> {
-    fn new(text: &'a str) -> Self {
+    pub(super) fn new(text: &'a str) -> Self {
         Self {
             utf16: Utf16::new(text),
             text,
         }
     }
 
-    fn unit(&self, byte: usize) -> usize {
+    pub(super) fn unit(&self, byte: usize) -> usize {
         self.utf16.at(byte)
     }
 

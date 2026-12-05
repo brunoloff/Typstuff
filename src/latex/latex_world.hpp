@@ -5,6 +5,7 @@
 // PhiTeX's glyph origins.
 
 #include "document/document_world.hpp"
+#include "latex/latex_ide.hpp"
 
 #include <mutex>
 
@@ -65,11 +66,23 @@ class World final : public document::DocumentWorld {
     [[nodiscard]] QString compileNote() const override;
     [[nodiscard]] std::optional<std::vector<document::Diagnostic>>
     lateDiagnostics(const document::CompiledDocument &result) override;
+    // From the syntax tree over the project's texts (latex_ide.hpp), whatever the last build.
+    [[nodiscard]] document::Completions complete(const document::CompiledDocument *result,
+                                                 const QString &path, qsizetype position,
+                                                 bool explicitRequest) override;
+    [[nodiscard]] std::optional<document::Definition>
+    definition(const document::CompiledDocument *result, const QString &path,
+               qsizetype position) override;
+    [[nodiscard]] std::vector<document::LabelReading>
+    labels(const document::CompiledDocument *result) override;
 
   private:
     void check(int status) const;
     [[nodiscard]] const Result *own(const document::CompiledDocument *result) const;
     PtLatexWorld *world_;
+    // The project's texts as given, for the editor's readings.
+    Texts texts_;
+    QString main_;
 };
 
 } // namespace typstuff::latex
