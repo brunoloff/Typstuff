@@ -320,6 +320,10 @@ class Workspace : public QObject {
     void addBibliography(const doc::Texts &texts, const QString &target, const QString &editorPath,
                          BibEdits &edits);
     [[nodiscard]] bool latexDocument() const;
+    // drawingAt for a LaTeX document: a click above the text nearest it in a figure goes to the
+    // figure's \includegraphics or tikzpicture (the pages' images have no source of their own).
+    [[nodiscard]] QVariantMap latexDrawingAt(std::size_t page, double x, double y,
+                                             const QString &editorPath) const;
     [[nodiscard]] QVariantMap definitionMap(const std::optional<document::Definition> &found) const;
 
     std::unique_ptr<project::Project> project_;

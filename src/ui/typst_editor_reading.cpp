@@ -74,12 +74,13 @@ QVariantMap TypstEditor::inspect(int position) const {
                             : typst::inspectAt(editorText(), position);
 }
 
-// LaTeX's have none: its spacers and set rules are Typst's (WG-02, WG-09).
 QVariantList TypstEditor::spacers() const {
-    if (textDocument() == nullptr || latexFile(path_))
+    if (textDocument() == nullptr)
         return {};
-    return typst::spacersOf(editorText());
+    return latexFile(path_) ? latex::spacers(editorText()) : typst::spacersOf(editorText());
 }
+
+// LaTeX's have none: set rules are Typst's (its preamble's settings are preambleSettings).
 
 QVariantList TypstEditor::setRules() const {
     if (textDocument() == nullptr || latexFile(path_))

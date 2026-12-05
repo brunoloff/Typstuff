@@ -82,4 +82,9 @@ struct Catalog {
 // \aiconversation{…}, which add nothing where the document is compiled elsewhere.
 [[nodiscard]] QString aiPackage();
 
+// The space and breaks a text asks for, as the margin's markers show Typst's (spacersOf):
+// [{name: "v" (\vspace, \smallskip…), "h" (\hspace) or "pagebreak" (\newpage, \clearpage,
+// \pagebreak), range: {start, end}}], none in comments.
+[[nodiscard]] QVariantList spacers(const QString &text);
+
 } // namespace typstuff::latex

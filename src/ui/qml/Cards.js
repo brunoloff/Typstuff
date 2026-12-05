@@ -65,13 +65,22 @@ function latexCard(info) {
         return info.reference.form === "cite" ? "cite" : "ref"
     if (info.calls.some(c => c.name === "\\ai" || c.name === "\\aiconversation"))
         return "ai"
-    return (info.calls[0] || {}).name === "\\footnote" ? "footnote" : ""
+    const inner = (info.calls[0] || {}).name || ""
+    if (inner === "\\footnote")
+        return "footnote"
+    if (latexGenerators.includes(inner))
+        return "generated"
+    return info.labelled && info.labelled.kind === "heading" ? "label" : ""
 }
+// The commands whose text LaTeX makes from the rest of the document.
+const latexGenerators = ["\\tableofcontents", "\\listoffigures", "\\listoftables", "\\printbibliography",
+                         "\\bibliography", "\\maketitle", "\\titlepage", "\\printindex"]
 
 // The card for a call itself (one around the cursor, picked in the dock's path).
 function cardForCall(name, language = "typst") {
     if (language === "latex")
-        return name === "\\footnote" ? "footnote" : name === "\\ai" || name === "\\aiconversation" ? "ai" : ""
+        return name === "\\footnote" ? "footnote" : name === "\\ai" || name === "\\aiconversation" ? "ai"
+             : latexGenerators.includes(name) ? "generated" : ""
     if (name === "table" || name === "table.cell")
         return "table"
     if (name === "figure")
@@ -252,6 +261,18 @@ function clip(text, length) {
 
 // What the generated card says about where the text comes from.
 function generatedText(info, callName) {
+    const latex = ({
+        "\\tableofcontents": "The table of contents is made from the document's headings: edit them in the source.",
+        "\\listoffigures": "The list of figures is made from the figures' captions.",
+        "\\listoftables": "The list of tables is made from the tables' captions.",
+        "\\printbibliography": "The bibliography is made from the cited entries of the .bib files.",
+        "\\bibliography": "The bibliography is made from the cited entries of the .bib files.",
+        "\\maketitle": "The title is made from \\title, \\author and \\date in the preamble.",
+        "\\titlepage": "The title page is made from \\title, \\author and \\date in the preamble.",
+        "\\printindex": "The index is made from the document's \\index entries."
+    })[callName]
+    if (latex)
+        return latex
     if (callName === "outline")
         return "The outline is made from the document's headings: edit them, or the outline's options in the source."
     if (callName === "bibliography")

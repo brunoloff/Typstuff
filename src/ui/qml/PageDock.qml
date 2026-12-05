@@ -4,6 +4,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Typstuff
 import "ErrorHelp.js" as ErrorHelp
+import "Cards.js" as Cards
 
 // Along the bottom of the pages: what the cursor is in, as a path of what holds it (its section,
 // the calls around it, a reference, an equation, an error), and the tool for one of them, so
@@ -96,7 +97,7 @@ Rectangle {
     function kindOf(name) {
         if (name === "link" || name === "\\href" || name === "\\url" || name === "\\hyperref")
             return "link"
-        return !latex || ["\\footnote", "\\ai", "\\aiconversation"].includes(name) ? "card" : "section"
+        return !latex || Cards.cardForCall(name, "latex") !== "" ? "card" : "section"
     }
     function labelOf(name) {
         const known = { "figure": "Figure", "table": "Table", "table.cell": "Cell", "image": "Image",

@@ -5,6 +5,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 
 namespace typstuff::latex {
 namespace {
@@ -109,6 +110,29 @@ QVariantList preambleSettings(const QString &text) {
     return take(pt_latex_preamble(utf8.constData(), static_cast<std::size_t>(utf8.size())))
         .array()
         .toVariantList();
+}
+
+QVariantList spacers(const QString &text) {
+    static const QRegularExpression spacer(QStringLiteral(
+        R"(\\(vspace|hspace)\*?\s*\{[^}\n]*\}|\\(smallskip|medskip|bigskip|newpage|clearpage|pagebreak)(?![A-Za-z@]))"));
+    static const QRegularExpression comment(QStringLiteral(R"((^|[^\\])%)"));
+    QVariantList found;
+    for (auto it = spacer.globalMatch(text); it.hasNext();) {
+        const QRegularExpressionMatch m = it.next();
+        const qsizetype lineStart = text.lastIndexOf(QLatin1Char('\n'), m.capturedStart() - 1) + 1;
+        if (comment.match(text.mid(lineStart, m.capturedStart() - lineStart)).hasMatch())
+            continue;
+        const QString command = m.captured(1).isEmpty() ? m.captured(2) : m.captured(1);
+        const QString name = command == QStringLiteral("hspace")        ? QStringLiteral("h")
+                             : command.endsWith(QStringLiteral("skip")) ? QStringLiteral("v")
+                             : command == QStringLiteral("vspace") ? QStringLiteral("v")
+                                                                   : QStringLiteral("pagebreak");
+        found.append(QVariantMap{
+            {QStringLiteral("name"), name},
+            {QStringLiteral("range"), QVariantMap{{QStringLiteral("start"), m.capturedStart()},
+                                                  {QStringLiteral("end"), m.capturedEnd()}}}});
+    }
+    return found;
 }
 
 QString aiPackage() { return QString::fromUtf8(pt_latex_ai_package()); }

@@ -4,6 +4,7 @@
 
 use std::ops::Range;
 
+use super::commands::section_rank;
 use super::context::descend;
 use super::node::{Kind, Node};
 use super::parse;
@@ -80,6 +81,9 @@ pub fn around(text: &str, at: usize) -> Around {
                 }
                 if name != "\\begin" && name != "\\end" {
                     found.calls.push(call(node, name.to_owned(), false));
+                }
+                if found.labelled.is_none() && section_rank(name).is_some() {
+                    found.labelled = Some(heading(node, text));
                 }
             }
             _ => {}
@@ -185,6 +189,23 @@ fn labelled(node: &Node, name: &str, text: &str) -> Labelled {
     }
 }
 
+/// A heading command (`\section{…}`) as labelled: its `\label{…}` right after it, where one goes.
+fn heading(node: &Node, text: &str) -> Labelled {
+    let end = node.range.end;
+    let after = &text[end..];
+    let skipped = after.len() - after.trim_start_matches([' ', '\t']).len();
+    let label = after[skipped..]
+        .strip_prefix("\\label{")
+        .and_then(|rest| rest.find('}'))
+        .map(|close| end + skipped + "\\label{".len()..end + skipped + "\\label{".len() + close);
+    Labelled {
+        kind: "heading".to_owned(),
+        range: node.range.clone(),
+        label,
+        insert: end,
+    }
+}
+
 /// The name of the first `\label{…}` under a node.
 fn label_in(node: &Node, text: &str) -> Option<Range<usize>> {
     for child in &node.children {
@@ -248,5 +269,15 @@ mod tests {
         let eq = "\\begin{equation}x\\end{equation}";
         let bare = around(eq, at(eq, "x")).labelled.unwrap();
         assert_eq!((bare.kind.as_str(), bare.label), ("equation", None));
+    }
+
+    #[test]
+    fn a_heading_is_labelled_by_the_label_after_it() {
+        let text = "\\section{Intro} \\label{sec:intro}\nText. \\subsection{Bare}";
+        let labelled = around(text, 3).labelled.unwrap();
+        assert_eq!(labelled.kind, "heading");
+        assert_eq!(&text[labelled.label.unwrap()], "sec:intro");
+        let bare = around(text, text.find("Bare").unwrap()).labelled.unwrap();
+        assert_eq!((bare.label, bare.insert), (None, text.len()));
     }
 }

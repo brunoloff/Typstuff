@@ -1,6 +1,7 @@
 // Workspace: going to where things are defined, finding the references to a label, and the
 // call that draws what a click on the pages hit.
 #include "language/language.hpp"
+#include "latex/latex_editing.hpp"
 #include "latex/latex_ide.hpp"
 #include "text/drawings.hpp"
 #include "ui/workspace.hpp"
@@ -72,6 +73,8 @@ QVariantMap Workspace::drawingAt(int page, double x, double y, const QString &ed
     if (!result || page < 0 || static_cast<std::size_t>(page) >= result->pages().size())
         return {};
     const auto at = static_cast<std::size_t>(page);
+    if (latexDocument())
+        return latexDrawingAt(at, x, y, editorPath);
     const auto clicked = result->positionAt(at, x, y);
     if (!clicked || !clicked->exact || clicked->path == editorPath)
         return {};
@@ -97,6 +100,37 @@ QVariantMap Workspace::drawingAt(int page, double x, double y, const QString &ed
             {QStringLiteral("name"), definition->name},
             {QStringLiteral("definitionPath"), clicked->path},
             {QStringLiteral("definitionPosition"), now(clicked->path, definition->start)}};
+}
+
+QVariantMap Workspace::latexDrawingAt(std::size_t page, double x, double y,
+                                      const QString &editorPath) const {
+    const auto clicked = latest_->positionAt(page, x, y);
+    if (!clicked || clicked->exact || clicked->path != editorPath)
+        return {}; // on text, or in another file: the usual click
+    const int position = carets_->currentPosition(editorPath, static_cast<int>(clicked->position));
+    const QVariantMap caret = carets_->caretAt(editorPath, position);
+    if (caret.value(QStringLiteral("page")).toInt() != static_cast<int>(page) ||
+        y >= caret.value(QStringLiteral("top")).toDouble())
+        return {}; // an image is above the text nearest it (a figure's, over its caption)
+    const QString text = project_->doc().text(editorPath).value_or(QString());
+    for (const QVariant &call :
+         latex::inspectAt(text, position).value(QStringLiteral("calls")).toList()) {
+        const QVariantMap c = call.toMap();
+        if (!c.value(QStringLiteral("environment")).toBool() ||
+            !c.value(QStringLiteral("name")).toString().startsWith(QStringLiteral("figure")))
+            continue;
+        const QVariantMap range = c.value(QStringLiteral("range")).toMap();
+        const int start = range.value(QStringLiteral("start")).toInt();
+        const QString figure = text.mid(start, range.value(QStringLiteral("end")).toInt() - start);
+        for (const QString &drawing :
+             {QStringLiteral("\\includegraphics"), QStringLiteral("\\begin{tikzpicture}")}) {
+            const qsizetype found = figure.indexOf(drawing);
+            if (found >= 0)
+                return {{QStringLiteral("position"), start + static_cast<int>(found) + 1},
+                        {QStringLiteral("name"), drawing.mid(1)}};
+        }
+    }
+    return {};
 }
 
 int Workspace::lineOf(const QString &path, int position) const {

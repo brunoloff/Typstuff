@@ -16,7 +16,8 @@ QtObject {
         const found = Workspace.drawingAt(page, x, y, editor.path)
         if (found.position === undefined)
             return false
-        offer = Object.assign({ path: editor.path }, found)
+        // A drawing with its definition in another file offers to go there (a LaTeX image has none).
+        offer = found.definitionPath ? Object.assign({ path: editor.path }, found) : null
         editor.setCursor(found.position)
         return true
     }
