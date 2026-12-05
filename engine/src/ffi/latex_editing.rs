@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use super::inspect::into_c;
 use super::latex::Places;
 use super::{catch, text_arg};
+use crate::latex_syntax::around::{Around, around};
 use crate::latex_syntax::catalog::{COMMANDS, ENVIRONMENTS};
 use crate::latex_syntax::context::{Mode, context_at};
 use crate::latex_syntax::definitions::{Defines, definitions};
@@ -79,6 +80,95 @@ pub unsafe extern "C" fn pt_latex_definitions(utf8: *const c_char, len: usize) -
     }))
 }
 
+/// A range as {start, end} in UTF-16.
+fn range_json(places: &Places, range: &std::ops::Range<usize>) -> Value {
+    json!({"start": places.unit(range.start), "end": places.unit(range.end)})
+}
+
+/// The reference or citation whose key a position is on: Typst's inspection's shape.
+fn reference_json(text: &str, places: &Places, at: usize) -> Value {
+    let context = context_at(text, at);
+    let Some(argument) = context.argument else {
+        return Value::Null;
+    };
+    let form = match crate::latex_syntax::argument_role(
+        &argument.command,
+        argument.index,
+        argument.optional,
+    ) {
+        "reference" => "ref",
+        "citation" => "cite",
+        _ => return Value::Null,
+    };
+    let inside = argument.inside;
+    let start = text[inside.start..at.max(inside.start)]
+        .rfind(',')
+        .map_or(inside.start, |i| inside.start + i + 1);
+    let end = text[at.min(inside.end)..inside.end]
+        .find(',')
+        .map_or(inside.end, |i| at + i);
+    let name = text[start..end].trim();
+    let skip = text[start..end].len() - text[start..end].trim_start().len();
+    let name_range = start + skip..start + skip + name.len();
+    json!({"range": range_json(places, &inside), "name": name,
+           "nameRange": range_json(places, &name_range), "supplement": null, "form": form})
+}
+
+/// What surrounds a position, in Typst's inspection's shape (pt_inspect) with LaTeX's math and
+/// link besides.
+fn inspection_json(text: &str, position: usize) -> Value {
+    let places = Places::new(text);
+    let at = Utf16::new(text).byte(position);
+    let found: Around = around(text, at);
+    let calls: Vec<Value> = found
+        .calls
+        .iter()
+        .map(|c| {
+            json!({"name": c.name, "range": range_json(&places, &c.range),
+                   "callee": range_json(&places, &c.range), "parens": null, "args": null,
+                   "items": [], "set": false, "params": null, "summary": null,
+                   "environment": c.environment})
+        })
+        .collect();
+    let labelled = found.labelled.map(|l| {
+        let label = l
+            .label
+            .map(|r| json!({"range": range_json(&places, &r), "name": &text[r]}));
+        json!({"kind": l.kind, "range": range_json(&places, &l.range), "label": label,
+               "insert": places.unit(l.insert)})
+    });
+    let math = found.math.map(|m| {
+        json!({"start": places.unit(m.range.start), "end": places.unit(m.range.end),
+               "innerStart": places.unit(m.inside.start), "innerEnd": places.unit(m.inside.end),
+               "block": m.block})
+    });
+    let link = found.link.map(|l| {
+        let body = l.body.clone().unwrap_or(l.target.end..l.target.end);
+        json!({"start": places.unit(l.range.start), "end": places.unit(l.range.end),
+               "targetStart": places.unit(l.target.start), "targetEnd": places.unit(l.target.end),
+               "bodyStart": places.unit(body.start), "bodyEnd": places.unit(body.end),
+               "hasBody": l.body.is_some(), "label": l.label})
+    });
+    json!({"leaf": "", "mode": mode_name(context_at(text, at).mode), "calls": calls,
+           "reference": reference_json(text, &places, at), "labelled": labelled,
+           "generated": null, "math": math, "link": link})
+}
+
+/// # Safety
+/// `utf8` is null (with len 0) or points to len readable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_latex_inspect(
+    utf8: *const c_char,
+    len: usize,
+    position: usize,
+) -> *mut c_char {
+    into_c(catch(|| {
+        // SAFETY: passed on from the caller.
+        let text = unsafe { text_arg(utf8, len) }?;
+        Ok(inspection_json(text, position))
+    }))
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn pt_latex_catalog() -> *mut c_char {
     let commands: Vec<Value> = COMMANDS
@@ -105,6 +195,25 @@ mod tests {
         assert_eq!(found["mode"], "prose");
         assert_eq!(found["argument"]["role"], "reference");
         assert_eq!(found["argument"]["start"], 7, "UTF-16, after ü");
+        let inspected = inspection_json("ü \\href{a.org}{b} $x$ \\cite{k1, k2}", 13);
+        assert_eq!(inspected["link"]["targetStart"], 8, "UTF-16");
+        assert_eq!(inspected["calls"][0]["name"], "\\href");
+        let math = inspection_json("ü \\href{a.org}{b} $x$ \\cite{k1, k2}", 19);
+        assert_eq!(
+            (
+                math["math"]["innerStart"].as_u64(),
+                math["math"]["block"].as_bool()
+            ),
+            (Some(19), Some(false))
+        );
+        let cite = inspection_json("ü \\href{a.org}{b} $x$ \\cite{k1, k2}", 32);
+        assert_eq!(
+            (
+                cite["reference"]["name"].as_str(),
+                cite["reference"]["form"].as_str()
+            ),
+            (Some("k2"), Some("cite"))
+        );
         let typed = context_json("x $\\al", 6);
         assert_eq!(typed["mode"], "math");
         assert_eq!(typed["command"]["name"], "\\al");

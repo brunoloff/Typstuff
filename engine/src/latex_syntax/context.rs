@@ -102,7 +102,7 @@ fn step(context: &mut Context, node: &Node, parent: Option<&Node>, text: &str, a
 }
 
 /// The nodes from the root down to the one the position is in.
-fn descend<'a>(node: &'a Node, at: usize, path: &mut Vec<&'a Node>) {
+pub(super) fn descend<'a>(node: &'a Node, at: usize, path: &mut Vec<&'a Node>) {
     path.push(node);
     if let Some(child) = node.children.iter().find(|c| holds(c, at)) {
         descend(child, at, path);

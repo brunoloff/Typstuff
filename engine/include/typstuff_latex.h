@@ -45,6 +45,15 @@ char *pt_latex_definitions(const char *utf8, size_t len);
  * apply (a snippet: ${name} a place to type), detail, math}], environments: [{name, detail,
  * math, line (what a line of its body starts with: "\item ")}]}. */
 char *pt_latex_catalog(void);
+/* What surrounds a UTF-16 position, in pt_inspect's shape: {leaf: "", mode, calls (commands and
+ * environments, innermost first: {name ("\\href", "figure"), range, callee, environment, ...}),
+ * reference ({range, name, nameRange, form: "ref" | "cite"} for the key a \\ref or \\cite
+ * argument is on, or null), labelled ({kind: "equation" | "figure" | "table", range, label:
+ * {range, name} | null, insert (where a \\label goes)} or null), generated: null}, and math
+ * ({start, end, innerStart, innerEnd, block}: inside, without its delimiters) and link ({start,
+ * end, targetStart, targetEnd, bodyStart, bodyEnd, hasBody, label}: \\href, \\url,
+ * \\hyperref) or null. */
+char *pt_latex_inspect(const char *utf8, size_t len, size_t position);
 
 /* ---- LaTeX documents built by PhiTeX (only in a build with the latex feature) ----------- */
 
