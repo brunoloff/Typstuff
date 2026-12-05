@@ -195,7 +195,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | PG-15 | `tst_page_mouse` test_drag_across_files_selects_nothing |
 | PG-16 | `tst_page_editing` test_backspace_*; LaTeX: `tst_latex_pages` test_backspace_takes_a_dash |
 | PG-17 | `tst_page_menu` test_alt_click_selects_a_sentence, test_help_says_what_the_mouse_does; `tests/qml/tst_block_moves.qml` test_sentences; LaTeX: `tests/qml/tst_block_moves.qml` test_sentences |
-| PG-18 | `tst_page_menu` test_drag_a_paragraph_down, test_drag_an_item_up_and_a_paragraph_to_the_end, test_dropped_on_itself_nothing_moves; `tests/qml/tst_block_moves.qml`; `tst_slides` test_step_marks_clear_of_the_handle; `tests/qml/tst_block_moves.qml` test_a_paused_item_dragged_keeps_the_steps |
+| PG-18 | `tst_page_menu` test_drag_a_paragraph_down, test_drag_an_item_up_and_a_paragraph_to_the_end, test_dropped_on_itself_nothing_moves; `tests/qml/tst_block_moves.qml`; `tst_slides` test_step_marks_clear_of_the_handle; `tests/qml/tst_block_moves.qml` test_a_paused_item_dragged_keeps_the_steps; LaTeX: `tst_latex_format` test_drag_a_paragraph_down, `tests/qml/tst_line_moves.qml` test_latexs_lines, test_a_latex_paragraph_under_a_heading |
 | PG-20 | `tst_drawing_click`, `drawings_test` (the function around a place, the call in a range) |
 
 ### 7. Math lens, 8. Link card
@@ -216,16 +216,16 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 
 | ID | Tests |
 |---|---|
-| FM-01 | `tst_formatting` test_paragraph_styles, test_quote_style |
-| FM-02…FM-05 | `tst_formatting` test_inline_shortcuts, test_more_styles_and_toggle_off, test_word_at_the_cursor, test_inside_a_word…; `format_positions.rs` |
+| FM-01 | `tst_formatting` test_paragraph_styles, test_quote_style; LaTeX: `tst_latex_format` test_paragraph_styles, engine `latex_syntax::format_blocks` |
+| FM-02…FM-05 | `tst_formatting` test_inline_shortcuts, test_more_styles_and_toggle_off, test_word_at_the_cursor, test_inside_a_word…; `format_positions.rs`; LaTeX: `tst_latex_format` test_bold_on_and_off, test_strike_loads_its_package, engine `latex_syntax::format` |
 | FM-06, FM-07 | `tst_formatting` test_lit_and_faded_buttons, test_format_in_code_does_not_apply |
-| FM-08 | `tst_formatting` test_lists_toggle, `tst_toolbar_tools` test_a_tight_list_from_paragraphs, `format.rs` lists_from_paragraphs_are_tight |
+| FM-08 | `tst_formatting` test_lists_toggle, `tst_toolbar_tools` test_a_tight_list_from_paragraphs, `format.rs` lists_from_paragraphs_are_tight; LaTeX: `tst_latex_format` test_paragraph_styles |
 | FM-09 | `tst_formatting` test_inline_shortcuts (math), test_display_math |
 | FM-10 | `tst_formatting` test_link, test_link_on_an_address, `tst_toolbar_tools` test_link_popover, test_link_needs_an_address, `tests/qml/tst_inserts.qml` test_a_link_from_address_and_text, `tst_toolbar_tools` test_popovers_have_a_card_under_their_button |
 | FM-11 | `tst_formatting` test_inline_shortcuts (footnote) |
 | FM-12 | `tst_formatting` test_reference_offers_labels |
 | FM-13 | `tst_formatting` test_figure, test_image_size_choice; manual: the image file dialog |
-| FM-14 | `tst_formatting` test_table, `tst_toolbar_tools` test_table_grid, test_table_grid_stays_in_bounds, `tests/qml/tst_inserts.qml` test_a_table_of_any_size, `tst_toolbar_tools` test_popovers_have_a_card_under_their_button, test_table_grid_by_the_mouse ("3 columns × 4 rows") |
+| FM-14 | `tst_formatting` test_table, `tst_toolbar_tools` test_table_grid, test_table_grid_stays_in_bounds, `tests/qml/tst_inserts.qml` test_a_table_of_any_size, `tst_toolbar_tools` test_popovers_have_a_card_under_their_button, test_table_grid_by_the_mouse ("3 columns × 4 rows"); LaTeX: `tst_latex_format` test_a_table_from_the_toolbar, `tests/qml/tst_latex_inserts.qml` test_a_table_and_a_link |
 | FM-15 | `tst_layouts` test_format_shortcut_in_every_layout |
 | FM-16 | `tst_toolbar_tools` test_the_list_hint_shows_once, test_no_hint_in_a_list_already; `authorship_test` Settings.RoundTripAndClamp |
 | FM-17 | `tst_hints` test_greyed_buttons_say_why |
@@ -325,7 +325,7 @@ over a local DHT node.
 
 | ID | Tests |
 |---|---|
-| WG-01…WG-10 | `tst_page_cards` (which card opens where, placement, an edit through each card), `tests/qml/tst_cards.qml`, `tst_tables.qml`, `inspect_positions.rs`, `inspect_test`, `labels_test` |
+| WG-01…WG-10 | `tst_page_cards` (which card opens where, placement, an edit through each card), `tests/qml/tst_cards.qml`, `tst_tables.qml`, `inspect_positions.rs`, `inspect_test`, `labels_test`; LaTeX: `tst_latex_format` test_the_footnote_card, test_the_reference_card, test_the_style_panel, engine `latex_syntax::preamble` |
 | WG-07 | Also manual: the figure card's Replace… file dialog |
 | WG-08 | Also `tst_page_cards` test_footnote_field_wraps |
 | WG-09 | Also `tst_page_cards` test_style_panel_size_fields_show_their_number |

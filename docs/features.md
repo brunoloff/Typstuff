@@ -191,7 +191,7 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 | PG-14 | Esc | Page side | Clears the selection |
 | PG-15 | Drag across files | Drag from one file's text into another's | Selects nothing |
 | PG-17 | Select a sentence | Alt+click on the pages (Ctrl+click goes to the source) | The sentence there (to its . ! or ?, within its paragraph or list item, without the item's marker); dragging on extends by sentences. Help → Mouse on the pages lists the clicks. LaTeX: a paragraph, an `\item` (without it), a heading or an environment's `\begin`/`\end` line bound a sentence |
-| PG-18 | Drag a paragraph | The handle in the pages' left margin beside the paragraph or list item under the mouse | A line shows where it goes; dropped on another block, it goes after it (down) or before it (up), by Alt+Up / Alt+Down's steps (never out of its slide), one step to undo; the handle stays inside the page, clear of the steps' marks just outside its edge (SL-06) |
+| PG-18 | Drag a paragraph | The handle in the pages' left margin beside the paragraph or list item under the mouse | A line shows where it goes; dropped on another block, it goes after it (down) or before it (up), by Alt+Up / Alt+Down's steps (never out of its slide), one step to undo; the handle stays inside the page, clear of the steps' marks just outside its edge (SL-06). LaTeX too: a heading's line stands alone, and a paragraph never leaves its environment |
 | PG-20 | Clicking a drawing | A click on text drawn by a function defined in another file (a cetz drawing's labels made in `figures.typ`) | The cursor stays in the file being edited, in the call that draws it (found between this file's text above and below the click); the dock offers "Go to the definition in figures.typ" while the cursor stays there. Text of an included file still opens that file, and Ctrl+click still goes where Typst says |
 
 ## 7. Math lens
@@ -228,20 +228,20 @@ Which tests cover each feature, and the manual checks for the rest: [testing.md]
 
 | ID | Feature | How | Expected |
 |---|---|---|---|
-| FM-01 | Paragraph style | Toolbar dropdown, Ctrl+Alt+0–3 | Body text, Heading 1–3, bullet/numbered list, quote |
-| FM-02 | Inline styles | Buttons; Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Shift+X, Ctrl+Shift+C | Bold, italic, underline, strikethrough, code; markup where it works, function form inside words/across paragraphs |
-| FM-03 | More styles | Buttons | Highlight, superscript, subscript |
+| FM-01 | Paragraph style | Toolbar dropdown, Ctrl+Alt+0–3 | Body text, Heading 1–3, bullet/numbered list, quote. LaTeX: `\section{…}`, `\subsection{…}`, `\subsubsection{…}`, `itemize`, `enumerate` and `quote`; each again (or body text) takes it off |
+| FM-02 | Inline styles | Buttons; Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Shift+X, Ctrl+Shift+C | Bold, italic, underline, strikethrough, code; markup where it works, function form inside words/across paragraphs. LaTeX: `\textbf`, `\emph`, `\underline`, `\sout` (ulem loaded where it is missing), `\texttt` |
+| FM-03 | More styles | Buttons | Highlight, superscript, subscript. LaTeX: `\hl` (soul loaded where it is missing), `\textsuperscript`, `\textsubscript` |
 | FM-04 | Toggle off | Button with the style on | Removes the style around the cursor/selection |
 | FM-05 | Word at the cursor, or while typing | No selection | Styles the word under the cursor; between words, switches the style on (an empty pair, the cursor in it), and pressed again at the end of what was typed switches it off (the cursor goes past the closing mark) |
-| FM-06 | Lit buttons | Move the cursor | Buttons show the styles in effect |
+| FM-06 | Lit buttons | Move the cursor | Buttons show the styles in effect. LaTeX: from the commands and environments around the cursor |
 | FM-07 | Faded buttons | Cursor in code or math | Buttons that don't apply fade |
-| FM-08 | Lists | Ctrl+Shift+8 / Ctrl+Shift+7, the buttons | Bullet / numbered list on the selected lines (toggle); paragraphs made a list lose the blank lines between them (a tight list), and a list taken off becomes paragraphs again |
-| FM-09 | Math | Ctrl+M, Ctrl+Shift+M | Inline / display math (toggle) |
-| FM-10 | Link | Ctrl+Shift+K; the link button | The shortcut wraps in `#link("https://")[…]` with the address selected (a selected address links itself); the button opens a popover with Address and Text (the selection), Tab between them, Enter writing `#link("…")[…]` (https:// added; a `<label>` stays one); in a link, the button takes it off |
-| FM-11 | Footnote | Ctrl+Alt+F | Wraps in `#footnote[…]` |
+| FM-08 | Lists | Ctrl+Shift+8 / Ctrl+Shift+7, the buttons | Bullet / numbered list on the selected lines (toggle); paragraphs made a list lose the blank lines between them (a tight list), and a list taken off becomes paragraphs again. LaTeX: an `itemize` or `enumerate` of the lines, a list taken off as paragraphs, one kind made the other |
+| FM-09 | Math | Ctrl+M, Ctrl+Shift+M | Inline / display math (toggle). LaTeX: `$…$` and `\[ … \]` |
+| FM-10 | Link | Ctrl+Shift+K; the link button | The shortcut wraps in `#link("https://")[…]` with the address selected (a selected address links itself); the button opens a popover with Address and Text (the selection), Tab between them, Enter writing `#link("…")[…]` (https:// added; a `<label>` stays one); in a link, the button takes it off. LaTeX: `\href{https://}{…}` and the popover's `\href`/`\url`, hyperref loaded where it is missing |
+| FM-11 | Footnote | Ctrl+Alt+F | Wraps in `#footnote[…]`. LaTeX: `\footnote{}` after the selection |
 | FM-12 | Reference | @ button | Inserts `@` and offers labels (after a heading's or item's marker at a line's start; spaced from a word before or after it) |
 | FM-13 | Figure | Image button | Pick an image; copied into the project; then how wide: Small (30%), Medium (60%, Enter) or Full width (Esc: nothing inserted); the figure inserted with `image("…", width: …)` |
-| FM-14 | Table | Table button | A size grid (up to 8 × 8, 22-pixel cells, the column numbers along its top and the rows' down its left; the mouse or the arrows pick, a click or Enter inserts; it reads "3 columns × 4 rows") makes an empty table of that size, the cursor in its first cell (Tab: the next cell, ED-30); the grid (as the link popover) on a card of its size under its button |
+| FM-14 | Table | Table button | A size grid (up to 8 × 8, 22-pixel cells, the column numbers along its top and the rows' down its left; the mouse or the arrows pick, a click or Enter inserts; it reads "3 columns × 4 rows") makes an empty table of that size, the cursor in its first cell (Tab: the next cell, ED-30); the grid (as the link popover) on a card of its size under its button. LaTeX: a `tabular`, the cursor in the first cell, Tab to the next |
 | FM-15 | Both windows | Separate-windows layout | Both windows' toolbars and shortcuts work |
 | FM-16 | List hint | The list button (or the style menu) first making a list of a paragraph | A note under the button: Enter splits an item, an empty item's Enter ends the list, Tab indents; shown once (kept in the settings) |
 | FM-17 | Why a button is greyed | Hover a greyed toolbar button | Its tip says why: "Bold: formatting is for text; the cursor is in code", "…: not available inside math" (in raw text, or a file that is not Typst, likewise) |
@@ -402,12 +402,12 @@ dialog has not been tried in the app yet.)
 | WG-01 | Call inspector | Typed controls for the parameters of the call at the cursor (lengths with units, colours, alignments, switches, text); in the dock, the whole call outlined on the page |
 | WG-02 | Spacer markers | `#v`, `#h`, `#pagebreak()`, `#colbreak()` get a margin marker the cursor can land on |
 | WG-03 | Table strip | In a table cell: insert/delete rows and columns (the cursor into a new row), merge cells, column widths, header row; on the pages Tab / Shift+Tab go to the next / previous cell, its text selected, and Tab in the last cell adds a row |
-| WG-04 | Reference card | `@label` / `#ref`: label picker, supplement, Go to |
-| WG-05 | Citation card | `@key` / `#cite`: search the .bib by title/author, supplement, form |
+| WG-04 | Reference card | `@label` / `#ref`: label picker, supplement, Go to. LaTeX: on a `\ref{…}` and its kin |
+| WG-05 | Citation card | `@key` / `#cite`: search the .bib by title/author, supplement, form. LaTeX: on a `\cite{…}` and its kin, its key only (its page and form are written in the source) |
 | WG-06 | Label chip | Add or rename a label on headings, figures, equations; renaming updates every reference |
 | WG-07 | Figure card | Replace image, width, placement, kind, label |
-| WG-08 | Footnote card | The footnote's text, editable at its marker, wrapped (the field grows to four lines, then scrolls); Esc in the footnote's text on the pages goes back after its mark |
-| WG-09 | Document style panel | Set rules with the same parameter editors; a length's number keeps room for its digits ("22.5") at the panel's narrow widths, the parameter's name giving way |
+| WG-08 | Footnote card | The footnote's text, editable at its marker, wrapped (the field grows to four lines, then scrolls); Esc in the footnote's text on the pages goes back after its mark. LaTeX: `\footnote{…}`, its text as written |
+| WG-09 | Document style panel | Set rules with the same parameter editors; a length's number keeps room for its digits ("22.5") at the panel's narrow widths, the parameter's name giving way. LaTeX: the preamble's settings instead: the class's options, geometry's, hyperref's setup, `\setlength`s and font packages, each value edited where it is written, an option added to a group's list |
 | WG-10 | Generated card | On text made by code: where it comes from, Ctrl+Enter to the source |
 | WG-11 | Marks with cards | The mouse over a citation, reference or footnote mark on the pages | Underlined on a faint ground; a click on it with the cursor already there opens its card (a double click still does) |
 | WG-12 | Table tools as icons | In a table cell | Grouped icon buttons (Rows: above, below, delete; Columns: left, right, delete; Cells: merge right, merge down, split; header row), each drawn as a small table showing what it acts on, its tip above it |

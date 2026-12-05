@@ -284,38 +284,61 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
   - **`labelPlace`:** a `\hyperref`'s Go to falls back to the label's line.
   - **`LineMoves.depth`** reads `"` and `//` as Typst's when lines move.
 
+### 8. The format bar, the cards, the dock and the style panel (`latex` only)
+- **The format bar** is on for LaTeX (`formatBar`).
+  - `latex_syntax::format` reads the styles at a place from the commands and environments
+    around it, with the same `Styles` as Typst's.
+  - It makes the edits:
+    - inline: `\textbf`, `\emph`, `\underline`, `\sout`, `\hl`, `\texttt`,
+      `\textsuperscript`, `\textsubscript`, `$…$`, `\[ … \]` and `\footnote{}`;
+    - toggling off: the command around goes and its content stays, and at the content's end
+      the cursor only steps past it;
+    - paragraphs: `\section` and its kin, `itemize`/`enumerate` (made, taken off as
+      paragraphs, or one made the other) and `quote`.
+  - `pt_latex_format_*` give them through Typst's `PtStyles`/`PtEdit`, and `pt_edit_package`
+    names a package the edit needs. ulem and soul are added to the preamble.
+  - The toolbar's table is a `tabular`. Its link popover writes `\href`/`\url`, with
+    hyperref loaded.
+- **The style panel** (WG-09, `LatexStyle.qml`, `latex_syntax::preamble`) shows the
+  preamble's settings: the class's options, geometry's, hyperref's setup, the `\setlength`s
+  and font packages. Each value is edited where it is written, and options are added to a
+  group's list. It no longer offers to write Typst's `#set` into a `.tex` file.
+- **The cards** are on for LaTeX (`cards`) where they apply to LaTeX: the reference card on
+  `\ref`, the citation card on `\cite` (its key; the page and form are Typst's), and the
+  footnote card on `\footnote`, its text as written.
+  - LaTeX's inspection gives its commands' arguments as items.
+  - The dock opens these cards from their crumbs.
+  - Typst's table steps stay Typst's.
+- **Dragging a paragraph** (PG-18) works for LaTeX: the handle is gated by `pageTyping`, and
+  the marks by `cards`.
+- **Alt+Up/Down asks the language** (`LineMoves.js`, `BlockMoves.js`, `BlockPlaces.js`,
+  `SectionMoves.js`). LaTeX's blocks are its braces and environments, its comments `%`, its
+  items `\item`, its steps `\pause`. A heading's line stands alone and bounds the paragraph
+  under it.
+- **Fixed: the math lens's flaky redo** (`MathLens::test_undo_in_the_lens_is_the_documents`,
+  phase 7's).
+  - The cause: the lens reopened with the formula's inner range mapped from the last
+    compile's positions on its own. So text typed right before the closing `$` since then fell
+    outside it.
+  - `PageCarets::equationAt` now maps only the ends, keeping the delimiters' lengths.
+  - The lens test passes 8 of 8 runs (before: 2 failures in 7).
+- **Deferred:**
+  - **The call inspector for LaTeX's commands** (key=value options such as
+    `\includegraphics[width=…]`): it needs each command's parameters, phase 11's package
+    reading.
+  - **The table strip over `tabular`** needs a LaTeX table model, as Tables.js is Typst's.
+    So do the figure card, the generated card (ToC, bibliography), the spacer markers
+    (`\vspace`…) and the label chip on headings.
+  - **Clicking a drawing** (PG-20) moves to phase 12. PhiTeX's origins come from aligning
+    the shipped glyphs with the source text (`origins.rs`), and images are not in that
+    alignment. Placing them needs either PhiTeX to record where its image and picture nodes
+    were read (a change to that alignment) or a heuristic over the renderer's marks (an
+    image's box, the caption's text, the figure around it). Neither is small.
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared
 cursor, after 5), **M3** (everyday editing at Typst's level, after 7), and **M4** (parity, after 12).
-
-### 8. The format bar, the cards and the dock (size L)
-Each is the Typst feature's UI over a LaTeX implementation of the same engine calls (`stylesAt`,
-`formatEdit`, `inspect`), built on the syntax tree.
-- **The format bar** (FM-01–17):
-  - paragraph styles: `\section`… and `quote`;
-  - inline styles: `\textbf`, `\emph`, `\texttt`, `\underline`, and more;
-  - lists: `itemize` and `enumerate`;
-  - math, links, footnotes, references and figures;
-  - tables: `tabular`, adding `booktabs` if wanted;
-  - toggling off, lit buttons, and why a button is greyed;
-  - packages are added to the preamble when a style needs one.
-- **The cards and the dock** (WG-01–15, PD-01–08):
-  - the call inspector: a command's or environment's arguments, and key=value lists such as
-    `\includegraphics[width=…]`;
-  - spacers: `\vspace`/`\hspace`/`\smallskip`…;
-  - the table strip over `tabular`, `tabularx` and `longtable`;
-  - the reference, citation, label, figure and footnote cards;
-  - the generated card: ToC, bibliography, index;
-  - the path to the cursor: the environments and commands around it.
-- **The style panel** (WG-09, WG-14): the preamble's settings, LaTeX's counterpart of set rules:
-  - the class options;
-  - `geometry`;
-  - the font size and font packages;
-  - `\setlength`;
-  - `hyperref` setup.
-
-  It reads and writes the preamble only.
 
 ### 9. Beamer slides (size M)
 SL-01–08 for `beamer`:
@@ -375,6 +398,9 @@ along with the control sequences that are defined and where each was defined.
   downloads.
 - **Welcome and new project** (PR-01, PR-09): a new file offers `.tex`, and a new project offers
   an article.
+- **Clicking a drawing** (PG-20, from phase 8): where `\includegraphics` and TikZ pictures land
+  on the pages, from PhiTeX (its image and picture nodes' source places) or from the renderer's
+  marks and the figure around them.
 
 ## Decisions (2026-12-05)
 1. **Packages:** TeX Live when it is installed; Shelf is the fallback, under the download setting.
