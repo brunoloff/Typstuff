@@ -134,6 +134,12 @@ void Project::feedFiles() {
         feed({doc::FileChange::Kind::Added, path, 0, 0, text});
 }
 
+const language::Language &Project::documentLanguage() const { return languageOf(backend_); }
+
+bool Project::inDocumentLanguage(const QString &path) const {
+    return &language::languageFor(path) == &documentLanguage();
+}
+
 document::WorldFactory Project::worldFactory() const {
     return project::worldFactory(backend_, options_);
 }
@@ -179,7 +185,7 @@ void Project::chooseMainFile() {
 // The backend's usual main file, or else the first file of its language that can be one.
 QString Project::firstMainCandidate(Backend backend) const {
     QStringList all = paths();
-    all.prepend(usualMainFile(backend)); // first, if the project has it
+    all.prepend(languageOf(backend).usualMainFile()); // first, if the project has it
     for (const QString &path : all)
         if (backendOf(path) == backend && canBeMainFile(path))
             return path;

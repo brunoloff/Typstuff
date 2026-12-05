@@ -20,6 +20,12 @@ target_compile_options(typstuff_document_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 gtest_discover_tests(typstuff_document_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+add_executable(typstuff_language_tests language_test.cpp)
+target_link_libraries(typstuff_language_tests PRIVATE typstuff_language GTest::gtest_main)
+target_compile_options(typstuff_language_tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
+gtest_discover_tests(typstuff_language_tests)
+
 add_executable(typstuff_typst_tests typst_world_test.cpp inspect_test.cpp)
 target_link_libraries(typstuff_typst_tests PRIVATE typstuff_typst Qt6::Test GTest::gtest)
 target_compile_options(typstuff_typst_tests PRIVATE
@@ -74,7 +80,7 @@ target_compile_options(typstuff_report_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
 gtest_discover_tests(typstuff_report_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-add_executable(typstuff_ui_tests file_undo_test.cpp snippet_stops_test.cpp page_images_test.cpp page_carets_test.cpp typst_highlighter_test.cpp updater_test.cpp ai_test.cpp
+add_executable(typstuff_ui_tests language_map_test.cpp file_undo_test.cpp snippet_stops_test.cpp page_images_test.cpp page_carets_test.cpp typst_highlighter_test.cpp updater_test.cpp ai_test.cpp
     data_folder_test.cpp dev_reload_test.cpp)
 target_link_libraries(typstuff_ui_tests PRIVATE typstuff_ui Qt6::Test GTest::gtest)
 target_compile_options(typstuff_ui_tests PRIVATE

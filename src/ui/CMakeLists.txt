@@ -9,7 +9,7 @@ qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
         typst_highlighter.hpp editor_gutter.cpp editor_gutter.hpp history_model.cpp
         history_model.hpp page_carets.cpp page_carets.hpp app_settings.cpp app_settings.hpp workspace_tools.cpp workspace_navigation.cpp ai_server.cpp ai_server.hpp ai_runner.cpp ai_runner.hpp ai_history.cpp ai_history.hpp ai_assistant.cpp ai_assistant.hpp ai_tools.cpp ai_chat.cpp ai_chat.hpp ai_permissions.cpp ai_permissions.hpp updater.cpp updater.hpp
         workspace_cards.cpp workspace_search.cpp typst_editor_search.cpp workspace_labels.cpp
-        spell_check.cpp spell_check.hpp snippet_stops.cpp snippet_stops.hpp
+        spell_check.cpp spell_check.hpp snippet_stops.cpp snippet_stops.hpp language_map.cpp language_map.hpp
         bug_recorder.cpp bug_recorder.hpp dev_reload.cpp dev_reload.hpp
     QML_FILES qml/AboutDialog.qml qml/CloneDialog.qml qml/CommandPalette.qml
         qml/CommitDetail.qml qml/CommitRow.qml qml/CompletionPopup.qml qml/EditContextMenu.qml

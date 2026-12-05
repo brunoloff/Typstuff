@@ -3,6 +3,7 @@
 // Which engine compiles a project: the one for its main file's language.
 
 #include "document/document_world.hpp"
+#include "language/language.hpp"
 #include "typst/typst_world.hpp"
 
 #include <QString>
@@ -11,12 +12,23 @@ namespace typstuff::project {
 
 enum class Backend { None, Typst };
 
+// What a backend's compiles answer beyond pages, diagnostics and carets; the interface does not
+// ask for the others.
+struct Capabilities {
+    bool completion{false};
+    bool definitions{false};
+    bool labelReadings{false}; // what a reference to a label reads ("Table 1")
+    bool jumpFromClick{false};
+    bool operator==(const Capabilities &) const = default;
+};
+
 // The engine for a main file, by its name.
 [[nodiscard]] Backend backendOf(const QString &path);
-// Whether a file can be the document's entry point: a Typst source.
+// Whether a file can be the document's entry point (Language::canBeMain).
 [[nodiscard]] bool isMainCandidate(const QString &path, const QString &text);
-// The main file a project of that backend usually has (main.typ); none for None.
-[[nodiscard]] QString usualMainFile(Backend backend);
+[[nodiscard]] Capabilities capabilitiesOf(Backend backend);
+// The language of the backend's documents (plain for None).
+[[nodiscard]] const language::Language &languageOf(Backend backend);
 // Makes the backend's world.
 [[nodiscard]] document::WorldFactory worldFactory(Backend backend,
                                                   const typst::WorldOptions &options);

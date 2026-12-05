@@ -1,5 +1,6 @@
 #include "project/publish.hpp"
 
+#include "language/language.hpp"
 #include "project/folder_files.hpp"
 #include "project/submodules.hpp"
 #include "text/outline.hpp"
@@ -59,7 +60,8 @@ namespace {
 // The headings of the sections an edit of a file falls in, as it reads after it: "Intro,
 // Results", at most two named ("Intro, Results, …"); "" when the file has no headings there.
 QString sectionsTouched(const doc::FileChange &change, const QString &text) {
-    const std::vector<text::OutlineEntry> entries = text::outlineOf(change.path, text);
+    const std::vector<text::OutlineEntry> entries =
+        language::languageFor(change.path).outline(change.path, text);
     const int first = text::sectionAt(entries, change.path, change.position);
     const int last = text::sectionAt(entries, change.path, change.position + change.inserted.size());
     QStringList names;

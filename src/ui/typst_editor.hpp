@@ -23,6 +23,8 @@ class TypstEditor : public QObject {
     QML_ELEMENT
     Q_PROPERTY(QQuickTextDocument *document READ document WRITE setDocument NOTIFY documentChanged)
     Q_PROPERTY(QString path READ path WRITE setPath NOTIFY pathChanged)
+    // The file's language as QML reads it (language_map.hpp): its marks and features.
+    Q_PROPERTY(QVariantMap language READ language NOTIFY pathChanged)
     // Whether the project has a text file at path: nothing is typed into one it has not (a
     // package's file, a file just removed).
     Q_PROPERTY(bool hasText READ hasText NOTIFY hasTextChanged)
@@ -38,6 +40,7 @@ class TypstEditor : public QObject {
     [[nodiscard]] QQuickTextDocument *document() const { return document_; }
     void setDocument(QQuickTextDocument *document);
     [[nodiscard]] QString path() const { return path_; }
+    [[nodiscard]] QVariantMap language() const;
     [[nodiscard]] bool hasText() const { return hasText_; }
     void setPath(const QString &path);
 

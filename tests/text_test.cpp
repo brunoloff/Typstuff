@@ -14,6 +14,9 @@ using Kind = DiffLine::Kind;
 
 namespace {
 
+// Typst files are the document's (the multi-file outline's isSource).
+bool isTypst(const QString &path) { return path.endsWith(QStringLiteral(".typ")); }
+
 QString apply(const std::vector<DiffLine> &lines, bool after) {
     QString out;
     for (const DiffLine &line : lines)
@@ -269,7 +272,7 @@ TEST(Outline, SeparateDocumentsAreLeftOut) {
         {QStringLiteral("example.typ"),
          QStringLiteral("#import \"x\": *\n#show: other.with()\n= Example\n")},
         {QStringLiteral("notes.typ"), QStringLiteral("#show heading: set text(red)\n= Notes\n")}};
-    const auto entries = outlineOf(texts, QStringLiteral("main.typ"));
+    const auto entries = outlineOf(texts, QStringLiteral("main.typ"), isTypst);
     ASSERT_EQ(entries.size(), 2U);
     EXPECT_EQ(entries[0].text, QStringLiteral("Main"));
     EXPECT_EQ(entries[1].text, QStringLiteral("Notes"));
@@ -341,7 +344,7 @@ TEST(Outline, IncludedFilesWhereTheirIncludeIs) {
         {QStringLiteral("ch/a.typ"), QStringLiteral("= Ay\n#include \"/b.typ\"\n")},
         {QStringLiteral("loose.typ"), QStringLiteral("= Loose\n#include \"loose.typ\"\n")}};
     QStringList titles;
-    for (const OutlineEntry &e : outlineOf(texts, QStringLiteral("main.typ")))
+    for (const OutlineEntry &e : outlineOf(texts, QStringLiteral("main.typ"), isTypst))
         titles << e.text;
     // b.typ once (where it is first included), loose.typ (included by nothing) at the end, its
     // include of itself not followed.

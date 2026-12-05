@@ -5,6 +5,7 @@
 #include "text/conflicts.hpp"
 #include "typst/formatting.hpp"
 #include "typst/inspect.hpp"
+#include "ui/language_map.hpp"
 #include "ui/typst_highlighter.hpp"
 #include "ui/workspace.hpp"
 
@@ -79,6 +80,7 @@ void TypstEditor::setDocument(QQuickTextDocument *document) {
     document_ = document;
     if (QTextDocument *text = textDocument()) {
         highlighter_ = new TypstHighlighter(text);
+        highlighter_->setLanguage(language::languageFor(path_));
         connect(highlighter_, &TypstHighlighter::recoloured, this, &TypstEditor::redraw);
         contents_ = connect(text, &QTextDocument::contentsChanged, this, &TypstEditor::typed);
     }
@@ -94,9 +96,13 @@ void TypstEditor::setPath(const QString &path) {
     undo_.keep(path_, textDocument());
     applying_ = false;
     path_ = path;
+    if (highlighter_ != nullptr)
+        highlighter_->setLanguage(language::languageFor(path_));
     load();
     emit pathChanged();
 }
+
+QVariantMap TypstEditor::language() const { return languageMap(language::languageFor(path_)); }
 
 QString TypstEditor::editorText() const { return plainText(textDocument()); }
 

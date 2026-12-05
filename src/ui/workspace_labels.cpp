@@ -10,6 +10,10 @@
 namespace typstuff::ui {
 
 void Workspace::requestLabels() {
+    if (!project_->capabilities().labelReadings) {
+        emit labelsReady({});
+        return;
+    }
     project_->compiler().withWorld(
         [](document::DocumentWorld &world, const document::CompiledDocument *latest) {
             return world.labels(latest);
@@ -60,7 +64,10 @@ QVariantList Workspace::completionItems(const document::Completions &completions
 }
 
 QVariantMap Workspace::articleSetup() const {
-    const text::ArticleSetup setup = text::articleSetup(project_->doc().texts());
+    const text::ArticleSetup setup =
+        text::articleSetup(project_->doc().texts(), [this](const QString &path) {
+            return project_->inDocumentLanguage(path);
+        });
     QVariantMap helpers;
     for (const auto &[name, helper] : setup.helpers)
         helpers.insert(name, QVariantMap{{QStringLiteral("before"), helper.before},
@@ -134,7 +141,8 @@ QVariantMap Workspace::addBibEntry(const QVariantMap &entry, const QString &file
                                    const QString &editorPath) {
     const text::BibEntry bib = entryOf(entry);
     const doc::Texts texts = project_->doc().texts();
-    const text::ArticleSetup setup = text::articleSetup(texts);
+    const text::ArticleSetup setup = text::articleSetup(
+        texts, [this](const QString &path) { return project_->inDocumentLanguage(path); });
     const QString target = setup.bibliography.isEmpty() ? file.trimmed() : setup.bibliography;
     if (QVariantMap why = refusal(bib, texts, target); !why.isEmpty())
         return why;

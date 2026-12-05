@@ -1,8 +1,8 @@
 #include "ui/spell_check.hpp"
 
+#include "language/language.hpp"
 #include "text/speller.hpp"
 #include "text/spelling.hpp"
-#include "typst/inspect.hpp"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -79,13 +79,14 @@ void SpellCheck::check(const QString &path, const QString &text) {
         emit checked(path, {});
         return;
     }
-    QString language = text::documentLanguage(text);
+    const language::Language &kind = language::languageFor(path);
+    QString language = kind.writtenIn(text);
     if (language.isEmpty() && mainText_)
-        language = text::documentLanguage(mainText_());
+        language = kind.writtenIn(mainText_());
     QPointer<SpellCheck> self(this);
-    pool_.start([self, dictionaries = dictionaries_, path, text, language, request] {
+    pool_.start([self, dictionaries = dictionaries_, path, text, language, request, &kind] {
         std::vector<text::Span> prose;
-        for (const auto &[start, end] : typst::proseOf(text))
+        for (const auto &[start, end] : kind.prose(text))
             prose.push_back({start, end});
         QVariantList misspelt;
         QString used;

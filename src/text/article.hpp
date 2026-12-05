@@ -3,6 +3,7 @@
 #include <QString>
 #include <QStringList>
 
+#include <functional>
 #include <map>
 
 namespace typstuff::text {
@@ -39,8 +40,10 @@ struct ArticleSetup {
     bool operator==(const ArticleSetup &) const = default;
 };
 
-// The setup of a project from its texts by path. Comments are not skipped: this is a reading
-// for choosing what to insert, not Typst's own.
-[[nodiscard]] ArticleSetup articleSetup(const std::map<QString, QString> &texts);
+// The setup of a project from its texts by path, reading the document's own files (isSource) and
+// its .bib files. Comments are not skipped: this is a reading for choosing what to insert, not
+// Typst's own.
+[[nodiscard]] ArticleSetup articleSetup(const std::map<QString, QString> &texts,
+                                        const std::function<bool(const QString &)> &isSource);
 
 } // namespace typstuff::text

@@ -1,7 +1,7 @@
 // Workspace: going to where things are defined, finding the references to a label, and the
 // call that draws what a click on the pages hit.
+#include "language/language.hpp"
 #include "text/drawings.hpp"
-#include "text/labels.hpp"
 #include "ui/workspace.hpp"
 
 #include <algorithm>
@@ -9,6 +9,10 @@
 namespace typstuff::ui {
 
 void Workspace::findDefinition(const QString &path, int position) {
+    if (!project_->capabilities().definitions) {
+        emit definitionFound(path, position, {});
+        return;
+    }
     project_->compiler().withWorld(
         [path, position](document::DocumentWorld &world, const document::CompiledDocument *latest) {
             return world.definition(latest, path, position);
@@ -96,17 +100,17 @@ QVariantList Workspace::labelReferences(const QString &name) const {
     QVariantList definitions;
     QVariantList references;
     for (const auto &[path, text] : project_->doc().texts()) {
-        if (!path.endsWith(QStringLiteral(".typ")))
+        const language::Language &language = language::languageFor(path);
+        if (!language.features().labels)
             continue;
-        for (const text::TextEdit &found : text::labelRenames(text, name, name)) {
-            const bool definition = found.start > 0 && text[found.start - 1] == QLatin1Char('<');
-            const auto [line, context] = lineAround(text, found.start);
-            (definition ? definitions : references)
+        for (const language::LabelUse &use : language.labelUses(text, name)) {
+            const auto [line, context] = lineAround(text, use.start + 1);
+            (use.definition ? definitions : references)
                 .append(QVariantMap{{QStringLiteral("path"), path},
-                                    {QStringLiteral("position"), static_cast<int>(found.start - 1)},
+                                    {QStringLiteral("position"), static_cast<int>(use.start)},
                                     {QStringLiteral("line"), line},
                                     {QStringLiteral("context"), context},
-                                    {QStringLiteral("definition"), definition}});
+                                    {QStringLiteral("definition"), use.definition}});
         }
     }
     // The label's own file first, in order, then the others by name.

@@ -84,8 +84,9 @@ void Workspace::refreshOutline() {
     const int request = ++outlineRequest_;
     project::runAsync(
         this,
-        [texts = project_->doc().texts(), main = project_->mainFile()] {
-            return text::outlineOf(texts, main);
+        [texts = project_->doc().texts(), main = project_->mainFile(),
+         language = &project_->documentLanguage()] {
+            return language->documentOutline(texts, main);
         },
         [this, request](std::vector<text::OutlineEntry> entries) {
             if (request == outlineRequest_)

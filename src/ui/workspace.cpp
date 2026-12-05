@@ -2,8 +2,7 @@
 
 #include "project/folder_files.hpp"
 #include "report/build_info.hpp"
-#include "text/stray_dollar.hpp"
-#include "text/unknown_names.hpp"
+#include "ui/language_map.hpp"
 
 #include <QClipboard>
 #include <QDateTime>
@@ -30,42 +29,6 @@ std::pair<int, int> lineColumn(const QString &text, qsizetype position) {
     const auto line = static_cast<int>(before.count(QLatin1Char('\n'))) + 1;
     const auto column = static_cast<int>(before.size() - before.lastIndexOf(QLatin1Char('\n')));
     return {line, column};
-}
-
-// An unclosed bracket makes everything after it in its file read wrongly: the errors there are
-// its consequences (a "#figure(" being typed gave 92), so after the first unclosed delimiter of
-// a file only it is kept.
-std::vector<document::Diagnostic> withoutCascades(const std::vector<document::Diagnostic> &all) {
-    std::map<QString, qsizetype> unclosedAt;
-    for (const document::Diagnostic &d : all)
-        if (d.error && d.message.startsWith(QStringLiteral("unclosed delimiter")))
-            if (const auto it = unclosedAt.find(d.path); it == unclosedAt.end() || d.start < it->second)
-                unclosedAt[d.path] = d.start;
-    std::vector<document::Diagnostic> kept;
-    for (const document::Diagnostic &d : all) {
-        const auto it = unclosedAt.find(d.path);
-        if (it == unclosedAt.end() || d.start <= it->second)
-            kept.push_back(d);
-    }
-    return kept;
-}
-
-// An unclosed `$` that Typst finds far from the slip (a stray `$` earlier, which took the next
-// formula's `$` as its closer): the diagnostic moved to the stray one, saying where Typst saw it.
-document::Diagnostic atStrayDollar(document::Diagnostic d, const QString &text) {
-    if (!d.message.startsWith(QStringLiteral("unclosed delimiter")) || d.start >= text.size() ||
-        text[d.start] != QLatin1Char('$'))
-        return d;
-    const std::optional<qsizetype> stray = text::strayDollar(text, d.start);
-    if (!stray)
-        return d;
-    const QString seen = QStringLiteral("Typst finds a $ unclosed at line %1: this one, alone in "
-                                        "its paragraph, took the next formula's $ as its closer.")
-                             .arg(lineColumn(text, d.start).first);
-    d.hints = d.hints.isEmpty() ? seen : d.hints + QLatin1Char('\n') + seen;
-    d.start = *stray;
-    d.end = *stray + 1;
-    return d;
 }
 
 } // namespace
@@ -162,6 +125,14 @@ void Workspace::setMainFile(const QString &path) {
     emit filesChanged();
 }
 
+QVariantMap Workspace::language() const {
+    return languageMap(project_->documentLanguage(), project_->capabilities());
+}
+
+QVariantMap Workspace::languageOf(const QString &path) const {
+    return languageMap(language::languageFor(path));
+}
+
 bool Workspace::openFolder(const QString &folderOrUrl) {
     bugs_->stop(QStringLiteral("another project was opened"));
     if (isOpen())
@@ -204,7 +175,9 @@ void Workspace::showingPages(int first, int last) {
 bool Workspace::newFile(const QString &path) {
     const QString trimmed = path.trimmed();
     const QString name =
-        trimmed.contains(QLatin1Char('.')) ? trimmed : trimmed + QStringLiteral(".typ");
+        trimmed.contains(QLatin1Char('.'))
+            ? trimmed
+            : trimmed + QLatin1Char('.') + project_->documentLanguage().extension();
     if (project_->addFile(name, {}))
         return true;
     const QString why = !project::isProjectPath(name)
@@ -322,6 +295,11 @@ void Workspace::jumpFromClick(int page, double x, double y) {
         emit clickedTo(nearest->path, now(nearest->path, nearest->position), true);
         return;
     }
+    if (!project_->capabilities().jumpFromClick) {
+        if (nearest)
+            emit clickedTo(nearest->path, now(nearest->path, nearest->position), false);
+        return;
+    }
     project_->compiler().withWorld(
         [result, page, x, y](document::DocumentWorld &world, const document::CompiledDocument *) {
             return world.jumpFromClick(*result, static_cast<std::size_t>(page), x, y);
@@ -335,6 +313,10 @@ void Workspace::jumpFromClick(int page, double x, double y) {
 }
 
 void Workspace::complete(const QString &path, int position, bool explicitRequest) {
+    if (!project_->capabilities().completion) {
+        emit completionsReady(path, position, position, {});
+        return;
+    }
     using Found = std::pair<document::Completions, std::vector<document::LabelReading>>;
     project_->compiler().withWorld(
         [path, position, explicitRequest](document::DocumentWorld &world,
@@ -363,18 +345,12 @@ void Workspace::showMessage(const QString &text) {
     emit messageChanged();
 }
 
-QVariantMap Workspace::describe(const document::Diagnostic &reported) const {
-    const QString text = project_->doc().text(reported.path).value_or(QString());
-    const document::Diagnostic diagnostic = atStrayDollar(reported, text);
+QVariantMap Workspace::describe(const document::Diagnostic &diagnostic) const {
+    const QString text = project_->doc().text(diagnostic.path).value_or(QString());
     const auto [line, column] = lineColumn(text, diagnostic.start);
-    const QString elsewhere =
-        text::unknownNameHint(project_->doc().texts(), diagnostic.path, diagnostic.message);
-    const QString hints = elsewhere.isEmpty() ? diagnostic.hints
-                          : diagnostic.hints.isEmpty() ? elsewhere
-                                                       : diagnostic.hints + QLatin1Char('\n') + elsewhere;
     return {{QStringLiteral("error"), diagnostic.error},
             {QStringLiteral("message"), diagnostic.message},
-            {QStringLiteral("hints"), hints},
+            {QStringLiteral("hints"), diagnostic.hints},
             {QStringLiteral("path"), diagnostic.path},
             {QStringLiteral("start"), static_cast<int>(diagnostic.start)},
             {QStringLiteral("end"), static_cast<int>(diagnostic.end)},
@@ -388,7 +364,8 @@ void Workspace::takeResult(const std::shared_ptr<document::CompiledDocument> &re
     if (result->mainFile() != project_->mainFile())
         return;
     diagnostics_.clear();
-    for (const document::Diagnostic &diagnostic : withoutCascades(result->diagnostics()))
+    for (const document::Diagnostic &diagnostic :
+         project_->documentLanguage().explained(result->diagnostics(), project_->doc().texts()))
         diagnostics_.append(describe(diagnostic));
     // A failed compile keeps the last pages in the preview, so it does not flash empty.
     if (!result->pages().empty()) {
