@@ -142,6 +142,14 @@ std::optional<Equation> Result::equationAt(const QString &path, qsizetype positi
     return Equation{static_cast<qsizetype>(start), static_cast<qsizetype>(end), block != 0};
 }
 
+std::optional<int> Result::pageAt(const QString &path, qsizetype position) const {
+    std::size_t page = 0;
+    if (position < 0 || pt_result_page_at(result_, path.toUtf8().constData(),
+                                          static_cast<std::size_t>(position), &page) != PT_OK)
+        return std::nullopt;
+    return static_cast<int>(page);
+}
+
 std::optional<Link> Result::linkAt(const QString &path, qsizetype position) const {
     PtLink found{};
     if (position < 0 || pt_result_link_at(result_, path.toUtf8().constData(),

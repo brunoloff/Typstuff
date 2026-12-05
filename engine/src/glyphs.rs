@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::{Arc, Mutex, OnceLock};
 
+use typst::ecow::EcoString;
 use typst::layout::{Abs, Frame, FrameItem, Point, Transform};
 use typst::syntax::{FileId, LinkedNode, Source, Span, SyntaxKind};
 use typst::text::{BottomEdge, BottomEdgeMetric, TextEdgeBounds, TextItem, TopEdge, TopEdgeMetric};
@@ -28,6 +29,16 @@ pub struct GlyphBox {
     pub text: bool,
     /// In a page header or footer, or an outline's entry: not the main text (see `aside`).
     pub aside: bool,
+    /// For a glyph whose node is not text (a string shown by code, as `#title`): its characters
+    /// and their byte offset in the text shown (see `string_hit`).
+    pub shown: Option<Shown>,
+}
+
+/// The characters of a glyph shown by code, and where they are in the text it shows.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Shown {
+    pub text: EcoString,
+    pub offset: usize,
 }
 
 /// The node a glyph span names: its file and bytes, and for text, the bytes its characters
@@ -115,6 +126,11 @@ impl<'a> Sources<'a> {
 
     pub fn get(&self, file: FileId) -> Option<&'a Source> {
         self.sources.get(&file).copied()
+    }
+
+    /// Every source given.
+    pub fn all(&self) -> impl Iterator<Item = &'a Source> + '_ {
+        self.sources.values().copied()
     }
 
     /// The node a span names, from its file's index: Typst's own lookup walks every level's
@@ -233,6 +249,10 @@ fn text_glyphs(
                 bytes,
                 text: node.text.is_some(),
                 aside,
+                shown: node.text.is_none().then(|| Shown {
+                    text: text.text.get(glyph.range()).unwrap_or_default().into(),
+                    offset: usize::from(offset),
+                }),
             });
         }
         x += advance;

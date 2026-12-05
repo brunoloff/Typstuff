@@ -91,7 +91,7 @@ Rectangle {
     function kindOf(name) { return name === "link" ? "link" : "card" }
     function labelOf(name) {
         const known = { "figure": "Figure", "table": "Table", "table.cell": "Cell", "image": "Image",
-                        "footnote": "Footnote", "link": "Link", "ai": "AI request", "ai-question": "AI question",
+                        "footnote": "Footnote", "link": "Link", "ai": "AI question", "ai-conversation": "AI conversation",
                         "cite": "Citation", "ref": "Reference", "heading": "Heading", "block": "Block", "box": "Box",
                         "text": "Text", "emph": "Emphasis", "strong": "Strong", "underline": "Underline",
                         "strike": "Strikethrough", "highlight": "Highlight", "smallcaps": "Small caps",

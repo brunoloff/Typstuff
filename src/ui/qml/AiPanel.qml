@@ -95,6 +95,7 @@ Item {
             }
         }
 
+        AiPermissions { Layout.fillWidth: true }
         AiWorking {
             Layout.fillWidth: true
             working: panel.ai.working

@@ -56,6 +56,16 @@ fn code_puts_the_caret_at_the_nearest_text() {
     assert!((caret.x - one(main, 5).x).abs() < 0.01); // the end of "Hello"
 }
 
+// After a content block of escapes only (`[\<\>]`), the caret is by them, not at text far
+// before it (a slide before).
+#[test]
+fn code_after_escapes_puts_the_caret_by_them() {
+    let main = "Far before.\n#pagebreak()\n#let t = ([\\<\\>],)\n#t.at(0)\n";
+    let after = main.find("],").unwrap() + 1;
+    let caret = carets_at(main, after)[0];
+    assert_eq!(caret.page, 1, "by the escapes: {caret:?}");
+}
+
 #[test]
 fn text_shown_twice_gives_two_carets() {
     let main = "#let word = [Twice]\n#word #word";

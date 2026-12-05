@@ -153,8 +153,8 @@ Rectangle {
         }
         Separator {}
         // The AI assistant's requests, written and sent from the dock under the pages.
-        FormatButton { objectName: "aiRequestButton"; iconName: "sparkles"; enabled: bar.markup; tip: "Ask the AI to write here"; onClicked: bar.inserts.run("insert-ai") }
-        FormatButton { objectName: "aiQuestionButton"; iconName: "help"; enabled: bar.markup; tip: "Ask the AI a question here"; onClicked: bar.inserts.run("insert-ai-question") }
+        FormatButton { objectName: "aiQuestionButton"; iconName: "sparkles"; enabled: bar.markup; tip: "Ask the AI a question here (a note in the text)"; onClicked: bar.inserts.run("insert-ai") }
+        FormatButton { objectName: "aiConversationButton"; iconName: "users"; enabled: bar.markup; tip: "An AI conversation, typeset on the page"; onClicked: bar.inserts.run("insert-ai-conversation") }
     }
 
     BibEntryDialog { id: bibDialog; editor: bar.editor }

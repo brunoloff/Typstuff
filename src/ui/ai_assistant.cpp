@@ -13,18 +13,25 @@ namespace {
 const char *const kPrompt =
     "typstuff (a Typst editor) has AI requests for you in this project. Use the MCP server "
     "\"typstuff\": call list_requests to see them with the text around them (read_file and "
-    "project_info give more), then answer every one: propose(id, text) for a fill-in request "
-    "- Typst markup that will replace the request, in the document's language and style, "
-    "without the #ai call - or reply(id, text) for a question, in a few sentences. A request "
+    "project_info give more), then answer every one with reply(id, text): Typst markup, in the "
+    "document's language, added to the request's thread (its parts alternate: the user's "
+    "questions, your answers). A request of kind question is a note in the text, answered in a "
+    "few sentences; one of kind conversation is typeset on the page itself, so answer it as "
+    "text that reads well there. When a question asks for a change to the text, call "
+    "propose_edit(path, old_text, new_text, request: its id) for each change, then reply saying "
+    "what you propose. A request "
     "of kind chat is a message the user typed in typstuff's AI panel, with the file, line and "
     "selected text they were at: answer it with chat_reply(text), and when it asks for a change "
-    "to the text, call propose_edit(path, old_text, new_text) for each change, where old_text "
-    "is the file's text exactly as read_file gives it and occurs only once in the file (take "
-    "enough of the text around it); the user accepts or rejects each edit. Do not change any "
-    "file yourself: your answers go through those tools.";
+    "to the text, call propose_edit(path, old_text, new_text) for each change. In propose_edit, "
+    "old_text is the file's text exactly as read_file gives it and occurs only once in the file "
+    "(take enough of the text around it), outside any AI request; the user accepts or rejects "
+    "each edit. Do not change any "
+    "file yourself: your answers go through those tools. You may read other files (outside the "
+    "project too) and run commands: typstuff asks the user when they need permission.";
 
 QString kindName(AiCall::Kind kind) {
-    return kind == AiCall::Kind::Question ? QStringLiteral("question") : QStringLiteral("fill");
+    return kind == AiCall::Kind::Conversation ? QStringLiteral("conversation")
+                                              : QStringLiteral("question");
 }
 
 } // namespace
@@ -41,6 +48,10 @@ AiAssistant::AiAssistant(project::Project &project, AppSettings &settings, QObje
     connect(&project_, &project::Project::fileChanged, &refreshTimer_, qOverload<>(&QTimer::start));
     connect(&project_, &project::Project::filesChanged, &refreshTimer_, qOverload<>(&QTimer::start));
     connect(&runner_, &AiRunner::finished, this, &AiAssistant::ran);
+    server_.answerLater(QStringLiteral("approve"),
+                        [this](const QJsonObject &arguments, AiServer::Reply reply) {
+                            asked(arguments, std::move(reply));
+                        });
 }
 
 void AiAssistant::setDiagnostics(std::function<QJsonArray()> diagnostics) {
@@ -49,6 +60,7 @@ void AiAssistant::setDiagnostics(std::function<QJsonArray()> diagnostics) {
 
 void AiAssistant::opened() {
     runner_.stop();
+    forgetAsked();
     sent_.clear();
     messages_.clear();
     lastError_.clear();
@@ -84,11 +96,9 @@ void AiAssistant::refresh() {
             continue;
         for (const AiCall &call : text::aiCalls(text)) {
             const QString id = idOf(path, call);
-            const bool fill = call.kind == AiCall::Kind::Fill;
-            const QString status = sent_.contains(id)                               ? QStringLiteral("working")
-                                   : fill && call.parts.size() == 2                 ? QStringLiteral("proposed")
-                                   : !fill && call.parts.size() % 2 == 0           ? QStringLiteral("answered")
-                                                                                    : QStringLiteral("new");
+            const QString status = sent_.contains(id)           ? QStringLiteral("working")
+                                   : call.parts.size() % 2 == 0 ? QStringLiteral("answered")
+                                                                : QStringLiteral("new");
             QVariantList parts;
             for (const QString &part : call.parts)
                 parts << part;
@@ -166,22 +176,6 @@ void AiAssistant::sendAll() {
     }
 }
 
-void AiAssistant::accept(const QString &id) {
-    const std::optional<Found> found = find(id);
-    if (!found || found->call.kind != AiCall::Kind::Fill || found->call.parts.size() < 2)
-        return;
-    record(QStringLiteral("accepted"), *found, found->call.parts.at(1));
-    rewrite(*found, found->call.parts.at(1));
-}
-
-void AiAssistant::reject(const QString &id) {
-    const std::optional<Found> found = find(id);
-    if (!found || found->call.parts.size() < 2)
-        return;
-    record(QStringLiteral("rejected"), *found, found->call.parts.at(1));
-    rewrite(*found, text::aiCallText(found->call.kind, {found->call.parts.front()}));
-}
-
 void AiAssistant::remove(const QString &id) {
     const std::optional<Found> found = find(id);
     if (!found)
@@ -196,8 +190,6 @@ void AiAssistant::refine(const QString &id, const QString &text) {
     if (!found || text.trimmed().isEmpty())
         return;
     QStringList parts = found->call.parts;
-    if (found->call.kind == AiCall::Kind::Fill)
-        parts = parts.mid(0, 2); // the request, its proposal: and how to change it
     parts << text::aiPartText(text.trimmed());
     rewrite(*found, text::aiCallText(found->call.kind, parts));
     send(id); // the id is the first part's: unchanged
@@ -265,6 +257,7 @@ void AiAssistant::run() {
 
 void AiAssistant::ran(const QString &error, const QString &session) {
     history_.setSession(session);
+    forgetAsked();
     if (!error.isEmpty())
         lastError_ = error;
     else if ((!sent_.isEmpty() || !messages_.isEmpty()) && !again_)

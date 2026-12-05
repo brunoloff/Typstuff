@@ -34,10 +34,11 @@ function chooseCard(info, labels, keys) {
     const inner = names[0] || ""
     if (inner === "link")
         return ""
+    // Anywhere in an AI request (its text can have markup of its own).
+    if (names.some(isAi))
+        return "ai"
     if (inner === "footnote")
         return "footnote"
-    if (inner === "ai" || inner === "ai-question")
-        return "ai"
     if (generators.includes(inner))
         return "generated"
     if (names.includes("table"))
@@ -53,6 +54,8 @@ function chooseCard(info, labels, keys) {
     return ""
 }
 
+function isAi(name) { return name === "ai" || name === "ai-conversation" }
+
 // The card for a call itself (one around the cursor, picked in the dock's path).
 function cardForCall(name) {
     if (name === "table" || name === "table.cell")
@@ -61,7 +64,7 @@ function cardForCall(name) {
         return "figure"
     if (name === "footnote")
         return "footnote"
-    if (name === "ai" || name === "ai-question")
+    if (isAi(name))
         return "ai"
     if (generators.includes(name))
         return "generated"

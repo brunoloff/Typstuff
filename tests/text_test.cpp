@@ -25,26 +25,29 @@ QString apply(const std::vector<DiffLine> &lines, bool after) {
 
 } // namespace
 
-TEST(AiCalls, FindsRequestsProposalsAndQuestions) {
-    const QString text = QStringLiteral(
-        "A #ai[fill [this] in] b #ai([p], [the *proposal*]) c\n#ai-question([Why?], [Because.])\n"
-        "\\#ai[not one] #ai[unclosed");
+TEST(AiCalls, FindsQuestionsAndConversations) {
+    const QString text = QStringLiteral("A #ai[ask [this] here] b #ai([q], [the *answer*]) "
+                                        "c\n#ai-conversation([Why?], [Because.])\n"
+                                        "\\#ai[not one] #ai-question[no longer one] #ai[unclosed");
     const std::vector<AiCall> calls = aiCalls(text);
     ASSERT_EQ(calls.size(), 3U);
-    EXPECT_EQ(calls[0].kind, AiCall::Kind::Fill);
-    EXPECT_EQ(calls[0].parts, QStringList{QStringLiteral("fill [this] in")});
-    EXPECT_EQ(text.mid(calls[0].start, calls[0].end - calls[0].start), QStringLiteral("#ai[fill [this] in]"));
-    EXPECT_EQ(calls[1].parts, (QStringList{QStringLiteral("p"), QStringLiteral("the *proposal*")}));
-    EXPECT_EQ(calls[2].kind, AiCall::Kind::Question);
+    EXPECT_EQ(calls[0].kind, AiCall::Kind::Question);
+    EXPECT_EQ(calls[0].parts, QStringList{QStringLiteral("ask [this] here")});
+    EXPECT_EQ(text.mid(calls[0].start, calls[0].end - calls[0].start),
+              QStringLiteral("#ai[ask [this] here]"));
+    EXPECT_EQ(calls[1].parts, (QStringList{QStringLiteral("q"), QStringLiteral("the *answer*")}));
+    EXPECT_EQ(calls[2].kind, AiCall::Kind::Conversation);
     EXPECT_EQ(calls[2].parts.size(), 2);
 }
 
 TEST(AiCalls, WritesCallsBack) {
-    EXPECT_EQ(aiCallText(AiCall::Kind::Fill, {QStringLiteral("x")}), QStringLiteral("#ai[x]"));
-    EXPECT_EQ(aiCallText(AiCall::Kind::Fill, {QStringLiteral("x"), QStringLiteral("y")}),
+    EXPECT_EQ(aiCallText(AiCall::Kind::Question, {QStringLiteral("x")}), QStringLiteral("#ai[x]"));
+    EXPECT_EQ(aiCallText(AiCall::Kind::Question, {QStringLiteral("x"), QStringLiteral("y")}),
               QStringLiteral("#ai([x], [y])"));
-    const QString question = aiCallText(AiCall::Kind::Question, {QStringLiteral("q"), QStringLiteral("a")});
-    EXPECT_EQ(aiCalls(question).front().parts.size(), 2);
+    const QString conversation =
+        aiCallText(AiCall::Kind::Conversation, {QStringLiteral("q"), QStringLiteral("a")});
+    EXPECT_EQ(conversation, QStringLiteral("#ai-conversation([q], [a])"));
+    EXPECT_EQ(aiCalls(conversation).front().kind, AiCall::Kind::Conversation);
 }
 
 TEST(AiCalls, TypedTextIsMadeSafeBetweenTheBrackets) {
@@ -53,7 +56,8 @@ TEST(AiCalls, TypedTextIsMadeSafeBetweenTheBrackets) {
     EXPECT_EQ(aiPartText(QStringLiteral("a] [b")), QStringLiteral("a\\] \\[b"));
     EXPECT_EQ(aiPartText(QStringLiteral("end\\")), QStringLiteral("end\\\\"));
     EXPECT_EQ(aiPartText(QStringLiteral("kept \\] escaped")), QStringLiteral("kept \\] escaped"));
-    const QString call = aiCallText(AiCall::Kind::Fill, {aiPartText(QStringLiteral("x]y[z\\"))});
+    const QString call =
+        aiCallText(AiCall::Kind::Question, {aiPartText(QStringLiteral("x]y[z\\"))});
     ASSERT_EQ(aiCalls(call + QStringLiteral(" after")).size(), 1U);
     EXPECT_EQ(aiCalls(call).front().end, call.size());
 }

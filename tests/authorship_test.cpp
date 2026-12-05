@@ -162,14 +162,16 @@ TEST(Settings, RoundTripAndClamp) {
     settings.pagesWindow = true;
     settings.pageStrip = false;
     settings.sidePanelWidth = 300;
+    settings.scrollSpeed = 250;
     saveSettings(folder.path(), settings);
     EXPECT_EQ(loadSettings(folder.path()), settings);
     EXPECT_EQ(loadSettings(folder.filePath(QStringLiteral("none"))), Settings());
     QFile file(folder.filePath(QStringLiteral("settings.json")));
     ASSERT_TRUE(file.open(QIODevice::WriteOnly));
-    file.write(R"({"editorFontSize": 500, "sidePanelWidth": 20})");
+    file.write(R"({"editorFontSize": 500, "sidePanelWidth": 20, "scrollSpeed": 5})");
     file.close();
     EXPECT_EQ(loadSettings(folder.path()).editorFontSize, 32);
+    EXPECT_EQ(loadSettings(folder.path()).scrollSpeed, 25);
     EXPECT_EQ(loadSettings(folder.path()).sidePanelWidth, 180);
 }
 

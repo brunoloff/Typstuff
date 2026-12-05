@@ -29,7 +29,7 @@ qsizetype skipSpaces(const QString &text, qsizetype at) {
     return at;
 }
 
-// The call starting with its name's end at `at` (after `#ai` or `#ai-question`): its parts and
+// The call starting with its name's end at `at` (after `#ai` or `#ai-conversation`): its parts and
 // end, or false.
 bool readArguments(const QString &text, qsizetype at, AiCall &call) {
     if (at < text.size() && text[at] == QLatin1Char('[')) {
@@ -69,9 +69,10 @@ std::vector<AiCall> aiCalls(const QString &text) {
         AiCall call;
         call.start = at;
         qsizetype after = at + name.size();
-        if (text.mid(after, 9) == QStringLiteral("-question")) {
-            call.kind = AiCall::Kind::Question;
-            after += 9;
+        const QString conversation = QStringLiteral("-conversation");
+        if (text.mid(after, conversation.size()) == conversation) {
+            call.kind = AiCall::Kind::Conversation;
+            after += conversation.size();
         }
         if (readArguments(text, after, call)) {
             calls.push_back(call);
@@ -108,8 +109,8 @@ QString aiPartText(const QString &text) {
 }
 
 QString aiCallText(AiCall::Kind kind, const QStringList &parts) {
-    const QString name = kind == AiCall::Kind::Question ? QStringLiteral("#ai-question")
-                                                        : QStringLiteral("#ai");
+    const QString name = kind == AiCall::Kind::Conversation ? QStringLiteral("#ai-conversation")
+                                                            : QStringLiteral("#ai");
     if (parts.size() == 1)
         return name + QLatin1Char('[') + parts.front() + QLatin1Char(']');
     QStringList blocks;

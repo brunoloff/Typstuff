@@ -13,6 +13,7 @@ ColumnLayout {
     property string oldText
     property string newText
     property bool pending: false
+    property bool placeable: true // its file and line a link to the place
     signal placeChosen()
     signal accepted()
     signal rejected()
@@ -48,8 +49,8 @@ ColumnLayout {
             text: "Edit · " + card.path + ":" + card.line
             color: Theme.muted
             font.pixelSize: Theme.small
-            TapHandler { onTapped: card.placeChosen() }
-            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { enabled: card.placeable; onTapped: card.placeChosen() }
+            HoverHandler { enabled: card.placeable; cursorShape: Qt.PointingHandCursor }
         }
     }
     Excerpt { text: card.oldText; removed: true }

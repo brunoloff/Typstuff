@@ -2,17 +2,19 @@ import QtQuick
 import QtTest
 import Typstuff
 
-// AI-01…AI-11 (docs/ai.md): requests written in the text, sent to a tool (here a stand-in
-// agent, tests/app/data/fake_agent.py, run as the custom command) that answers through
-// typstuff's MCP server and its relay; proposals accepted, rejected, refined; questions
-// answered and followed up; the project's history, local or shared; the AI panel's
-// conversation, messages sent from its box with their context, and the edits proposed there
-// (marked in the source, accepted or rejected one by one or all at once, kept across a
-// reopening); a run stopped; the selection and an error sent to the assistant.
+// AI-01…AI-12 (docs/ai.md): questions (badges) and conversations (typeset on the page) written
+// in the text, sent to a tool (here a stand-in agent, tests/app/data/fake_agent.py, run as the
+// custom command) that answers through typstuff's MCP server and its relay; followed up and
+// removed; written, sent and followed up in the dock under the pages, with the edits a question
+// asks for accepted there; the project's history,
+// local or shared; the AI panel's conversation, messages sent from its box with their context,
+// and the edits proposed there (marked in the source, accepted or rejected one by one or all at
+// once, kept across a reopening); a run stopped; the selection and an error sent to the
+// assistant.
 AppCase {
     name: "Ai"
 
-    readonly property string doc: "= Notes\n\nBefore #ai[say hello] after.\n\n#ai-question[Why?]\n"
+    readonly property string doc: "= Notes\n\nBefore #ai[say hello] after.\n\n#ai-conversation[Why?]\n"
 
     function initTestCase() {
         openProject({ "main.typ": doc }, "main.typ")
@@ -27,54 +29,50 @@ AppCase {
     function init() { failOnWarning(/TypeError|ReferenceError/) }
     function ai() { return Workspace.ai }
     function request(kind) { return ai().requests.find(r => r.kind === kind) }
+    function card() { return preview.pageCards.cardContent }
+    // A part of the card that shows, once it does.
+    function shownInCard(name) {
+        let item = null
+        tryVerify(() => (item = findChild(card(), name)) !== null && item.visible, 3000, name + " shows in the card")
+        return item
+    }
 
     function test_1_requests_are_found_and_compile() {
         tryCompare(ai().requests, "length", 2, 3000)
-        compare(request("fill").status, "new")
-        compare(request("fill").parts[0], "say hello")
-        compare(request("question").line, 5)
+        compare(request("question").status, "new")
+        compare(request("question").parts[0], "say hello")
+        compare(request("conversation").line, 5)
         tryCompare(Workspace, "errorCount", 0, 5000)
     }
     function test_2_sent_the_agent_answers_through_mcp() {
         ai().sendAll()
-        tryVerify(() => text().indexOf("#ai([say hello], [FILLED: say hello])") >= 0, 20000,
-                  "the proposal in the text: " + JSON.stringify(text()) + " " + ai().lastError)
-        tryVerify(() => text().indexOf("#ai-question([Why?], [ANSWER: Why?])") >= 0, 5000, "the answer")
+        tryVerify(() => text().indexOf("#ai([say hello], [ANSWER: say hello])") >= 0, 20000,
+                  "the answer in the text: " + JSON.stringify(text()) + " " + ai().lastError)
+        tryVerify(() => text().indexOf("#ai-conversation([Why?], [ANSWER: Why?])") >= 0, 5000, "the conversation's")
         tryVerify(() => !ai().working, 10000)
         compare(ai().lastError, "")
-        compare(request("fill").status, "proposed")
         compare(request("question").status, "answered")
+        compare(request("conversation").status, "answered")
     }
-    function test_3_refined_then_accepted() {
-        ai().refine(request("fill").id, "warmer")
-        tryVerify(() => text().indexOf("#ai([say hello], [FILLED: say hello (warmer)])") >= 0, 20000,
-                  "the new proposal knows the old one and the change: " + JSON.stringify(text()))
-        tryVerify(() => !ai().working, 10000)
-        ai().accept(request("fill").id)
-        tryVerify(() => text().indexOf("Before FILLED: say hello (warmer) after.") >= 0, 3000, JSON.stringify(text()))
-        // Accepting is an ordinary edit: undone, and done again.
-        toSource()
-        keyClick(Qt.Key_Z, Qt.ControlModifier)
-        tryVerify(() => text().indexOf("#ai([say hello], [FILLED: say hello (warmer)])") >= 0, 3000, "undone: " + JSON.stringify(text()))
-        keyClick(Qt.Key_Z, Qt.ControlModifier | Qt.ShiftModifier)
-        tryVerify(() => text().indexOf("Before FILLED: say hello (warmer) after.") >= 0, 3000, "redone: " + JSON.stringify(text()))
-    }
-    function test_4_questions_follow_up_reject_and_remove() {
-        ai().refine(request("question").id, "Really?")
-        tryVerify(() => text().indexOf("#ai-question([Why?], [ANSWER: Why?], [Really?], [ANSWER: Really?])") >= 0, 20000,
+    function test_3_followed_up_and_removed() {
+        ai().refine(request("conversation").id, "Really?")
+        tryVerify(() => text().indexOf("#ai-conversation([Why?], [ANSWER: Why?], [Really?], [ANSWER: Really?])") >= 0, 20000,
                   JSON.stringify(text()))
         tryVerify(() => !ai().working, 10000)
         ai().remove(request("question").id)
-        tryVerify(() => text().indexOf("#ai-question") < 0, 3000)
-        editor.replaceRange(text().length, text().length, "\n#ai([a], [b])\n")
-        tryVerify(() => request("fill") !== undefined, 3000)
-        ai().reject(request("fill").id)
-        tryVerify(() => text().indexOf("#ai[a]") >= 0 && text().indexOf("[b]") < 0, 3000, JSON.stringify(text()))
+        tryVerify(() => text().indexOf("Before  after.") >= 0, 3000, JSON.stringify(text()))
+        // Removing is an ordinary edit: undone.
+        toSource()
+        keyClick(Qt.Key_Z, Qt.ControlModifier)
+        tryVerify(() => text().indexOf("#ai([say hello], [ANSWER: say hello])") >= 0, 3000, "undone: " + JSON.stringify(text()))
+        tryVerify(() => request("question") !== undefined, 3000)
+        ai().remove(request("question").id)
+        tryVerify(() => text().indexOf("#ai(") < 0, 3000)
     }
     function test_5_history_is_the_projects_local_or_shared() {
         verify(AppTest.exists(folder, ".typstuff/ai/history.jsonl"))
         verify(ai().history.length > 3, JSON.stringify(ai().history.slice(0, 3)))
-        verify(ai().history.some(h => h.event === "accepted"))
+        verify(ai().history.some(h => h.event === "answered" && h.kind === "conversation"))
         compare(AppTest.readFile(folder, ".typstuff/ai/.gitignore"), "*\n", "local only by default")
         ai().historyShared = true
         verify(ai().historyShared)
@@ -82,19 +80,23 @@ AppCase {
         ai().historyShared = false
         compare(AppTest.readFile(folder, ".typstuff/ai/session.json").indexOf("fake-session") >= 0, true, "the tool's session kept")
     }
-    function test_6_the_card_on_the_pages() {
-        editor.replaceRange(text().length, text().length, "\n#ai([c], [d])\n")
-        tryVerify(() => ai().requests.some(r => r.parts[0] === "c"), 3000)
+    // The conversation clicked on the page: its card, without the thread the page shows.
+    function test_6_a_conversation_on_the_page_and_its_card() {
         toPage()
-        place(at("#ai([c]") + 6)
+        place(0)
+        tryVerify(() => caretOf(at("ANSWER: Really") + 2).page !== undefined, 5000, "the answer is on the page")
+        clickPage(at("ANSWER: Really") + 2)
         tryVerify(() => preview.pageCards.isOpen, 3000, "the card")
-        const accept = findChild(preview.pageCards.cardContent, "aiAccept")
-        verify(accept && accept.visible, "Accept for a proposal")
-        mouseClick(accept)
-        tryVerify(() => text().indexOf("#ai([c]") < 0 && text().indexOf("\nd\n") >= 0, 3000, JSON.stringify(text()))
+        compare(card().conversation, true)
+        compare(findChild(card(), "aiStatus").text, "· answered on the page")
+        verify(!findChild(card(), "aiAnswers").visible, "the thread is on the page, not again in the card")
+        verify(shownInCard("aiFollowUp"))
+        // Removed from its card (and with it every "conversation", whose "sat" the later tests
+        // would find).
+        mouseClick(shownInCard("aiRemove"))
+        tryVerify(() => text().indexOf("#ai-conversation") < 0, 3000, JSON.stringify(text()))
     }
-
-    // A request's badge clicked on the pages: the dock shows it, its text to write.
+    // A question's badge clicked on the pages: the dock shows it, its text to write and send.
     function test_6b_a_badge_clicked_shows_the_request_in_the_dock() {
         editor.replaceRange(text().length, text().length, "\nClick #ai[badge me] here.\n")
         tryVerify(() => ai().requests.some(r => r.parts[0] === "badge me"), 3000)
@@ -106,48 +108,83 @@ AppCase {
         clickPagePoint(before.page, (before.x + after.x) / 2, before.top + before.height / 2)
         verify(cursor() > at("#ai[badge") && cursor() < at(" here"), "the cursor in the request: " + cursor())
         tryVerify(() => preview.pageCards.isOpen, 3000, "the card")
-        let prompt = null
-        tryVerify(() => (prompt = findChild(preview.pageCards.cardContent, "aiPrompt")) !== null && prompt.visible, 3000)
+        const prompt = shownInCard("aiPrompt")
         compare(prompt.text, "badge me")
         prompt.edit()
         keyClick(Qt.Key_A, Qt.ControlModifier)
         type("wave")
         keyClick(Qt.Key_Return)
-        tryVerify(() => text().indexOf("#ai([wave], [FILLED: wave])") >= 0, 20000, JSON.stringify(text()) + " " + ai().lastError)
+        tryVerify(() => text().indexOf("#ai([wave], [ANSWER: wave])") >= 0, 20000, JSON.stringify(text()) + " " + ai().lastError)
         tryVerify(() => !ai().working, 10000)
         ai().remove(ai().requests.find(r => r.parts[0] === "wave").id)
         tryVerify(() => text().indexOf("wave") < 0, 3000)
     }
-    // A question added from the toolbar on the pages: written and sent in the dock, its answers
-    // shown there, and followed up there.
+    // The toolbar's button for a question on the pages: written and sent in the dock, its
+    // answers shown there, followed up there, and removed there.
     function test_6c_a_question_from_the_toolbar_asked_in_the_dock() {
         editor.replaceRange(text().length, text().length, "\nEnd \n")
         toPage()
         place(at("End ") + 4)
-        const button = findChild(findChild(win.contentItem, "formatBar"), "aiQuestionButton") // the main window's
-        verify(button.enabled, "the toolbar's question button")
-        mouseClick(button)
-        tryVerify(() => text().indexOf("End #ai-question[]") >= 0, 3000, JSON.stringify(text()))
-        let prompt = null
-        tryVerify(() => (prompt = findChild(preview.pageCards.cardContent, "aiPrompt")) !== null
-                        && prompt.visible && prompt.editing, 3000, "the new request's box, to write in")
+        mouseClick(toolbarButton("aiQuestionButton"))
+        tryVerify(() => text().indexOf("End #ai[]") >= 0, 3000, JSON.stringify(text()))
+        tryVerify(() => shownInCard("aiPrompt").editing, 3000, "the new question's box, to write in")
         type("Why")
-        mouseClick(findChild(preview.pageCards.cardContent, "aiSend"))
-        tryVerify(() => text().indexOf("#ai-question([Why], [ANSWER: Why])") >= 0, 20000, JSON.stringify(text()) + " " + ai().lastError)
+        mouseClick(shownInCard("aiSend"))
+        tryVerify(() => text().indexOf("#ai([Why], [ANSWER: Why])") >= 0, 20000, JSON.stringify(text()) + " " + ai().lastError)
         tryVerify(() => !ai().working, 10000)
         let answer = null
-        tryVerify(() => (answer = findChild(preview.pageCards.cardContent, "aiAnswer")) !== null, 3000, "the answer in the card")
-        compare(answer.text, "ANSWER: Why")
-        let follow = null
-        tryVerify(() => (follow = findChild(preview.pageCards.cardContent, "aiRefine")) !== null && follow.visible, 3000,
-                  "the box to follow up")
-        follow.edit()
+        tryVerify(() => (answer = findChild(card(), "aiAnswer")) !== null, 3000, "the answer in the card")
+        compare(answer.text.trim(), "ANSWER: Why") // Markdown, as the card draws it
+        shownInCard("aiFollowUp").edit()
         type("More")
         keyClick(Qt.Key_Return)
-        tryVerify(() => text().indexOf("#ai-question([Why], [ANSWER: Why], [More], [ANSWER: More])") >= 0, 20000, JSON.stringify(text()))
+        tryVerify(() => text().indexOf("#ai([Why], [ANSWER: Why], [More], [ANSWER: More])") >= 0, 20000, JSON.stringify(text()))
         tryVerify(() => !ai().working, 10000)
-        ai().remove(request("question").id)
-        tryVerify(() => text().indexOf("#ai-question") < 0, 3000)
+        mouseClick(shownInCard("aiRemove"))
+        tryVerify(() => text().indexOf("End \n") >= 0 && text().indexOf("[More]") < 0, 3000, JSON.stringify(text()))
+    }
+    // A question asking for a change: the edit proposed shows in its card, and accepted there.
+    function test_6ca_a_question_asks_for_an_edit_accepted_in_its_card() {
+        editor.replaceRange(text().length, text().length, "\nteh end \n")
+        toPage()
+        place(at("teh end ") + 8)
+        mouseClick(toolbarButton("aiQuestionButton"))
+        tryVerify(() => shownInCard("aiPrompt").editing, 3000, "the new question's box, to write in")
+        type("fix the typo")
+        keyClick(Qt.Key_Return)
+        tryVerify(() => text().indexOf("[PROPOSED]") >= 0, 20000, JSON.stringify(text()) + " " + ai().lastError)
+        tryVerify(() => !ai().working, 10000)
+        compare(ai().edits.length, 1, "proposed, not applied")
+        verify(text().indexOf("teh end") >= 0)
+        const id = ai().requests.find(r => r.parts[0] === "fix the typo").id
+        compare(ai().edits[0].request, id, "the request's")
+        mouseClick(shownInCard("aiEditAccept"))
+        tryVerify(() => text().indexOf("the end #ai([fix the typo], [PROPOSED])") >= 0, 3000, JSON.stringify(text()))
+        compare(ai().edits.length, 0)
+        mouseClick(shownInCard("aiRemove"))
+        tryVerify(() => text().indexOf("fix the typo") < 0, 3000)
+    }
+    // The toolbar's button for a conversation: a block of its own, asked in the dock and
+    // answered on the page.
+    function test_6d_a_conversation_from_the_toolbar() {
+        toPage()
+        place(at("End ") + 2)
+        mouseClick(toolbarButton("aiConversationButton"))
+        tryVerify(() => text().indexOf("End \n\n#ai-conversation[]") >= 0, 3000, JSON.stringify(text()))
+        tryVerify(() => shownInCard("aiPrompt").editing, 3000, "the new conversation's box, to write in")
+        type("How long")
+        keyClick(Qt.Key_Return)
+        tryVerify(() => text().indexOf("#ai-conversation([How long], [ANSWER: How long])") >= 0, 20000, JSON.stringify(text()))
+        tryVerify(() => !ai().working, 10000)
+        tryVerify(() => caretOf(at("ANSWER: How long") + 2).page !== undefined, 5000, "the answer on the page")
+        tryCompare(findChild(card(), "aiStatus"), "text", "· answered on the page", 3000)
+        mouseClick(shownInCard("aiRemove"))
+        tryVerify(() => text().indexOf("How long") < 0, 3000)
+    }
+    function toolbarButton(name) {
+        const button = findChild(findChild(win.contentItem, "formatBar"), name) // the main window's
+        verify(button && button.enabled, name)
+        return button
     }
 
     // The AI panel.
@@ -190,7 +227,7 @@ AppCase {
         tryCompare(aiPanel().threadView, "count", ai().thread.length, 3000)
         verify(ai().thread.length > 3)
         verify(ai().thread[0].time <= ai().thread[ai().thread.length - 1].time, "oldest first")
-        compare(ai().thread[ai().thread.length - 1].event, "removed", "the latest: test 6c's Remove")
+        compare(ai().thread[ai().thread.length - 1].event, "removed", "the latest: test 6d's Remove")
     }
     // Claude Code's model, Sonnet unless chosen: picked in the AI popover, named in the panel.
     function test_7b_the_model_is_chosen_in_the_popover() {
@@ -228,6 +265,7 @@ AppCase {
         editor.replaceRange(text().length, text().length, "\nThe cat sat. The cat ran.\n")
         tryVerify(() => text().indexOf("The cat ran.") >= 0, 3000)
         const line = Workspace.lineOf(editor.path, at("The cat sat."))
+
         area.select(at("sat"), after("sat"))
         askInBox("hello there")
         compare(ai().lastError, "")
@@ -296,6 +334,46 @@ AppCase {
         tryVerify(() => !ai().working, 5000)
         compare(ai().lastError, "", "stopping is not an error")
         compare(ai().thread[ai().thread.length - 1].event, "stopped")
+    }
+    // What the agent asks permission for (as Claude Code does through typstuff's approve tool):
+    // shown in the panel with Allow and Deny, the run waiting for the answer; the history says
+    // what was decided.
+    function test_9fa_permission_asked_allowed_then_denied() {
+        const outside = folder + "/../paper/01.intro.tex"
+        typeInBox("may I read " + outside)
+        let allow = null
+        tryVerify(() => (allow = findChild(aiPanel(), "aiAllow")) !== null && allow.visible, 10000, "asked in the panel")
+        compare(findChild(aiPanel(), "aiPermissionText").text, "Read ../paper/01.intro.tex")
+        verify(ai().working, "the run waits for the answer")
+        mouseClick(allow)
+        tryVerify(() => !ai().working, 10000)
+        compare(lastOf("answered", "chat").text, "PERMISSION: allow")
+        compare(lastOf("allowed", "permission").text, "Read ../paper/01.intro.tex")
+        compare(ai().permissions.length, 0)
+
+        typeInBox("may I read /etc/hostname")
+        let deny = null
+        tryVerify(() => (deny = findChild(aiPanel(), "aiDeny")) !== null && deny.visible, 10000)
+        mouseClick(deny)
+        tryVerify(() => !ai().working, 10000)
+        compare(lastOf("answered", "chat").text, "PERMISSION: deny")
+        verify(lastOf("denied", "permission") !== undefined)
+    }
+    // Asked while the AI panel is closed: the AI button's popover opens with it.
+    function test_9fb_permission_asked_with_the_panel_closed() {
+        const popover = findChild(win, "aiPopover")
+        win.showPanel("files")
+        try {
+            Workspace.ai.ask("may I read /etc/hosts", "main.typ", 0, "")
+            tryVerify(() => popover.visible, 10000, "the popover opens")
+            let deny = null
+            tryVerify(() => (deny = findChild(popover.contentItem, "aiDeny")) !== null && deny.visible, 3000)
+            mouseClick(deny)
+            tryVerify(() => !ai().working, 10000)
+        } finally {
+            popover.close()
+            win.showPanel("ai")
+        }
     }
     function test_9g_the_selection_and_an_error_sent_to_the_assistant() {
         toSource()

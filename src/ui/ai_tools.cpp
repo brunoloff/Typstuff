@@ -37,35 +37,45 @@ QJsonArray AiAssistant::tools() {
     return {
         tool("list_requests",
              "The AI requests sent to you in the typstuff project, each with its id, kind "
-             "(fill: write text to replace it; question: answer it), file, line, its thread "
-             "(the request, then any earlier proposal and how to change it, or the questions "
-             "and answers so far) and the text before and after it. A chat request (kind chat) "
+             "(question: a note in the text; conversation: typeset on the page), file, line, its "
+             "thread (the user's questions and your answers so far, alternating, the last one "
+             "to answer) and the text before and after it. A chat request (kind chat) "
              "is a message from the AI panel: its text, and the file, line, selected text and "
              "the text before and after the cursor where the user was.",
              {}, {}),
         tool("read_file", "A project file's text as it is now in the editor.",
-             {{QStringLiteral("path"), stringProperty("The file's path in the project, as main.typ or chapters/one.typ.")}},
+             {{QStringLiteral("path"),
+               stringProperty("The file's path in the project, as main.typ or chapters/one.typ.")}},
              {QStringLiteral("path")}),
-        tool("project_info", "The project's files, its main file and the compile's errors.", {}, {}),
-        tool("propose",
-             "A proposal for a fill-in request: Typst markup that replaces the request once the "
-             "user accepts it.",
-             {{QStringLiteral("id"), stringProperty("The request's id.")},
-              {QStringLiteral("text"), stringProperty("The Typst markup to put in place of the request.")}},
-             idAndText),
-        tool("reply", "An answer to a question request, added to its thread.",
+        tool("project_info", "The project's files, its main file and the compile's errors.", {},
+             {}),
+        tool("reply", "An answer to a request (a question or a conversation), added to its thread.",
              {{QStringLiteral("id"), stringProperty("The request's id.")},
               {QStringLiteral("text"), stringProperty("The answer (Typst markup).")}},
              idAndText),
-        tool("chat_reply", "A message to the user in typstuff's AI panel: the answer to a chat request.",
-             {{QStringLiteral("text"), stringProperty("The message (plain text).")}}, {QStringLiteral("text")}),
+        tool("approve",
+             "typstuff's permission prompt (Claude Code's --permission-prompt-tool): asks the user "
+             "whether a tool call may go ahead. Not for you to call.",
+             {{QStringLiteral("tool_name"), stringProperty("The tool asking.")},
+              {QStringLiteral("tool_use_id"), stringProperty("The call's id.")},
+              {QStringLiteral("input"),
+               QJsonObject{{QStringLiteral("type"), QStringLiteral("object")}}}},
+             {QStringLiteral("tool_name"), QStringLiteral("input")}),
+        tool("chat_reply",
+             "A message to the user in typstuff's AI panel: the answer to a chat request.",
+             {{QStringLiteral("text"), stringProperty("The message (plain text).")}},
+             {QStringLiteral("text")}),
         tool("propose_edit",
              "A change to a project file, shown to the user to accept or reject; nothing changes "
-             "until they accept it. old_text must occur exactly once in the file.",
-             {{QStringLiteral("path"), stringProperty("The file's path in the project, as main.typ.")},
+             "until they accept it. old_text must occur exactly once in the file. For a change an "
+             "AI request asks for, give its id as request: the edit shows with it.",
+             {{QStringLiteral("path"),
+               stringProperty("The file's path in the project, as main.typ.")},
               {QStringLiteral("old_text"),
                stringProperty("The text to replace, exactly as in the file, occurring once.")},
-              {QStringLiteral("new_text"), stringProperty("The text to put in its place.")}},
+              {QStringLiteral("new_text"), stringProperty("The text to put in its place.")},
+              {QStringLiteral("request"),
+               stringProperty("The id of the AI request asking for it, if any.")}},
              {QStringLiteral("path"), QStringLiteral("old_text"), QStringLiteral("new_text")}),
     };
 }
@@ -106,20 +116,13 @@ QJsonObject AiAssistant::projectInfo() const {
             {QStringLiteral("errors"), diagnostics_ ? diagnostics_() : QJsonArray()}};
 }
 
-AiServer::Outcome AiAssistant::answer(const QString &id, const QString &text, AiCall::Kind kind) {
+AiServer::Outcome AiAssistant::answer(const QString &id, const QString &text) {
     const std::optional<Found> found = find(id);
     if (!found)
         return {QStringLiteral("No request has the id %1 (it may have been removed).").arg(id), true};
-    if (found->call.kind != kind)
-        return {kind == AiCall::Kind::Fill ? QStringLiteral("That request is a question: use reply.")
-                                           : QStringLiteral("That request is a fill-in: use propose."),
-                true};
     QStringList parts = found->call.parts;
-    if (kind == AiCall::Kind::Fill)
-        parts = {parts.front(), text};
-    else
-        parts << text;
-    const QString call = text::aiCallText(kind, parts);
+    parts << text;
+    const QString call = text::aiCallText(found->call.kind, parts);
     const std::vector<AiCall> check = text::aiCalls(call);
     if (check.size() != 1 || check.front().parts != parts)
         return {QStringLiteral("The text's brackets do not balance: escape a lone [ or ] as \\[ or \\]."), true};
@@ -127,7 +130,7 @@ AiServer::Outcome AiAssistant::answer(const QString &id, const QString &text, Ai
         return {QStringLiteral("The document did not take the change."), true};
     sent_.remove(id);
     refresh();
-    record(kind == AiCall::Kind::Fill ? QStringLiteral("proposed") : QStringLiteral("answered"), *found, text);
+    record(QStringLiteral("answered"), *found, text);
     return {QStringLiteral("Done: the user will see it in the document.")};
 }
 
@@ -142,10 +145,8 @@ AiServer::Outcome AiAssistant::callTool(const QString &name, const QJsonObject &
         const std::optional<QString> file = project_.doc().text(arguments.value(QStringLiteral("path")).toString());
         return file ? AiServer::Outcome{*file} : AiServer::Outcome{QStringLiteral("No such text file."), true};
     }
-    if (name == QStringLiteral("propose"))
-        return answer(id, text, AiCall::Kind::Fill);
     if (name == QStringLiteral("reply"))
-        return answer(id, text, AiCall::Kind::Question);
+        return answer(id, text);
     if (name == QStringLiteral("chat_reply"))
         return chatReply(text);
     if (name == QStringLiteral("propose_edit"))

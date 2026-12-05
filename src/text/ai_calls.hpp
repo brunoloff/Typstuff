@@ -7,11 +7,12 @@
 
 namespace typstuff::text {
 
-// An AI request written in a text (docs/ai.md): `#ai[prompt]`, `#ai([prompt], [proposal])`, or
-// `#ai-question([question], [answer], [follow-up], …)`.
+// An AI request written in a text (docs/ai.md): a question and its thread, `#ai[question]` or
+// `#ai([question], [answer], [follow-up], …)`, shown as a badge; or a conversation typeset on the
+// page, `#ai-conversation(…)` with the same parts.
 struct AiCall {
-    enum class Kind { Fill, Question };
-    Kind kind{Kind::Fill};
+    enum class Kind { Question, Conversation };
+    Kind kind{Kind::Question};
     qsizetype start{0}; // the `#`
     qsizetype end{0};   // after the closing bracket
     QStringList parts;  // the content blocks' insides, in order

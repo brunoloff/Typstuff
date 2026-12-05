@@ -166,17 +166,21 @@ AppCase {
     }
 
     // ML-05: leaving by each edge.
-    function test_right_past_the_end() {
+    function test_right_past_the_end_data() { return test_left_past_the_start_data() }
+    function test_right_past_the_end(data) {
         openInline(6)
-        press(Qt.Key_Right)
-        press(Qt.Key_Right)
+        press(Qt.Key_Right, data.modifiers)
+        press(Qt.Key_Right, data.modifiers)
         verify(!lens.isOpen, "closed")
         verify(cursor() >= after("$a + b$"), "after the equation: " + cursor())
     }
-    function test_left_past_the_start() {
+    function test_left_past_the_start_data() {
+        return [{ tag: "Left", modifiers: Qt.NoModifier }, { tag: "Ctrl+Left, by words", modifiers: Qt.ControlModifier }]
+    }
+    function test_left_past_the_start(data) {
         openInline(1)
-        press(Qt.Key_Left)
-        press(Qt.Key_Left)
+        press(Qt.Key_Left, data.modifiers)
+        press(Qt.Key_Left, data.modifiers)
         verify(!lens.isOpen, "closed")
         verify(cursor() <= at("$a + b$"), "before the equation: " + cursor())
     }

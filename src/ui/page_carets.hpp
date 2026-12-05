@@ -56,6 +56,9 @@ class PageCarets : public QObject {
     // The equation a position of a file is strictly inside, as last compiled: {start, end,
     // block}, or an empty map.
     Q_INVOKABLE QVariantMap equationAt(const QString &path, int position) const;
+    // The first page showing anything of the call around a position (a slide that shows only
+    // an image, say), as last compiled; -1 when nothing of it shows.
+    Q_INVOKABLE int pageAt(const QString &path, int position) const;
     // The link a position is strictly inside, as last compiled: {start, end, targetStart,
     // targetEnd, bodyStart, bodyEnd} (no body positions for a link without text), or an empty map.
     Q_INVOKABLE QVariantMap linkAt(const QString &path, int position) const;

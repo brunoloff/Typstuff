@@ -21,6 +21,7 @@ Rectangle {
     signal keysLeft() // a menu closed with the keyboard nowhere
     signal shareRequested()
     signal aiRequested(Item button)
+    readonly property alias aiButton: aiButton // where the AI popover hangs from
     // One side at a time: which side shows, and a button beside Share to switch.
     property bool oneSide: false
     property bool sidebarOpen: true

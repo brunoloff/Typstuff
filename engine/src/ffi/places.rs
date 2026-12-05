@@ -7,7 +7,7 @@ use super::{catch, path_arg, query, status, str_arg, write_out};
 use crate::error::{Error, Result};
 use crate::glyphs::Sources;
 use crate::hit::Hit;
-use crate::{equation, hit, label_place, link, paths, selection};
+use crate::{equation, hit, label_place, link, page_at, paths, selection};
 
 /// PtArea.
 #[repr(C)]
@@ -143,6 +143,37 @@ pub unsafe extern "C" fn pt_result_equation_at(
             write_out(end, to, "end")?;
             write_out(block, c_int::from(found.block), "block")
         }
+    }))
+}
+
+/// # Safety
+/// Pointers are null or valid, as in typstuff_typst.h.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pt_result_page_at(
+    result: *const PtResult,
+    path: *const c_char,
+    position: usize,
+    page: *mut usize,
+) -> c_int {
+    // SAFETY: passed on from the caller.
+    let Some(result) = (unsafe { result.as_ref() }) else {
+        return status(Err(Error::argument("result is null")));
+    };
+    // SAFETY: passed on from the caller.
+    let id = unsafe { path_arg(path) };
+    status(catch(|| {
+        let not_found = || Error::not_found("nothing of it shows");
+        let source = result
+            .sources
+            .get(&paths::display(id?))
+            .ok_or_else(not_found)?;
+        let byte = source
+            .lines()
+            .utf16_to_byte(position)
+            .ok_or_else(not_found)?;
+        let found = page_at::page_at(result.document()?, source, byte).ok_or_else(not_found)?;
+        // SAFETY: the caller promises a valid out pointer.
+        unsafe { write_out(page, found, "page") }
     }))
 }
 

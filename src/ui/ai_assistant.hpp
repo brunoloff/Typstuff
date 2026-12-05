@@ -21,19 +21,18 @@
 
 namespace typstuff::ui {
 
-// The AI assistant (docs/ai.md): the requests written in the project's files (`#ai[…]`,
-// `#ai-question[…]`), sent to an agent tool run on demand, which answers through typstuff's
-// MCP server with proposals and replies that are written into the request's call; and what
-// you do with them (accept, reject, remove, refine). The AI panel's conversation: messages
-// typed there, the agent's replies, and the edits it proposes anywhere in the project, applied
-// only once accepted. Its history is the project's.
+// The AI assistant (docs/ai.md): the requests written in the project's files (`#ai[…]`, a
+// question shown as a badge, and `#ai-conversation[…]`, typeset on the page), sent to an agent
+// tool run on demand, which answers through typstuff's MCP server with replies written into the
+// request's call; and what you do with them (follow up, remove). The AI panel's conversation:
+// messages typed there, the agent's replies, and the edits it proposes anywhere in the project,
+// applied only once accepted. Its history is the project's.
 class AiAssistant : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("The workspace has one")
-    // [{id, kind ("fill" or "question"), path, line, start, end, parts, status}], status
-    // "new", "working", "proposed" (a fill-in with its proposal) or "answered" (a question
-    // whose last word is an answer).
+    // [{id, kind ("question" or "conversation"), path, line, start, end, parts, status}], status
+    // "new", "working" or "answered" (its last part is an answer).
     Q_PROPERTY(QVariantList requests READ requests NOTIFY requestsChanged)
     Q_PROPERTY(bool working READ working NOTIFY stateChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY stateChanged)
@@ -43,6 +42,9 @@ class AiAssistant : public QObject {
     Q_PROPERTY(QVariantList thread READ thread NOTIFY historyChanged)
     // The proposed edits waiting for an answer: [{id, path, line, position, oldText, newText}].
     Q_PROPERTY(QVariantList edits READ edits NOTIFY editsChanged)
+    // What the agent asks permission for, waiting for the person: [{id, tool, text}]
+    // (ai_permissions.cpp).
+    Q_PROPERTY(QVariantList permissions READ permissions NOTIFY permissionsChanged)
 
   public:
     AiAssistant(project::Project &project, AppSettings &settings, QObject *parent = nullptr);
@@ -57,15 +59,14 @@ class AiAssistant : public QObject {
     [[nodiscard]] QVariantList history() const { return history_.recent(30); }
     [[nodiscard]] QVariantList thread() const;
     [[nodiscard]] QVariantList edits() const;
+    [[nodiscard]] QVariantList permissions() const;
     // The history file and its text, to commit with the project when shared; none else.
     [[nodiscard]] std::optional<std::pair<QString, QString>> sharedHistory() const;
 
     Q_INVOKABLE void send(const QString &id);
     Q_INVOKABLE void sendAll();
-    Q_INVOKABLE void accept(const QString &id);
-    Q_INVOKABLE void reject(const QString &id);
     Q_INVOKABLE void remove(const QString &id);
-    // A fill-in's proposal to change ("warmer"), or a question's follow-up: added, and sent.
+    // A follow-up question: added to the thread, and sent.
     Q_INVOKABLE void refine(const QString &id, const QString &text);
     // A request's own text (its prompt, or a question's first) written anew, the rest kept: the
     // request's id after it (an id follows that text), or empty when it is not found.
@@ -86,6 +87,9 @@ class AiAssistant : public QObject {
     Q_INVOKABLE void rejectAllEdits();
     // The run going stopped: what was sent waits no more.
     Q_INVOKABLE void stop();
+    // What the agent asked permission for, allowed (it goes on with it) or denied (it is told).
+    Q_INVOKABLE void allow(const QString &id);
+    Q_INVOKABLE void deny(const QString &id);
 
     // The MCP server's name, and its tools (for tests too).
     [[nodiscard]] QString socketName() const { return server_.name(); }
@@ -96,8 +100,18 @@ class AiAssistant : public QObject {
     void stateChanged();
     void historyChanged();
     void editsChanged();
+    void permissionsChanged();
+    // The agent asks permission: the app shows where it is asked.
+    void permissionWanted();
 
   private:
+    // A permission asked, with how to answer it.
+    struct Asked {
+        QString id;
+        QString tool;
+        QJsonObject input;
+        AiServer::Reply reply;
+    };
     struct Found {
         QString path;
         text::AiCall call;
@@ -117,10 +131,15 @@ class AiAssistant : public QObject {
     [[nodiscard]] QJsonArray chatRequests() const;
     AiServer::Outcome chatReply(const QString &text);
     AiServer::Outcome proposeEdit(const QJsonObject &arguments);
+    [[nodiscard]] QString requestEditError(const QString &request, const QString &path,
+                                           const QString &file, const QString &oldText) const;
     void restoreEdits();
     void decided(const QString &event, const AiEdit &edit);
     [[nodiscard]] QJsonObject projectInfo() const;
-    AiServer::Outcome answer(const QString &id, const QString &text, text::AiCall::Kind kind);
+    AiServer::Outcome answer(const QString &id, const QString &text);
+    void asked(const QJsonObject &arguments, AiServer::Reply reply);
+    void decide(const QString &id, bool allowed);
+    void forgetAsked();
 
     project::Project &project_;
     AppSettings &settings_;
@@ -132,6 +151,8 @@ class AiAssistant : public QObject {
     bool again_{false};         // sent while a run was going: run again after it
     QList<AiMessage> messages_; // asked and not answered yet
     QList<AiEdit> edits_;       // proposed and not accepted or rejected yet
+    QList<Asked> asked_;        // permissions asked and not answered yet
+    int askedCount_{0};
     QVariantList requests_;
     QString lastError_;
     QTimer refreshTimer_;

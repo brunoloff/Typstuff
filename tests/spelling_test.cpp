@@ -122,6 +122,10 @@ TEST(Speller, ChecksSuggestsAndLearns) {
     EXPECT_TRUE(speller->correct(u"sentence"));
     EXPECT_TRUE(speller->correct(u"don't"));
     EXPECT_FALSE(speller->correct(u"sentense"));
+    EXPECT_TRUE(speller->correct(u"rectangle's")) << "a possessive the dictionary leaves out";
+    EXPECT_TRUE(speller->correct(u"rectangle\u2019s"));
+    EXPECT_FALSE(speller->correct(u"rectangel's")) << "only of a word it has";
+    EXPECT_FALSE(speller->correct(u"'s"));
     EXPECT_TRUE(
         speller->suggestions(QStringLiteral("sentense")).contains(QStringLiteral("sentence")));
     EXPECT_FALSE(speller->correct(u"Typstish"));

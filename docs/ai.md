@@ -1,10 +1,11 @@
 # The AI assistant
 
 typstuff lets an AI agent (Claude Code, Codex, Gemini CLI, or any other agent tool) help with
-the document: fill in a passage, answer a question about the text, and later rewrite a
-selection or review a chapter. The agent never writes the files. Everything it does comes back
-as a **proposal** in the document, which you accept or reject; accepting is an ordinary edit,
-which you can undo, shared with the session like any other.
+the document: answer a question about the text, hold a conversation typeset on the page, rewrite
+a selection or review a chapter. The agent never writes the files on its own: its answers are
+written into the request's call, and every change to the text comes back as a **proposed edit**,
+which you accept or reject; accepting is an ordinary edit, which you can undo, shared with the
+session like any other.
 
 This document records the design as discussed, and what the first version implements.
 
@@ -12,33 +13,38 @@ This document records the design as discussed, and what the first version implem
 
 | Kind | How | What comes back |
 |---|---|---|
-| **Fill in** | `#ai[fill this in please]` in the text | `#ai([fill this in please], [the proposal])`: the proposal shown on the pages, with Accept, Reject and Refine |
-| **Question** | `#ai-question[my question]` | `#ai-question([my question], [the answer], [a follow-up], …)`: a thread at that place; the text is not changed |
+| **Question** | `#ai[my question]` in the text | `#ai([my question], [the answer], [a follow-up], …)`: a thread at that place, shown as a badge on the pages and read in the dock under them; a question asking for a change ("fix the typos in this paragraph") also brings proposed edits, accepted or rejected in its card |
+| **Conversation** | `#ai-conversation[my question]` | `#ai-conversation([my question], [the answer], …)`: the same thread, typeset on the page itself |
 | **On a selection** | Select, then the right button's AI assistant ▸ Improve the writing / Shorten / Fix spelling and grammar / Translate… / Ask about the selection… (Ctrl+Shift+A) | Proposed edits as tracked changes: marked in the source, the old text struck and the new shown in the panel and at the cursor, accepted or rejected one by one or all at once |
 | **From an error** | "Ask AI to fix" on an error's card in the source, or the sparkles of an error in the Problems list | A chat request with the error's message and its text as the selection |
 | **A review** | "Review chapter 3 for typos and consistency" in the AI panel | Many proposed edits, each in the thread and marked in the source, "Accept all" or "Reject all" |
 | **In the conversation** | The AI panel's box: "Ask, or ask for an edit…" | An answer in the panel's thread, and edits anywhere in the project, each accepted or rejected there |
 
 The requests are written in the document, so collaborators see them, they survive restarts, and
-`git` records them while they are there. typstuff defines `ai` and `ai-question` in Typst's
+`git` records them while they are there. typstuff defines `ai` and `ai-conversation` in Typst's
 library inside the app, so files need no import (the plain `typst` command outside typstuff
-does not know them; requests are meant to be resolved, and accepting one leaves plain Typst).
+does not know them). The parts alternate: your questions, the assistant's answers (Typst
+markup); a thread whose last part is a question waits for an answer.
 
-On the pages, a request shows as a small badge: a sparkle for `#ai`, a question mark for
-`#ai-question`, light while it waits and filled once the assistant has answered; a fill-in's
-proposal follows its badge, its text marked in green. The request's own text is laid over the
-badge, invisible and squeezed to its width, so that a click on the badge puts the cursor in the
-request. With the cursor in one (on the pages), its card in the dock under the pages shows it:
-a request not sent yet in a box to write (Enter or **Send** sends it), the assistant's answers
-under it (a proposal, a question's thread), **Accept** (the proposal replaces the whole call),
-**Reject** (the proposal goes, the request stays), **Remove**, and a box to **refine** ("warmer,
-please") or ask a follow-up. Brackets typed without their pair are escaped, so the call still
-closes where it should.
+On the pages, a question shows as a small sparkle badge, light while it waits and filled once
+the assistant has answered. The question's own text is laid over the badge, invisible and
+squeezed to its width, so that a click on the badge puts the cursor in the request. A
+conversation is a block on the page: each question under "You", each answer under "AI", and
+"No answer yet." while the last question waits; a new one says "Ask a question…".
 
-The formatting toolbar ends with the assistant's two buttons, on their own: **Ask the AI to write
-here** adds `#ai[]` at the cursor and **Ask the AI a question here** `#ai-question[]` (the
-selection, if any, becomes their text). On the pages, the dock then shows the new request with
-its box ready to write in.
+With the cursor in a request on the pages, its card in the dock under them shows it: what it is
+and its state, and **Remove** (the trash, at the right). A question not sent yet is in a box to
+write, beside **Send** (Enter sends too). Once sent, a question's thread shows as in the AI
+panel (your questions in bubbles, the answers beside a sparkle, their Typst strong, emphasis and
+numbered items drawn as such) while a conversation's is left to the page; under it, a box for a
+follow-up, sent the same way. A question added in the source and not sent yet is named there,
+and Send sends it. While the assistant works, the card says so, with **Stop**. Brackets typed
+without their pair are escaped, so the call still closes where it should.
+
+The formatting toolbar ends with the assistant's two buttons, on their own: **Ask the AI a
+question here** adds `#ai[]` at the cursor, and **An AI conversation, typeset on the page**
+`#ai-conversation[]` as a paragraph of its own (the selection, if any, becomes their text). On
+the pages, the dock then shows the new request with its box ready to write in.
 
 ## The connection: MCP
 
@@ -55,17 +61,19 @@ agent mode, Windsurf, Zed).
     thread, and the text around it.
   - `read_file(path)`: a project file's text as it is now (the session's, not only the disk's).
   - `project_info`: the files, the main file, the outline and the compile errors.
-  - `propose(id, text)`: a proposal for a fill-in request (Typst markup).
-  - `reply(id, text)`: an answer in a question's thread.
+  - `reply(id, text)`: an answer in a request's thread (a question's or a conversation's),
+    Typst markup.
   - `chat_reply(text)`: a message in the AI panel's conversation.
-  - `propose_edit(path, old_text, new_text)`: a change anywhere in the project, waiting in the
+  - `propose_edit(path, old_text, new_text, request?)`: a change anywhere in the project, waiting in the
     conversation for Accept or Reject. `old_text` must occur exactly once in the file, or the
-    tool refuses, saying how often it occurs.
+    tool refuses, saying how often it occurs. With `request` (a question's id) the edit is that
+    question's: it shows in the question's card in the dock too, and must leave the question's
+    own call alone.
 
 ## The conversation
 
 The rail's AI tab shows the project's conversation with the agent: its history, oldest first,
-as a thread. The open `#ai` and `#ai-question` requests are listed above it with their state,
+as a thread. The open `#ai` and `#ai-conversation` requests are listed above it with their state,
 each going to its place when clicked, and so are the history's lines about a request while it is
 still in the text.
 
@@ -124,15 +132,30 @@ Claude Code's preset runs the model chosen in the AI popover (**Model**: Sonnet,
 Opus; Haiku; or Default, Claude Code's own), as `--model <model>`. The setting is `aiModel` in
 `settings.json`, where a full model name can be written too. A custom command names its own.
 
-typstuff keeps the conversations itself: each request carries its thread (the request, the
-previous proposal, your refinement), so the agent needs no memory of its own and any tool can
+typstuff keeps the conversations itself: each request carries its thread (the questions and
+answers so far), so the agent needs no memory of its own and any tool can
 pick a request up. Where a tool can resume its own session, typstuff also keeps that session's
 id for the project.
 
+## Permissions
+
+Claude Code may read the project's files and run read-only commands there on its own. Anything
+else (a file outside the project, say the paper in the folder above a talk, a command that
+changes something, the web) needs permission. typstuff runs it with
+`--permission-prompt-tool mcp__typstuff__approve`: each time, Claude Code calls typstuff's
+`approve` tool with the tool it wants to use and its input (`tool_name`, `input`,
+`tool_use_id`), and the run waits. typstuff shows what it asks in a few words ("Read
+../paper/01.intro.tex", "Run: latexmk paper.tex"), with **Allow** and **Deny**, in the AI panel,
+in the dock's card and in the AI button's popover, which opens by itself when the panel is not
+showing. The answer goes back as Claude Code expects it (`{"behavior": "allow", "updatedInput":
+…}` or `{"behavior": "deny", "message": …}`), and the history keeps what was allowed or denied.
+Each permission is for that one call; when the run ends or is stopped, what it asked is no
+longer waited for. (A custom command has its own way of asking, if any.)
+
 ## History: per repository, local or shared
 
-Each project keeps its AI history under `.typstuff/ai/` in its folder: every request, proposal,
-answer and outcome (accepted, rejected, removed), with who asked, when, and which tool answered.
+Each project keeps its AI history under `.typstuff/ai/` in its folder: every request, answer,
+proposed edit and outcome (accepted, rejected, removed), with who asked, when, and which tool answered.
 (A project's old `.peertype/` folder, from before the app was renamed, becomes `.typstuff/`
 when the project is opened, unless it has a `.typstuff/` already.)
 
@@ -146,15 +169,18 @@ conversation.
 
 ## Safety
 
-- The agent only proposes; the files change when you accept, as your edit.
-- Each tool runs in the project folder with only typstuff's MCP tools allowed (for Claude Code,
-  `--allowedTools "mcp__typstuff__*"`); it can still read the folder, as any tool you start there.
+- The agent answers into the request's call, and only proposes changes to the text; those
+  happen when you accept, as your edit.
+- Each tool runs in the project folder with only typstuff's MCP tools allowed beforehand (for
+  Claude Code, `--allowedTools "mcp__typstuff__*"`); it can still read the folder, as any tool
+  you start there, and anything more is asked of you, one call at a time ("Permissions").
 - A collaborator's request is answered by the agent on the device that sends it.
 
 ## The first version
 
-- `#ai[…]` and `#ai-question[…]` in the text, rendered on the pages; their card with Send,
-  Accept, Reject, Remove and a refine or follow-up field.
+- `#ai[…]` (a badge) and `#ai-conversation[…]` (typeset) in the text; their card in the dock
+  with the question to write, Send, the thread, a follow-up box and Remove; the toolbar's
+  buttons for both.
 - The MCP relay and server with the tools above.
 - On-demand runs with the Claude Code preset, or a custom command; the project's Claude Code
   session resumed.

@@ -153,9 +153,10 @@ Item {
                             lens.leave("remove", false)
                         else if ((event.key === Qt.Key_End || event.key === Qt.Key_Home) && !control && lens.inline)
                             lens.leave(event.key === Qt.Key_End ? "lineEnd" : "lineStart", select)
-                        else if (event.key === Qt.Key_Left && !control && cursorPosition === 0 && (select || collapsed))
+                        // At an edge, Ctrl+Left and Ctrl+Right (by words) leave too.
+                        else if (event.key === Qt.Key_Left && cursorPosition === 0 && (select || collapsed))
                             lens.leave("start", select)
-                        else if (event.key === Qt.Key_Right && !control && cursorPosition === length && (select || collapsed))
+                        else if (event.key === Qt.Key_Right && cursorPosition === length && (select || collapsed))
                             lens.leave("end", select)
                         else if (event.key === Qt.Key_Up && !control && firstLine)
                             lens.leave("up", select)

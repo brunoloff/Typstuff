@@ -182,6 +182,11 @@ int pt_result_position_at(const PtResult *result, size_t page, double x, double 
 int pt_result_equation_at(const PtResult *result, const char *path, size_t position,
                           size_t *start, size_t *end, int *block);
 
+/* The first page showing anything (text, an image, a shape) of the innermost call around a
+ * UTF-16 position of a text file, as compiled: sets *page and returns PT_OK;
+ * PT_ERR_NOT_FOUND when nothing of it shows. Only reads the result. */
+int pt_result_page_at(const PtResult *result, const char *path, size_t position, size_t *page);
+
 /* A link a UTF-16 position of a file is strictly inside, as compiled: a #link(...) call or a
  * bare URL, with where it goes as written (a string with its quotes, a label with its brackets,
  * or the URL) and the text shown for it inside its brackets, if any. UTF-16 positions. */

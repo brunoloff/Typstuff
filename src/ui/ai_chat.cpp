@@ -42,6 +42,15 @@ QString aiEditError(const std::optional<QString> &file, const QString &path, con
     return {};
 }
 
+QString aiRequestEditError(const QString &file, const QString &oldText, qsizetype start,
+                           qsizetype end) {
+    const qsizetype at = file.indexOf(oldText);
+    if (at < end && at + oldText.size() > start)
+        return QStringLiteral("old_text is in the request itself: answer it with reply, and "
+                              "propose edits to the text around it.");
+    return {};
+}
+
 QVariantList AiAssistant::thread() const {
     QVariantList events = history_.recent(200);
     std::reverse(events.begin(), events.end());
@@ -60,7 +69,8 @@ QVariantList AiAssistant::edits() const {
                                {QStringLiteral("line"), lineAt(text, position)},
                                {QStringLiteral("position"), position},
                                {QStringLiteral("oldText"), edit.oldText},
-                               {QStringLiteral("newText"), edit.newText}});
+                               {QStringLiteral("newText"), edit.newText},
+                               {QStringLiteral("request"), edit.request}});
     }
     return out;
 }
@@ -77,7 +87,8 @@ void AiAssistant::restoreEdits() {
         if (event.value(QStringLiteral("event")).toString() == QStringLiteral("proposed"))
             edits_.append(AiEdit{id, event.value(QStringLiteral("path")).toString(),
                                  event.value(QStringLiteral("old")).toString(),
-                                 event.value(QStringLiteral("text")).toString(), 0});
+                                 event.value(QStringLiteral("text")).toString(), 0,
+                                 event.value(QStringLiteral("request")).toString()});
         else
             edits_.removeIf([&id](const AiEdit &e) { return e.id == id; });
     }
@@ -143,21 +154,44 @@ AiServer::Outcome AiAssistant::proposeEdit(const QJsonObject &arguments) {
     const QString path = arguments.value(QStringLiteral("path")).toString();
     const QString oldText = arguments.value(QStringLiteral("old_text")).toString();
     const QString newText = arguments.value(QStringLiteral("new_text")).toString();
+    const QString request = arguments.value(QStringLiteral("request")).toString();
     const std::optional<QString> file = project_.doc().text(path);
     if (const QString error = aiEditError(file, path, oldText, newText); !error.isEmpty())
         return {error, true};
-    const AiEdit edit{newId("e"), path, oldText, newText, static_cast<int>(file->indexOf(oldText))};
+    if (const QString error = requestEditError(request, path, *file, oldText); !error.isEmpty())
+        return {error, true};
+    const AiEdit edit{newId("e"), path, oldText, newText, static_cast<int>(file->indexOf(oldText)),
+                      request};
     edits_.append(edit);
-    messages_.clear(); // an edit answers a request for one
+    if (request.isEmpty())
+        messages_.clear(); // an edit answers a chat message asking for one
     note({{QStringLiteral("event"), QStringLiteral("proposed")},
           {QStringLiteral("kind"), QStringLiteral("edit")},
           {QStringLiteral("id"), edit.id},
           {QStringLiteral("path"), path},
           {QStringLiteral("line"), lineAt(*file, edit.position)},
           {QStringLiteral("old"), oldText},
-          {QStringLiteral("text"), newText}});
+          {QStringLiteral("text"), newText},
+          {QStringLiteral("request"), request}});
     emit editsChanged();
-    return {QStringLiteral("Proposed: the user accepts or rejects it in the AI panel.")};
+    return {request.isEmpty()
+                ? QStringLiteral("Proposed: the user accepts or rejects it in the AI panel.")
+                : QStringLiteral("Proposed: the user accepts or rejects it with the request. "
+                                 "Still reply to the request, saying what you changed.")};
+}
+
+// Why an edit cannot be for that request (none: the chat's): it must be one, and the edit must
+// leave its call alone.
+QString AiAssistant::requestEditError(const QString &request, const QString &path,
+                                      const QString &file, const QString &oldText) const {
+    if (request.isEmpty())
+        return {};
+    const std::optional<Found> found = find(request);
+    if (!found)
+        return QStringLiteral("No request has the id %1 (it may have been removed).").arg(request);
+    return found->path == path
+               ? aiRequestEditError(file, oldText, found->call.start, found->call.end)
+               : QString();
 }
 
 void AiAssistant::acceptEdit(const QString &id) {
@@ -218,6 +252,7 @@ void AiAssistant::stop() {
     sent_.clear();
     messages_.clear();
     runner_.stop(); // its end is heard at once, as an error: none, as it was asked for
+    forgetAsked();
     lastError_.clear();
     note({{QStringLiteral("event"), QStringLiteral("stopped")},
           {QStringLiteral("kind"), QStringLiteral("run")}});

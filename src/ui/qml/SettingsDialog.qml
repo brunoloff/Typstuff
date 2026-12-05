@@ -129,6 +129,20 @@ T.Popup {
                     currentIndex: Math.max(0, model.indexOf(String(dialog.s.editorFontSize)))
                     onActivated: index => dialog.s.editorFontSize = Number(model[index])
                 }
+                Field { text: "Scrolling speed" }
+                PComboBox {
+                    objectName: "scrollSpeed"
+                    // The wheel's lines a notch, and a touchpad's movement, times this (the
+                    // source's scrolling; a value written in settings.json shows too).
+                    readonly property var speeds: {
+                        const presets = [50, 75, 100, 150, 200, 300, 400, 600]
+                        const now = dialog.s.scrollSpeed
+                        return presets.indexOf(now) < 0 ? presets.concat([now]).sort((a, b) => a - b) : presets
+                    }
+                    model: speeds.map(v => v + "%" + (v === 100 ? " (4 lines a notch of the wheel)" : ""))
+                    currentIndex: speeds.indexOf(dialog.s.scrollSpeed)
+                    onActivated: index => dialog.s.scrollSpeed = speeds[index]
+                }
                 Field { text: "Long lines" }
                 PCheckBox { Layout.fillWidth: true; text: "Wrap them to the editor's width"; checked: dialog.s.wrapLines; onToggled: dialog.s.wrapLines = checked }
                 Field { text: "Brackets" }

@@ -7,7 +7,7 @@ qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
     SOURCES workspace.cpp workspace.hpp page_model.cpp page_model.hpp page_images.cpp
         page_images.hpp typst_editor.cpp typst_editor.hpp file_undo.cpp file_undo.hpp typst_highlighter.cpp
         typst_highlighter.hpp editor_gutter.cpp editor_gutter.hpp history_model.cpp
-        history_model.hpp page_carets.cpp page_carets.hpp app_settings.cpp app_settings.hpp workspace_tools.cpp workspace_navigation.cpp ai_server.cpp ai_server.hpp ai_runner.cpp ai_runner.hpp ai_history.cpp ai_history.hpp ai_assistant.cpp ai_assistant.hpp ai_tools.cpp ai_chat.cpp ai_chat.hpp updater.cpp updater.hpp
+        history_model.hpp page_carets.cpp page_carets.hpp app_settings.cpp app_settings.hpp workspace_tools.cpp workspace_navigation.cpp ai_server.cpp ai_server.hpp ai_runner.cpp ai_runner.hpp ai_history.cpp ai_history.hpp ai_assistant.cpp ai_assistant.hpp ai_tools.cpp ai_chat.cpp ai_chat.hpp ai_permissions.cpp ai_permissions.hpp updater.cpp updater.hpp
         workspace_cards.cpp workspace_search.cpp typst_editor_search.cpp workspace_labels.cpp
         spell_check.cpp spell_check.hpp snippet_stops.cpp snippet_stops.hpp
         bug_recorder.cpp bug_recorder.hpp dev_reload.cpp dev_reload.hpp
@@ -24,7 +24,7 @@ qt_add_qml_module(typstuff_ui URI Typstuff VERSION 1.0
         qml/CardFrame.qml qml/PageCards.qml qml/ParamEditor.qml qml/CallInspector.qml qml/TableStrip.qml qml/PageKeys.qml
         qml/RefCard.qml qml/CiteCard.qml qml/SupplementField.qml qml/PickerField.qml qml/LabelField.qml
         qml/FigureCard.qml qml/FootnoteCard.qml qml/GeneratedCard.qml qml/StylePanel.qml
-        qml/SpacerMarkers.qml qml/SpacerMarker.qml qml/NoPages.qml qml/ZoomBar.qml qml/SinglePageView.qml qml/ViewThroughErrors.qml qml/BracketMatch.qml qml/LineMoves.js qml/Cards.js qml/Tables.js qml/SaveState.js qml/SaveTrack.qml qml/FilePlaces.qml qml/FileSwitcher.qml qml/ParamCard.qml qml/ParamHelp.js qml/NavHelp.js qml/PlaceHistory.qml qml/HistoryPopup.qml qml/SourceNavigation.qml qml/ReferenceStrip.qml qml/SourceErrors.qml qml/ErrorHelp.js qml/PageErrors.qml qml/AiCard.qml qml/AiCardAnswers.qml qml/AiPopover.qml qml/PageDock.qml qml/AiPanel.qml qml/AiThreadEntry.qml qml/AiEditCard.qml qml/AiAskBox.qml qml/AiRequestRow.qml qml/AiWorking.qml qml/SourceEdits.qml
+        qml/SpacerMarkers.qml qml/SpacerMarker.qml qml/NoPages.qml qml/ZoomBar.qml qml/SinglePageView.qml qml/ViewThroughErrors.qml qml/BracketMatch.qml qml/LineMoves.js qml/Comments.js qml/Cards.js qml/Tables.js qml/SaveState.js qml/SaveTrack.qml qml/FilePlaces.qml qml/FileSwitcher.qml qml/ParamCard.qml qml/ParamHelp.js qml/NavHelp.js qml/PlaceHistory.qml qml/HistoryPopup.qml qml/SourceNavigation.qml qml/ReferenceStrip.qml qml/SourceErrors.qml qml/ErrorHelp.js qml/PageErrors.qml qml/AiCard.qml qml/AiCardAnswers.qml qml/AiText.js qml/AiPermissions.qml qml/AiPopover.qml qml/PageDock.qml qml/AiPanel.qml qml/AiThreadEntry.qml qml/AiEditCard.qml qml/AiAskBox.qml qml/AiRequestRow.qml qml/AiWorking.qml qml/SourceEdits.qml
         qml/FindBar.qml qml/FindMatches.qml qml/FindKeys.qml qml/SourceFindMarks.qml qml/PageFindMarks.qml qml/OptionToggle.qml qml/SearchHitRow.qml
         qml/Inserts.qml qml/InsertTexts.js qml/InsertMenu.qml qml/BibEntryDialog.qml qml/Brackets.js
         qml/SlideText.js qml/SlideCount.js qml/SlideEdits.js qml/Snippets.js qml/CompletionTriggers.js qml/ClickPlaces.js qml/TextPlaces.js qml/RevealEdits.js qml/RevealPlaces.js qml/RevealPauses.js qml/SlideCommands.qml qml/SlideMap.qml qml/SlideFollow.qml qml/SlideBar.qml

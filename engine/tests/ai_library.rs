@@ -7,11 +7,12 @@ use typstuff_typst::paths::project_file;
 use typstuff_typst::world::{Options, Project};
 
 #[test]
-fn requests_proposals_and_questions_compile() {
+fn questions_and_conversations_compile() {
     for main in [
         "Before #ai[fill this in please] after.\n",
-        "Before #ai([fill this in please], [the *proposal*]) after.\n",
-        "#ai-question([Is this consistent?], [Yes.], [And chapter 2?])\n",
+        "Before #ai([Is this consistent?], [Yes.], [And chapter 2?]) after.\n",
+        "#ai-conversation([What is $pi$?], [The ratio *of* a circle's circumference.])\n",
+        "#ai-conversation[]\n",
     ] {
         let mut project = Project::new(&Options::default());
         project
@@ -33,10 +34,7 @@ fn requests_proposals_and_questions_compile() {
 fn a_request_is_a_badge_that_a_click_lands_in() {
     for (main, prompt) in [
         ("Before #ai[say hello to everyone] after.\n", "say hello"),
-        (
-            "Before #ai-question([Why so?], [Because.]) after.\n",
-            "Why so",
-        ),
+        ("Before #ai([Why so?], [Because.]) after.\n", "Why so"),
     ] {
         let doc = common::compile_main(main);
         let before = doc.one("main.typ", common::at(main, "#ai") - 1);
@@ -62,6 +60,30 @@ fn a_request_is_a_badge_that_a_click_lands_in() {
 /// A request with nothing written yet still compiles, as an empty badge.
 #[test]
 fn an_empty_request_compiles() {
-    let doc = common::compile_main("Before #ai[] and #ai-question[] after.\n");
+    let doc = common::compile_main("Before #ai[] after.\n");
     assert_eq!(doc.document.pages().len(), 1);
+}
+
+/// A conversation is typeset on the page: its questions and answers show there, under one
+/// another, and a click on a question lands in it.
+#[test]
+fn a_conversation_shows_its_questions_and_answers() {
+    let main = "Text.\n\n#ai-conversation([What is pi?], [A ratio.], [Of what?], [Of lengths.])\n";
+    let doc = common::compile_main(main);
+    let places: Vec<_> = ["What is", "A ratio", "Of what", "Of lengths"]
+        .iter()
+        .map(|part| doc.one("main.typ", common::at(main, part) + 1))
+        .collect();
+    for pair in places.windows(2) {
+        assert!(
+            pair[1].top > pair[0].top,
+            "each part under the one before: {places:?}"
+        );
+    }
+    let question = places[2];
+    let hit = doc
+        .hit(0, question.x + 3.0, question.top + question.height / 2.0)
+        .expect("a hit");
+    assert!(hit.exact && !hit.aside, "{hit:?}");
+    assert!((common::at(main, "Of what")..common::at(main, "], [Of lengths")).contains(&hit.byte));
 }

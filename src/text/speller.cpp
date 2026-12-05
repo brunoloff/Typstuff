@@ -41,7 +41,12 @@ bool Speller::correct(QStringView word) {
     const auto found = known_.constFind(key);
     if (found != known_.cend())
         return *found;
-    const bool right = dictionary_->hunspell.spell(dictionary_->encode(word));
+    bool right = dictionary_->hunspell.spell(dictionary_->encode(word));
+    // A possessive ("rectangle's", "rectangle’s") of a word the dictionary has: Hunspell's
+    // en_US marks only some nouns as taking one.
+    if (!right && word.size() > 2 && word.back() == u's' &&
+        (word[word.size() - 2] == u'\'' || word[word.size() - 2] == u'\u2019'))
+        right = correct(word.first(word.size() - 2));
     known_.insert(key, right);
     return right;
 }

@@ -16,6 +16,7 @@ use crate::footnote_caret::footnote_carets;
 use crate::glyphs::Indexes;
 use crate::line_caret;
 use crate::math_caret::{level_with_text, math_carets};
+use crate::page_at;
 use crate::pending_caret as pending;
 
 /// A caret on a page, in points from the page's top left corner.
@@ -60,8 +61,9 @@ pub fn carets_with(
     if found.iter().any(|c| c.exact) {
         return pending::after_spaces(document, source, cursor, cache, found);
     }
-    pending::after_break(document, source, cursor, cache)
-        .unwrap_or_else(|| pending::after_spaces(document, source, cursor, cache, found))
+    let found = pending::after_break(document, source, cursor, cache)
+        .unwrap_or_else(|| pending::after_spaces(document, source, cursor, cache, found));
+    textless_call(document, source, cursor, found)
 }
 
 /// The carets of what shows at the cursor itself, or of the text nearest to it.
@@ -124,6 +126,34 @@ pub(crate) fn carets_here(
     found
 }
 
+/// In a call with no text of its own (a slide of an image alone), whose nearest text shows on a
+/// page before it (the slide before): the first thing the call shows, not exact.
+fn textless_call(
+    document: &PagedDocument,
+    source: &Source,
+    cursor: usize,
+    found: Vec<Caret>,
+) -> Vec<Caret> {
+    let Some(call) = page_at::call_at(source, cursor) else {
+        return found;
+    };
+    let mut texts = Vec::new();
+    texts_in(&call, &mut texts);
+    if !texts.is_empty() {
+        return found;
+    }
+    match page_at::place_at(document, source, cursor) {
+        Some(place) if found.iter().all(|c| c.page < place.page) => vec![Caret {
+            page: place.page,
+            x: place.x,
+            top: place.top,
+            height: place.height,
+            exact: false,
+        }],
+        _ => found,
+    }
+}
+
 /// The carets of the leaves right at the cursor.
 pub(crate) fn leaf_carets(
     document: &PagedDocument,
@@ -168,14 +198,15 @@ impl Target {
     }
 }
 
-/// The text nodes around a node that shows nothing, nearest first: the end of each one before
-/// it, then the start of each one after it (the other way round with `next_first`).
+/// The text nodes (or escapes, shorthands and smart quotes, which show too) around a node that
+/// shows nothing, nearest first: the end of each one before it, then the start of each one after
+/// it (the other way round with `next_first`).
 fn neighbours<'a>(leaf: &LinkedNode<'a>, next_first: bool) -> Vec<Target> {
     let around = |step: fn(&LinkedNode<'a>) -> Option<LinkedNode<'a>>, end: bool| {
         let mut found = Vec::new();
         let mut node = step(leaf);
         while let Some(current) = node.filter(|_| found.len() < NEIGHBOURS) {
-            if is_text(current.kind()) {
+            if is_text(current.kind()) || is_mark(current.kind()) {
                 let range = current.range();
                 found.push(Target::new(
                     &current,
@@ -231,6 +262,14 @@ fn is_text(kind: SyntaxKind) -> bool {
     matches!(
         kind,
         SyntaxKind::Text | SyntaxKind::MathText | SyntaxKind::Link
+    )
+}
+
+/// Leaves of markup that show a character of their own: `\<`, `--`, a quote.
+fn is_mark(kind: SyntaxKind) -> bool {
+    matches!(
+        kind,
+        SyntaxKind::Escape | SyntaxKind::Shorthand | SyntaxKind::SmartQuote
     )
 }
 

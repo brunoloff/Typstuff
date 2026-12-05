@@ -15,6 +15,7 @@ struct Settings {
     QString name;  // empty: git's user.name
     QString email; // empty: git's user.email
     int editorFontSize{14};
+    int scrollSpeed{100}; // the source's scrolling, in percent: a wheel's notch is 4 lines at 100
     bool wrapLines{true};
     bool closeBrackets{true}; // typing an opening bracket or quote types its closer too
     bool spellCheck{true};    // misspelt words underlined, when a dictionary is installed

@@ -158,6 +158,8 @@ class Result {
     // project text. Needs no lock.
     // The equation a UTF-16 position of a file is strictly inside, as compiled. Needs no lock.
     [[nodiscard]] std::optional<Equation> equationAt(const QString &path, qsizetype position) const;
+    // The first page showing anything of the call around a position (an image's slide too).
+    [[nodiscard]] std::optional<int> pageAt(const QString &path, qsizetype position) const;
     // The link a position is strictly inside, as compiled.
     [[nodiscard]] std::optional<Link> linkAt(const QString &path, qsizetype position) const;
     // Where the element labelled name starts showing, as compiled.

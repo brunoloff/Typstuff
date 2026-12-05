@@ -7,8 +7,9 @@ import Typstuff
 // One event of the AI conversation (docs/ai.md, "The conversation"): a message typed in the
 // panel (on the right, with where it was sent from), the assistant's reply (Markdown, which can
 // be selected and copied), an edit it proposed (with Accept and Reject while it waits), or a
-// line for what happened to a request written in the text (sent, proposed, answered, accepted,
-// rejected, removed; it goes to the request while it is there) or to a run (stopped).
+// line for what happened to a request written in the text (sent, answered, removed; it goes to
+// the request while it is there), to a run (stopped) or to what it asked permission for (allowed,
+// denied).
 Item {
     id: entry
     required property var modelData
@@ -21,7 +22,7 @@ Item {
     readonly property var pendingEdit: kind === "edit" && event === "proposed"
                                        ? ai.edits.find(e => e.id === entry.modelData.id) : undefined
     // The request this event is about, while it is still in the text.
-    readonly property var request: kind === "fill" || kind === "question"
+    readonly property var request: kind === "question" || kind === "conversation"
                                    ? ai.requests.find(r => r.path === entry.modelData.path && r.parts[0] === entry.modelData.request)
                                    : undefined
 
@@ -41,7 +42,10 @@ Item {
             Rectangle {
                 id: bubble
                 anchors.right: parent.right
-                width: Math.min(parent.width * 0.88, Math.max(message.implicitWidth, place.implicitWidth) + 20)
+                // As wide as its longest line unwrapped, up to most of the panel.
+                width: Math.min(parent.width * 0.88, Math.max(messageWidth.advanceWidth, placeWidth.advanceWidth) + 24)
+                TextMetrics { id: messageWidth; font: message.font; text: message.text }
+                TextMetrics { id: placeWidth; font: place.font; text: place.text }
                 height: column.implicitHeight + 14
                 radius: Theme.cardRadius
                 color: Theme.accentBg
@@ -112,8 +116,9 @@ Item {
         RowLayout {
             spacing: 6
             Icon {
-                name: entry.kind === "question" ? "help" : entry.kind === "fill" ? "pencil"
-                      : entry.event === "accepted" ? "check" : entry.event === "stopped" ? "x" : "arrowsDiff"
+                name: entry.kind === "question" ? "sparkles" : entry.kind === "conversation" ? "users"
+                      : entry.event === "accepted" || entry.event === "allowed" ? "check"
+                      : entry.event === "stopped" || entry.event === "denied" ? "x" : "arrowsDiff"
                 size: 12
                 color: Theme.faint
                 Layout.alignment: Qt.AlignTop
@@ -122,10 +127,11 @@ Item {
             UiText {
                 readonly property string what: ({ "sent": "Sent", "proposed": "Proposed", "answered": "Answered",
                                                   "accepted": "Accepted", "rejected": "Rejected", "removed": "Removed",
-                                                  "stopped": "Stopped" })[entry.event] || entry.event
+                                                  "stopped": "Stopped", "allowed": "Allowed", "denied": "Denied" })[entry.event] || entry.event
                 Layout.fillWidth: true
                 text: (entry.kind === "edit" ? what + " the edit in " + entry.modelData.path
                        : entry.kind === "run" ? what
+                       : entry.kind === "permission" ? what + ": " + (entry.modelData.text || "")
                        : what + " · " + (entry.modelData.request || "") + (entry.modelData.text ? " → " + entry.modelData.text : ""))
                       .replace(/\s+/g, " ")
                 color: entry.request ? Theme.muted : Theme.faint

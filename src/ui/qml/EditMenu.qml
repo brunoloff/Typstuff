@@ -13,6 +13,7 @@ PMenu {
     PMenuSeparator {}
     PMenuItem { text: "Move line, item or section up"; iconName: "chevronUp"; shortcutText: "Alt+Up"; onTriggered: menu.action("move-up") }
     PMenuItem { text: "Move line, item or section down"; iconName: "chevronDown"; shortcutText: "Alt+Down"; onTriggered: menu.action("move-down") }
+    PMenuItem { objectName: "commentItem"; text: "Comment or uncomment lines"; iconName: "code"; shortcutText: "Ctrl+/"; onTriggered: menu.action("comment") }
     PMenuItem { objectName: "slideUpItem"; text: "Move the slide up"; iconName: "chevronUp"; shortcutText: "Ctrl+Alt+Up"; onTriggered: menu.action("slide-up") }
     PMenuItem { text: "Move the slide down"; iconName: "chevronDown"; shortcutText: "Ctrl+Alt+Down"; onTriggered: menu.action("slide-down") }
     PMenuItem { text: "Parameters of the call"; iconName: "adjustmentsHorizontal"; shortcutText: "Ctrl+Space"; onTriggered: menu.action("parameters") }

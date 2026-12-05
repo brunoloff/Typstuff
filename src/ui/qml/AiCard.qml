@@ -3,10 +3,10 @@ import QtQuick
 import QtQuick.Layouts
 import Typstuff
 
-// An AI request at the cursor on the pages, where its badge was clicked (docs/ai.md): its text,
-// written and sent here (Enter or Send); the assistant's answers under it; and what to do with
-// them: a fill-in's proposal Accepted (it replaces the request) or Rejected (it goes, the request
-// stays); Remove the whole request; a box to refine the proposal or follow up a question.
+// An AI request at the cursor on the pages, where its badge or conversation was clicked
+// (docs/ai.md): a question not sent yet, written here and sent (Enter or Send); once sent, its
+// thread (a conversation's is on the page itself), the edits it asked for (Accept, Reject) and
+// a box for the next question; Remove.
 ColumnLayout {
     id: card
     required property var host
@@ -15,45 +15,47 @@ ColumnLayout {
     readonly property var request: Workspace.ai.requests.find(r => r.path === editor.path && r.start <= editor.cursorPosition
                                                                    && editor.cursorPosition <= r.end) ?? ({})
     readonly property bool known: request.id !== undefined
-    readonly property bool fill: request.kind === "fill"
+    readonly property bool conversation: request.kind === "conversation"
     readonly property string status: request.status || ""
-    readonly property bool asking: status === "new" // written here, not sent yet
-    readonly property var answers: known ? request.parts.slice(1) : []
-    spacing: 6
+    readonly property var parts: known ? request.parts : []
+    // Its first question, not sent yet: written in the box.
+    readonly property bool writing: status === "new" && parts.length === 1
+    // A later question written in the source and not sent yet: Send sends it.
+    readonly property bool waiting: status === "new" && parts.length > 1
+    readonly property bool working: status === "working"
+    spacing: 8
 
     // The request's own text into the box when another request is shown; an empty one (just
-    // inserted) is to be written at once.
-    // (Read from the request itself: the properties made from it may not follow it yet.)
+    // inserted) is to be written at once. (Read from the request itself: the properties made
+    // from it may not follow it yet.)
     function shown() {
-        if (request.id === undefined || prompt.editing)
+        if (request.id === undefined || box.editing)
             return
-        prompt.text = request.parts[0]
-        if (request.status === "new" && prompt.text === "")
-            Qt.callLater(prompt.edit) // once it shows
+        const first = request.status === "new" && request.parts.length === 1
+        box.text = first ? request.parts[0] : ""
+        if (first && box.text === "")
+            Qt.callLater(box.edit) // once it shows
     }
     onRequestChanged: shown()
     Component.onCompleted: shown()
-    // A part of the thread as the card says it: the assistant's, or ours (a refinement, a follow-up).
-    function speaker(index) {
-        if (fill)
-            return index === 0 ? "Proposal" : "Change asked"
-        return index % 2 === 0 ? "AI" : "You"
-    }
-    // The request written as the box has it, then sent.
+
+    // What the box holds, sent: the first question written, or the next one added; a question
+    // written in the source and not sent yet goes as it is.
     function send() {
-        const id = Workspace.ai.setPrompt(request.id, prompt.text)
-        if (id === "" || prompt.text.trim() === "")
+        let id = request.id
+        if (writing) {
+            id = Workspace.ai.setPrompt(id, box.text)
+            if (id === "" || box.text.trim() === "")
+                return
+            Workspace.ai.send(id)
+        } else if (box.text.trim() !== "") {
+            Workspace.ai.refine(id, box.text)
+        } else if (status === "new") {
+            Workspace.ai.send(id)
+        } else {
             return
-        Workspace.ai.send(id)
-        hold(id)
-    }
-    // A refinement or a follow-up, sent.
-    function follow() {
-        if (followBox.text.trim() === "")
-            return
-        const id = request.id
-        Workspace.ai.refine(id, followBox.text)
-        followBox.text = ""
+        }
+        box.text = ""
         hold(id)
     }
     // The cursor in the request's name (`#a|i`), so that it stays in the request (and its
@@ -69,45 +71,73 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: 6
-        Icon { name: card.fill ? "sparkles" : "help"; size: 15; color: "#534AB7" }
+        Icon { name: "sparkles"; size: 15; color: Theme.syntaxFunction }
         UiText {
+            text: card.conversation ? "AI conversation" : "AI question"
+            font.weight: Font.Medium
+        }
+        UiText {
+            objectName: "aiStatus"
             Layout.fillWidth: true
-            text: !card.known ? "AI request"
-                : card.status === "working" ? (Workspace.ai.working ? "The assistant is working on it…" : "Sent")
-                : card.status === "proposed" ? "A proposal"
-                : card.status === "answered" ? "Answered"
-                : card.fill ? "Ask the assistant to write here" : "Ask the assistant a question"
-            color: Theme.muted
+            text: !card.known || card.writing ? ""
+                : card.working ? "· working…"
+                : card.status === "answered" ? (card.conversation ? "· answered on the page" : "· answered")
+                : "· not sent"
+            color: card.status === "answered" ? Theme.successText : Theme.faint
             font.pixelSize: Theme.small
             elide: Text.ElideRight
         }
+        PButton {
+            objectName: "aiRemove"
+            visible: card.known
+            variant: "ghost"
+            iconName: "trash"
+            implicitWidth: implicitHeight
+            onClicked: { Workspace.ai.remove(card.request.id); card.host.done() }
+            Accessible.name: "Remove the request"
+        }
     }
-    AiAskBox {
-        id: prompt
-        objectName: "aiPrompt"
-        visible: card.known && card.asking
+    AiCardAnswers {
+        objectName: "aiAnswers"
+        visible: card.known && !card.writing && !card.conversation
         Layout.fillWidth: true
-        placeholderText: card.fill ? "What should be written here…" : "Your question…"
-        onSubmitted: card.send()
+        parts: card.parts
+    }
+    // The edits it asked for, waiting for an answer (each an ordinary edit once accepted).
+    Repeater {
+        model: card.known ? Workspace.ai.edits.filter(e => e.request === card.request.id) : []
+        delegate: AiEditCard {
+            required property var modelData
+            Layout.fillWidth: true
+            path: modelData.path
+            line: modelData.line
+            oldText: modelData.oldText
+            newText: modelData.newText
+            pending: true
+            placeable: false // the card is the request's, where the cursor is
+            onAccepted: Workspace.ai.acceptEdit(modelData.id)
+            onRejected: Workspace.ai.rejectEdit(modelData.id)
+        }
+    }
+    AiPermissions { Layout.fillWidth: true }
+    AiWorking {
+        Layout.fillWidth: true
+        working: card.working && Workspace.ai.working
+        onStopped: Workspace.ai.stop()
     }
     UiText {
-        objectName: "aiPromptShown"
-        visible: card.known && !card.asking
+        objectName: "aiUnsent"
+        visible: card.known && card.waiting
         Layout.fillWidth: true
-        text: card.known ? card.request.parts[0] : ""
+        text: "“" + (card.parts[card.parts.length - 1] || "").replace(/\s+/g, " ") + "” is not sent yet: Send sends it."
+        color: Theme.muted
+        font.pixelSize: Theme.small
         wrapMode: Text.Wrap
         elide: Text.ElideNone
         maximumLineCount: 3
     }
-    AiCardAnswers {
-        objectName: "aiAnswers"
-        visible: card.answers.length > 0
-        Layout.fillWidth: true
-        answers: card.answers
-        speaker: card.speaker
-    }
     UiText {
-        visible: Workspace.ai.lastError !== "" && card.status !== "proposed"
+        visible: Workspace.ai.lastError !== ""
         Layout.fillWidth: true
         text: Workspace.ai.lastError
         color: Theme.dangerText
@@ -115,46 +145,26 @@ ColumnLayout {
         wrapMode: Text.Wrap
         elide: Text.ElideNone
     }
-    AiAskBox {
-        id: followBox
-        objectName: "aiRefine"
-        visible: card.status === "proposed" || card.status === "answered"
-        Layout.fillWidth: true
-        placeholderText: card.fill ? "Change it: warmer, shorter, in Portuguese…" : "Ask a follow-up…"
-        onSubmitted: card.follow()
-    }
     RowLayout {
+        visible: card.known && !card.working
         Layout.fillWidth: true
         spacing: 6
+        AiAskBox {
+            id: box
+            objectName: card.writing ? "aiPrompt" : "aiFollowUp"
+            Layout.fillWidth: true
+            placeholderText: card.writing ? (card.conversation ? "Your question, answered on the page…" : "Your question…")
+                                          : "Ask a follow-up…"
+            onSubmitted: card.send()
+        }
         PButton {
             objectName: "aiSend"
-            visible: card.known && (card.asking || followBox.visible)
-            enabled: (card.asking ? prompt.text : followBox.text).trim() !== ""
-            variant: card.asking ? "primary" : "outline"
-            iconName: "send"
-            text: "Send"
-            onClicked: card.asking ? card.send() : card.follow()
-        }
-        PButton {
-            objectName: "aiAccept"
-            visible: card.status === "proposed"
+            Layout.alignment: Qt.AlignBottom
             variant: "primary"
-            text: "Accept"
-            onClicked: { Workspace.ai.accept(card.request.id); card.host.done() }
-        }
-        PButton {
-            objectName: "aiReject"
-            visible: card.status === "proposed"
-            text: "Reject"
-            onClicked: Workspace.ai.reject(card.request.id)
-        }
-        Item { Layout.fillWidth: true }
-        PButton {
-            visible: card.known
-            variant: "ghost"
-            iconName: "trash"
-            text: "Remove"
-            onClicked: { Workspace.ai.remove(card.request.id); card.host.done() }
+            iconName: "send"
+            enabled: box.text.trim() !== "" || card.waiting
+            onClicked: card.send()
+            Accessible.name: "Send"
         }
     }
 }

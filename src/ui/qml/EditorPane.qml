@@ -556,13 +556,14 @@ Rectangle {
                         onTapped: point => editMenu.openAt(area, point.position.x, point.position.y,
                                                            spellMarks.wordAt(area.positionAt(point.position.x, point.position.y)))
                     }
-                    // Scrolling: four lines a notch (Qt's own step is slow in a long text); a
-                    // touchpad's movement as it is.
+                    // Scrolling: four lines a notch (Qt's own step is slow in a long text), a
+                    // touchpad's movement as it is, both times Settings → Editor → Scrolling speed.
                     WheelHandler {
                         acceptedModifiers: Qt.NoModifier
                         onWheel: event => {
-                            const delta = event.pixelDelta.y !== 0 ? event.pixelDelta.y
-                                        : event.angleDelta.y / 120 * 4 * fontMetrics.height
+                            const delta = (event.pixelDelta.y !== 0 ? event.pixelDelta.y
+                                           : event.angleDelta.y / 120 * 4 * fontMetrics.height)
+                                          * Workspace.settings.scrollSpeed / 100
                             const highest = Math.max(0, pane.flick.contentHeight - pane.flick.height)
                             pane.flick.contentY = Math.max(0, Math.min(pane.flick.contentY - delta, highest))
                         }

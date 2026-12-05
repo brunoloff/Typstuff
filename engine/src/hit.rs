@@ -6,6 +6,7 @@ use typst::syntax::{FileId, LinkedNode, Source, SyntaxKind};
 use typst_layout::PagedDocument;
 
 use crate::glyphs::{GlyphBox, Sources, glyphs};
+use crate::string_hit;
 
 /// A byte of a source file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,7 +39,7 @@ pub fn position_at(
             outside(x, glyph.left, glyph.right),
         )
     };
-    let glyph = found.iter().min_by(|a, b| {
+    let (index, glyph) = found.iter().enumerate().min_by(|(_, a), (_, b)| {
         distance(a)
             .partial_cmp(&distance(b))
             .unwrap_or(std::cmp::Ordering::Equal)
@@ -49,6 +50,16 @@ pub fn position_at(
         .and_then(|source| source.text().get(glyph.bytes.clone()))
         .is_some_and(|text| text.trim().is_empty());
     let before = x < (glyph.left + glyph.right) / 2.0 || (space && x > glyph.right);
+    let exact = distance(glyph) == (0.0, 0.0);
+    // Text a string value put there through code: the string as written, if it can be found.
+    if let Some((file, byte)) = string_hit::literal_hit(&found, index, before, sources) {
+        return Some(Hit {
+            file,
+            byte,
+            exact,
+            aside: false,
+        });
+    }
     let aside = glyph.aside
         || sources
             .get(glyph.file)
@@ -60,7 +71,7 @@ pub fn position_at(
         } else {
             glyph.bytes.end
         },
-        exact: distance(glyph) == (0.0, 0.0),
+        exact,
         aside,
     })
 }

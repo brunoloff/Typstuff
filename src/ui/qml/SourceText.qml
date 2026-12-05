@@ -4,6 +4,7 @@ import "LineMoves.js" as LineMoves
 import "SectionMoves.js" as SectionMoves
 import "Brackets.js" as Brackets
 import "Sentences.js" as Sentences
+import "Comments.js" as Comments
 
 // Editing helpers on the editor's text: words and lines for double and triple clicks, paragraphs
 // for Ctrl+Up and Ctrl+Down, and Enter as a word processor's while the pages are active.
@@ -160,6 +161,10 @@ QtObject {
         const enter = (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                       && !(event.modifiers & Qt.ControlModifier)
         const shift = (event.modifiers & Qt.ShiftModifier) !== 0
+        if (event.key === Qt.Key_Slash && (event.modifiers & Qt.ControlModifier) && side === "source") {
+            toggleComment()
+            return true
+        }
         if ((event.key === Qt.Key_Up || event.key === Qt.Key_Down) && event.modifiers === Qt.AltModifier) {
             moveLines(event.key === Qt.Key_Up ? -1 : 1, side === "page")
             return true
@@ -243,6 +248,19 @@ QtObject {
         area.cursorPosition = anchor + edit.shift
         area.moveCursorSelection(cursor + edit.shift, TextEdit.SelectCharacters)
         lastMove = { before: before, after: area.text, anchor: anchor, cursor: cursor }
+    }
+    // Ctrl+/: the cursor's line or the selected lines commented out, or back in (Comments.js),
+    // one step to undo; the cursor stays on its text, a selection grows to the lines changed.
+    function toggleComment() {
+        const from = area.selectionStart, to = area.selectionEnd, cursor = area.cursorPosition
+        const edit = Comments.toggle(area.text, from, to)
+        if (!edit)
+            return
+        replaceRange(edit.from, edit.to, edit.text)
+        if (from === to)
+            area.cursorPosition = Math.max(edit.from, cursor + edit.shift)
+        else
+            area.select(edit.from, edit.from + edit.text.length)
     }
     // The last move, so that undoing it puts the selection back on the lines that moved (the
     // text's undo leaves the cursor at the end of the lines changed).

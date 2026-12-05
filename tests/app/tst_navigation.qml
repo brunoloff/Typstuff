@@ -190,7 +190,7 @@ AppCase {
     // or one of those the text itself takes (its key handlers, listed here); Ctrl+K is the
     // palette, Ctrl+G goes to a line or page (round 25: "Go to… Ctrl+K").
     readonly property var keysOfTheText: ["Ctrl+Z", "Ctrl+Shift+Z", "Ctrl+X", "Ctrl+C", "Ctrl+V", "Alt+Up", "Alt+Down",
-        "Ctrl+Space", "Tab", "F12", "Ctrl+Up", "Ctrl+Down"]
+        "Ctrl+Space", "Tab", "F12", "Ctrl+Up", "Ctrl+Down", "Ctrl+/"]
     function test_the_listed_keys_are_the_apps() {
         findChild(win, "shortcutsItem").triggered()
         const dialog = findChild(win, "shortcutsDialog")

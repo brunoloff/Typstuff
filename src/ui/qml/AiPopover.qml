@@ -41,6 +41,7 @@ T.Popup {
                 font.pixelSize: Theme.small
             }
         }
+        AiPermissions { Layout.fillWidth: true }
         UiText {
             visible: popover.ai.lastError !== ""
             Layout.fillWidth: true
@@ -65,7 +66,7 @@ T.Popup {
         UiText {
             visible: popover.ai.requests.length === 0
             Layout.fillWidth: true
-            text: "None. Write #ai[what to write here] or #ai-question[a question] in the text."
+            text: "None yet. Add one from the toolbar's AI buttons, or write #ai[a question] or #ai-conversation[a question] in the text."
             color: Theme.faint
             font.pixelSize: Theme.small
             wrapMode: Text.Wrap

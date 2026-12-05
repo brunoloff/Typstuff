@@ -131,13 +131,17 @@ Rectangle {
     }
     // For a place that shows nothing on the pages (a #slide( call's start, as the outline gives
     // it): the first text after it that does, its title say, rather than the text before it on
-    // the slide before; else the place itself.
+    // the slide before; else (that text on a page past its call's: a slide of an image alone)
+    // the place itself.
     function shownFrom(path, position) {
         if (Workspace.carets.caretAt(path, position).exact !== false)
             return position
-        for (let p = position + 1; p < position + 400; ++p)
-            if (Workspace.carets.caretAt(path, p).exact)
-                return p
+        const own = Workspace.carets.pageAt(path, position)
+        for (let p = position + 1; p < position + 400; ++p) {
+            const caret = Workspace.carets.caretAt(path, p)
+            if (caret.exact)
+                return own >= 0 && caret.page > own ? position : p
+        }
         return position
     }
     // My caret as the keys left it: of text shown on several pages (a table's repeated header),

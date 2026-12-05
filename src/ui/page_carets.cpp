@@ -82,6 +82,12 @@ QVariantMap PageCarets::equationAt(const QString &path, int position) const {
             {QStringLiteral("block"), found->block}};
 }
 
+int PageCarets::pageAt(const QString &path, int position) const {
+    if (!result_)
+        return -1;
+    return result_->pageAt(path, compiledPosition(path, position)).value_or(-1);
+}
+
 QVariantMap PageCarets::linkAt(const QString &path, int position) const {
     if (!result_)
         return {};

@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import Typstuff
 
-// ED-01…ED-17, NV-09, CP-01, CP-02: the source editor.
+// ED-01…ED-17, ED-33, NV-09, CP-01, CP-02: the source editor.
 AppCase {
     name: "SourceEditor"
 
@@ -19,6 +19,7 @@ AppCase {
     function initTestCase() { openProject({ "main.typ": doc }) }
     function init() {
         Workspace.settings.editorFontSize = 14
+        Workspace.settings.scrollSpeed = 100
         setText(doc, 0)
         toSource()
         editor.flick.contentY = 0
@@ -264,12 +265,17 @@ AppCase {
         press(Qt.Key_PageDown, Qt.ShiftModifier)
         verify(editor.hasSelection, "Shift+PgDown selects")
     }
-    // ED-11
+    // ED-11, ED-33: four lines a notch, times Settings → Editor → Scrolling speed.
     function test_wheel_scrolls_four_lines_a_notch() {
-        mouseWheel(area, 50, 50, 0, -120)
-        settle(50)
-        verify(Math.abs(editor.flick.contentY - 4 * fm.height) < 1.5,
-               "four lines: " + editor.flick.contentY + " vs " + 4 * fm.height)
+        for (const speed of [250, 100]) {
+            Workspace.settings.scrollSpeed = speed
+            editor.flick.contentY = 0
+            mouseWheel(area, 50, 50, 0, -120)
+            settle(50)
+            const lines = 4 * speed / 100
+            verify(Math.abs(editor.flick.contentY - lines * fm.height) < 1.5,
+                   lines + " lines: " + editor.flick.contentY + " vs " + lines * fm.height)
+        }
         mouseWheel(area, 50, editor.flick.contentY + 50, 0, 600)
         settle(50)
         compare(editor.flick.contentY, 0, "not above the top")

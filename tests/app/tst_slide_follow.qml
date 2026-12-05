@@ -3,7 +3,7 @@ import QtTest
 import Typstuff
 
 // One page at a time on a deck, as a presenter works: the pages follow the cursor to the slide
-// an edit of slides put it in (outline, Insert, dock), Ctrl+PgDown and Ctrl+PgUp from the source,
+// an edit of slides put it in (outline, Insert, dock; a slide of a picture alone too), Ctrl+PgDown and Ctrl+PgUp from the source,
 // the arrows under the pages keeping the cursor in the slide shown, a speaker note at the end of
 // the slide (marked in the dock), the outline's menu marking its row and offering Undo, the Insert
 // menu that always acts, and the counter of a past version's pages.
@@ -39,6 +39,20 @@ AppCase {
     function entry(title) { return Workspace.outline.find(e => e.text === title && e.slide) }
 
     // After an edit of slides the pages show the slide the cursor went to, not the one in view.
+    // An outline row of a slide that shows only a picture: its page, not the next slide's (the
+    // first text after its call), and the cursor at its call.
+    function test_the_outline_goes_to_a_slide_of_a_picture_alone() {
+        setText(doc.replace("#slide(title: [Three])", "#slide[\n#rect(width: 3cm, height: 2cm)\n]\n\n#slide(title: [Three])"), 0)
+        tryVerify(() => preview.pageList.count === 6, 5000, "pages: " + preview.pageList.count)
+        let pictured
+        tryVerify(() => (pictured = Workspace.outline.find(e => e.slide && e.text.startsWith("Untitled"))) !== undefined,
+                  3000, JSON.stringify(Workspace.outline))
+        toPage()
+        win.openFile(pictured.path, pictured.position, false, true) // as the outline's row does
+        tryCompare(preview, "shownPage", 4, 3000)
+        cursorIs(pictured.position, "at the slide's call")
+        compare(caretOf(pictured.position).page, 4, "its caret by the picture")
+    }
     function test_pages_follow_a_slide_duplicated_from_the_outline() {
         win.showPanel("outline")
         tryVerify(() => entry("Three") !== undefined && entry("Three").position === at("#slide(title: [Three]"), 5000,

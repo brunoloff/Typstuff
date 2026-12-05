@@ -478,6 +478,14 @@ ApplicationWindow {
         objectName: "aiPopover"
         onGoTo: (path, position) => window.openFile(path, position)
         onConversationWanted: window.showPanel("ai")
+        // The assistant asks permission: shown from the AI button unless the AI panel shows it.
+        Connections {
+            target: Workspace.ai
+            function onPermissionWanted() {
+                if (window.panel !== "ai" && !aiPopover.visible)
+                    aiPopover.openAt(topBar.aiButton)
+            }
+        }
     }
     SettingsDialog { id: settingsDialog }
     CommandPalette {
@@ -556,6 +564,7 @@ ApplicationWindow {
         case "find": case "replace": window.setCursorSide("source"); editor.findBar.open(action === "replace"); break
         case "move-up": editor.sourceText.moveLines(-1, window.cursorSide === "page"); break
         case "move-down": editor.sourceText.moveLines(1, window.cursorSide === "page"); break
+        case "comment": if (window.cursorSide === "source") editor.sourceText.toggleComment(); break
         case "spelling-next": case "spelling-previous": editor.spelling.step(action === "spelling-next" ? 1 : -1); break
         case "parameters": if (window.cursorSide === "source") editor.paramCard.toggle(); break
         case "close": closer.ask(); break
