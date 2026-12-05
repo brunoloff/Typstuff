@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{amsmath}
+
+\begin{document}
+\section{Inline}
+Dollars $a^2 + b^2 = c^2$, parentheses \(e^{i\pi} + 1 = 0\), and a brace $\{x : x > 0\}$.
+
+\section{Display}
+Double dollars:
+$$\int_0^1 x\,dx = \frac{1}{2}$$
+Brackets:
+\[ \sum_{k=1}^{n} k = \frac{n(n+1)}{2} \]
+
+\section{Environments}
+\begin{equation}\label{eq:euler}
+  e^{i\pi} = -1
+\end{equation}
+\begin{equation*}
+  \left[ \frac{a}{b} \right]
+\end{equation*}
+\begin{align}
+  f(x) &= x^2 \label{eq:f} \\
+  g(x) &= \sqrt[3]{x}
+\end{align}
+\begin{gather*}
+  a = b \\ c = d
+\end{gather*}
+\begin{multline}
+  p(x) = 1 + x + x^2 \\ + x^3
+\end{multline}
+References: \eqref{eq:euler} and \eqref{eq:f}, with \ensuremath{\alpha} too.
+\end{document}

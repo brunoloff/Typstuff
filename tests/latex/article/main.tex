@@ -1,0 +1,59 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[british]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{csquotes}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[backend=biber,style=authoryear]{biblatex}
+\usepackage{hyperref}
+\usepackage[nameinlink]{cleveref}
+\addbibresource{refs.bib}
+
+\title{Colour in Small Rooms}
+\author{A.~Writer \and B.~Reader}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We measure how colour changes the perceived size of a room.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Earlier work \parencite{lee2019} found an effect; \textcite{ortiz2021} did not.
+See \cref{sec:method,fig:room} and \autoref{tab:results}.
+
+\section{Method}\label{sec:method}
+Each participant saw rooms of the same size, painted differently.%
+\footnote{The paint came from one maker \cite[p.~12]{lee2019}.}
+
+\begin{figure}[htbp]
+  \centering
+  \rule{4cm}{3cm}
+  \caption[A room]{A room, as the participants saw it.}\label{fig:room}
+\end{figure}
+
+\subsection{Analysis}
+We fit the model of \cref{eq:model}:
+\begin{equation}
+  y_i = \beta_0 + \beta_1 x_i + \varepsilon_i \label{eq:model}
+\end{equation}
+
+\section{Results}
+\begin{table}[htbp]
+  \centering
+  \caption{Perceived sizes.}\label{tab:results}
+  \begin{tabular}{lr}
+    \toprule
+    Colour & Size (m\textsuperscript{2}) \\
+    \midrule
+    White & 12.1 \\
+    Blue  & 10.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\printbibliography
+\end{document}

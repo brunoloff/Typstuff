@@ -1,0 +1,23 @@
+\documentclass[12pt,oneside]{book}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{cleveref}
+
+\includeonly{chapters/introduction,chapters/results}
+
+\begin{document}
+\frontmatter
+\input{frontmatter}
+\tableofcontents
+
+\mainmatter
+\include{chapters/introduction}
+\include{chapters/results}
+
+\appendix
+\chapter{Data}\label{app:data}
+The raw data are in the repository.
+
+\backmatter
+\end{document}

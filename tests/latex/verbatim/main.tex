@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{listings}
+\usepackage{verbatim}
+\lstset{basicstyle=\ttfamily\small}
+
+\begin{document}
+\section{Verbatim}
+Inline: \verb|\section{Not a section}|, \verb*+with spaces+ and \lstinline|x = {1, 2}|.
+
+\begin{verbatim}
+\begin{document} % not a comment, not an environment
+{ unbalanced $ math
+\end{verbatim}
+
+\begin{lstlisting}[language=Python]
+def f(x):
+    return {"a": x}  # $ not math
+\end{lstlisting}
+
+\begin{comment}
+\section{Hidden}
+\end{comment}
+
+After the listings, \emph{prose} again.
+\end{document}

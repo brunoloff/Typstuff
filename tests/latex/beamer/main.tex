@@ -1,0 +1,37 @@
+\documentclass{beamer}
+\usetheme{default}
+\title{A Short Deck}
+\author{A.~Speaker}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\section{Motivation}
+
+\begin{frame}{Why it matters}
+  \begin{itemize}
+    \item<1-> First point
+    \item<2-> Second point
+    \item<3-> Third point
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{One step at a time}
+  First this.
+  \pause
+  Then \only<2>{this}\uncover<3->{, and that}.
+\end{frame}
+
+\section{Code}
+
+\begin{frame}[fragile]{A listing}
+\begin{verbatim}
+\begin{frame}{Not a frame}
+\end{verbatim}
+\end{frame}
+
+\end{document}

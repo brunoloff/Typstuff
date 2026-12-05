@@ -1,0 +1,14 @@
+% Needs -shell-escape and Pygments: latexmk -pdf -shell-escape main.tex
+\documentclass{article}
+\usepackage{minted}
+
+\begin{document}
+\section{Minted}
+Inline \mintinline{python}{print({"a": 1})} code.
+
+\begin{minted}{python}
+def f(x):
+    \section{not LaTeX} {$
+    return x
+\end{minted}
+\end{document}

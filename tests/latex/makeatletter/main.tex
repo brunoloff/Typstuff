@@ -1,0 +1,17 @@
+\documentclass{article}
+\usepackage{macros}
+
+\makeatletter
+\renewcommand\@maketitle{%
+  \begin{center}\LARGE\@title\end{center}}
+\def\my@note#1{\textit{#1}}
+\newcommand\note[1]{\my@note{#1}}
+\makeatother
+
+\title{Macros with @}
+
+\begin{document}
+\maketitle
+\section{Use}
+This is the \corpusname, and \twice{again}. \note{A note.}
+\end{document}
