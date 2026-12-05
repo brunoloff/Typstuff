@@ -134,11 +134,11 @@ void Project::feed(const doc::FileChange &change) {
     if (change.kind == doc::FileChange::Kind::Removed) {
         compiler_.remove(change.path);
     } else if (change.kind == doc::FileChange::Kind::Added) {
-        if (isTypstSource(change.path))
+        if (isIncrementalSource(change.path))
             compiler_.setText(change.path, change.inserted);
         else
             compiler_.setBytes(change.path, change.inserted.toUtf8());
-    } else if (isTypstSource(change.path)) {
+    } else if (isIncrementalSource(change.path)) {
         compiler_.edit(change.path, change.position, change.position + change.removed,
                        change.inserted);
     } else if (const auto text = doc_->text(change.path)) {
@@ -154,7 +154,7 @@ void Project::chooseMainFile() {
         if (all.contains(QStringLiteral("main.typ")))
             mainFile_ = QStringLiteral("main.typ");
         for (qsizetype i = 0; mainFile_.isEmpty() && i < all.size(); ++i)
-            if (isTypstSource(all[i]))
+            if (isIncrementalSource(all[i]))
                 mainFile_ = all[i];
     }
     // The compiler is told even when the choice stands: it may be new to it (a reopened folder).
@@ -170,7 +170,7 @@ QStringList Project::paths() const {
 }
 
 void Project::setMainFile(const QString &path) {
-    if (!isTypstSource(path) || !doc_->text(path))
+    if (!isIncrementalSource(path) || !doc_->text(path))
         return;
     mainFile_ = path;
     compiler_.setMain(path);

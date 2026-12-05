@@ -258,7 +258,7 @@ void Workspace::previewCommit(const QString &hash) {
             if (previewing_ != hash || !pastCompiler_)
                 return;
             for (const auto &[path, bytes] : files) {
-                if (path.endsWith(QStringLiteral(".typ")))
+                if (project::isIncrementalSource(path))
                     pastCompiler_->setText(path, QString::fromUtf8(bytes));
                 else
                     pastCompiler_->setBytes(path, bytes);
