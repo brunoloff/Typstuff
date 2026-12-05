@@ -15,7 +15,9 @@ T.Popup {
     parent: T.Overlay.overlay
     anchors.centerIn: parent
     width: 720
-    height: 470
+    // At least 470, taller when a page needs it (wrapped rows), never past the window.
+    height: Math.min(parent ? parent.height - 40 : 470, Math.max(470, implicitContentHeight))
+    clip: true
     modal: true
     focus: true
     padding: 0
@@ -143,6 +145,8 @@ T.Popup {
                     currentIndex: speeds.indexOf(dialog.s.scrollSpeed)
                     onActivated: index => dialog.s.scrollSpeed = speeds[index]
                 }
+                Field { text: "Smooth scrolling" }
+                PCheckBox { Layout.fillWidth: true; objectName: "smoothScrolling"; text: "A notch of the wheel glides rather than jumps"; checked: dialog.s.smoothScrolling; onToggled: dialog.s.smoothScrolling = checked }
                 Field { text: "Long lines" }
                 PCheckBox { Layout.fillWidth: true; text: "Wrap them to the editor's width"; checked: dialog.s.wrapLines; onToggled: dialog.s.wrapLines = checked }
                 Field { text: "Brackets" }

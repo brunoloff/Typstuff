@@ -238,7 +238,7 @@ AppCase {
                     if (!item.visible || item.width === 0)
                         return true
                     const p = item.mapToItem(box, 0, 0)
-                    return p.x + item.width <= box.width + 1
+                    return p.x + item.width <= box.width + 1 && p.y + item.height <= dialog.height + 1
                 }
                 const walk = item => {
                     for (const child of item.children) {
