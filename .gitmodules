@@ -1,0 +1,3 @@
+[submodule "third_party/phitex"]
+	path = third_party/phitex
+	url = https://github.com/accl-kaust/PhiTeX
