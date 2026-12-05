@@ -1,6 +1,6 @@
 # LaTeX alongside Typst: the plan to parity
 
-Status: phases 0 to 2 done (2026-12-05). PhiTeX is a submodule at `third_party/phitex`, on the
+Status: phases 0 to 3 done (2026-12-05). PhiTeX is a submodule at `third_party/phitex`, on the
 fork's `typstuff` branch (`brunoloff/PhiTeX`).
 
 "Parity" means every feature in `docs/features.md` works for a LaTeX project as it does for a
@@ -75,33 +75,45 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
   - `mathLens` and `aiRequests` flags come with their first LaTeX consumer (phases 7 and 10).
   - Highlight tags are still Typst's (`typst::Highlight`); phase 3 gives them a neutral form.
 
+### 3. A LaTeX syntax tree (`latex` only; MIT, no PhiTeX)
+- **`engine/src/latex_syntax/`:** a lossless tree of byte ranges; its leaves in order are the
+  text.
+  - Commands take the `*`, `[…]` and `{…}` right after them (not after `\left` and its kin).
+  - It reads groups, environments, verbatim-like environments (`verbatim`, `lstlisting`,
+    `minted`, `comment`, …) and `\verb`/`\lstinline`/`\mintinline`.
+  - Math is read in every delimiter (`$`, `$$`, `\(\)`, `\[\]`) and in the math
+    environments. Inline math left open ends at a blank line.
+  - `@` is a letter between `\makeatletter` and `\makeatother`, and in packages and classes.
+  - Key=value lists are read too.
+- **Readings** (`pt_latex_*`, wrapped in `src/latex/latex_syntax`):
+  - colours;
+  - the outline: sections, frames, captions, labels and includes;
+  - label uses;
+  - prose;
+  - the document language: polyglossia, babel, the class options.
+
+  `LatexLanguage` uses them all. The outline crosses `\input`, `\include` and `\subfile` from
+  the main file's folder, ranked from the document's highest heading. Labels can be renamed, and
+  their references found.
+- **Not incremental:** it parses the whole text each time. A 1 MB document colours in ~56 ms,
+  and every consumer passes the whole text anyway. Incremental reparsing can come if phase 5's
+  carets need it.
+- **The highlight tags are typstuff's own** (`HighlightTag` in Rust, `document::HighlightTag` in
+  C++, `PT_TAG_*`). Typst's are mapped to them, and the UI no longer includes the engine's header
+  at all.
+- **The corpus** is `tests/latex/`: an article with biblatex, a beamer deck, a thesis in
+  `\include`s, verbatim, minted, `\makeatletter` with a package, math, and XeLaTeX.
+  - All but minted compiled with TeX Live (latexmk).
+  - The XeLaTeX one was not checked on this laptop: TeX Live has no `xelatex` format here.
+- **Left for later:**
+  - the label-references strip opens from Typst's cursor inspection, so LaTeX gets it in phase
+    6 (the references themselves are found now);
+  - catcode changes made by packages are not followed (phase 11's semantic layer would).
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared
 cursor, after 5), **M3** (everyday editing at Typst's level, after 7), and **M4** (parity, after 12).
-
-### 3. A LaTeX syntax tree (size L; `latex` only; MIT, no PhiTeX)
-Most of the Typst UI stands on Typst's own parser: highlighting, the outline, formatting, the
-inspector, cards and the dock. For LaTeX we need our own, approximate one: a lossless concrete
-syntax tree in Rust (`engine/src/latex_syntax/`), incremental per edit like Typst's.
-- **What it parses:**
-  - commands with their `[optional]` and `{mandatory}` arguments;
-  - groups;
-  - environments (`\begin…\end`);
-  - inline and display math (`$`, `$$`, `\(\)`, `\[\]`, and the `equation`/`align`/… family);
-  - comments;
-  - verbatim-like environments (`verbatim`, `lstlisting`, `minted`, `\verb`);
-  - `\makeatletter` regions, and key=value lists.
-- **Built on it:**
-  - **Highlighting** (SY-01–03, SY-09), the instant layer.
-  - **The outline** (NV-01): `\part`…`\subparagraph`, starred forms, `\label`, figures, `\input`
-    and `\include`, beamer frames.
-  - **Labels and references:** `\label`, `\ref`, `\eqref`, `\autoref`, `\cref`, `\cite*`, and
-    biblatex's variants.
-  - **Prose ranges** for spelling (ED-29).
-  - **The document language:** babel, polyglossia, `\documentclass[english]`.
-- **Done when:** it parses the LaTeX test corpus (see below) without losing text, and highlighting
-  and the outline work in the editor for `.tex`.
 
 ### 4. The LaTeX engine: compile and preview (size L) → **M1**
 `engine/src/latex/` behind the `latex` feature implements `DocumentWorld`/`CompiledDocument`

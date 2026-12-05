@@ -114,7 +114,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | ED-26 | `tst_insert` test_citation_completes_bib_keys, test_reference_completions_say_what_they_read |
 | ED-27 | `tst_insert` test_new_bibliography_entry, test_new_entry_cited_inside_a_footnote; `labels_test` BibTeX.WritesAnEntryThatReadsBack, EmptyFieldsAreLeftOutAndKeysChecked, JournalBooktitlePublisherAndPages; `tests/qml/tst_inserts.qml` test_a_bibliography_key_from_author_and_year; `tst_citations` test_not_cited_in_math, test_cited_apart_from_a_word, test_undo_takes_back_both, test_refusals_are_marked_in_place, test_the_key_from_the_first_keys; `tests/qml/tst_inserts.qml` test_a_new_entrys_citation |
 | ED-28 | `tst_insert` test_speaker_note; `tests/qml/tst_inserts.qml` test_a_speaker_note_on_a_line_of_its_own; `tst_slide_follow` test_speaker_note_at_the_end_of_the_slide, test_speaker_note_outside_a_slide; `tests/qml/tst_slides.qml` test_speaker_note_at_a_slides_end; `tst_slide_follow` test_speaker_note_at_the_end_of_the_slide (the dock's notes button goes to the note) |
-| ED-29 | `spelling_test` Spelling.LanguageFromTheSetRule, WhetherADictionaryCoversTheLanguage; `tst_spelling` test_a_missing_dictionary_is_said_once; `tst_page_menu` test_corrections_on_the_pages; `tst_spelling` (skipped without Hunspell or en_US; test_many_words_on_the_pages: placed on the pages a few at a time), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed; `tst_spelling` test_wavy_line_follows_a_new_wrap, `tst_layouts` test_source_marks_follow_a_new_wrap; `tst_spelling` test_f7_goes_through_the_misspelt_words, test_f7_with_no_misspelt_word; `tst_navigation` test_the_listed_keys_are_the_apps (F7 listed) |
+| ED-29 | `spelling_test` Spelling.LanguageFromTheSetRule, WhetherADictionaryCoversTheLanguage; `tst_spelling` test_a_missing_dictionary_is_said_once; `tst_page_menu` test_corrections_on_the_pages; `tst_spelling` (skipped without Hunspell or en_US; test_many_words_on_the_pages: placed on the pages a few at a time), `spelling_test` Spelling.*, Speller.ChecksSuggestsAndLearns, engine `highlight::tests::prose_*`; manual: a German document with `hunspell-de` installed; `tst_spelling` test_wavy_line_follows_a_new_wrap, `tst_layouts` test_source_marks_follow_a_new_wrap; `tst_spelling` test_f7_goes_through_the_misspelt_words, test_f7_with_no_misspelt_word; `tst_navigation` test_the_listed_keys_are_the_apps (F7 listed); LaTeX: engine `latex_syntax::prose::tests`, `latex_syntax::language::tests`, `latex_language_test` LatexLanguage.ReadsProseAndTheDocumentsLanguage |
 | ED-30 | `tst_insert` test_tab_through_the_projects_theorem, test_tab_out_of_a_proof, test_tab_through_a_tables_cells, test_insert_menu_items_are_made_in_the_menu; `tests/qml/tst_inserts.qml` (the stops of each insert), test_a_theorems_name_is_left_out; `tests/qml/tst_typing_helpers.qml` test_places_in_their_order; `article_test` ArticleSetup.HowTheProjectsOwnTheoremsAreCalled |
 | ED-31 | `tests/qml/tst_section_moves.qml`; `tst_sections` test_alt_down_on_a_heading_moves_its_section, test_a_section_stays_in_its_parent, test_on_the_pages_too; `tst_page_menu` test_nothing_to_move_at_the_start |
 
@@ -122,7 +122,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 
 | ID | Tests |
 |---|---|
-| SY-01, SY-02 | `highlight_positions.rs`, `typst_highlighter_test` |
+| SY-01, SY-02 | `highlight_positions.rs`, `typst_highlighter_test`; LaTeX: engine `latex_syntax::highlight::tests`, `latex_corpus.rs`, `latex_language_test` LatexLanguage.ColoursFromTheSyntaxTree |
 | SY-03 | `typst_highlighter_test` ReplacingAllTheTextColoursTheNewText, SaysWhenItHasColouredAParse, TheTextItemCanBeToldToDrawItsColours; manual: a file opened in a project with many files shows its colours without typing |
 | SY-04, SY-05 | `tst_formatting` test_completion_on_hash, test_completion_matching, test_completion_narrows_and_closes, test_undo_after_a_completion |
 | SY-07 | `tst_param_card`, `inspect.rs` documentation_comes_as_plain_text |
@@ -255,7 +255,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 
 | ID | Tests |
 |---|---|
-| NV-01, NV-02 | `tst_navigation` test_outline_*, `text_test` Outline.* |
+| NV-01, NV-02 | `tst_navigation` test_outline_*, `text_test` Outline.*; LaTeX: engine `latex_syntax::outline::tests`, `latex_corpus.rs`, `latex_language_test` LatexLanguage.Outlines*, `tst_latex_source` test_the_outline_reads_across_includes |
 | NV-03 | Manual (two devices): the outline shows a dot in each person's colour by their section |
 | NV-04, NV-08 | `tst_navigation` test_problems |
 | NV-05, NV-06 | `tst_navigation` test_search, test_ctrl_shift_f_takes_the_selection, test_search_escape_goes_back |
