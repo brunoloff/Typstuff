@@ -23,13 +23,14 @@ RowLayout {
     readonly property var here: {
         void host.info // read again as the cursor moves or the text changes
         const t = editor.textRange(0, editor.length)
-        const list = SlideText.slides(t)
+        const list = SlideText.slides(t, host.editor.language.id)
         const i = SlideText.slideAt(list, editor.cursorPosition)
         if (i < 0)
             return null
-        const reveal = RevealEdits.stepAt(t, list[i], editor.cursorPosition)
+        // Reveal from step writes Typst's #pause and #uncover: beamer's overlays are typed in the source.
+        const reveal = latex ? { step: "", possible: false, by: "" } : RevealEdits.stepAt(t, list[i], editor.cursorPosition)
         return { slide: list[i], step: reveal.step, possible: reveal.possible, by: reveal.by,
-                 notes: /\/\/ NOTE:/.test(t.slice(list[i].start, list[i].end)), offer: SlideCount.offer(t, list[i]) }
+                 notes: notePattern.test(t.slice(list[i].start, list[i].end)), offer: SlideCount.offer(t, list[i]) }
     }
     visible: here !== null
     spacing: 2
@@ -51,10 +52,13 @@ RowLayout {
         }
         host.done()
     }
-    // The slide's speaker note in the source: its `// NOTE:` line, the cursor after the words.
+    // A slide's speaker note: Typst's `// NOTE:` line, beamer's \note{…}.
+    readonly property bool latex: editor.language.id === "latex"
+    readonly property var notePattern: latex ? /\\note\s*(\[[^\]\n]*\])?\{/ : /\/\/ NOTE:[ \t]*/
+    // The slide's speaker note in the source, the cursor at its words.
     function goToNote() {
         const t = editor.textRange(here.slide.start, here.slide.end)
-        const found = /\/\/ NOTE:[ \t]*/.exec(t)
+        const found = notePattern.exec(t)
         if (!found)
             return
         editor.sideRequested("source")
@@ -92,7 +96,7 @@ RowLayout {
         Accessible.name: "Go to the speaker note"
         ToolTip.visible: hovered
         ToolTip.delay: 500
-        ToolTip.text: "Speaker note: go to its // NOTE: line in the source"
+        ToolTip.text: "Speaker note: go to it in the source"
         onClicked: bar.goToNote()
     }
     PButton {

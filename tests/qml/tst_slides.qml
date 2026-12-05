@@ -200,4 +200,32 @@ TestCase {
         const h = SlideEdits.speakerNote(headings, SlideText.slides(headings)[0])
         compare(applied(headings, h), headings.replace("Text.\n", "Text.\n// NOTE: \n"))
     }
+    // Beamer's frames and overlays (BeamerText.js, through SlideText with "latex").
+    readonly property string beamer: "\\documentclass{beamer}\n\\begin{document}\n"
+        + "\\begin{frame}{One}\n  A \\pause B\n  \\only<3>{C} % \\pause\n\\end{frame}\n\n"
+        + "% \\begin{frame} not one\n\\begin{frame}\n  \\begin{itemize}\n    \\item<+-> x\n    \\item<+-> y\n"
+        + "  \\end{itemize}\n\\end{frame}\n\\end{document}\n"
+    function test_beamer_frames_and_their_steps() {
+        const list = SlideText.slides(beamer, "latex")
+        compare(list.length, 2, "a commented \\begin{frame} is none")
+        compare(beamer.slice(list[0].start, list[0].end), "\\begin{frame}{One}\n  A \\pause B\n  \\only<3>{C} % \\pause\n\\end{frame}")
+        const steps = SlideText.steps(beamer, list[0], "latex")
+        compare(steps.map(s => [s.kind, s.number]), [["pause", 2], ["only", 3]], "the commented \\pause left out")
+        compare(beamer[steps[0].shown], "B")
+        compare(beamer[steps[1].shown], "C")
+        compare(SlideText.steps(beamer, list[1], "latex").map(s => s.number), [1, 2], "incremental items")
+        verify(SlideText.animatedAt(beamer, beamer.indexOf("A \\pause"), "latex"))
+        compare(SlideText.slides(beamer), [], "Typst's reading finds none")
+    }
+    function test_beamer_new_slides_and_notes() {
+        const list = SlideText.slides(beamer, "latex")
+        const made = SlideEdits.newSlide(beamer, list, beamer.indexOf("A \\pause"), "steps", "latex")
+        verify(made.text.startsWith("\n\n\\begin{frame}{}\n  \\begin{itemize}\n    \\item<1-> First point"), made.text)
+        compare(made.from, list[0].end, "after the cursor's frame")
+        compare(made.cursor, list[0].end + "\n\n\\begin{frame}{".length, "in its title")
+        const note = SlideEdits.speakerNote(beamer, list[0], "latex")
+        const out = beamer.slice(0, note.from) + note.text + beamer.slice(note.to)
+        verify(out.indexOf("  \\note{}\n\\end{frame}") > 0, out)
+        compare(out.slice(note.cursor - 6, note.cursor), "\\note{")
+    }
 }

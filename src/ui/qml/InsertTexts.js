@@ -34,12 +34,11 @@ function forArticles(item) {
 
 // The inserts in the Insert menu's order. In a deck its own come first, new slides before the
 // speaker note, then a {separator: true} and what both have (an equation, citations,
-// references); in an article only an article's (new slides and notes are a deck's). A LaTeX
-// deck (beamer) has no new slides yet: they are Typst's.
-function ordered(deck, language = "typst") {
+// references); in an article only an article's (new slides and notes are a deck's).
+function ordered(deck) {
     if (!deck)
         return items.filter(i => !forDecks(i))
-    const decks = items.filter(i => forDecks(i) && !(language === "latex" && i.action.startsWith("slide-")))
+    const decks = items.filter(forDecks)
     decks.sort((a, b) => b.action.startsWith("slide-") - a.action.startsWith("slide-"))
     return decks.concat([{ separator: true }], items.filter(i => !forDecks(i) && !forArticles(i)))
 }

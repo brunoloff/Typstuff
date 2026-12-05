@@ -203,31 +203,6 @@ OutlineEntry slideEntry(const Reading &at, const QRegularExpressionMatch &slide,
             slideWords(at.text, at.position + slide.capturedEnd() - 1)};
 }
 
-// Slides of one title in a row (an animation's steps written out as slides) read "Title (2/3)"
-// and keep the first words of their bodies to tell them apart; a slide of its own keeps neither.
-void numberRepeats(std::vector<OutlineEntry> &entries) {
-    std::vector<std::size_t> run; // the slides of one title so far, as indexes into entries
-    const auto close = [&entries, &run] {
-        for (std::size_t k = 0; k < run.size(); ++k) {
-            OutlineEntry &entry = entries[run[k]];
-            if (run.size() > 1)
-                entry.text += QStringLiteral(" (%1/%2)").arg(k + 1).arg(run.size());
-            else
-                entry.detail.clear();
-        }
-        run.clear();
-    };
-    for (std::size_t i = 0; i < entries.size(); ++i) {
-        if (entries[i].kind != OutlineEntry::Kind::Heading)
-            continue;
-        if (!run.empty() && (!entries[i].slide || entries[i].text != entries[run.front()].text))
-            close();
-        if (entries[i].slide)
-            run.push_back(i);
-    }
-    close();
-}
-
 // A file that applies a template to itself (a bare "#show:") is a document of its own, such
 // as an example beside the main one: not part of the main document's outline.
 const QRegularExpression templatePattern(QStringLiteral("(^|\\n)#show\\s*:"));
@@ -265,6 +240,31 @@ void appendWithIncludes(const std::map<QString, QString> &texts, const QString &
 }
 
 } // namespace
+
+// Slides of one title in a row (an animation's steps written out as slides) read "Title (2/3)"
+// and keep the first words of their bodies to tell them apart; a slide of its own keeps neither.
+void numberRepeats(std::vector<OutlineEntry> &entries) {
+    std::vector<std::size_t> run; // the slides of one title so far, as indexes into entries
+    const auto close = [&entries, &run] {
+        for (std::size_t k = 0; k < run.size(); ++k) {
+            OutlineEntry &entry = entries[run[k]];
+            if (run.size() > 1)
+                entry.text += QStringLiteral(" (%1/%2)").arg(k + 1).arg(run.size());
+            else
+                entry.detail.clear();
+        }
+        run.clear();
+    };
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        if (entries[i].kind != OutlineEntry::Kind::Heading)
+            continue;
+        if (!run.empty() && (!entries[i].slide || entries[i].text != entries[run.front()].text))
+            close();
+        if (entries[i].slide)
+            run.push_back(i);
+    }
+    close();
+}
 
 std::vector<OutlineEntry> outlineOf(const QString &path, const QString &text) {
     std::vector<OutlineEntry> entries;

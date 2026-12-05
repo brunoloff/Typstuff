@@ -13,7 +13,7 @@ QtObject {
     required property var editor // EditorPane
 
     function text() { return editor.textRange(0, editor.length) }
-    function slides() { return editor.language.slides ? SlideText.slides(text()) : [] }
+    function slides() { return editor.language.slides ? SlideText.slides(text(), editor.language.id) : [] }
 
     // Runs a "slide-..." action at the cursor; false for any other (or one the pages run).
     function run(action) {
@@ -31,7 +31,8 @@ QtObject {
         const list = slides()
         const i = SlideText.slideAt(list, position)
         if (i < 0) {
-            editor.showToast("The cursor is not in a slide (#slide or a slide's heading)")
+            editor.showToast(editor.language.id === "latex" ? "The cursor is not in a slide (a beamer frame)"
+                                                            : "The cursor is not in a slide (#slide or a slide's heading)")
             return
         }
         const s = list[i]
@@ -93,7 +94,7 @@ QtObject {
         apply(edit)
     }
     function newSlide(kind) {
-        const edit = SlideEdits.newSlide(text(), slides(), editor.cursorPosition, kind)
+        const edit = SlideEdits.newSlide(text(), slides(), editor.cursorPosition, kind, editor.language.id)
         if (edit.block) {
             editor.insertBlock(edit.text, edit.cursor, edit.stops)
         } else {

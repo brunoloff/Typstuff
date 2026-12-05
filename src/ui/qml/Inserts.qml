@@ -117,7 +117,7 @@ QtObject {
         const list = slides.slides()
         const i = SlideText.slideAt(list, editor.cursorPosition)
         if (i >= 0) {
-            slides.apply(SlideEdits.speakerNote(slides.text(), list[i]))
+            slides.apply(SlideEdits.speakerNote(slides.text(), list[i], editor.language.id))
             return
         }
         const at = editor.selectionEnd

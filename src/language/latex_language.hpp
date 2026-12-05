@@ -13,6 +13,7 @@ class LatexLanguage final : public Language {
     [[nodiscard]] Features features() const override {
         return {.formatBar = true,
                 .cards = true,
+                .slides = true,
                 .pageTyping = true,
                 .labels = true,
                 .sectionMoves = true};

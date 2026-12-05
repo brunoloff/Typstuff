@@ -144,6 +144,7 @@ TEST(Languages, LaTeXHasItsMarks) {
     EXPECT_EQ(latex.completionTriggers(), QStringLiteral("\\{,"));
     EXPECT_EQ(latex.features(), (language::Features{.formatBar = true,
                                                     .cards = true,
+                                                    .slides = true,
                                                     .pageTyping = true,
                                                     .labels = true,
                                                     .sectionMoves = true}));

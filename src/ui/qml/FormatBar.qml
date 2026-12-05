@@ -37,7 +37,7 @@ Rectangle {
         listHint.offer(wasList)
     }
     // Whether the cursor is in a slide with steps (asked only for the footnote button's tip).
-    function animated() { return SlideText.animatedAt(editor.textRange(0, editor.length), editor.cursorPosition) }
+    function animated() { return SlideText.animatedAt(editor.textRange(0, editor.length), editor.cursorPosition, editor.language.id) }
 
     implicitHeight: 40
     color: Theme.surface

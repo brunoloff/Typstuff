@@ -42,13 +42,13 @@ RowLayout {
     }
     UiText {
         objectName: "footnoteStepsHint"
-        visible: SlideText.animatedAt(card.host.editor.textRange(0, card.host.editor.length), card.call.range.start)
+        visible: SlideText.animatedAt(card.host.editor.textRange(0, card.host.editor.length), card.call.range.start, card.host.editor.language.id)
         text: "Numbered again on each step"
         color: Theme.faint
         font.pixelSize: Theme.small
         ToolTip.visible: hintHover.hovered
         ToolTip.delay: 300
-        ToolTip.text: "On a slide with steps, Typst numbers this footnote on each step's page anew."
+        ToolTip.text: "On a slide with steps, " + (card.latex ? "beamer" : "Typst") + " numbers this footnote on each step's page anew."
         HoverHandler { id: hintHover }
     }
 }

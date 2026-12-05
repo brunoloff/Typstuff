@@ -1,4 +1,5 @@
 .pragma library
+.import "BeamerText.js" as BeamerText
 
 // A deck's slides, read from its source: slides made by a call at the start of a line (#slide,
 // #title-slide, #focus-slide... as typslides, polylux and touying name them), or, in a touying
@@ -143,8 +144,11 @@ function headingSlides(t, starts) {
 }
 
 // The slides of a text, in order. A text with no slide call nor touying deck has none: found
-// at once, without reading it character by character (a long document is not a deck).
-function slides(t) {
+// at once, without reading it character by character (a long document is not a deck). language:
+// the file's; a LaTeX file's are its beamer frames (BeamerText.js).
+function slides(t, language = "typst") {
+    if (language === "latex")
+        return BeamerText.slides(t)
     const touying = /#import\s+"@preview\/touying:/.test(t)
     if (!touying && !/#[\w-]*slide[(\[]/.test(t))
         return []
@@ -170,7 +174,9 @@ function firstStep(spec) {
 // argument of #grid), number, kind ("pause", "uncover", "only"), shown (where what it reveals
 // starts)}. A pause starts the step after the pauses before it; uncover and only start at the
 // first step they name.
-function steps(t, slide) {
+function steps(t, slide, language = "typst") {
+    if (language === "latex")
+        return BeamerText.steps(t, slide)
     const out = []
     const pattern = /#(pause)\b|(#|[^\w.#-])(uncover|only)\(/g
     pattern.lastIndex = slide.start
@@ -195,10 +201,10 @@ function steps(t, slide) {
 }
 
 // Whether position is in a slide with steps (where a footnote is numbered again on each step).
-function animatedAt(t, position) {
-    const list = slides(t)
+function animatedAt(t, position, language = "typst") {
+    const list = slides(t, language)
     const i = slideAt(list, position)
-    return i >= 0 && steps(t, list[i]).length > 0
+    return i >= 0 && steps(t, list[i], language).length > 0
 }
 
 // The steps' markers of a page or pages ([{page, x, y, number}], y in points): those on one page

@@ -18,7 +18,10 @@ text::OutlineEntry entryOf(const QString &path, const latex::SyntaxEntry &e) {
     const Kind kind = e.kind == latex::SyntaxEntry::Kind::Figure  ? Kind::Figure
                       : e.kind == latex::SyntaxEntry::Kind::Label ? Kind::Label
                                                                   : Kind::Heading;
-    return {kind, path, e.position, e.line, e.level, e.text, e.slide, {}};
+    // A beamer frame without a title reads as Typst's untitled slides do.
+    const QString text =
+        e.slide && e.text.trimmed().isEmpty() ? QStringLiteral("Untitled slide") : e.text;
+    return {kind, path, e.position, e.line, e.level, text, e.slide, {}};
 }
 
 // Headings ranked from 1: the highest the entries have (\section in an article) is 1.
@@ -69,6 +72,7 @@ std::vector<text::OutlineEntry> LatexLanguage::outline(const QString &path,
         if (e.kind != latex::SyntaxEntry::Kind::Include)
             entries.push_back(entryOf(path, e));
     rankFromOne(entries);
+    text::numberRepeats(entries);
     return entries;
 }
 
@@ -83,6 +87,7 @@ LatexLanguage::documentOutline(const std::map<QString, QString> &texts,
             !canBeMain(text))
             reading.append(path);
     rankFromOne(reading.entries);
+    text::numberRepeats(reading.entries);
     return reading.entries;
 }
 

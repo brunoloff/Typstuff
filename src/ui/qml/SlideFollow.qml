@@ -33,7 +33,7 @@ QtObject {
     // The cursor's slide on the pages once a compile has it there: the page my cursor is on
     // (the first, of a slide with steps), else the slide's first; false while it is not there.
     function show() {
-        const list = SlideText.slides(editor.textRange(0, editor.length))
+        const list = SlideText.slides(editor.textRange(0, editor.length), editor.language.id)
         const i = SlideText.slideAt(list, editor.cursorPosition)
         if (i < 0)
             return true

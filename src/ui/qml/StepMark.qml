@@ -40,7 +40,7 @@ Rectangle {
     ToolTip.delay: 300
     ToolTip.text: extra ? extraTip : past ? pastTip + offerTip
                   : (mark.place.numbers.length === 1 ? "Shows from step " + mark.place.number
-                     : "Here steps " + mark.place.numbers.join(", ") + " start") + " of this slide (#pause, #uncover or #only)"
+                     : "Here steps " + mark.place.numbers.join(", ") + " start") + " of this slide (its pauses and overlays)"
     readonly property string pastTip: past ? (mark.place.numbers.length === 1 ? "Step " + mark.place.number : "Steps " + mark.place.numbers.join(", "))
         + " never show: the slide has " + mark.place.past + (mark.place.past === 1 ? " step" : " steps") + ". typslides counts"
         + " the #pause lines and the #uncover and #only at the slide's top level, not those inside another:"

@@ -15,6 +15,13 @@ const kinds = {
              heading: "- ${First point}\n#pause\n- ${Second point}\n#pause\n- ${Third point}" },
     formula: { body: "$ ${a^2 + b^2 = c^2} $\n", heading: "$ ${a^2 + b^2 = c^2} $" }
 }
+// A beamer deck's (a LaTeX file's): a frame, its title first.
+const beamerKinds = {
+    plain: "  ${}\n",
+    steps: "  \\begin{itemize}\n    \\item<1-> ${First point}\n    \\item<2-> ${Second point}\n"
+           + "    \\item<3-> ${Third point}\n  \\end{itemize}\n",
+    formula: "  \\[ ${a^2 + b^2 = c^2} \\]\n"
+}
 
 // The palette's commands on the slide at the cursor, and to go from slide to slide past their
 // steps (SlideCommands.qml and the pages run them).
@@ -95,11 +102,14 @@ function move(t, list, i, direction, cursor) {
 
 // A new slide of a kind (as in kinds): written as the deck's are, after the slide the cursor is
 // in, else at the cursor (at) as a paragraph of its own. Its Tab stops are in the text written.
-function newSlide(t, list, at, kind) {
+function newSlide(t, list, at, kind, language = "typst") {
     const k = kinds[kind] || kinds.plain
     const headings = list.length > 0 && list[0].heading
+    const template = language === "latex"
+                   ? "\\begin{frame}{${}}\n" + (beamerKinds[kind] || beamerKinds.plain) + "\\end{frame}"
+                   : headings ? "== ${}\n\n" + k.heading : "#slide(title: [${}])[\n" + k.body + "]"
     // The last place just after it: Tab out of the slide, then a plain Tab (as Insert's).
-    const written = Snippets.parse((headings ? "== ${}\n\n" + k.heading : "#slide(title: [${}])[\n" + k.body + "]") + "${}")
+    const written = Snippets.parse(template + "${}")
     const i = SlideText.slideAt(list, at)
     if (i < 0)
         return { block: true, text: written.text, cursor: written.cursor, stops: written.stops }
@@ -111,7 +121,14 @@ function newSlide(t, list, at, kind) {
 // A speaker note (`// NOTE: `) at the end of the slide's body, on a line of its own before its
 // closing "]" (indented as the body's last line), the cursor after it; a heading's slide's after
 // its last line.
-function speakerNote(t, slide) {
+function speakerNote(t, slide, language = "typst") {
+    if (language === "latex") { // beamer's \note{}, on a line of its own before \end{frame}
+        const close = t.lastIndexOf("\\end", slide.end - 1)
+        const line = SlideText.lineStart(t, close)
+        const at = t.slice(line, close).trim() === "" ? line : close
+        const text = (at === line ? "  " : "\n  ") + "\\note{}\n"
+        return { from: at, to: at, text: text, cursor: at + text.length - 2 }
+    }
     const note = "// NOTE: "
     if (slide.heading || t[slide.end - 1] !== "]")
         return { from: slide.end, to: slide.end, text: "\n" + note, cursor: slide.end + 1 + note.length }

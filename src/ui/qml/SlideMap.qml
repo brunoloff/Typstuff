@@ -28,18 +28,22 @@ QtObject {
     function refresh() {
         const path = editor.path
         const t = editor.language.slides && Workspace.previewing === "" ? editor.textRange(0, editor.length) : ""
-        const found = [], places = [], past = []
-        for (const s of SlideText.slides(t)) {
-            const pages = []
-            for (const a of Workspace.carets.areasOf(path, s.start, s.end))
-                if (pages.indexOf(a.page) < 0)
-                    pages.push(a.page)
-            if (pages.length > 0)
-                found.push({ start: s.start, end: s.end, pages: pages.sort((a, b) => a - b) })
-            const steps = SlideText.steps(t, s)
+        const places = [], past = []
+        const beamer = editor.language.id === "latex"
+        // Each slide as read (its name tells typslides' counted kinds), with its pages.
+        const all = SlideText.slides(t, editor.language.id).map(s => Object.assign({}, s, { pages: pagesOf(path, s) }))
+        if (beamer)
+            filledGaps(all)
+        for (const s of all) {
+            const pages = s.pages
+            const steps = SlideText.steps(t, s, editor.language.id)
             const missing = stepsPast(steps, pages)
             for (const step of steps) {
-                const caret = Workspace.carets.caretAt(path, step.shown)
+                // Beamer's: on the frame's page for that step, its overlays' text being laid out
+                // (hidden) on the steps before it too; else where its text first shows.
+                const page = beamer ? pages[step.number - 1] : undefined
+                const caret = page !== undefined ? Workspace.carets.caretNear(path, step.shown, page)
+                                                 : Workspace.carets.caretAt(path, step.shown)
                 if (caret.page !== undefined && (!missing || step.number <= pages.length))
                     places.push({ page: caret.page, x: 2, y: caret.top, number: step.number })
             }
@@ -48,8 +52,37 @@ QtObject {
                 past.push(marked)
         }
         source = t
-        slides = found
+        slides = all.filter(s => s.pages.length > 0).map(s => ({ start: s.start, end: s.end, pages: s.pages }))
         stepPlaces = SlideText.mergedMarks(places, nearPt).concat(past)
+    }
+    // The pages showing a slide's text, in order.
+    function pagesOf(path, slide) {
+        const pages = []
+        for (const a of Workspace.carets.areasOf(path, slide.start, slide.end))
+            if (pages.indexOf(a.page) < 0)
+                pages.push(a.page)
+        return pages.sort((a, b) => a - b)
+    }
+    // Beamer's: a frame no page shows text of (a title page: its words are the preamble's) takes
+    // the pages between its neighbours' that none of them shows: all of them for one such frame,
+    // one each for as many frames as pages. (An empty Typst slide shows nothing yet.)
+    function filledGaps(all) {
+        for (let i = 0; i < all.length; ++i) {
+            if (all[i].pages.length > 0)
+                continue
+            let j = i
+            while (j < all.length && all[j].pages.length === 0)
+                ++j
+            const from = i > 0 ? all[i - 1].pages[all[i - 1].pages.length - 1] + 1 : 0
+            const to = j < all.length ? all[j].pages[0] : -1
+            const gap = to < 0 ? [] : Array.from({ length: Math.max(0, to - from) }, (_, k) => from + k)
+            if (j - i === 1 && gap.length > 0)
+                all[i].pages = gap
+            else if (gap.length === j - i)
+                for (let k = i; k < j; ++k)
+                    all[k].pages = [gap[k - i]]
+            i = j
+        }
     }
     // The steps a slide asks for past its pages (as compiled without errors), which never show:
     // typslides counts a slide's steps from its #pause lines and the #uncover and #only at its

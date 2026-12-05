@@ -27,6 +27,9 @@ struct OutlineEntry {
 // The headings, figures and labels of one file, in order. Lines inside raw blocks (```) and
 // comments are skipped; this is a reading of the source, not of the compiled document.
 [[nodiscard]] std::vector<OutlineEntry> outlineOf(const QString &path, const QString &text);
+// Slides of one title in a row (an animation's steps written out as slides) read "Title (2/3)"
+// and keep the first words of their bodies to tell them apart; a slide of its own keeps neither.
+void numberRepeats(std::vector<OutlineEntry> &entries);
 
 // The outline of several files as the document reads: the main file's, each included file's
 // entries where its #include is; then the document's other files (isSource) that nothing

@@ -69,9 +69,9 @@ T.Popup {
                 places.push({ group: "Files", text: f, icon: "fileText", detail: "", path: f, position: 0 })
         // A deck's inserts and slide commands only in a deck (as the Insert menu has them).
         const deck = Workspace.outline.some(e => e.slide)
-        const inserts = InsertTexts.ordered(deck, Workspace.language.id).filter(c => !c.separator && (matches(c.text) || matches("Insert " + c.text)))
+        const inserts = InsertTexts.ordered(deck).filter(c => !c.separator && (matches(c.text) || matches("Insert " + c.text)))
                                    .map(c => ({ group: "Insert", text: c.text, icon: c.icon, detail: "", action: c.action }))
-        const actions = commands.concat(deck && !latex ? SlideEdits.commands : []).filter(c => matches(c.text))
+        const actions = commands.concat(deck ? SlideEdits.commands : []).filter(c => matches(c.text))
                                 .map(c => ({ group: "Commands", text: c.text, icon: c.icon, detail: c.keys ?? "", action: c.action,
                                              disabled: !inSlide && onSlideCommand(c.action) }))
         const out = PaletteCommands.ranked(q, places, inserts, actions)
@@ -90,7 +90,7 @@ T.Popup {
         else
             fileChosen(item.path, item.position)
     }
-    onAboutToShow: inSlide = SlideText.slideAt(SlideText.slides(editor.textRange(0, editor.length)), editor.cursorPosition) >= 0
+    onAboutToShow: inSlide = SlideText.slideAt(SlideText.slides(editor.textRange(0, editor.length), editor.language.id), editor.cursorPosition) >= 0
     onOpened: { query.text = ""; refresh(); query.forceActiveFocus(); Workspace.requestLabels() }
 
     contentItem: ColumnLayout {
