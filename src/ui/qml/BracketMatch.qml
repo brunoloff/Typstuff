@@ -41,7 +41,9 @@ Item {
     readonly property Connections follow: Connections {
         target: match.area
         function onCursorPositionChanged() { Qt.callLater(match.find) }
-        function onTextChanged() { Qt.callLater(match.find) }
+        // The pair goes at once: until find runs, its positions are the old text's (past the
+        // end of a shorter one).
+        function onTextChanged() { match.pair = []; Qt.callLater(match.find) }
         function onSelectionStartChanged() { Qt.callLater(match.find) }
     }
 

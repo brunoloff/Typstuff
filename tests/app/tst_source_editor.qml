@@ -216,6 +216,17 @@ AppCase {
         place(at("#g"))
         tryCompare(m, "pair", [], 2000, "none by the cursor")
     }
+    // The pair's marks never ask where the old text was: a shorter text at once has none.
+    function test_bracket_pair_of_a_text_made_shorter() {
+        const m = findChild(editor, "bracketMatch")
+        setText("#f(" + "word ".repeat(80) + ")\n", 0)
+        place(at(")\n") + 1)
+        tryCompare(m, "pair", [at(")\n"), at("(")], 2000)
+        failOnWarning(/out of range/)
+        editor.replaceRange(0, editor.length, "#g\n")
+        settle()
+        tryCompare(m, "pair", [], 2000)
+    }
     // ED-24: brackets and quotes typed in pairs: the closer stepped over, Backspace takes both,
     // a selection wrapped; not before a word; off in the settings, as typed.
     function test_closing_brackets() {
