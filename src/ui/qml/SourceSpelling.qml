@@ -96,9 +96,15 @@ Item {
     onPathChanged: { words = []; checkedText = ""; placing.stop(); later.restart() }
     Timer { id: later; interval: 500; onTriggered: if (spelling.area.text !== spelling.checkedText) spelling.recheck() }
     Timer { id: placing; interval: 0; onTriggered: spelling.placeSome() }
+    // Until the text is checked again, its words are the old text's: those past a shorter
+    // text's end go at once (their marks would ask where text is that is no longer there).
+    function dropPastTheEnd() {
+        if (words.length > 0 && words[words.length - 1].end > area.length)
+            words = words.filter(w => w.end <= area.length)
+    }
     Connections {
         target: spelling.area
-        function onTextChanged() { later.restart() }
+        function onTextChanged() { spelling.dropPastTheEnd(); later.restart() }
     }
     Connections {
         target: Workspace.spelling
@@ -114,6 +120,8 @@ Item {
     Connections {
         target: Workspace
         function onCompiled() { if (spelling.words.length > 0) spelling.placeOnPages() }
+        // Another project, its file perhaps of the same name: the words were the other text's.
+        function onOpened() { spelling.words = []; spelling.checkedText = ""; placing.stop(); later.restart() }
     }
 
     Repeater {

@@ -23,6 +23,25 @@ AppCase {
     // The words underlined (a copy: the list is replaced on each check).
     function misspelt() { return spelling().words.map(w => text().slice(w.start, w.end)) }
 
+    // Words past a text made shorter go at once, and another project's file of the same name
+    // starts with none of this one's: their marks never ask where text no longer is.
+    function test_no_words_of_an_older_text() {
+        setText("= Notes\n\n" + "Some words ".repeat(30) + "and a sentense at the end.\n")
+        tryVerify(() => misspelt().indexOf("sentense") >= 0, 5000, JSON.stringify(misspelt()))
+        failOnWarning(/out of range/)
+        editor.replaceRange(0, editor.length, "= Notes\n")
+        compare(spelling().words.length, 0, "the word past the end went with the text")
+        setText(start)
+        tryVerify(() => misspelt().indexOf("sentense") >= 0, 5000)
+        const other = AppTest.makeProject({ "main.typ": "= Short\n" })
+        const mine = folder
+        verify(Workspace.openFolder(other))
+        tryVerify(() => text() === "= Short\n", 5000)
+        compare(spelling().words.length, 0, "none of the other project's")
+        verify(Workspace.openFolder(mine))
+        tryVerify(() => text() === start, 5000)
+        openFile("main.typ")
+    }
     function test_misspelt_prose_is_underlined() {
         setText(start)
         tryVerify(() => misspelt().indexOf("sentense") >= 0, 5000, JSON.stringify(misspelt()))
