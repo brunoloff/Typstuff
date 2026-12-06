@@ -1,71 +1,14 @@
 //! The LaTeX corpus (tests/latex) built by PhiTeX through LatexWorld, as the app builds it: each
 //! document's pages and diagnostics, an edit built again, and the timings printed
-//! (`cargo test --features latex --test latex_world -- --nocapture`). Needs TeX Live.
+//! (`cargo test --features latex --test engine latex_world -- --nocapture`). Needs TeX Live.
 #![cfg(feature = "latex")]
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::time::Instant;
 
-use typstuff_typst::latex::{Compiled, LatexWorld, Options};
+use typstuff_typst::latex::{LatexWorld, Options};
 
-fn corpus(project: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../tests/latex")
-        .join(project)
-}
-
-/// A world with a corpus project's files, its main file main.tex.
-fn world(project: &str) -> LatexWorld {
-    let cache = Path::new(env!("CARGO_TARGET_TMPDIR")).join("latex-cache");
-    let mut world = LatexWorld::new(Options {
-        cache,
-        threads: 2,
-        allow_downloads: false,
-        default_program: "pdflatex",
-    });
-    let root = corpus(project);
-    for path in files(&root) {
-        let name = path
-            .strip_prefix(&root)
-            .unwrap()
-            .to_string_lossy()
-            .into_owned();
-        let bytes = std::fs::read(&path).unwrap();
-        match String::from_utf8(bytes) {
-            Ok(text) => world.set_text(&name, text),
-            Err(bytes) => world.set_bytes(&name, bytes.into_bytes()),
-        }
-    }
-    world.set_main("main.tex");
-    world
-}
-
-fn files(dir: &Path) -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    for entry in std::fs::read_dir(dir).unwrap().flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            out.extend(files(&path));
-        } else {
-            out.push(path);
-        }
-    }
-    out
-}
-
-fn build(world: &mut LatexWorld, what: &str) -> Compiled {
-    let started = Instant::now();
-    let built = world.compile().unwrap_or_else(|e| panic!("{what}: {e}"));
-    println!(
-        "{what}: {} pages in {:.0} ms",
-        built.pages.len(),
-        started.elapsed().as_secs_f64() * 1e3
-    );
-    let errors: Vec<_> = built.diagnostics.iter().filter(|d| d.error).collect();
-    assert!(errors.is_empty(), "{what}: {errors:?}");
-    assert!(!built.pages.is_empty(), "{what}: no pages");
-    built
-}
+use crate::latex_fixtures::{build, corpus, world};
 
 #[test]
 fn the_corpus_builds_and_edits_build_again() {
@@ -177,47 +120,6 @@ fn typed_a_key_at_a_time_the_carets_stay() {
 }
 
 /// The process's resident memory and its peak, in MB (Linux).
-fn memory() -> (u64, u64) {
-    let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
-    let field = |name: &str| {
-        status
-            .lines()
-            .find_map(|l| l.strip_prefix(name))
-            .and_then(|v| v.trim().trim_end_matches("kB").trim().parse::<u64>().ok())
-            .map_or(0, |kb| kb / 1024)
-    };
-    (field("VmRSS:"), field("VmHWM:"))
-}
-
-/// What a project costs in memory once its format is kept (the app's usual start): one session
-/// built and typed in, then a second (a past commit's preview) beside it. Printed; run alone
-/// (`--test latex_world memory -- --nocapture`), as the peak is the process's.
-#[test]
-fn memory_of_one_session_and_a_second_beside_it() {
-    build(&mut world("thesis"), "the format, kept"); // made once
-    let before = memory();
-    let mut first = world("article");
-    build(&mut first, "article");
-    for i in 0..20 {
-        let text = std::fs::read_to_string(corpus("article").join("main.tex")).unwrap();
-        let at = text[..text.find("We fit").unwrap()].encode_utf16().count();
-        first
-            .edit("main.tex", at, at, if i % 2 == 0 { "x" } else { "y" })
-            .unwrap();
-        first.compile().unwrap();
-    }
-    let one = memory();
-    let mut second = world("article");
-    build(&mut second, "article, a second session");
-    let two = memory();
-    println!("MB resident/peak: before {before:?}, one session {one:?}, two sessions {two:?}");
-    // What the sessions add: the tests beside this one share the process and its memory.
-    assert!(
-        two.0.saturating_sub(before.0) < 1024,
-        "{before:?} to {two:?}"
-    );
-}
-
 /// The UTF-16 position of a needle in a corpus file.
 fn unit_of(project: &str, needle: &str) -> usize {
     let text = std::fs::read_to_string(corpus(project).join("main.tex")).unwrap();

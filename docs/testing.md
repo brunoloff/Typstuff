@@ -14,7 +14,7 @@ Layers:
 
 | Layer | Where | Runs |
 |---|---|---|
-| Engine | `engine/tests/engine/*.rs`, one binary (shared fixtures in `engine/tests/engine/common/`); `engine/tests/latex_no_texlive.rs` on its own (it empties `PATH`) | `cargo test` |
+| Engine | `engine/tests/engine/*.rs`, one binary (shared fixtures in `engine/tests/engine/common/`); `engine/tests/latex_no_texlive.rs` on its own (it empties `PATH`), and `engine/tests/latex_memory.rs` (it reads the process's resident memory; the corpus's helpers shared from `engine/tests/engine/latex_fixtures.rs`) | `cargo test` |
 | C++ | `tests/*_test.cpp` (GoogleTest) | `ctest` |
 | QML components | `tests/qml/tst_*.qml` (`qmltestrunner`) | `ctest` (`qml_tests`) |
 | The whole app | `tests/app/tst_*.qml` (Qt Quick Test, `typstuff_app_tests`) | `ctest` (`app_tests`) |

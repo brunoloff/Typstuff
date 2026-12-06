@@ -1,6 +1,7 @@
 //! The engine's integration tests, as one binary: each file a module (a test binary each linked
 //! all of Typst, and PhiTeX with the `latex` feature, again: gigabytes in the target folder).
 //! The LaTeX ones say `#![cfg(feature = "latex")]`; `common` is the position tests' fixtures.
+//! tests/latex_memory.rs is a binary of its own too: it reads the process's resident memory.
 //! tests/latex_no_texlive.rs stays a binary of its own: it takes TeX Live off the process's
 //! `PATH`, which the tests running beside it here would see.
 
@@ -27,6 +28,7 @@ mod label_place;
 mod label_reading;
 mod latex_ai;
 mod latex_corpus;
+mod latex_fixtures;
 mod latex_spike;
 mod latex_world;
 mod link;
