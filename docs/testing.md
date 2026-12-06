@@ -66,7 +66,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 
 | ID | Tests |
 |---|---|
-| PR-01 | Manual: start without a project; the Welcome screen shows Open folder, Clone, Join, Recent; `tst_latex_start` test_a_new_project_is_an_article, `starter_test` Starter.* |
+| PR-01 | Manual: start without a project; the Welcome screen shows Open folder, Clone, Join, Recent; `tst_welcome` (each card inside the column with its text whole, wide and narrow; the LaTeX detail); `tst_latex_start` test_a_new_project_is_an_article, `starter_test` Starter.* |
 | PR-02 | `tst_project` (opens with its files), `project_test` ProjectStartsFromTheCommit… |
 | PR-03 | `tst_app_misc` test_subfolder_of_a_repository, `git_test` ReplacesOnlyTheSubtree |
 | PR-04 | `tst_app_misc` test_plain_folder, `project_test` OpensFoldersOutsideRepositories |

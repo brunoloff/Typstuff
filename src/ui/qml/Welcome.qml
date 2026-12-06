@@ -18,16 +18,36 @@ Rectangle {
         property string title
         property string detail
         signal pressed()
+        // Equal widths whatever their text, which wraps; as tall as the tallest card's text.
         Layout.fillWidth: true
-        implicitHeight: 92
+        Layout.preferredWidth: 1
+        Layout.fillHeight: true
+        implicitHeight: Math.max(92, content.implicitHeight + 2 * content.anchors.margins)
         color: hover.hovered ? Theme.hover : Theme.surface
         ColumnLayout {
-            anchors.fill: parent
+            id: content
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
             anchors.margins: 14
             spacing: 2
             Icon { name: action.iconName; size: 20 }
-            UiText { text: action.title; font.weight: Font.Medium; Layout.topMargin: 6 }
-            UiText { text: action.detail; color: Theme.muted; font.pixelSize: Theme.small }
+            UiText {
+                objectName: "title"
+                text: action.title
+                font.weight: Font.Medium
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+                Layout.topMargin: 6
+            }
+            UiText {
+                objectName: "detail"
+                text: action.detail
+                color: Theme.muted
+                font.pixelSize: Theme.small
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
         }
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: action.pressed() }
@@ -41,10 +61,13 @@ Rectangle {
         UiText {
             text: "Write " + (Workspace.latexEngine ? "Typst or LaTeX" : "Typst") + " together, peer to peer. Your projects stay plain git repositories."
             color: Theme.muted
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
             Layout.topMargin: 10
             Layout.bottomMargin: 22
         }
         RowLayout {
+            objectName: "welcomeActions"
             Layout.fillWidth: true
             spacing: 12
             Action { objectName: "newProject"; iconName: "filePlus"; title: "New project"; detail: Workspace.latexEngine ? "A Typst document or a LaTeX article" : "A Typst document"; onPressed: welcome.newProjectRequested() }
