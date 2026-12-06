@@ -116,10 +116,10 @@ TEST(LatexIde, GoesToDefinitions) {
     EXPECT_EQ(command->start, text.indexOf(QStringLiteral("\\R}")));
     const auto label = at("\\ref{one");
     ASSERT_TRUE(label);
-    EXPECT_EQ(std::pair(label->path, label->start), std::pair(QStringLiteral("ch/one.tex"), 9));
+    EXPECT_EQ(std::pair(label->path, label->start), std::pair(QStringLiteral("ch/one.tex"), qsizetype{9}));
     const auto entry = at("\\cite{knuth84");
     ASSERT_TRUE(entry);
-    EXPECT_EQ(std::pair(entry->path, entry->start), std::pair(QStringLiteral("refs.bib"), 6));
+    EXPECT_EQ(std::pair(entry->path, entry->start), std::pair(QStringLiteral("refs.bib"), qsizetype{6}));
     const auto file = at("\\input{ch/one");
     ASSERT_TRUE(file);
     EXPECT_EQ(std::pair(file->kind, file->path),
