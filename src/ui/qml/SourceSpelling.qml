@@ -131,6 +131,7 @@ Item {
             readonly property rect from: TextPlaces.rectOf(spelling.area, modelData.start)
             readonly property rect to: TextPlaces.rectOf(spelling.area, modelData.end)
             objectName: "spellingWave"
+            visible: from.height > 0 && to.height > 0
             color: Qt.alpha(Theme.dangerText, 0.7)
             x: from.x
             y: from.y + from.height - 3
