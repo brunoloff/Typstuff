@@ -26,3 +26,14 @@ The first release. It includes:
 Linux only for now, as an AppImage: download it, make it executable
 (`chmod +x typstuff-@VERSION@-x86_64.AppImage`) and run it. Later versions arrive through the
 app itself.
+
+For LaTeX documents, install TeX Live (`texlive`, or `texlive-full` for everything). Without
+it, pdfLaTeX documents fetch the packages they need from Shelf; XeLaTeX needs TeX Live.
+
+## Licence and source
+
+The AppImage includes LaTeX's engine, PhiTeX, and so is licensed as a whole under the GNU Affero
+General Public License 3.0 (typstuff's own files are MIT; the licences are in the AppImage's
+`usr/share/doc/typstuff`). Its source is [this tag's tree](https://github.com/brunoloff/Typstuff/tree/v@VERSION@)
+with PhiTeX at [@PHITEX@](https://github.com/brunoloff/PhiTeX/tree/@PHITEX@), the fork's
+`typstuff` branch: GitHub's source archives below leave that submodule out.

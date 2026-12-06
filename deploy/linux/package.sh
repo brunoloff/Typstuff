@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Packages the Linux build in build/linux as an AppImage in dist/, for this computer's
-# architecture. Build first with the deps and linux presets.
+# Packages a Linux build as an AppImage in dist/, for this computer's architecture:
+#   deploy/linux/package.sh [preset]
+# packages build/<preset> (default: linux; the release workflow uses release). Build first with
+# the deps preset and that one.
 set -euo pipefail
 
 readonly linuxdeploy_tag=1-alpha-20251107-1 plugin_tag=1-alpha-20250213-1
@@ -28,9 +30,10 @@ main() {
     fetch linuxdeploy "$linuxdeploy_tag" "linuxdeploy-$arch.AppImage"
     fetch linuxdeploy-plugin-qt "$plugin_tag" "linuxdeploy-plugin-qt-$arch.AppImage"
     fetch linuxdeploy-plugin-appimage "$plugin_tag" "linuxdeploy-plugin-appimage-$arch.AppImage"
-    local appdir=$root/build/AppDir dist=$root/dist
+    local build=$root/build/${1:-linux} appdir=$root/build/AppDir dist=$root/dist
+    [ -f "$build/CMakeCache.txt" ] || { printf 'package.sh: no build in %s\n' "$build" >&2; exit 1; }
     rm -rf "$appdir" && mkdir -p "$dist"
-    DESTDIR=$appdir cmake --install "$root/build/linux" --prefix /usr
+    DESTDIR=$appdir cmake --install "$build" --prefix /usr
     # The English spelling dictionary, where the app looks beside itself (linuxdeploy brings
     # libhunspell along as a library the app links).
     if [ -f /usr/share/hunspell/en_US.aff ] && [ -f /usr/share/hunspell/en_US.dic ]; then

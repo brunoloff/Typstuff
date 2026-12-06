@@ -35,6 +35,15 @@
       }
     },
     {
+      "name": "release",
+      "displayName": "Linux release, with LaTeX's engine (AGPL-3.0 as a whole)",
+      "inherits": "linux",
+      "cacheVariables": {
+        "TYPSTUFF_LATEX": "ON",
+        "TYPSTUFF_RELEASE_BUILD": "ON"
+      }
+    },
+    {
       "name": "dev",
       "displayName": "Linux debug build with tests",
       "inherits": "linux",
@@ -46,6 +55,7 @@
   "buildPresets": [
     { "name": "deps", "configurePreset": "deps" },
     { "name": "linux", "configurePreset": "linux" },
+    { "name": "release", "configurePreset": "release" },
     { "name": "dev", "configurePreset": "dev" }
   ],
   "testPresets": [

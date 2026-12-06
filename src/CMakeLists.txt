@@ -157,5 +157,13 @@ endforeach()
 install(FILES "${CMAKE_SOURCE_DIR}/deploy/icons/typstuff.svg"
     DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
     RENAME io.github.brunoloff.typstuff.svg)
+# The licences, in share/doc/typstuff: MIT for our own files; with LaTeX's engine, PhiTeX's
+# AGPL-3.0 too, which then covers the binary as a whole (README, "Licence").
+install(FILES "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION ${CMAKE_INSTALL_DOCDIR})
+if(TYPSTUFF_LATEX)
+    install(FILES "${CMAKE_SOURCE_DIR}/LICENSE-AGPL-3.0" DESTINATION ${CMAKE_INSTALL_DOCDIR})
+    install(FILES "${CMAKE_SOURCE_DIR}/third_party/phitex/LICENSE" DESTINATION ${CMAKE_INSTALL_DOCDIR}
+        RENAME LICENSE-PhiTeX)
+endif()
 qt_add_resources(typstuff_ui "typstuff_icons" PREFIX "/icons" BASE "${CMAKE_SOURCE_DIR}/deploy/icons"
     FILES ${typstuff_icon_files})

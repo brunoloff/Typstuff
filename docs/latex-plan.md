@@ -474,9 +474,14 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
   the fallback.
 - **The About box** (LY-12): a build with LaTeX's engine says it is AGPL-3.0 as a whole and links
   its source at the commit it was built from (`report::sourceUrl`).
-- **Packaging** (the release build with `TYPSTUFF_LATEX=ON`, the licence files installed, TeX
-  Live recommended in the release notes): proposed to the packaging session, whose files
-  (`deploy/`, the workflows, the presets, `src/CMakeLists.txt`'s install rules) are untouched.
+- **Packaging:** the `release` preset is the `linux` one with `TYPSTUFF_LATEX` and
+  `TYPSTUFF_RELEASE_BUILD`, and `deploy/linux/package.sh release` packages it. The release
+  workflow checks PhiTeX out with the submodules, builds that preset, checks the licences are in
+  the AppDir, and opens a one-page `main.tex` with the AppImage, from the runner's
+  `texlive-latex-base`: PhiTeX must leave its pdfLaTeX format in the data folder. The licences
+  (`LICENSE`, and with LaTeX `LICENSE-AGPL-3.0` and PhiTeX's as `LICENSE-PhiTeX`) are installed in
+  `share/doc/typstuff`. The release notes recommend TeX Live and give the source: the tag's tree,
+  and PhiTeX at the submodule's commit, which GitHub's archives leave out.
 
 ## To do
 

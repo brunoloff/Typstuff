@@ -1,6 +1,7 @@
 name: Release
 
-# Builds the Linux AppImage and checks that it starts. For a version tag such as v0.1.0 it then
+# Builds the Linux AppImage, with LaTeX's engine (the release preset: AGPL-3.0 as a whole), and
+# checks that it starts and builds a LaTeX document. For a version tag such as v0.1.0 it then
 # publishes it as a GitHub release (GitHub adds the source archives itself). By hand it only
 # builds, to try the packaging:
 #   gh workflow run release.yml
@@ -21,6 +22,9 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # PhiTeX, LaTeX's engine (third_party/phitex): the fork's typstuff branch, public.
+          submodules: recursive
       - name: Check the tag names this version
         if: startsWith(github.ref, 'refs/tags/v')
         run: test "${GITHUB_REF_NAME}" = "v$(cat VERSION)"
@@ -32,12 +36,14 @@ jobs:
             libgmock-dev libgl1-mesa-dev libegl1 libxkbcommon-dev libvulkan-dev libdbus-1-3 \
             libfontconfig1 libfreetype6 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 \
             libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
-            libxcb-xinerama0 libxcb-xkb1 file patchelf libhunspell-dev hunspell-en-us
+            libxcb-xinerama0 libxcb-xkb1 file patchelf libhunspell-dev hunspell-en-us \
+            texlive-latex-base
       - name: Restore Qt
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Qt
           key: qt-release-${{ hashFiles('tools/setup.sh') }}
+      # Rust 1.96.1, which the engine's build asks for (RUSTUP_TOOLCHAIN), and Qt.
       - name: Install toolchains
         run: tools/setup.sh
       - name: Restore dependencies
@@ -51,10 +57,14 @@ jobs:
         run: cmake --workflow --preset deps
       - name: Build
         run: |
-          cmake --preset linux -DTYPSTUFF_RELEASE_BUILD=ON
-          cmake --build --preset linux
+          cmake --preset release
+          cmake --build --preset release
       - name: Package
-        run: deploy/linux/package.sh
+        run: |
+          deploy/linux/package.sh release
+          for licence in LICENSE LICENSE-AGPL-3.0 LICENSE-PhiTeX; do
+            test -s "build/AppDir/usr/share/doc/typstuff/$licence"
+          done
       - name: Check that the AppImage starts
         run: |
           export QT_QPA_PLATFORM=offscreen TYPSTUFF_NETWORK=off APPIMAGE_EXTRACT_AND_RUN=1
@@ -62,6 +72,19 @@ jobs:
           export TYPSTUFF_SCREENSHOT_DELAY=3000
           timeout 120 dist/*.AppImage
           test -s "$TYPSTUFF_SCREENSHOT"
+      # A one-page LaTeX document, built by PhiTeX from the runner's TeX Live (texlive-latex-base):
+      # it leaves the pdfLaTeX format PhiTeX made in the data folder.
+      - name: Check that the AppImage builds a LaTeX document
+        run: |
+          export QT_QPA_PLATFORM=offscreen TYPSTUFF_NETWORK=off APPIMAGE_EXTRACT_AND_RUN=1
+          export TYPSTUFF_DATA_DIR=$RUNNER_TEMP/latex-data TYPSTUFF_SCREENSHOT=$RUNNER_TEMP/latex.png
+          export TYPSTUFF_SCREENSHOT_DELAY=30000
+          mkdir -p "$RUNNER_TEMP/latex-doc"
+          printf '%s\n' '\documentclass{article}' '\begin{document}' 'Hello.' '\end{document}' \
+            > "$RUNNER_TEMP/latex-doc/main.tex"
+          timeout 180 dist/*.AppImage "$RUNNER_TEMP/latex-doc"
+          test -s "$TYPSTUFF_SCREENSHOT"
+          ls "$TYPSTUFF_DATA_DIR"/latex/formats/pdflatex_*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux
@@ -85,7 +108,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=${GITHUB_REF_NAME#v}
+          phitex=$(git rev-parse HEAD:third_party/phitex) # the submodule's commit, not checked out
           (cd release && sha256sum * > SHA256SUMS && cat SHA256SUMS)
-          sed "s/@VERSION@/$version/g" deploy/release-notes.md > notes.md
+          sed -e "s/@VERSION@/$version/g" -e "s/@PHITEX@/$phitex/g" deploy/release-notes.md > notes.md
           gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "typstuff $version" \
             --notes-file notes.md

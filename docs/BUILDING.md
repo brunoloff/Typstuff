@@ -58,6 +58,9 @@ build/linux/bin/typstuff
   ([bug-reports.md](bug-reports.md)). Each build records the commit it was built from.
 - The `linux` preset builds the Typst engine with Cargo (into `engine/target`, shared by every
   build folder: it is large), the app, and runs the tests.
+- The `release` preset is the build the release workflow makes: the `linux` preset with LaTeX's
+  engine and `TYPSTUFF_RELEASE_BUILD`, in `build/release`. `deploy/linux/package.sh release`
+  makes the AppImage from it, with the licences in `share/doc/typstuff`.
 
 To keep the computer responsive, limit the work done at once:
 
