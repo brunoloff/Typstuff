@@ -189,6 +189,21 @@ AppCase {
 
     // The AI panel.
     function aiPanel() { return win.sidePanelItem.aiPanel }
+    // A permission's Allow or Deny clicked once it is placed: its delegate shows as soon as it
+    // is made, but its layouts place it at their next polish (a frame later, a while under
+    // load), and a click before that went to where it was not yet. The permission is then
+    // answered, or the run waits on it for good.
+    function answerPermission(button) {
+        tryVerify(() => {
+            for (let p = button; p; p = p.parent)
+                if (isPolishScheduled(p))
+                    return false
+            return button.width > 0 && button.height > 0
+        }, 3000, button.objectName + " placed")
+        const asked = ai().permissions.length
+        mouseClick(button)
+        tryVerify(() => ai().permissions.length === asked - 1, 3000, button.objectName + " answered the permission")
+    }
     function lastOf(event, kind) {
         const thread = ai().thread
         for (let i = thread.length - 1; i >= 0; --i)
@@ -345,7 +360,7 @@ AppCase {
         tryVerify(() => (allow = findChild(aiPanel(), "aiAllow")) !== null && allow.visible, 10000, "asked in the panel")
         compare(findChild(aiPanel(), "aiPermissionText").text, "Read ../paper/01.intro.tex")
         verify(ai().working, "the run waits for the answer")
-        mouseClick(allow)
+        answerPermission(allow)
         tryVerify(() => !ai().working, 10000)
         compare(lastOf("answered", "chat").text, "PERMISSION: allow")
         compare(lastOf("allowed", "permission").text, "Read ../paper/01.intro.tex")
@@ -354,7 +369,7 @@ AppCase {
         typeInBox("may I read /etc/hostname")
         let deny = null
         tryVerify(() => (deny = findChild(aiPanel(), "aiDeny")) !== null && deny.visible, 10000)
-        mouseClick(deny)
+        answerPermission(deny)
         tryVerify(() => !ai().working, 10000)
         compare(lastOf("answered", "chat").text, "PERMISSION: deny")
         verify(lastOf("denied", "permission") !== undefined)
@@ -368,10 +383,12 @@ AppCase {
             tryVerify(() => popover.visible, 10000, "the popover opens")
             let deny = null
             tryVerify(() => (deny = findChild(popover.contentItem, "aiDeny")) !== null && deny.visible, 3000)
-            mouseClick(deny)
+            answerPermission(deny)
             tryVerify(() => !ai().working, 10000)
         } finally {
             popover.close()
+            if (ai().working) // a run left waiting would hold up the tests after this one
+                ai().stop()
             win.showPanel("ai")
         }
     }
