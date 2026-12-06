@@ -4,8 +4,8 @@
 
 use std::ops::Range;
 
+use super::cache::parsed;
 use super::node::{Kind, Node};
-use super::parse;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Defines {
@@ -29,7 +29,7 @@ pub struct Definition {
 /// Every definition of a text, in order.
 pub fn definitions(text: &str) -> Vec<Definition> {
     let mut out = Vec::new();
-    walk(&parse(text).children, text, &mut out);
+    walk(&parsed(text).children, text, &mut out);
     out
 }
 

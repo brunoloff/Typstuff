@@ -8,6 +8,7 @@
 //! packages are not followed.
 
 pub mod around;
+mod cache;
 pub mod catalog;
 mod commands;
 pub use commands::argument_role;

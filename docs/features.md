@@ -436,16 +436,18 @@ Along the bottom of the pages: the path to the cursor and the tool for one of it
 
 ## 20. Performance guarantees
 
-Measured on a 330 KB, 91-page document; regressions here are bugs.
+Measured on a 330 KB, 91-page document; regressions here are bugs. LaTeX's, measured on this
+laptop (2026-12-06) with a 330 KB, 136-page article (`tst_latex_performance`, the tests run at
+`nice -n 19`) and the corpus (`tst_latex_corpus`), follow each row.
 
 | ID | Guarantee | Expected |
 |---|---|---|
-| PF-01 | Keystroke to page | About 90 ms (compile ~50 ms, page render ~8 ms) |
-| PF-02 | Typing never stalls | No per-keystroke work over the whole document on the interface thread: a document with no slide call is not read for slides, the outline's slides are read once per compile, and misspelt words are placed on the pages a few at a time |
-| PF-03 | Caret placement | A few ms (searches only the pages showing the text) |
-| PF-04 | Selection on the pages | ~30 ms for a selection across pages |
-| PF-05 | Background work | Colours, toolbar styles, history and past-commit files are read off the interface thread |
-| PF-06 | Fast typing | Edits during a compile join the next one; no queue builds up |
+| PF-01 | Keystroke to page | About 90 ms (compile ~50 ms, page render ~8 ms). LaTeX: about 130 ms (an edit's build ~35 ms, the key itself ~60 ms on the interface thread); the corpus's edits build in 7–40 ms. The first build is slow (36 s for the 136 pages, 0.1–8.6 s for the corpus), and a preamble edit builds everything again (~7 s here): the known exception, said in the status bar |
+| PF-02 | Typing never stalls | No per-keystroke work over the whole document on the interface thread: a document with no slide call is not read for slides, the outline's slides are read once per compile, and misspelt words are placed on the pages a few at a time. LaTeX: the same; its syntax tree is parsed once a text (the last two texts' trees kept: the typed one and the one the pages were built from), not once a question |
+| PF-03 | Caret placement | A few ms (searches only the pages showing the text). LaTeX: about 0.5 ms |
+| PF-04 | Selection on the pages | ~30 ms for a selection across pages. LaTeX: ~3 ms for a selection over four sections |
+| PF-05 | Background work | Colours, toolbar styles, history and past-commit files are read off the interface thread. LaTeX: the same; PhiTeX builds on the compiler's thread, its warnings made when typing pauses |
+| PF-06 | Fast typing | Edits during a compile join the next one; no queue builds up. LaTeX: the same (an edit's build is short enough that each key usually gets its own) |
 
 ## 21. AI assistant
 

@@ -448,6 +448,16 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
   guessed). The corpus test marks it as an expected failure; the fix is per-glyph origins for
   native words in the fork.
 
+### 12. The parity sweep, part 4: performance
+- **Measured** (`tst_latex_performance`, a 330 KB article of 136 pages, and the corpus) and
+  written into `features.md`'s guarantees: a keystroke reaches the pages in about 130 ms (an
+  edit's build ~35 ms), a caret in 0.5 ms, a selection over pages in ~3 ms; the first build
+  takes 36 s for the 136 pages, and a preamble edit builds everything again (~7 s).
+- **Fixed:** a key on the page side held the interface thread 300 ms. Each reader (the cards,
+  the dock, the lens, the link card, page typing) parsed the whole file again, of two texts in
+  turn (the typed one and the built one). `latex_syntax::cache` keeps the last two texts'
+  trees: 60 ms now (Typst's: about 40).
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared

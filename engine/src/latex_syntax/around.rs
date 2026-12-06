@@ -4,10 +4,10 @@
 
 use std::ops::Range;
 
+use super::cache::parsed;
 use super::commands::section_rank;
 use super::context::descend;
 use super::node::{Kind, Node};
-use super::parse;
 
 /// Math around a position: all of it, its inside (without its delimiters, `\begin` and `\end`),
 /// and whether it is displayed.
@@ -65,7 +65,7 @@ pub struct Around {
 }
 
 pub fn around(text: &str, at: usize) -> Around {
-    let root = parse(text);
+    let root = parsed(text);
     let mut path = Vec::new();
     descend(&root, at, &mut path);
     let mut found = Around::default();

@@ -1,9 +1,9 @@
 //! The outline from the tree: sections, beamer's frames, figures and tables by their captions,
 //! labels, and the files a document brings in (`\input`, `\include`, `\subfile`).
 
+use super::cache::parsed;
 use super::commands::section_rank;
 use super::node::{Kind, Node};
-use super::parse;
 use super::text::plain;
 
 /// What an outline entry is.
@@ -32,7 +32,7 @@ pub struct Entry {
 
 /// The outline of one file, in order.
 pub fn outline(text: &str) -> Vec<Entry> {
-    let root = parse(text);
+    let root = parsed(text);
     let mut out = Vec::new();
     walk(&root.children, text, &mut out);
     out

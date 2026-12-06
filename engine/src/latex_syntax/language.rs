@@ -4,13 +4,13 @@
 
 use std::ops::Range;
 
+use super::cache::parsed;
 use super::node::{Kind, Node};
-use super::parse;
 use super::text::key_values;
 
 /// The document's language, if it says.
 pub fn document_language(text: &str) -> Option<String> {
-    let root = parse(text);
+    let root = parsed(text);
     let mut found = Found::default();
     walk(&root.children, text, &mut found);
     found.polyglossia.or(found.babel).or(found.class)

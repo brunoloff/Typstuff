@@ -4,8 +4,8 @@
 
 use std::ops::Range;
 
+use super::cache::parsed;
 use super::node::{Kind, Node};
-use super::parse;
 
 /// What a position is in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,7 +46,7 @@ fn is_text_in_math(name: &str) -> bool {
 }
 
 pub fn context_at(text: &str, at: usize) -> Context {
-    let root = parse(text);
+    let root = parsed(text);
     let mut path = Vec::new();
     descend(&root, at, &mut path);
     let mut context = Context {

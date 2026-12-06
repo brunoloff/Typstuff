@@ -4,9 +4,9 @@
 
 use std::ops::Range;
 
+use super::cache::parsed;
 use super::commands::is_reference;
 use super::node::{Kind, Node};
-use super::parse;
 
 /// A label's name where a text names it (bytes), the command naming it, and whether it is its
 /// definition.
@@ -20,7 +20,7 @@ pub struct LabelUse {
 /// Every label named in a text, in order.
 pub fn label_uses(text: &str) -> Vec<LabelUse> {
     let mut out = Vec::new();
-    walk(&parse(text).children, text, &mut out);
+    walk(&parsed(text).children, text, &mut out);
     out
 }
 

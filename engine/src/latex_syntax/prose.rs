@@ -2,15 +2,15 @@
 //! math, verbatim text, comments, optional arguments, or the arguments of commands that name
 //! rather than write (labels, references, citations, packages, files, lengths).
 
+use super::cache::parsed;
 use super::commands::is_not_prose;
 use super::node::{Kind, Node};
-use super::parse;
 use super::utf16::Utf16;
 
 /// UTF-16 ranges of a text's prose, in order.
 pub fn prose(text: &str) -> Vec<(usize, usize)> {
     let mut ranges = Vec::new();
-    walk(&parse(text).children, text, &mut ranges);
+    walk(&parsed(text).children, text, &mut ranges);
     let utf16 = Utf16::new(text);
     ranges
         .into_iter()

@@ -341,7 +341,7 @@ over a local DHT node.
 | WG-11 | `tst_page_cards` test_marks_open_their_cards, test_plain_text_has_no_mark |
 | WG-12, WG-13 | `tst_page_cards` test_table_tools_are_grouped_icons_with_tips_above, test_a_markers_tip_is_beside_it |
 | WG-14, WG-15 | `tst_hints` test_the_style_panel_says_which_rule_applies, test_a_deck_says_where_its_text_size_is, `tests/qml/tst_style_scopes.qml` |
-| PF-01…PF-04, PF-06 | `tst_performance` (bounds several times the measured times); `tests/qml/tst_slides.qml` test_a_long_document_without_slides; `typst_world_test` World.DrawsASelectionOverManyPages |
+| PF-01…PF-04, PF-06 | `tst_performance` (bounds several times the measured times); `tests/qml/tst_slides.qml` test_a_long_document_without_slides; `typst_world_test` World.DrawsASelectionOverManyPages; LaTeX: `tst_latex_performance` (a 330 KB article: the times printed, "perf …"), `tst_latex_corpus`, engine `latex_syntax::cache` |
 | PF-05 | By design (`docs/design.md`): colours, styles, history and past commits are read on other threads; `tst_performance` fails if typing in a 330 KB file stalls |
 
 ### 22. Slide decks

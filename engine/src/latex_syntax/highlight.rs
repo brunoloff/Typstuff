@@ -1,14 +1,14 @@
 //! Colours from the tree: typstuff's highlight tags for LaTeX's leaves, in UTF-16.
 
+use super::cache::parsed;
 use super::commands::{is_citation, is_keyword, is_reference, section_rank};
 use super::node::{Kind, Node};
-use super::parse;
 use super::utf16::Utf16;
 use crate::highlight::{Highlight, HighlightTag as Tag};
 
 /// The tagged ranges of a text, in order, without overlaps.
 pub fn highlights(text: &str) -> Vec<Highlight> {
-    let root = parse(text);
+    let root = parsed(text);
     let mut walk = Walk {
         source: text,
         utf16: Utf16::new(text),
