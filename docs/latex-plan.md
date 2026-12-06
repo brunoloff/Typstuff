@@ -443,12 +443,15 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
 - **Fixed on the way:** a beamer frame's text has an exact place only on its step pages, and the
   title page an approximate one; the cursor's caret and `caretAt` took the first (the title
   page's). Both now take where the text is drawn (`chosenCaret`, `drawnCarets`).
-- **Not done:** a click inside a word in XeLaTeX lands a character or two off: PhiTeX gives
-  XeTeX's native words one origin each (the word's first character has the box, the rest are
-  guessed). The corpus test marks it as an expected failure. Time-boxed: a glyph each at
-  recording breaks PhiTeX's word matching (its issue #47 test); the fix is to split a matched
-  word's origin across its glyphs after matching, by the source's characters, where they are as
-  many as the glyphs (about half a day with PhiTeX's suites).
+- **Fixed in the fork** (PhiTeX 17481dee2): a click inside a word in XeLaTeX landed a character
+  or two off. PhiTeX gave a XeTeX native word one origin, every glyph the word's bytes. The word
+  is still matched whole (PhiTeX's issue #47); after the match its bytes are split across its
+  glyphs, each its source character's, where it reads left to right and has a glyph a character
+  (`glyph_parts`); ligatures and right-to-left words keep the word's bytes.
+- **Fixed on a branch from `main`** (`ai-permission-clicks`, merged here): `tst_ai` clicked a
+  permission's Allow or Deny as soon as it showed, before its layouts placed it (a frame later,
+  long under load); the click missed and the run waited for good. It now clicks once the button
+  is placed, and checks the permission was answered.
 - **Fixed on a branch from `main`** (`stale-marks`, merged here): the bracket pair's and the
   misspelt words' marks asked where positions of an older text were (a text made shorter,
   another project's file of the same name), QTextCursor's "out of range" warnings, and drew the

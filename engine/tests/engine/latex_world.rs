@@ -344,3 +344,21 @@ fn a_frames_text_has_carets() {
         .collect();
     assert_eq!(exact, [4, 5, 6], "its frame's three steps");
 }
+
+/// XeLaTeX's words (XeTeX's native words): each character has its own place, and a click just
+/// past one lands on it.
+#[test]
+fn xelatex_clicks_land_on_their_character() {
+    let mut world = world("xelatex");
+    let built = build(&mut world, "xelatex");
+    let text = std::fs::read_to_string(corpus("xelatex").join("main.tex")).unwrap();
+    let at = text[..text.find("aus dem").unwrap()].encode_utf16().count();
+    let mut last = f64::MIN;
+    for p in at..at + 3 {
+        let c = built.carets("main.tex", p)[0];
+        assert!(c.exact && c.x > last + 2.0, "{p}: {c:?} after {last}");
+        last = c.x;
+        let back = built.place_at(c.page, c.x + 0.3, c.top + c.height / 2.0);
+        assert_eq!(back.map(|b| b.position), Some(p), "a click just past {p}");
+    }
+}

@@ -174,7 +174,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | CU-02 | `tst_page_motion` test_caret_follows_source_cursor, `caret_positions.rs` |
 | CU-03 | `tst_page_motion` test_caret_in_code, `caret_breaks.rs` |
 | CU-04 | `tst_page_editing` test_trailing_space_moves_the_caret, `caret_breaks.rs` |
-| CU-06 | `tst_page_mouse` test_click_puts_the_cursor_there, test_click_far_down…, `hit_positions.rs`; both languages: `tst_both_languages` test_a_click_on_the_pages; the LaTeX corpus: `tst_latex_corpus`; beamer's frame text placed where it is drawn: `page_carets_test` ChosenCaret.*, engine `latex_world` a_frames_text_has_carets |
+| CU-06 | `tst_page_mouse` test_click_puts_the_cursor_there, test_click_far_down…, `hit_positions.rs`; both languages: `tst_both_languages` test_a_click_on_the_pages; the LaTeX corpus: `tst_latex_corpus`; beamer's frame text placed where it is drawn: `page_carets_test` ChosenCaret.*, engine `latex_world` a_frames_text_has_carets; XeLaTeX's words: engine `latex_world` xelatex_clicks_land_on_their_character, PhiTeX's `origins::tests::a_native_words_glyphs_have_their_own_bytes` |
 | CU-07 | `tst_page_mouse` test_ctrl_click_makes_the_source_active |
 | CU-08 | `tst_page_mouse` test_reveal_scrolls_to_the_cursor; manual: the ring pulses |
 | CU-09 | `tst_page_motion_hard` test_pages_follow_the_cursor, test_page_down_and_up |
