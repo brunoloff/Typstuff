@@ -260,27 +260,6 @@ pub unsafe extern "C" fn pt_world_labels(
     c_string(&serde_json::Value::from(json).to_string()).into_raw()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn tag_codes_follow_the_header() {
-        use crate::highlight::HighlightTag;
-        assert_eq!(HighlightTag::Comment as c_int, 0);
-        assert_eq!(HighlightTag::Heading as c_int, 9);
-        assert_eq!(HighlightTag::MathGrouping as c_int, 14);
-        assert_eq!(HighlightTag::Error as c_int, 21);
-    }
-
-    #[test]
-    fn completion_kinds_follow_the_header() {
-        assert_eq!(Kind::Syntax as c_int, 0);
-        assert_eq!(Kind::Font as c_int, 8);
-        assert_eq!(Kind::Symbol as c_int, 9);
-    }
-}
-
 /// # Safety
 /// Pointers are null or valid, as in typstuff_typst.h.
 #[unsafe(no_mangle)]
@@ -306,4 +285,25 @@ pub unsafe extern "C" fn pt_world_definition(
         Ok(None) | Err(_) => return std::ptr::null_mut(),
     };
     c_string(&json.to_string()).into_raw()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tag_codes_follow_the_header() {
+        use crate::highlight::HighlightTag;
+        assert_eq!(HighlightTag::Comment as c_int, 0);
+        assert_eq!(HighlightTag::Heading as c_int, 9);
+        assert_eq!(HighlightTag::MathGrouping as c_int, 14);
+        assert_eq!(HighlightTag::Error as c_int, 21);
+    }
+
+    #[test]
+    fn completion_kinds_follow_the_header() {
+        assert_eq!(Kind::Syntax as c_int, 0);
+        assert_eq!(Kind::Font as c_int, 8);
+        assert_eq!(Kind::Symbol as c_int, 9);
+    }
 }

@@ -50,6 +50,8 @@ fn a_document_that_compiles_is_left_as_it_is() {
 }
 
 #[test]
+// One range to mark, not a range of indices.
+#[allow(clippy::single_range_in_vec_init)]
 fn only_insertions_so_every_real_place_has_its_place_in_the_copy() {
     let text = "ab\"c\\d <ef";
     let (copy, made) = mark(text, &[1..6]);

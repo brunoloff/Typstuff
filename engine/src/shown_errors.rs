@@ -51,7 +51,7 @@ pub fn stretch_for(source: &Source, range: Range<usize>) -> Range<usize> {
             SyntaxKind::Equation | SyntaxKind::Strong | SyntaxKind::Emph | SyntaxKind::Raw
         ) && in_markup(node)
     };
-    if in_markup(&leaf) || leaf.parent().is_some_and(|parent| construct(parent)) {
+    if in_markup(&leaf) || leaf.parent().is_some_and(construct) {
         return range;
     }
     let mut node = leaf;
