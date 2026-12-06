@@ -108,8 +108,9 @@ target_compile_definitions(typstuff_app_tests PRIVATE
 add_dependencies(typstuff_app_tests typstuff) # the AI tests' relay
 target_compile_options(typstuff_app_tests PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang>:${typstuff_warning_flags}>)
+# The whole app suite in one process: about 15 minutes with the LaTeX tests, at nice -n 19.
 add_test(NAME app_tests COMMAND typstuff_app_tests)
-set_tests_properties(app_tests PROPERTIES TIMEOUT 900
+set_tests_properties(app_tests PROPERTIES TIMEOUT 1500
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_PLATFORMTHEME=")
 
 # The app itself, started as a user would, in screenshot mode (tests/screenshot_test.cmake).
