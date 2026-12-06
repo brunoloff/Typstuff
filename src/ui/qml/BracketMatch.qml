@@ -59,6 +59,7 @@ Item {
             width: (next.y === here.y ? next.x - here.x : 8) + 2
             height: here.height
             radius: 2
+            visible: here.height > 0
             readonly property color tone: match.pair.length === 2 ? Theme.accent : Theme.dangerText
             color: Qt.alpha(tone, 0.16) // over the text: light enough for the bracket to show through
             border.width: 1
