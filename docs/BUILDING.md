@@ -31,10 +31,12 @@ en_US there) and in `/usr/share/hunspell` and `/usr/share/myspell`; install othe
 
 LaTeX's engine (PhiTeX, the `third_party/phitex` submodule: `git submodule update --init`) is built
 in with `-DTYPSTUFF_LATEX=ON`. It is off by default: the default build is Typst only and MIT, and
-a binary built with it is AGPL-3.0 as a whole (PhiTeX's licence). It adds about two minutes and
-1.8 GB of peak memory to a cold build. At run time LaTeX uses TeX Live (`tex` on `PATH`, through
-kpathsea); without TeX Live, and with downloads allowed in Settings, it fetches the packages a
-document needs from Shelf (PhiTeX's TeX Live in packs) and keeps them. PhiTeX makes its own
+a binary built with it is AGPL-3.0 as a whole (PhiTeX's licence, `LICENSE-AGPL-3.0`); the
+release is that build. It adds about two minutes and 1.8 GB of peak memory to a cold build. At
+run time LaTeX uses TeX Live (`tex` on `PATH`, through kpathsea, or the folder chosen in
+Settings → LaTeX), the recommended setup; without TeX Live, and with Shelf's downloads allowed
+there, it fetches the packages a document needs from Shelf (PhiTeX's TeX Live in packs) and keeps
+them. PhiTeX makes its own
 formats (no `fmtutil` needed) and keeps them in the data folder's `latex/`.
 
 ## Linux

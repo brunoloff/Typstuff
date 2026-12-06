@@ -458,6 +458,16 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
   turn (the typed one and the built one). `latex_syntax::cache` keeps the last two texts'
   trees: 60 ms now (Typst's: about 40).
 
+### 12. The parity sweep, part 5: the licence
+- **The licence files:** `LICENSE-AGPL-3.0` (PhiTeX's AGPL) beside `LICENSE` (MIT, our own files);
+  the README and `docs/BUILDING.md` say which applies when, and recommend TeX Live, with Shelf as
+  the fallback.
+- **The About box** (LY-12): a build with LaTeX's engine says it is AGPL-3.0 as a whole and links
+  its source at the commit it was built from (`report::sourceUrl`).
+- **Packaging** (the release build with `TYPSTUFF_LATEX=ON`, the licence files installed, TeX
+  Live recommended in the release notes): proposed to the packaging session, whose files
+  (`deploy/`, the workflows, the presets, `src/CMakeLists.txt`'s install rules) are untouched.
+
 ## To do
 
 The milestones a user would notice are **M1** (a LaTeX preview, after phase 4), **M2** (the shared

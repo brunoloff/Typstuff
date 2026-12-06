@@ -1,6 +1,7 @@
-// Workspace: starting out: a new project from a starter, and what Settings shows of LaTeX's
-// engine (whether this build has it, where TeX Live is).
+// Workspace: starting out: a new project from a starter, what Settings shows of LaTeX's engine
+// (whether this build has it, where TeX Live is), and where this build's source is.
 #include "project/starter.hpp"
+#include "report/build_info.hpp"
 #include "ui/workspace.hpp"
 
 #include <QDir>
@@ -17,6 +18,8 @@ bool Workspace::latexEngine() {
     return false;
 #endif
 }
+
+QString Workspace::sourceUrl() { return report::sourceUrl(report::buildInfo()); }
 
 QString Workspace::texLiveIn(const QString &chosen) {
     const QStringList where =

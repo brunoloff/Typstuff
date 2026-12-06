@@ -4,7 +4,7 @@ import Typstuff
 
 // Phase 12 of docs/latex-plan.md, starting out with LaTeX: Settings' LaTeX page (ST-01: the
 // engine, TeX Live, Shelf, box warnings), box warnings hidden and shown (CP-14), the new file's
-// .tex (PR-09) and a new project's article (PR-01). Only in a build with LaTeX's engine.
+// .tex (PR-09), a new project's article (PR-01) and the About box's licence (LY-12). Only in a build with LaTeX's engine.
 AppCase {
     name: "LatexStart"
 
@@ -78,5 +78,16 @@ AppCase {
         verify(Workspace.openFolder(folder), "back to the test's project")
         tryVerify(() => preview.pageList.count > 0, 60000)
         openFile("main.tex")
+    }
+    // LY-12: a build with LaTeX's engine says it is AGPL, and links its source.
+    function test_the_about_box_states_the_agpl() {
+        win.menuAction("about")
+        settle(100)
+        const licence = findChild(win, "licence")
+        verify(licence !== null, "the About box's licence")
+        verify(licence.text.indexOf("GNU Affero General Public License") >= 0, licence.text)
+        verify(Workspace.sourceUrl.startsWith("https://github.com/brunoloff/Typstuff"), Workspace.sourceUrl)
+        verify(licence.text.indexOf(Workspace.sourceUrl) >= 0, "links the source")
+        keyClick(Qt.Key_Escape)
     }
 }

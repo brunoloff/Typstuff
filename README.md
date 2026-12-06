@@ -8,8 +8,16 @@ PeerType's data folder, and a project's `.peertype/` folder when it opens the pr
 Status: early development (0.1.0). See [the design](docs/design.md) for how it works and what is
 planned.
 
-typstuff is licensed under the MIT License; see [LICENSE](LICENSE). Typst (Apache-2.0) and the
-other dependencies keep their own licenses.
+typstuff's own files are licensed under the MIT License; see [LICENSE](LICENSE). The released
+app is built with LaTeX's engine, PhiTeX (`third_party/phitex`, AGPL-3.0-only), and so is
+licensed as a whole under the GNU Affero General Public License 3.0; see
+[LICENSE-AGPL-3.0](LICENSE-AGPL-3.0). Its About box links to the source of the commit it was
+built from. A build without LaTeX (`-DTYPSTUFF_LATEX=OFF`, the default) is MIT. Typst
+(Apache-2.0) and the other dependencies keep their own licenses.
+
+For LaTeX documents, install TeX Live (`texlive` on most systems; Settings → LaTeX takes its
+folder when it is not on the `PATH`). Without it, pdfLaTeX documents still build from packages
+downloaded from Shelf (PhiTeX's TeX Live in packs) as they need them; XeLaTeX needs TeX Live.
 
 ## Build
 

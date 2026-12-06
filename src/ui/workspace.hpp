@@ -85,6 +85,8 @@ class Workspace : public QObject {
     Q_PROPERTY(bool errorsShownAsCode READ errorsShownAsCode NOTIFY compiled)
     // Whether this build compiles LaTeX (TYPSTUFF_LATEX): Settings shows LaTeX's page then.
     Q_PROPERTY(bool latexEngine READ latexEngine CONSTANT)
+    // Where this build's source is (report::sourceUrl): the About box's, as the AGPL asks.
+    Q_PROPERTY(QString sourceUrl READ sourceUrl CONSTANT)
     Q_PROPERTY(int compileMs READ compileMs NOTIFY compiled)
 
   public:
@@ -114,6 +116,7 @@ class Workspace : public QObject {
     [[nodiscard]] QString compileNote() const { return compileNote_; }
     [[nodiscard]] bool errorsShownAsCode() const { return latest_ && !latest_->marked().empty(); }
     [[nodiscard]] static bool latexEngine();
+    [[nodiscard]] static QString sourceUrl();
     [[nodiscard]] PageModel *pages() { return &pages_; }
     [[nodiscard]] bool unsaved() const { return project_->unsaved(); }
     [[nodiscard]] QString message() const { return message_; }

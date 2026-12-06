@@ -1,6 +1,7 @@
 // Bug reports: the project's state, its repository, the report's folder and what it says.
 #include "git_fixture.hpp"
 #include "report/bug_report.hpp"
+#include "report/build_info.hpp"
 #include "report/environment.hpp"
 
 #include <QJsonArray>
@@ -46,6 +47,16 @@ BugReport sampleReport() {
 }
 
 } // namespace
+
+// The AGPL build's source: the repository at its commit, or the repository alone.
+TEST(BuildInfo, TheSourceIsTheCommitsTree) {
+    EXPECT_EQ(sourceUrl({QStringLiteral("0.1.1"), QStringLiteral("cb7bfc8"), true}),
+              QStringLiteral("https://github.com/brunoloff/Typstuff/tree/cb7bfc8"));
+    EXPECT_EQ(sourceUrl({QStringLiteral("0.1.1"), QStringLiteral("cb7bfc8-dirty"), false}),
+              QStringLiteral("https://github.com/brunoloff/Typstuff"));
+    EXPECT_EQ(sourceUrl({QStringLiteral("0.1.1"), QStringLiteral("unknown"), false}),
+              QStringLiteral("https://github.com/brunoloff/Typstuff"));
+}
 
 TEST(ProjectState, KeepsSmallFilesAndListsLargeOnes) {
     const ProjectState state =

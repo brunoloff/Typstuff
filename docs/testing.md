@@ -248,7 +248,7 @@ Files are in `tests/app/` unless another folder is named. Engine files are in `e
 | LY-08 | `tst_layouts` test_zoom_in_every_layout, `tst_page_mouse` test_zoom_shortcuts… |
 | LY-09 | Manual: the window and the task bar show typstuff's icon at small and large sizes |
 | LY-10 | `tst_app_misc` test_edit_menu_actions, test_dialogs_open, `tst_layouts` test_left_and_right_walk_the_menus; manual: each menu opens and shows its shortcuts |
-| LY-11, LY-12 | `tst_app_misc` test_dialogs_open, `tst_navigation` test_keyboard_shortcuts_are_listed, `tests/qml/tst_typing_helpers.qml` test_the_shortcuts_list; manual: read them; `tst_navigation` test_the_listed_keys_are_the_apps, test_edit_go_to_opens_the_line_box (AppTest.shortcutKeys) |
+| LY-11, LY-12 | `tst_app_misc` test_dialogs_open, `tst_navigation` test_keyboard_shortcuts_are_listed, `tests/qml/tst_typing_helpers.qml` test_the_shortcuts_list; manual: read them; `tst_navigation` test_the_listed_keys_are_the_apps, test_edit_go_to_opens_the_line_box (AppTest.shortcutKeys); LaTeX's licence: `tst_latex_start` test_the_about_box_states_the_agpl, `report_files_test` BuildInfo.TheSourceIsTheCommitsTree |
 | LY-13 | Manual: Help → Typst documentation opens typst.app/docs in the browser; LaTeX: `tst_latex_editor` test_the_documentation_is_latexs |
 | LY-15 | `tst_single_page` |
 | LY-16 | `tst_single_page` test_a_page_sits_in_the_middle |
