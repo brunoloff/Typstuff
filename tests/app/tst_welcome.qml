@@ -59,4 +59,10 @@ AppCase {
             win.width = wide
         }
     }
+    function test_the_version_beside_the_title() {
+        const version = findChild(win, "welcomeVersion")
+        verify(version !== null && version.visible, "the version is shown")
+        compare(version.text, Workspace.updater.version)
+        verify(/^\d+\.\d+\.\d+/.test(version.text), "a version number: " + version.text)
+    }
 }

@@ -57,7 +57,19 @@ Rectangle {
         anchors.centerIn: parent
         width: Math.min(640, parent.width - 64)
         spacing: 0
-        Logo { inkHeight: 34 }
+        RowLayout {
+            spacing: 10
+            Logo { id: logo; inkHeight: 34 }
+            // The version, small, its foot on the wordmark's baseline.
+            UiText {
+                objectName: "welcomeVersion"
+                text: Workspace.updater.version
+                color: Theme.muted
+                font.pixelSize: Theme.small
+                Layout.alignment: Qt.AlignBottom
+                Layout.bottomMargin: logo.inkHeight * 0.22
+            }
+        }
         UiText {
             text: "Write " + (Workspace.latexEngine ? "Typst or LaTeX" : "Typst") + " together, peer to peer. Your projects stay plain git repositories."
             color: Theme.muted

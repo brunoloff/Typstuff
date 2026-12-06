@@ -1,8 +1,22 @@
-A collaborative editor for [Typst](https://typst.app) documents: people edit the same project
+A collaborative editor for [Typst](https://typst.app) and LaTeX documents: people edit the same project
 live, peer to peer, each compiling it on their own computer, while the project stays an
 ordinary git repository of plain text files.
 
-## New in 0.1.1
+## New in 0.2.0
+
+- LaTeX: new projects can be a LaTeX article, and `.tex` projects open with everything Typst
+  ones have: live pages, editing on the pages, the cursor and clicks between source and pages,
+  colouring, completion, the outline, the formatting toolbar, cards, the style panel, beamer
+  slides and AI requests. pdfLaTeX is the default; XeLaTeX is in Settings → LaTeX.
+- AI requests ask before acting and can propose edits, shown as badges on the pages and answered
+  in the dock; choose Claude Code's model (Sonnet by default).
+- Ctrl+/ comments lines out and back in.
+- Scrolling: the speed setting now works with every wheel (also on Wayland), and a new
+  "Smooth scrolling" setting glides instead of jumping.
+- Bug reports: record, describe and keep what went wrong.
+- Many fixes from testing articles and slides.
+
+## 0.1.1
 
 - The AppImage updates itself: when a newer release is out, the welcome screen (and Help →
   About) offers to update. It downloads the new AppImage, checks it, puts it beside the old
