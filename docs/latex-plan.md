@@ -445,8 +445,15 @@ instead: the Typst documentation link (LY-13) and `@preview` packages (CP-11).
   page's). Both now take where the text is drawn (`chosenCaret`, `drawnCarets`).
 - **Not done:** a click inside a word in XeLaTeX lands a character or two off: PhiTeX gives
   XeTeX's native words one origin each (the word's first character has the box, the rest are
-  guessed). The corpus test marks it as an expected failure; the fix is per-glyph origins for
-  native words in the fork.
+  guessed). The corpus test marks it as an expected failure. Time-boxed: a glyph each at
+  recording breaks PhiTeX's word matching (its issue #47 test); the fix is to split a matched
+  word's origin across its glyphs after matching, by the source's characters, where they are as
+  many as the glyphs (about half a day with PhiTeX's suites).
+- **Fixed on a branch from `main`** (`stale-marks`, merged here): the bracket pair's and the
+  misspelt words' marks asked where positions of an older text were (a text made shorter,
+  another project's file of the same name), QTextCursor's "out of range" warnings, and drew the
+  other project's words. `TextPlaces.rectOf` gives no place for a position past the text's end;
+  the pair and the words are dropped as the text changes and when a project opens.
 
 ### 12. The parity sweep, part 4: performance
 - **Measured** (`tst_latex_performance`, a 330 KB article of 136 pages, and the corpus) and
